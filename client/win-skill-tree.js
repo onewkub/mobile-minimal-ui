@@ -17,6 +17,7 @@ const PAD_Y = 14;
 
 /** Parse "current / max" level numbers from a skill element (and optional mini-list counterpart). */
 function parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo) {
+  const metaMax = id > 0 ? SKILL_META[id]?.m : 0;
   const candidates = [
     skillEl.querySelector(".level")?.textContent,
     miniEl?.querySelector(".level")?.textContent,
@@ -27,7 +28,8 @@ function parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo) {
     const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
     if (m) {
       const level = Number(m[1]);
-      const maxLevel = Number(m[2]);
+      const parsedMax = Number(m[2]);
+      const maxLevel = metaMax || parsedMax || 10;
       if (id > 0 && maxLevel > 0) maxLevelById.set(id, maxLevel);
       return { level, maxLevel };
     }
@@ -40,11 +42,10 @@ function parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo) {
     "";
   const single = curText.match(/(\d+)/);
   const level = single ? Number(single[1]) : 0;
-  const metaMax = id > 0 ? SKILL_META[id]?.m : 0;
   const maxLevel =
+    metaMax ||
     (id > 0 ? maxLevelById.get(id) : 0) ||
     Number(skillInfo?.maxLevel || skillInfo?.MaxLv || skillEl.dataset.maxLevel || 0) ||
-    metaMax ||
     10;
   return { level, maxLevel };
 }
