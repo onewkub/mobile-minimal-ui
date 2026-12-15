@@ -18,6 +18,9 @@ import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
 import { STORAGE_CSS } from "./win-storage.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
+
+export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
+export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
 import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
 
 export function syncWindowPairing(components) {
@@ -451,8 +454,8 @@ export function createWindowStyler({ api, listen, icons, components }) {
     } else if (name === "MobileUI") {
       css = `
         #MobileUI[id] #joystickContainer {
-          left: calc(env(safe-area-inset-left) + clamp(18px, 3.6vw, 46px)) !important;
-          bottom: calc(env(safe-area-inset-bottom) + clamp(18px, 4.2dvh, 36px)) !important;
+          left: calc(env(safe-area-inset-left) + ${MOBA_EDGE_X}) !important;
+          bottom: calc(env(safe-area-inset-bottom) + ${MOBA_EDGE_Y}) !important;
           width: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
           height: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
           opacity: 0.56 !important;

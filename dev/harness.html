@@ -146,7 +146,7 @@
         x /= s; y /= s;
         thumb.style.transform = `translate(${x * r}px, ${y * r}px)`;
       };
-      base.addEventListener("pointerdown", (e) => { ptr = e.pointerId; moveThumb(e); });
+      base.addEventListener("pointerdown", (e) => { ptr = e.pointerId; base.setPointerCapture(e.pointerId); moveThumb(e); });
       base.addEventListener("pointermove", (e) => { if (e.pointerId === ptr) moveThumb(e); });
       const end = (e) => { if (e.pointerId === ptr) { ptr = null; thumb.style.transform = "translate(0, 0)"; } };
       base.addEventListener("pointerup", end);
