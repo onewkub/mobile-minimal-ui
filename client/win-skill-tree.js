@@ -277,14 +277,13 @@ export function attachSkillTree(root, api, listen, comp) {
   let pendingDescSkillId = null;
 
   const captureSkillDescription = (compArg) => {
-    if (!pendingDescSkillId || !/^SkillDescription/i.test(compArg?.name || "")) return;
+    if (viewMode !== "tree" || !pendingDescSkillId || !/^SkillDescription/i.test(compArg?.name || "")) return;
     const contentNode = compArg?.root?.querySelector("#SkillDescription .content");
     const text = formatDescriptionHtml(contentNode);
     if (text) {
       descById.set(pendingDescSkillId, text);
       pendingDescSkillId = null;
       compArg.root?.querySelector(".close")?.click();
-      if (compArg.host) compArg.host.style.display = "none";
       scheduleRender();
     }
   };
@@ -733,6 +732,7 @@ export function attachSkillTree(root, api, listen, comp) {
 
   listen(modeToggleBtn, "click", () => {
     viewMode = viewMode === "tree" ? "list" : "tree";
+    pendingDescSkillId = null;
     syncModeClasses();
   });
 
