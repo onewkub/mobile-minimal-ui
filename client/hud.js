@@ -765,6 +765,9 @@ export function mountMobaHud({ api, listen, components, icons }) {
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
   };
 
+  const getChatMessageInput = (chat = components.get("ChatBox")) =>
+    chat?.root?.querySelector(".message.input-chatbox, .input-chatbox");
+
   const collapseExpandedChat = (chat = components.get("ChatBox")) => {
     if (!chat?.host) return;
     delete chat.host.dataset.roChatOpen;
@@ -783,7 +786,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
       collapseExpandedChat(chat);
     } else {
       chat.host.dataset.roChatOpen = "true";
-      chat.root?.querySelector(".message.input-chatbox, .input-chatbox")?.focus();
+      getChatMessageInput(chat)?.focus();
     }
   };
   bindTap(shadow.querySelector("#moba-chat-log"), toggleFullChat);
@@ -799,13 +802,13 @@ export function mountMobaHud({ api, listen, components, icons }) {
       return;
     }
     const chat = components.get("ChatBox");
-    const boxInput = chat?.root?.querySelector(".message.input-chatbox");
+    const boxInput = getChatMessageInput(chat);
     if (chat?.host && boxInput) {
       const wasOpen = Boolean(chat.host.dataset.roChatOpen);
       if (!wasOpen) chat.host.dataset.roChatOpen = "true";
-      const usernameInput = chat.root.querySelector("#chatbox .input input.username, input.username");
-      if (usernameInput && usernameInput.value) {
-        usernameInput.value = "";
+      const whisperTargetInput = chat.root.querySelector("#chatbox .input input.username, input.username");
+      if (whisperTargetInput && whisperTargetInput.value) {
+        whisperTargetInput.value = "";
       }
       boxInput.focus();
       boxInput.textContent = text;
@@ -840,40 +843,44 @@ export function mountMobaHud({ api, listen, components, icons }) {
     }
   });
   bindTap(shadow.querySelector("#moba-chat-send"), sendInlineChat);
-  listen(window, "moba:chat-close", () => syncChatPreview());
+  listen(window, "moba:chat-close", () => collapseExpandedChat());
 
   listen(
     window,
     "keydown",
     (e) => {
-      if (e.key !== "Escape") return;
+      if (e.key === "Escape") {
+        const chat = components.get("ChatBox");
+        if (!chat?.host?.dataset?.roChatOpen) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        collapseExpandedChat(chat);
+        return;
+      }
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (hudEl.hidden) return;
+      const active = getDeepActiveElement();
+      const target = e.composedPath?.()?.[0];
+      if (isEditableTarget(active) || isEditableTarget(target)) return;
+      if (isWinOpen("(Win(Popup|Prompt|MSG|Error|Wait)|InputBox|Escape|NpcBox|NpcMenu)")) return;
       const chat = components.get("ChatBox");
-      if (!chat?.host?.dataset?.roChatOpen) return;
-      e.preventDefault();
-      e.stopPropagation();
-      collapseExpandedChat(chat);
+      if (chat?.host?.dataset?.roChatOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        getChatMessageInput(chat)?.focus();
+        return;
+      }
+      if (chatInput) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        chatInput.focus();
+      }
     },
-    true,
+    { capture: true },
   );
-
-  listen(window, "keydown", (e) => {
-    if (e.key !== "Enter" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (hudEl.hidden) return;
-    const active = getDeepActiveElement();
-    const target = e.composedPath?.()?.[0];
-    if (isEditableTarget(active) || isEditableTarget(target)) return;
-    if (isWinOpen("(Win(Popup|Prompt|MSG|Error|Wait)|InputBox|Escape|NpcBox|NpcMenu)")) return;
-    const chat = components.get("ChatBox");
-    if (chat?.host?.dataset?.roChatOpen) {
-      e.preventDefault();
-      chat.root?.querySelector(".message.input-chatbox, .input-chatbox")?.focus();
-      return;
-    }
-    if (chatInput) {
-      e.preventDefault();
-      chatInput.focus();
-    }
-  });
 
   for (const qBtn of shadow.querySelectorAll("[data-win]")) {
     bindTap(qBtn, () => {

@@ -492,9 +492,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
       for (const btn of root.querySelectorAll("button, .ro-mobile-button")) {
         if (/^send$/i.test((btn.textContent || "").trim())) btn.setAttribute("data-moba-send", "1");
       }
-      const usernameInput = root.querySelector("#chatbox .input input.username, input.username");
-      if (usernameInput && !usernameInput.getAttribute("placeholder")) {
-        usernameInput.setAttribute("placeholder", "Whisper");
+      const whisperTargetInput = root.querySelector("#chatbox .input input.username, input.username");
+      if (whisperTargetInput && !whisperTargetInput.getAttribute("placeholder")) {
+        whisperTargetInput.setAttribute("placeholder", "Whisper");
       }
       const header = root.querySelector("#chatbox .header");
       if (header && !header.querySelector('[data-moba-chat-close="1"]')) {
@@ -507,8 +507,6 @@ export function createWindowStyler({ api, listen, icons, components }) {
         listen(closeBtn, "click", (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (host) delete host.dataset.roChatOpen;
-          root.activeElement?.blur?.();
           window.dispatchEvent(new CustomEvent("moba:chat-close"));
         });
       }
@@ -560,7 +558,11 @@ export function createWindowStyler({ api, listen, icons, components }) {
           overflow: hidden !important;
         }
         :host([data-moba-chat="1"]) #chatbox .size,
-        :host([data-moba-chat="1"]) #chatbox > .event {
+        :host([data-moba-chat="1"]) #chatbox > .event,
+        :host([data-moba-chat="1"]) .chat-function,
+        :host([data-moba-chat="1"]) #chatbox .list,
+        :host([data-moba-chat="1"]) #chatbox .filter,
+        :host([data-moba-chat="1"]) #chatbox .header button:not([data-moba-chat-close="1"]) {
           display: none !important;
         }
         :host([data-moba-chat="1"]) #chatbox .header {
@@ -627,7 +629,12 @@ export function createWindowStyler({ api, listen, icons, components }) {
         }
         :host([data-moba-chat="1"]) #chatbox .header [data-moba-chat-close="1"] {
           margin-left: auto !important;
+          background: rgba(255, 255, 255, 0.14) !important;
+          background-image: none !important;
+          border: 1px solid rgba(191, 219, 254, 0.35) !important;
+          color: #ffffff !important;
           font-size: 16px !important;
+          font-weight: 700 !important;
           line-height: 1 !important;
           flex-shrink: 0 !important;
         }
@@ -636,7 +643,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
           flex: 1 1 auto !important;
           width: 100% !important;
           height: auto !important;
-          min-height: 110px !important;
+          min-height: 0 !important;
           max-height: 24vh !important;
           overflow-y: auto !important;
           overflow-x: hidden !important;
