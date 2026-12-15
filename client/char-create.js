@@ -228,6 +228,9 @@ const CHAR_CREATE_CSS = `
     gap: clamp(7px, 1.3dvh, 11px);
     z-index: 6;
     overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding-right: 4px;
     scrollbar-width: none;
     pointer-events: auto;
@@ -460,6 +463,9 @@ const CHAR_CREATE_CSS = `
     gap: 7px;
     overflow-y: auto;
     overflow-x: hidden;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 4px 6px 6px 2px;
     scrollbar-width: thin;
     scrollbar-color: rgba(191, 219, 254, 0.5) transparent;

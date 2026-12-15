@@ -439,6 +439,9 @@ const CHAR_SELECT_CSS = `
     gap: clamp(7px, 1vw, 10px);
     overflow-y: auto;
     overflow-x: hidden;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 4px 8px 8px 4px;
     scrollbar-width: thin;
     scrollbar-color: rgba(191, 219, 254, 0.55) transparent;

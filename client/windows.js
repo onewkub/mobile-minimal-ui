@@ -7,6 +7,176 @@ import {
 } from "./theme.js";
 
 const checkboxUrlCache = new Map();
+const touchScrollRoots = new WeakSet();
+
+function findScrollableContainer(startNode, root) {
+  let node = startNode;
+  while (node && node !== root) {
+    if (node.nodeType === 1 && node.scrollHeight > node.clientHeight + 1) {
+      const oy = getComputedStyle(node).overflowY;
+      if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+        return { el: node, customScrollbar: false };
+      }
+      if (node.querySelector(":scope > .ro-custom-scrollbar")) {
+        return { el: node, customScrollbar: true };
+      }
+    }
+    node = node.parentElement || (node.getRootNode?.() === root ? null : node.assignedSlot || node.getRootNode?.()?.host);
+  }
+  return null;
+}
+
+function attachTouchScroll(root, listen) {
+  if (!root || touchScrollRoots.has(root)) return;
+  touchScrollRoots.add(root);
+
+  // Prevent touch gestures inside UI windows from reaching roBrowser's
+  // whole-window camera/map touch handler, which calls preventDefault().
+  for (const ev of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
+    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
+  }
+
+  let active = null;
+  let rafId = 0;
+  let blockClickTimer = 0;
+
+  const stopInertia = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  listen(root, "scroll", (e) => {
+    if (active && e.target === active.el && !active.fallbackActive) {
+      if (active.el.scrollTop !== active.lastSetScrollTop) {
+        active.nativeScrolled = true;
+      }
+    }
+  }, { capture: true, passive: true });
+
+  listen(root, "touchstart", (e) => {
+    stopInertia();
+    if (e.touches.length !== 1) {
+      active = null;
+      return;
+    }
+    const target = e.target;
+    if (target?.closest?.("input, textarea, select, option, .ro-custom-scrollbar, .track")) {
+      active = null;
+      return;
+    }
+    const found = findScrollableContainer(target, root);
+    if (!found) {
+      active = null;
+      return;
+    }
+    const { el, customScrollbar } = found;
+    const y = e.touches[0].clientY;
+    active = {
+      el,
+      customScrollbar,
+      startY: y,
+      lastY: y,
+      lastTime: performance.now(),
+      velocity: 0,
+      startScrollTop: el.scrollTop,
+      lastSetScrollTop: el.scrollTop,
+      nativeScrolled: false,
+      fallbackActive: false,
+    };
+  }, { passive: true });
+
+  listen(root, "touchmove", (e) => {
+    if (!active || e.touches.length !== 1) {
+      active = null;
+      return;
+    }
+    if (active.nativeScrolled) return;
+
+    const y = e.touches[0].clientY;
+    const dy = y - active.startY;
+    const maxScroll = Math.max(0, active.el.scrollHeight - active.el.clientHeight);
+
+    if (!active.fallbackActive) {
+      if (!active.customScrollbar && active.el.scrollTop !== active.lastSetScrollTop) {
+        active.nativeScrolled = true;
+        return;
+      }
+      const slop = active.customScrollbar ? 4 : 12;
+      if (Math.abs(dy) < slop) return;
+      const canScroll =
+        (dy < 0 && active.el.scrollTop < maxScroll - 0.5) ||
+        (dy > 0 && active.el.scrollTop > 0.5);
+      if (!canScroll) return;
+
+      active.fallbackActive = true;
+      active.startY = y;
+      active.startScrollTop = active.el.scrollTop;
+      active.lastY = y;
+      active.lastTime = performance.now();
+      return;
+    }
+
+    const now = performance.now();
+    const dt = now - active.lastTime;
+    if (dt > 0) {
+      const instV = (y - active.lastY) / dt;
+      active.velocity = active.velocity * 0.6 + instV * 0.4;
+    }
+    active.lastY = y;
+    active.lastTime = now;
+
+    const next = Math.max(0, Math.min(maxScroll, active.startScrollTop - (y - active.startY)));
+    active.el.scrollTop = next;
+    active.lastSetScrollTop = active.el.scrollTop;
+  }, { passive: true });
+
+  const finishTouch = () => {
+    if (!active) return;
+    const state = active;
+    active = null;
+    if (!state.fallbackActive) return;
+
+    if (blockClickTimer) clearTimeout(blockClickTimer);
+    const blockClick = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (blockClickTimer) {
+        clearTimeout(blockClickTimer);
+        blockClickTimer = 0;
+      }
+    };
+    root.addEventListener("click", blockClick, { capture: true, once: true });
+    blockClickTimer = setTimeout(() => {
+      root.removeEventListener("click", blockClick, { capture: true });
+      blockClickTimer = 0;
+    }, 350);
+
+    let v = state.velocity;
+    if (Math.abs(v) > 0.15) {
+      let last = performance.now();
+      const step = (now) => {
+        const dt = Math.min(32, now - last);
+        last = now;
+        const maxScroll = Math.max(0, state.el.scrollHeight - state.el.clientHeight);
+        const prev = state.el.scrollTop;
+        const next = Math.max(0, Math.min(maxScroll, prev - v * dt));
+        state.el.scrollTop = next;
+        v *= Math.pow(0.94, dt / 16);
+        if (Math.abs(v) > 0.04 && next !== prev) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = 0;
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    }
+  };
+
+  listen(root, "touchend", finishTouch, { passive: true });
+  listen(root, "touchcancel", finishTouch, { passive: true });
+}
 
 function extractBgUrl(bg) {
   if (!bg || bg === "none") return "";
@@ -2104,6 +2274,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
           max-height: calc(100dvh - 140px);
           overflow-y: auto;
           overflow-x: hidden;
+          touch-action: pan-y;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
           padding-right: 6px;
           font-size: clamp(12.5px, 1.8vw, 14.5px);
           line-height: 1.55;
@@ -2138,7 +2311,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
     overlayHost.addEventListener("click", (e) => {
       if (!dialog.contains(e.composedPath()[0])) close();
     });
-    for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click"]) {
+    for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchmove", "touchend", "touchcancel", "click"]) {
       sr.addEventListener(ev, (e) => e.stopPropagation());
     }
     document.body.appendChild(overlayHost);
@@ -2292,6 +2465,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
           width: clamp(148px, 18vw, 188px) !important;
           max-height: clamp(80px, 28dvh, 200px) !important;
           overflow-y: auto !important;
+          touch-action: pan-y !important;
+          overscroll-behavior: contain !important;
+          -webkit-overflow-scrolling: touch !important;
           overflow-x: hidden !important;
           transform: none !important;
           z-index: 1410 !important;
@@ -2374,6 +2550,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       `;
     } else if (name === "ChatBox") {
       host?.setAttribute("data-moba-chat", "1");
+      attachTouchScroll(root, listen);
       for (const btn of root.querySelectorAll("button, .ro-mobile-button")) {
         if (/^send$/i.test((btn.textContent || "").trim())) btn.setAttribute("data-moba-send", "1");
       }
@@ -2481,6 +2658,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
           min-height: 110px !important;
           max-height: 24vh !important;
           overflow-y: auto !important;
+          touch-action: pan-y !important;
+          overscroll-behavior: contain !important;
+          -webkit-overflow-scrolling: touch !important;
           background: rgba(6, 10, 18, 0.55) !important;
           background-image: none !important;
           border: 1px solid rgba(191, 219, 254, 0.18) !important;
@@ -2742,6 +2922,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       }
       if (/^ItemCompare/i.test(name)) host?.setAttribute("data-moba-split", "itemcompare");
 
+      attachTouchScroll(root, listen);
       attachCheckboxStyler(root, api, listen);
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
@@ -2825,6 +3006,24 @@ export function createWindowStyler({ api, listen, icons, components }) {
         :host([data-moba-win="1"]) #NpcStore .content {
           max-height: 32dvh !important;
           height: clamp(140px, 26dvh, 260px) !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+        }
+        :host([data-moba-win="1"]):has(#NpcMenu),
+        :host([data-moba-win="1"]):has(#NpcBox) {
+          overflow: hidden !important;
+        }
+        :host([data-moba-win="1"]) #NpcMenu .content {
+          overflow: visible !important;
+          height: auto !important;
+          max-height: none !important;
+        }
+        :host([data-moba-win="1"]) :is(#NpcMenu .middle, #NpcBox .content, #NpcStore .content, #VendingShop .content, #PartyFriends .content, #SkillDescription .content) {
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+        }
+        :host([data-moba-win="1"]) :is(#NpcMenu .middle, #NpcStore .content):has(.ro-custom-scrollbar) {
+          padding-right: 4px !important;
         }
       ` : "";
       const loginCss = isLogin ? `
@@ -2837,6 +3036,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
           height: auto !important;
           max-height: calc(var(--ro-view-height, 100dvh) - 28px) !important;
           overflow-y: auto !important;
+          touch-action: pan-y !important;
+          overscroll-behavior: contain !important;
+          -webkit-overflow-scrolling: touch !important;
           overflow-x: hidden !important;
         }
         :host([data-moba-win="1"]) #WinLogin {
