@@ -293,6 +293,12 @@ export const SKILL_TREE_CSS = `
     opacity: 0.38 !important;
     cursor: default !important;
   }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer [style*="display: none"],
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer [style*="display:none"],
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer [style*="display: none"],
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer [style*="display:none"] {
+    display: none !important;
+  }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content td.selectable:not(.type),
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content td.selectable:not(.type) {
     flex: 1 1 auto !important;
