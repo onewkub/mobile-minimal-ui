@@ -227,6 +227,16 @@ export function buildDarkSurfaceCss(icons) {
       border: none !important;
       border-radius: 999px !important;
     }
+    :host([data-moba-win="1"]:not([data-moba-split="iteminfo"]):not([data-moba-split="itemcompare"]):has(.ro-custom-scrollbar)),
+    :host([data-moba-win="1"]:not([data-moba-split="iteminfo"]):not([data-moba-split="itemcompare"]):has(.ro-custom-scrollbar)) * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    :host([data-moba-win="1"]:not([data-moba-split="iteminfo"]):not([data-moba-split="itemcompare"]):has(.ro-custom-scrollbar)) ::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
     :host([data-moba-win="1"]) .ro-custom-scrollbar {
       width: 6px !important;
       right: 4px !important;
