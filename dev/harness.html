@@ -469,10 +469,18 @@
       toggleWindow("QuestHelper", false);
     });
 
-    // 6. ShortCut & SkillListV2 mock
+    // 6. ShortCut & SkillListV2 mock (mix of filled and empty slots to test placeholders & icons)
+    const samplePotionSvg = `url("data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="18" r="9" fill="#ef4444" stroke="#fecaca" stroke-width="2"/><rect x="13" y="5" width="6" height="5" rx="1" fill="#cbd5e1"/></svg>`)}")`;
+    const sampleSkillSvg = `url("data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><polygon points="16,3 29,16 16,29 3,16" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/></svg>`)}")`;
+    const shortcutHtml = Array.from({ length: 36 }, (_, idx) => {
+      const slot = idx % 9;
+      const hasIcon = slot === 2 || slot === 3 || slot === 4 || slot === 5;
+      const bg = hasIcon ? (slot < 4 ? sampleSkillSvg : samplePotionSvg) : "";
+      return `<div class="container" data-index="${idx}" data-tooltip="Slot ${slot + 1}"><div class="img" style='${bg ? `background-image:${bg}` : ""}'></div></div>`;
+    }).join("");
     const shortcutComp = createShadowComp("ShortCut", `
       <div id="ShortCut" class="ui-component-root" style="display:none;">
-        ${Array.from({ length: 36 }).map((_, i) => `<div class="container" data-index="${i}"><div class="img"></div></div>`).join("")}
+        ${shortcutHtml}
       </div>
     `);
     shortcutComp.host.style.display = "none";

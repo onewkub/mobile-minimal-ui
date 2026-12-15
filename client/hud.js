@@ -327,12 +327,12 @@ export function mountMobaHud({ api, listen, components, icons }) {
         touch-action: none;
       }
 
-      /* BOTTOM-RIGHT: MOBA Cluster (4 Item Slots + Compact Row Icon + 4 Skill Orbs + Attack) */
+      /* BOTTOM-RIGHT: MOBA Cluster (5 Item Slots + Compact Row Icon + 4 Skill Orbs + Attack) */
       .moba-cluster {
         position: absolute;
         right: calc(env(safe-area-inset-right) + var(--moba-edge-x));
         bottom: calc(env(safe-area-inset-bottom) + var(--moba-edge-y));
-        width: 274px;
+        width: 290px;
         height: 248px;
         pointer-events: none;
         transform: scale(clamp(0.76, min(calc(100vw / 1060), calc(100dvh / 640)), 1.06));
@@ -354,7 +354,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
         backdrop-filter: blur(10px);
         background-position: center;
         background-repeat: no-repeat;
-        background-size: 32px;
+        background-size: 100% 100%;
         padding: 0;
         cursor: pointer;
         transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
@@ -386,14 +386,15 @@ export function mountMobaHud({ api, listen, components, icons }) {
       #moba-loot { right: 170px; bottom: 54px; }
 
       .orb-skill { width: 48px; height: 48px; font-size: 11px; font-weight: 700; }
+      .orb.has-icon { background-size: 32px, 100% 100%; }
       .orb-item {
         width: 42px;
         height: 42px;
         border-radius: 12px;
         font-size: 10.5px;
         font-weight: 700;
-        background-size: 28px;
       }
+      .orb-item.has-icon { background-size: 28px, 100% 100%; }
       .key-badge {
         position: absolute;
         bottom: -3px;
@@ -412,11 +413,12 @@ export function mountMobaHud({ api, listen, components, icons }) {
       [data-slot="2"] { right: 56px;  bottom: 108px; }
       [data-slot="3"] { right: 6px;   bottom: 126px; }
 
-      /* Top 4 Potion / Usable Item Slots (F5-F8) */
-      [data-slot="4"] { right: 194px; top: 4px; }
-      [data-slot="5"] { right: 146px; top: 4px; }
-      [data-slot="6"] { right: 98px;  top: 4px; }
-      [data-slot="7"] { right: 50px;  top: 4px; }
+      /* Top 5 Potion / Usable Item Slots (F5-F9) */
+      [data-slot="4"] { right: 242px; top: 4px; }
+      [data-slot="5"] { right: 194px; top: 4px; }
+      [data-slot="6"] { right: 146px; top: 4px; }
+      [data-slot="7"] { right: 98px;  top: 4px; }
+      [data-slot="8"] { right: 50px;  top: 4px; }
 
       /* Compact Row Switcher Icon */
       .row-btn {
@@ -609,7 +611,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
               `<button class="orb orb-skill" data-slot="${i}"><span class="slot-lbl">F${i + 1}</span><span class="key-badge">${i + 1}</span></button>`,
           )
           .join("")}
-        ${[4, 5, 6, 7]
+        ${[4, 5, 6, 7, 8]
           .map(
             (i) =>
               `<button class="orb orb-item" data-slot="${i}"><span class="slot-lbl">F${i + 1}</span><span class="key-badge">${i + 1}</span></button>`,
@@ -1138,7 +1140,10 @@ export function mountMobaHud({ api, listen, components, icons }) {
       const index = activeRow * 9 + slotIdx;
       const slot = shortcuts.root.querySelector(`.container[data-index="${index}"]`);
       const image = slot?.querySelector(".img")?.style.backgroundImage || "";
-      btn.style.backgroundImage = image;
+      btn.classList.toggle("has-icon", Boolean(image));
+      btn.style.backgroundImage = image
+        ? `${image}, radial-gradient(circle at 30% 25%, rgba(51, 65, 85, 0.78), rgba(15, 23, 42, 0.88))`
+        : "";
       btn.querySelector(".slot-lbl").textContent = image ? "" : `F${slotIdx + 1}`;
       btn.setAttribute(
         "aria-label",
