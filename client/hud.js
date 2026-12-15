@@ -805,7 +805,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
     const boxInput = getChatMessageInput(chat);
     if (chat?.host && boxInput) {
       const wasOpen = Boolean(chat.host.dataset.roChatOpen);
-      if (!wasOpen) chat.host.dataset.roChatOpen = "true";
+      if (!wasOpen) chat.host.dataset.mobaChatSending = "1";
       const whisperTargetInput = chat.root.querySelector("#chatbox .input input.username, input.username");
       if (whisperTargetInput && whisperTargetInput.value) {
         whisperTargetInput.value = "";
@@ -830,7 +830,11 @@ export function mountMobaHud({ api, listen, components, icons }) {
       }
       chatInput.value = "";
       if (!wasOpen) {
-        setTimeout(() => collapseExpandedChat(chat), 40);
+        setTimeout(() => {
+          delete chat.host.dataset.mobaChatSending;
+          boxInput.blur();
+          syncChatPreview();
+        }, 40);
       }
     } else {
       toggleFullChat();

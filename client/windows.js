@@ -511,7 +511,14 @@ export function createWindowStyler({ api, listen, icons, components }) {
         });
       }
       css = `
-        :host([data-moba-chat="1"]:not([data-ro-chat-open])) { display: none !important; }
+        :host([data-moba-chat="1"]:not([data-ro-chat-open]):not([data-moba-chat-sending])) { display: none !important; }
+        :host([data-moba-chat="1"][data-moba-chat-sending="1"]) {
+          display: flex !important;
+          opacity: 0 !important;
+          pointer-events: none !important;
+          position: fixed !important;
+          left: -9999px !important;
+        }
         :host([data-moba-chat="1"][data-ro-chat-open]) {
           display: flex !important;
           flex-direction: column !important;
