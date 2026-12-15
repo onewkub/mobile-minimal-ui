@@ -767,10 +767,10 @@ export function attachSkillTree(root, api, listen, comp) {
     syncModeClasses();
   });
 
-  // In List mode: (1) block native mousedown/pointerdown/click on `+` and route through `.contentbig` for Draft+Apply, (2) make the entire card tap-to-select.
-  const lvSelector = ".content .levelupcontainer button, .content .levelupcontainer ui-button, .content .levelupcontainer .btn";
-  for (const ev of ["pointerdown", "mousedown"]) {
-    listen(winEl, ev, (e) => {
+  // In List mode: (1) block native pointer/mouse/click on `+` at ShadowRoot capture and route through `.contentbig` for Draft+Apply, (2) make the entire card tap-to-select.
+  const lvSelector = ".content .levelupcontainer, .content .levelupcontainer *";
+  for (const ev of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
+    listen(root, ev, (e) => {
       if (viewMode !== "list") return;
       if (e.target?.closest?.(lvSelector)) {
         e.preventDefault();
@@ -778,17 +778,16 @@ export function attachSkillTree(root, api, listen, comp) {
       }
     }, true);
   }
-  listen(winEl, "click", (e) => {
+  listen(root, "click", (e) => {
     if (viewMode !== "list") return;
-    const lvBtn = e.target?.closest?.(lvSelector);
-    if (lvBtn) {
-      const skillEl = lvBtn.closest(".skill[data-index]");
+    const lvContainer = e.target?.closest?.(".content .levelupcontainer");
+    if (lvContainer) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const skillEl = lvContainer.closest(".skill[data-index]");
       const id = skillEl?.getAttribute("data-index");
       const bigSkill = id ? winEl.querySelector(`.contentbig .skill[data-index="${id}"]`) : null;
-      const bigEl = winEl.querySelector(".contentbig");
-      if (bigSkill && bigEl && bigEl.style.display !== "none") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
+      if (bigSkill) {
         const target = bigSkill.querySelector(".icon") || bigSkill;
         target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
         target.click();
