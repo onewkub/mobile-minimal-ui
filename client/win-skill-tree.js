@@ -381,19 +381,16 @@ export function attachSkillTree(root, api, listen, comp) {
     const contentEl = winEl.querySelector(".content");
     const bigEl = winEl.querySelector(".contentbig");
     const miniBtn = winEl.querySelector(".titlebar .mini");
+    // Always keep roBrowserLegacy in Full Tree (Big) mode so Draft + Apply/Reset works in both Tree and List views.
+    if (bigEl && bigEl.style.display === "none" && miniBtn) {
+      miniBtn.click();
+    }
     if (viewMode === "tree") {
-      if (bigEl && bigEl.style.display === "none" && miniBtn) {
-        miniBtn.click();
-      }
       if (shell.style.display !== "") shell.style.display = "";
       if (contentEl && contentEl.style.display !== "none") contentEl.style.display = "none";
     } else {
-      if (contentEl && contentEl.style.display === "none" && miniBtn) {
-        miniBtn.click();
-      }
       if (shell.style.display !== "none") shell.style.display = "none";
       if (contentEl && contentEl.style.display !== "") contentEl.style.display = "";
-      if (bigEl && bigEl.style.display !== "none") bigEl.style.display = "none";
     }
   };
 
@@ -534,21 +531,23 @@ export function attachSkillTree(root, api, listen, comp) {
     });
 
     detailEl.querySelector('[data-act="levelup"]')?.addEventListener("click", () => {
-      // In Full Tree (Big) mode, roBrowserLegacy handles draft level-up on `.contentbig .skill` / `.levelupcontainer`.
+      // In Full Tree (Big) mode, roBrowserLegacy handles draft level-up on `.contentbig .skill` / `.icon`.
       const bigTarget =
-        node.sourceEl.querySelector(".levelupcontainer") ||
         node.sourceEl.querySelector(".icon") ||
+        node.sourceEl.querySelector(".name") ||
         node.sourceEl;
-      const miniBtnTarget =
-        node.incBtn ||
-        winEl.querySelector(`.content .skill[data-index="${node.id}"] .btn.levelup, .content .skill[data-index="${node.id}"] .levelupcontainer button, .content .skill[data-index="${node.id}"] .levelupcontainer ui-button`);
       const bigEl = winEl.querySelector(".contentbig");
       if (bigEl && bigEl.style.display !== "none" && bigTarget) {
         bigTarget.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
         bigTarget.click();
-      } else if (miniBtnTarget) {
-        miniBtnTarget.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-        miniBtnTarget.click();
+      } else {
+        const miniBtnTarget =
+          node.incBtn ||
+          winEl.querySelector(`.content .skill[data-index="${node.id}"] .btn.levelup, .content .skill[data-index="${node.id}"] .levelupcontainer button, .content .skill[data-index="${node.id}"] .levelupcontainer ui-button`);
+        if (miniBtnTarget) {
+          miniBtnTarget.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+          miniBtnTarget.click();
+        }
       }
       scheduleRender();
     });
@@ -763,15 +762,31 @@ export function attachSkillTree(root, api, listen, comp) {
     syncModeClasses();
   });
 
-  // Make the entire skill card in List mode tap-to-select (not just the narrow td.selectable text)
+  // In List mode: (1) route `+` level-up clicks through `.contentbig` for Draft+Apply, (2) make the entire card tap-to-select.
   listen(winEl, "click", (e) => {
     if (viewMode !== "list") return;
+    const lvBtn = e.target?.closest?.(".content .levelupcontainer button, .content .levelupcontainer ui-button, .content .levelupcontainer .btn");
+    if (lvBtn) {
+      const skillEl = lvBtn.closest(".skill[data-index]");
+      const id = skillEl?.getAttribute("data-index");
+      const bigSkill = id ? winEl.querySelector(`.contentbig .skill[data-index="${id}"]`) : null;
+      const bigEl = winEl.querySelector(".contentbig");
+      if (bigSkill && bigEl && bigEl.style.display !== "none") {
+        e.preventDefault();
+        e.stopPropagation();
+        const target = bigSkill.querySelector(".icon") || bigSkill;
+        target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        target.click();
+        scheduleRender();
+      }
+      return;
+    }
     if (e.target?.closest?.(".levelupcontainer, button, ui-button")) return;
     const card = e.target?.closest?.(".content .skill");
     if (!card || e.target?.closest?.("td.selectable")) return;
     const selectable = card.querySelector("td.selectable");
     if (selectable) selectable.click();
-  });
+  }, true);
 
   const obs = new MutationObserver((mutations) => {
     if (syncing) return;

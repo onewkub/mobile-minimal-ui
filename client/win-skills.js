@@ -477,7 +477,7 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .content {
     display: none !important;
   }
-  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .contentbig {
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .contentbig {
     position: absolute !important;
     inset: 0 !important;
     visibility: hidden !important;
