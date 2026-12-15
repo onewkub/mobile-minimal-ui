@@ -47,3 +47,23 @@ _Avoid_: Premium points, CP, real money points
 **Free Points**:
 The secondary promotional currency that can be applied toward **Cash Shop** purchases alongside or instead of **Cash Points**.
 _Avoid_: Kafra Points, KP, bonus points
+
+**Menu Drawer**:
+The secondary navigation popover opened from the HUD `Menu` button, presenting a touch-friendly tile grid of non-combat windows and system entry points.
+_Avoid_: Menu list, hamburger menu, main menu
+
+**Settings Hub**:
+The unified tabbed configuration window that consolidates system exit actions, graphics, audio, display & UI scale, movement controls, and keyboard shortcuts.
+_Avoid_: Escape menu, Game Options popup, Options dialog
+
+**World Map**:
+The framed interactive map modal displaying Midgard regions, dungeon connections, optional monster spawn overlays, and a touch-friendly region inspector.
+_Avoid_: Fullscreen map, Midgard overlay
+
+**Party & Friends**:
+The social window with dedicated Friends and Party views, member status rows, and touch-friendly social actions.
+_Avoid_: Friend/Party window, PartyFriends
+
+**Expanded Chat**:
+The full chat history and channel-composer drawer opened from the HUD chat preview or **Menu Drawer**.
+_Avoid_: ChatBox, chat popup
