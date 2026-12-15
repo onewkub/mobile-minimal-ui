@@ -60,6 +60,37 @@ export default function mobaMinimalUI(_params, api) {
   document.head.appendChild(cursorStyle);
   api.cleanup(() => cursorStyle.remove());
 
+  const cutinStyle = document.createElement("style");
+  cutinStyle.dataset.mobaCutin = "true";
+  cutinStyle.textContent = `
+    #cutin {
+      position: fixed !important;
+      max-width: min(440px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
+      max-height: min(320px, calc(var(--ro-view-height, 100dvh) * 0.44)) !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      pointer-events: none !important;
+      border-radius: 12px !important;
+      box-shadow: 0 12px 32px rgba(4, 8, 18, 0.55) !important;
+      z-index: 1500 !important;
+    }
+    #cutin[style*="top: 50%"] {
+      top: calc(var(--ro-view-top, 0px) + 58%) !important;
+      left: 50% !important;
+      margin: 0 !important;
+      transform: translate(-50%, -50%) !important;
+    }
+    #cutin[style*="bottom: 0px"][style*="left: 50%"] {
+      bottom: calc(env(safe-area-inset-bottom) + 96px) !important;
+      left: 50% !important;
+      margin: 0 !important;
+      transform: translateX(-50%) !important;
+    }
+  `;
+  document.head.appendChild(cutinStyle);
+  api.cleanup(() => cutinStyle.remove());
+
   const syncPointerCursor = (e) => {
     if (!document.body) return;
     if (e.pointerType === "mouse" || e.pointerType === "pen") {

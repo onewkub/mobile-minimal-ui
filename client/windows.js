@@ -1258,41 +1258,25 @@ function buildInvCss(icons) {
       font-weight: 600 !important;
       border-radius: 9px !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-wrap {
-      position: relative !important;
-      margin-left: auto !important;
-      display: inline-flex !important;
-      align-items: center !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-wrap.is-hidden {
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
       display: none !important;
     }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
+      display: inline-flex !important;
+      background: linear-gradient(170deg, rgba(20, 29, 48, 0.96), rgba(10, 15, 26, 0.98)) !important;
+      border: 1px solid rgba(148, 197, 255, 0.5) !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+    }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-toggle {
+      margin-left: auto !important;
       background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 116, 144, 0.24)) !important;
       border: 1px solid rgba(125, 211, 252, 0.52) !important;
       color: #e0f2fe !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-popover {
-      position: absolute !important;
-      right: 0 !important;
-      bottom: calc(100% + 8px) !important;
-      z-index: 40 !important;
-      display: grid !important;
-      grid-template-columns: repeat(4, minmax(46px, 1fr)) !important;
-      gap: 6px !important;
-      padding: 8px !important;
-      border-radius: 12px !important;
-      background: linear-gradient(170deg, rgba(20, 29, 48, 0.98), rgba(10, 15, 26, 0.99)) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.45) !important;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72) !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-popover.is-closed {
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] .moba-qs-toggle,
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] button[data-moba-qs-item="1"] {
       display: none !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-popover button {
-      min-height: 32px !important;
-      padding: 0 8px !important;
-      font-size: 12.5px !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar output {
       display: none !important;
@@ -1655,53 +1639,11 @@ const WIN_STATS_CSS = `
     min-height: 0 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"])::-webkit-scrollbar,
-  :host([data-moba-win="1"][data-moba-split="stats"]) *::-webkit-scrollbar,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar {
-    width: 6px !important;
-    height: 6px !important;
-    background: transparent !important;
-    background-image: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"])::-webkit-scrollbar-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) *::-webkit-scrollbar-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:start,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:end,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:single-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:double-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:vertical:increment,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:vertical:decrement,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:vertical:start:decrement,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-button:vertical:end:increment {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats:not(.moba-traits-open) :is(.trait_point, .t_column1, .t_column2, .t_bonus, .t_requirements, .t_up) {
     display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    background: transparent !important;
-    background-image: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"])::-webkit-scrollbar-track,
-  :host([data-moba-win="1"][data-moba-split="stats"]) *::-webkit-scrollbar-track,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-track,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-track-piece,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track-piece,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-corner {
-    background: rgba(15, 23, 42, 0.25) !important;
-    background-image: none !important;
-    border: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"])::-webkit-scrollbar-thumb,
-  :host([data-moba-win="1"][data-moba-split="stats"]) *::-webkit-scrollbar-thumb,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats ::-webkit-scrollbar-thumb,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-thumb {
-    background: rgba(148, 197, 255, 0.36) !important;
-    background-image: none !important;
-    border: none !important;
-    border-radius: 999px !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="pair-right"]) {
     left: calc(var(--moba-pair-left) + var(--moba-pair-w) * var(--moba-left-ratio) + var(--moba-gap) / 2) !important;
@@ -1734,12 +1676,63 @@ const WIN_STATS_CSS = `
     font-weight: 700 !important;
     font-variant-numeric: tabular-nums !important;
   }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+    gap: 12px !important;
+    align-items: start !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  @container (max-width: 440px) {
+    :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-base {
+    display: grid !important;
+    grid-template-columns: minmax(96px, auto) auto auto auto !important;
+    column-gap: 10px !important;
+    justify-content: start !important;
+    align-items: start !important;
+    padding-right: 12px !important;
+    border-right: 1px solid rgba(148, 197, 255, 0.16) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-combat {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 10px !important;
+    align-items: start !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid :is(.stats, .bonus, .requirements, .up, .column1, .column2) {
+    position: static !important;
+    inset: auto !important;
+    float: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid :is(.column1, .column2) > * {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 0 6px !important;
+    border-radius: 6px !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    border: 1px solid rgba(148, 197, 255, 0.14) !important;
+  }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) > *,
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.stats, .trait, .trait_stats, .trait.stats) > div,
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.bonus, .t_bonus, .requirements, .t_requirements, .up, .t_up) > * {
-    height: 24px !important;
-    min-height: 24px !important;
-    line-height: 24px !important;
+    height: 25px !important;
+    min-height: 25px !important;
+    line-height: 25px !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
     margin-top: 0 !important;
@@ -1821,15 +1814,76 @@ const WIN_STATS_CSS = `
   }
 `;
 
-function attachInvToolbarEnhancer(root, api, listen) {
-  let activeWrap = null;
-  let activePopover = null;
+function attachWinStatsLayout(root, api, listen) {
+  const tryLayout = () => {
+    const winStats = root.querySelector("#WinStats");
+    const panel = winStats?.querySelector(".panel");
+    if (!panel || panel.dataset.mobaStatsInit === "1") return Boolean(panel);
 
-  const updateTabContext = () => {
-    if (!activeWrap) return;
+    const stats = panel.querySelector(".stats");
+    const bonus = panel.querySelector(".bonus");
+    const req = panel.querySelector(".requirements");
+    const up = panel.querySelector(".up");
+    const col1List = Array.from(panel.querySelectorAll(".column1"));
+    const col2List = Array.from(panel.querySelectorAll(".column2"));
+    const col1 = col1List.find((el) => el.children.length >= 4 && /\d/.test(el.textContent || "")) || col1List.at(-1);
+    const col2 = col2List.find((el) => el.children.length >= 4 && /\d/.test(el.textContent || "")) || col2List.at(-1);
+    if (!stats || !col1 || !col2) return false;
+
+    panel.dataset.mobaStatsInit = "1";
+
+    const statusPt =
+      panel.querySelector(".statuspoint") ||
+      Array.from(col2.children).find((el) => /status\s*points/i.test(el.textContent || ""));
+
+    const grid = document.createElement("div");
+    grid.className = "moba-stats-grid";
+
+    const baseCard = document.createElement("div");
+    baseCard.className = "moba-stats-base";
+    for (const el of [stats, bonus, req, up]) {
+      if (el) baseCard.appendChild(el);
+    }
+
+    const combatCard = document.createElement("div");
+    combatCard.className = "moba-stats-combat";
+    combatCard.appendChild(col1);
+    combatCard.appendChild(col2);
+
+    grid.appendChild(baseCard);
+    grid.appendChild(combatCard);
+
+    if (statusPt && !statusPt.contains(stats) && !statusPt.contains(col1) && !statusPt.contains(col2)) {
+      panel.prepend(statusPt);
+      statusPt.insertAdjacentElement("afterend", grid);
+    } else {
+      panel.prepend(grid);
+    }
+
+    const viewTraitsBtn = winStats.querySelector(".footer .view_traits, .view_traits");
+    if (viewTraitsBtn) {
+      listen(viewTraitsBtn, "click", () => {
+        winStats.classList.toggle("moba-traits-open");
+      });
+    }
+    return true;
+  };
+
+  if (!tryLayout()) {
+    const obs = new MutationObserver(() => {
+      if (tryLayout()) obs.disconnect();
+    });
+    obs.observe(root, { childList: true, subtree: true });
+    api.cleanup(() => obs.disconnect());
+  }
+}
+
+function attachInvToolbarEnhancer(root, api, listen) {
+  const updateTabContext = (toolbar) => {
+    if (!toolbar) return;
     const tabs = Array.from(root.querySelectorAll("#InventoryV3 .tabs .tab"));
     if (!tabs.length) {
-      activeWrap.classList.remove("is-hidden");
+      toolbar.removeAttribute("data-moba-qs-hide");
       return;
     }
     const activeIdx = tabs.findIndex(
@@ -1840,67 +1894,58 @@ function attachInvToolbarEnhancer(root, api, listen) {
         t.getAttribute("aria-selected") === "true"
     );
     const hideQuickSlot = activeIdx === 1 || activeIdx === 2;
-    activeWrap.classList.toggle("is-hidden", hideQuickSlot);
-    if (hideQuickSlot && activePopover) activePopover.classList.add("is-closed");
+    if (hideQuickSlot) {
+      toolbar.setAttribute("data-moba-qs-hide", "1");
+      toolbar.removeAttribute("data-moba-qs-open");
+    } else {
+      toolbar.removeAttribute("data-moba-qs-hide");
+    }
   };
 
-  const enhanceToolbar = () => {
+  const tryInit = () => {
     const toolbar = root.querySelector(".ro-mobile-toolbar");
-    if (!toolbar) return;
+    if (!toolbar || toolbar.dataset.mobaQsInit === "1") return Boolean(toolbar);
 
-    let wrap = toolbar.querySelector(".moba-qs-wrap");
-    let popover = wrap?.querySelector(".moba-qs-popover");
-    if (!wrap) {
-      const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
-        /^Set\s*F\d+$/i.test((b.textContent || "").trim())
-      );
-      if (!setBtns.length) return;
+    const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
+      /^Set\s*F\d+$/i.test((b.textContent || "").trim())
+    );
+    if (!setBtns.length) return false;
 
-      wrap = document.createElement("div");
-      wrap.className = "moba-qs-wrap";
-
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "moba-qs-toggle";
-      toggle.textContent = "Quick Slot ▾";
-
-      popover = document.createElement("div");
-      popover.className = "moba-qs-popover is-closed";
-
-      for (const btn of setBtns) {
-        btn.textContent = btn.textContent.trim().replace(/^Set\s*/i, "");
-        popover.appendChild(btn);
-        listen(btn, "click", () => popover.classList.add("is-closed"));
-      }
-
-      listen(toggle, "click", (e) => {
-        e.stopPropagation();
-        popover.classList.toggle("is-closed");
-      });
-
-      wrap.appendChild(toggle);
-      wrap.appendChild(popover);
-      toolbar.appendChild(wrap);
+    toolbar.dataset.mobaQsInit = "1";
+    for (const btn of setBtns) {
+      btn.dataset.mobaQsItem = "1";
+      listen(btn, "click", () => toolbar.removeAttribute("data-moba-qs-open"));
     }
 
-    activeWrap = wrap;
-    activePopover = popover;
-    updateTabContext();
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "moba-qs-toggle";
+    toggle.textContent = "Quick Slot ▾";
+    listen(toggle, "click", (e) => {
+      e.stopPropagation();
+      if (toolbar.getAttribute("data-moba-qs-open") === "1") {
+        toolbar.removeAttribute("data-moba-qs-open");
+      } else {
+        toolbar.setAttribute("data-moba-qs-open", "1");
+      }
+    });
+    toolbar.appendChild(toggle);
+
+    const tabsEl = root.querySelector("#InventoryV3 .tabs");
+    if (tabsEl) {
+      listen(tabsEl, "click", () => requestAnimationFrame(() => updateTabContext(toolbar)));
+    }
+    updateTabContext(toolbar);
+    return true;
   };
 
-  enhanceToolbar();
-  const rootObs = new MutationObserver(() => {
-    enhanceToolbar();
-    updateTabContext();
-  });
-  rootObs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
-  api.cleanup(() => rootObs.disconnect());
-
-  listen(root, "click", (e) => {
-    if (activePopover && activeWrap && !activeWrap.contains(e.target)) {
-      activePopover.classList.add("is-closed");
-    }
-  });
+  if (!tryInit()) {
+    const obs = new MutationObserver(() => {
+      if (tryInit()) obs.disconnect();
+    });
+    obs.observe(root, { childList: true, subtree: true });
+    api.cleanup(() => obs.disconnect());
+  }
 }
 
 export function syncWindowPairing(components) {
@@ -2222,6 +2267,79 @@ export function createWindowStyler({ api, listen, icons, components }) {
           width: 20px !important;
           height: 20px !important;
           object-fit: contain !important;
+        }
+      `;
+    } else if (/^QuestWindow/i.test(name)) {
+      host?.setAttribute("data-moba-quest-hud", "1");
+      css = `
+        :host([data-moba-quest-hud="1"]) {
+          display: block !important;
+          position: fixed !important;
+          top: calc(env(safe-area-inset-top) + 190px) !important;
+          right: calc(env(safe-area-inset-right) + 10px) !important;
+          left: auto !important;
+          bottom: auto !important;
+          width: clamp(148px, 18vw, 188px) !important;
+          max-height: clamp(80px, 28dvh, 200px) !important;
+          overflow-y: auto !important;
+          overflow-x: hidden !important;
+          transform: none !important;
+          z-index: 1410 !important;
+          pointer-events: none !important;
+          border-radius: 12px !important;
+          border: 1px solid rgba(191, 219, 254, 0.3) !important;
+          background: linear-gradient(135deg, rgba(15, 23, 42, 0.68), rgba(15, 23, 42, 0.48)) !important;
+          box-shadow: 0 6px 18px rgba(8, 13, 24, 0.38) !important;
+          backdrop-filter: blur(10px) !important;
+        }
+        :host([data-moba-quest-hud="1"]):has(.quest-window-ul:empty) {
+          display: none !important;
+        }
+        #QuestWindow {
+          width: 100% !important;
+          display: block !important;
+          padding: 6px 9px !important;
+          box-sizing: border-box !important;
+          font-size: 10.5px !important;
+          line-height: 1.25 !important;
+        }
+        #QuestWindow .quest-window-ul {
+          list-style: none !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+        }
+        #QuestWindow .quest-window-li {
+          list-style: none !important;
+          margin-top: 6px !important;
+        }
+        #QuestWindow .quest-window-li:first-child {
+          margin-top: 0 !important;
+        }
+        #QuestWindow .quest-window-li-title {
+          color: #fde047 !important;
+          font-size: 11px !important;
+          font-weight: 700 !important;
+          line-height: 1.25 !important;
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+        }
+        #QuestWindow .quest-window-li-summary {
+          color: #e2e8f0 !important;
+          font-size: 10px !important;
+          line-height: 1.25 !important;
+          word-break: break-word !important;
+        }
+        #QuestWindow .quest-window-li-monster {
+          font-size: 9.5px !important;
+          color: #cbd5e1 !important;
+          line-height: 1.25 !important;
+        }
+        #QuestWindow .quest-window-li-monster ul {
+          list-style: none !important;
+          margin: 2px 0 0 !important;
+          padding-left: 10px !important;
         }
       `;
     } else if (name === "MobileUI") {
@@ -2628,6 +2746,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
       }
       if (isInv) {
         attachInvToolbarEnhancer(root, api, listen);
+      }
+      if (isStats) {
+        attachWinStatsLayout(root, api, listen);
       }
 
       if (name === "Escape") {
