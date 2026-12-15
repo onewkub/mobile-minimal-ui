@@ -1639,43 +1639,16 @@ const WIN_STATS_CSS = `
     min-height: 0 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    scrollbar-width: thin !important;
-    scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar {
-    width: 6px !important;
-    height: 6px !important;
-    background: transparent !important;
-    background-image: none !important;
-  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar,
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:start,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:end,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:single-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:double-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:vertical:increment,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:vertical:decrement {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-thumb {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
-    background: transparent !important;
-    background-image: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track-piece,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-corner {
-    background: rgba(15, 23, 42, 0.25) !important;
-    background-image: none !important;
-    border: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-thumb {
-    background: rgba(148, 197, 255, 0.45) !important;
-    background-image: none !important;
-    border: none !important;
-    border-radius: 999px !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats:not(.moba-traits-open) :is(.trait_point, .trait, .trait_stats, .t_column1, .t_column2, .t_bonus, .t_requirements, .t_up) {
-    display: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="pair-right"]) {
     left: calc(var(--moba-pair-left) + var(--moba-pair-w) * var(--moba-left-ratio) + var(--moba-gap) / 2) !important;
