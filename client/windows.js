@@ -1642,7 +1642,39 @@ const WIN_STATS_CSS = `
     scrollbar-width: thin !important;
     scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats:not(.moba-traits-open) :is(.trait_point, .t_column1, .t_column2, .t_bonus, .t_requirements, .t_up) {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar {
+    width: 6px !important;
+    height: 6px !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:start,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:end,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:single-button,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:double-button,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:vertical:increment,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button:vertical:decrement {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track-piece,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-corner {
+    background: rgba(15, 23, 42, 0.25) !important;
+    background-image: none !important;
+    border: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-thumb {
+    background: rgba(148, 197, 255, 0.45) !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 999px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats:not(.moba-traits-open) :is(.trait_point, .trait, .trait_stats, .t_column1, .t_column2, .t_bonus, .t_requirements, .t_up) {
     display: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="pair-right"]) {
@@ -1668,10 +1700,14 @@ const WIN_STATS_CSS = `
   :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="stack-bot"]) #WinStats .panel {
     padding: 8px 12px !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.statuspoint, .trait_point) {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.statuspoint, .trait_point, [data-moba-statuspt="1"]) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     min-height: 26px !important;
     line-height: 26px !important;
-    margin-bottom: 4px !important;
+    margin-bottom: 6px !important;
+    padding: 0 12px !important;
     font-size: 13px !important;
     font-weight: 700 !important;
     font-variant-numeric: tabular-nums !important;
@@ -1854,6 +1890,7 @@ function attachWinStatsLayout(root, api, listen) {
     grid.appendChild(combatCard);
 
     if (statusPt && !statusPt.contains(stats) && !statusPt.contains(col1) && !statusPt.contains(col2)) {
+      statusPt.dataset.mobaStatuspt = "1";
       panel.prepend(statusPt);
       statusPt.insertAdjacentElement("afterend", grid);
     } else {

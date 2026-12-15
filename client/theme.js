@@ -167,7 +167,9 @@ export function buildDarkSurfaceCss(icons) {
       scrollbar-width: thin !important;
       scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
     }
-    :host([data-moba-win="1"]) ::-webkit-scrollbar {
+    :host([data-moba-win="1"]) ::-webkit-scrollbar,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare)::-webkit-scrollbar,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar {
       width: 6px !important;
       height: 6px !important;
       background: transparent !important;
@@ -179,7 +181,10 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) ::-webkit-scrollbar-button:single-button,
     :host([data-moba-win="1"]) ::-webkit-scrollbar-button:double-button,
     :host([data-moba-win="1"]) ::-webkit-scrollbar-button:vertical:increment,
-    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:vertical:decrement {
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:vertical:decrement,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-button,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-button:vertical:increment,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-button:vertical:decrement {
       display: none !important;
       width: 0 !important;
       height: 0 !important;
@@ -188,12 +193,16 @@ export function buildDarkSurfaceCss(icons) {
     }
     :host([data-moba-win="1"]) ::-webkit-scrollbar-track,
     :host([data-moba-win="1"]) ::-webkit-scrollbar-track-piece,
-    :host([data-moba-win="1"]) ::-webkit-scrollbar-corner {
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-corner,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-track,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-track-piece,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-corner {
       background: rgba(15, 23, 42, 0.25) !important;
       background-image: none !important;
       border: none !important;
     }
-    :host([data-moba-win="1"]) ::-webkit-scrollbar-thumb {
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-thumb,
+    :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-thumb {
       background: rgba(148, 197, 255, 0.42) !important;
       background-image: none !important;
       border: none !important;
@@ -330,6 +339,14 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) .ro-mobile-selected {
       outline: 2px solid #38bdf8 !important;
       background: rgba(56, 189, 248, 0.2) !important;
+    }
+    :host([data-moba-win="1"]) #NpcMenu :is(.selected, .active, [aria-selected="true"]) {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.34), rgba(37, 99, 235, 0.24)) !important;
+      background-color: rgba(56, 189, 248, 0.28) !important;
+      border: 1px solid rgba(125, 211, 252, 0.65) !important;
+      border-radius: 8px !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
     }
     :host([data-moba-win="1"]) input[type=checkbox] {
       accent-color: #38bdf8 !important;

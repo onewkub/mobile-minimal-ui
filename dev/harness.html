@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moba-minimal-ui — Local Dev Harness</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 25%, #263147 0%, #141c2c 55%, #0b101b 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+    }
+    #dev-bar {
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      z-index: 99999;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(8, 13, 24, 0.88);
+      border: 1px solid rgba(148, 197, 255, 0.4);
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+    #dev-bar button {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      color: #e0f2fe;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #dev-bar button.off {
+      opacity: 0.45;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    #dev-status {
+      color: #4ade80;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    #dev-status.err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div id="dev-bar">
+    <strong>Dev Harness:</strong>
+    <button type="button" data-toggle="EquipmentV4">Equip</button>
+    <button type="button" data-toggle="WinStats">Status</button>
+    <button type="button" data-toggle="InventoryV3">Inventory</button>
+    <span id="dev-status">Booting...</span>
+  </div>
+
+  <script type="module">
+    localStorage.setItem("ragnarok:plugin:mobile-ui:layout", JSON.stringify({ mode: "on" }));
+
+    const statusEl = document.getElementById("dev-status");
+    window.addEventListener("error", (e) => {
+      statusEl.textContent = `Error: ${e.message}`;
+      statusEl.classList.add("err");
+    });
+
+    const listeners = new Map();
+    const cleanups = [];
+    const components = new Map();
+
+    const api = {
+      version: 1,
+      on(event, fn, opts) {
+        if (!listeners.has(event)) listeners.set(event, new Set());
+        listeners.get(event).add(fn);
+        if (opts?.replay && event === "ui:append") {
+          for (const comp of components.values()) fn(comp);
+        }
+        return () => listeners.get(event)?.delete(fn);
+      },
+      emit(event, payload) {
+        for (const fn of listeners.get(event) || []) fn(payload);
+      },
+      cleanup(fn) {
+        cleanups.push(fn);
+      },
+      actions: {
+        perform(action, args) {
+          console.log("[mock api.actions.perform]", action, args);
+          if (action === "window" && args?.name) {
+            toggleWindow(args.name, args.open);
+          }
+        },
+      },
+    };
+
+    function createShadowComp(name, html) {
+      const host = document.createElement("div");
+      host.dataset.mockComp = name;
+      host.style.position = "fixed";
+      const root = host.attachShadow({ mode: "open" });
+      root.innerHTML = html;
+      document.body.appendChild(host);
+      const comp = { name, host, root };
+      components.set(name, comp);
+      return comp;
+    }
+
+    // 1. MiniMap
+    createShadowComp("MiniMap", `
+      <div id="MiniMap" style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;color:#93c5fd;font-size:12px;">
+        MiniMap
+      </div>
+    `);
+
+    // 2. EquipmentV4
+    const eqComp = createShadowComp("EquipmentV4", `
+      <div id="EquipmentV4" class="ui-component-root">
+        <div class="titlebar"><span class="text">Equip</span><button class="close" type="button"></button></div>
+        <div class="tab-manager">
+          <div class="tab selected"><a href="#"><span>General</span></a></div>
+          <div class="tab"><a href="#"><span>Costume</span></a></div>
+          <div class="tab"><a href="#"><span>Title</span></a></div>
+          <div class="tab"><a href="#"><span>Damage Indicator</span></a></div>
+        </div>
+        <div class="panel">
+          <table id="general" class="content">
+            <tr>
+              <td class="col1 head_top"><div class="item"><button></button><span class="itemName">Neutral Bird Cage of Paradise</span></div></td>
+              <td class="col2" rowspan="5"><canvas width="80" height="120"></canvas></td>
+              <td class="col3 head_mid"><div class="item"><button></button><span class="itemName">Protect Feathers</span></div></td>
+            </tr>
+            <tr>
+              <td class="col1 garment"><div class="item"><button></button><span class="itemName">Arbitrator Shawl</span></div></td>
+              <td class="col3 armor"><div class="item"><button></button><span class="itemName">+9 High Risk Valkyrie</span></div></td>
+            </tr>
+            <tr>
+              <td class="col1 weapon"><div class="item"><button></button><span class="itemName">+9 Explosive Slash Katar</span></div></td>
+              <td class="col3 shield"><div class="item"><button></button><span class="itemName">+9 Explosive Slash Katar</span></div></td>
+            </tr>
+            <tr>
+              <td class="col1 shoes"><div class="item"><button></button><span class="itemName">+9 Battle Surcoat of Acid</span></div></td>
+              <td class="col3 accessory1"><div class="item"><button></button><span class="itemName">+9 Hasty Nameless Boots</span></div></td>
+            </tr>
+            <tr>
+              <td class="col1 accessory2"><div class="item"><button></button><span class="itemName">Swift Verus Core</span></div></td>
+              <td class="col3"><div class="item"><button></button><span class="itemName">Athletic Blue Light</span></div></td>
+            </tr>
+          </table>
+          <div class="footer">
+            <div class="left"><label><input type="checkbox" checked /> Show Equip</label></div>
+            <div class="right"><button class="switch_equip" type="button"></button><button class="remove_equip" type="button"></button></div>
+          </div>
+        </div>
+        <div class="ro-mobile-toolbar">
+          <button type="button">Unequip</button>
+          <button type="button">Info</button>
+        </div>
+      </div>
+    `);
+
+    // 3. WinStats
+    const statsComp = createShadowComp("WinStats", `
+      <div id="WinStats" class="ui-component-root">
+        <div class="titlebar"><span class="text">Status</span><button class="close" type="button"></button></div>
+        <div class="panel">
+          <div class="statuspoint">Status Point: 42</div>
+          <div style="display:grid;grid-template-columns:56px 56px 46px 64px 28px;gap:4px;align-items:center;">
+            <div class="stats">
+              <div>Str 90</div><div>Agi 95</div><div>Vit 40</div><div>Int 1</div><div>Dex 50</div><div>Luk 80</div>
+            </div>
+            <div class="bonus">
+              <div>+12</div><div>+18</div><div>+6</div><div>+4</div><div>+11</div><div>+14</div>
+            </div>
+            <div class="requirements">
+              <div>cost 10</div><div>cost 11</div><div>cost 5</div><div>cost 2</div><div>cost 6</div><div>cost 9</div>
+            </div>
+            <div class="up">
+              <button type="button">+</button><button type="button">+</button><button type="button">+</button>
+              <button type="button">+</button><button type="button">+</button><button type="button">+</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <div class="column1">
+              <div>Atk 125 + 153</div><div>Matk 61 + 18</div><div>Hit 307</div><div>Critical 94</div>
+            </div>
+            <div class="column2">
+              <div>Def 88 + 67</div><div>Mdef 36 + 0</div><div>Flee 403 + 15</div><div>Aspd 185</div>
+            </div>
+          </div>
+          <div class="footer"><button class="view_traits" type="button">▶ Trait Status</button></div>
+        </div>
+      </div>
+    `);
+
+    // 4. InventoryV3
+    const invComp = createShadowComp("InventoryV3", `
+      <div id="InventoryV3" class="ui-component-root">
+        <div class="titlebar"><span class="text">Inventory</span><button class="close" type="button"></button></div>
+        <div class="panel">
+          <div class="tabs">
+            <div class="tab selected" data-tab="0">Use</div>
+            <div class="tab" data-tab="1">Eqp</div>
+            <div class="tab" data-tab="2">Etc</div>
+            <div class="tab" data-tab="3">Fav</div>
+          </div>
+          <div class="container">
+            <div class="content" style="display:grid;grid-template-columns:repeat(6, 48px);gap:6px;">
+              ${Array.from({ length: 12 }).map((_, i) => `<div class="item" style="width:44px;height:44px;"><button style="width:100%;height:100%;"></button><span class="amount">${i + 1}</span></div>`).join("")}
+            </div>
+          </div>
+          <div class="footer">
+            <div class="expand"><span class="item_expansion"></span> 50 / 100</div>
+            <div class="droplock"><button class="item_drop_lock" type="button"></button></div>
+            <div class="compare"><button class="item_compare" type="button"></button></div>
+          </div>
+        </div>
+        <div class="ro-mobile-toolbar">
+          <button type="button">Use / equip</button>
+          <button type="button">Info</button>
+          <button type="button">Set F1</button>
+          <button type="button">Set F2</button>
+          <button type="button">Set F3</button>
+          <button type="button">Set F4</button>
+          <output>Tap an item or skill, then choose an action.</output>
+        </div>
+      </div>
+    `);
+
+    // Make Inventory tabs clickable in harness
+    const invTabs = invComp.root.querySelectorAll(".tabs .tab");
+    invTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        invTabs.forEach((t) => t.classList.remove("selected"));
+        tab.classList.add("selected");
+      });
+    });
+
+    function toggleWindow(name, forceOpen) {
+      const comp = components.get(name);
+      if (!comp) return;
+      const isHidden = comp.host.style.display === "none";
+      const open = forceOpen !== undefined ? forceOpen : isHidden;
+      comp.host.style.display = open ? "" : "none";
+      const btn = document.querySelector(`[data-toggle="${name}"]`);
+      if (btn) btn.classList.toggle("off", !open);
+      api.emit("ui:append", comp);
+    }
+
+    document.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => toggleWindow(btn.dataset.toggle));
+    });
+
+    // Load the real mod!
+    const { default: mobaMinimalUI } = await import("../client/index.js");
+    mobaMinimalUI({}, api);
+    statusEl.textContent = "Mod Loaded OK (No Freeze)";
+  </script>
+</body>
+</html>
