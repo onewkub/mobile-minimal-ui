@@ -496,6 +496,10 @@ export function createWindowStyler({ api, listen, icons, components }) {
       if (whisperTargetInput && !whisperTargetInput.getAttribute("placeholder")) {
         whisperTargetInput.setAttribute("placeholder", "Whisper");
       }
+      const listBtn = root.querySelector("#chatbox .input .list");
+      if (listBtn && !listBtn.getAttribute("title")) listBtn.setAttribute("title", "Whisper History");
+      const filterBtn = root.querySelector("#chatbox .input .filter");
+      if (filterBtn && !filterBtn.getAttribute("title")) filterBtn.setAttribute("title", "Chat Filter");
       const header = root.querySelector("#chatbox .header");
       if (header && !header.querySelector('[data-moba-chat-close="1"]')) {
         const closeBtn = document.createElement("button");
@@ -566,11 +570,33 @@ export function createWindowStyler({ api, listen, icons, components }) {
         }
         :host([data-moba-chat="1"]) #chatbox .size,
         :host([data-moba-chat="1"]) #chatbox > .event,
-        :host([data-moba-chat="1"]) .chat-function,
-        :host([data-moba-chat="1"]) #chatbox .list,
-        :host([data-moba-chat="1"]) #chatbox .filter,
         :host([data-moba-chat="1"]) #chatbox .header button:not([data-moba-chat-close="1"]) {
           display: none !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .chat-function {
+          position: static !important;
+          flex: 0 0 auto !important;
+          display: flex !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          gap: 6px !important;
+          width: 100% !important;
+          height: auto !important;
+          padding: 0 2px !important;
+          margin: 0 !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .chat-function .cfunc {
+          position: static !important;
+          width: 24px !important;
+          height: 22px !important;
+          min-width: 24px !important;
+          border-radius: 6px !important;
+          border: 1px solid rgba(191, 219, 254, 0.25) !important;
+          background-color: rgba(255, 255, 255, 0.08) !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          background-size: contain !important;
+          cursor: pointer !important;
         }
         :host([data-moba-chat="1"]) #chatbox .header {
           position: static !important;
@@ -694,10 +720,10 @@ export function createWindowStyler({ api, listen, icons, components }) {
         }
         :host([data-moba-chat="1"]) #chatbox .input input.username {
           position: static !important;
-          flex: 0 0 100px !important;
-          width: 100px !important;
-          min-width: 80px !important;
-          max-width: 110px !important;
+          flex: 0 0 92px !important;
+          width: 92px !important;
+          min-width: 76px !important;
+          max-width: 104px !important;
           height: 38px !important;
           min-height: 38px !important;
           background: rgba(15, 23, 42, 0.72) !important;
@@ -708,6 +734,20 @@ export function createWindowStyler({ api, listen, icons, components }) {
           padding: 0 10px !important;
           font-size: 13px !important;
           outline: none !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .input .list,
+        :host([data-moba-chat="1"]) #chatbox .input .filter {
+          position: static !important;
+          flex: 0 0 auto !important;
+          width: 26px !important;
+          height: 28px !important;
+          min-width: 26px !important;
+          border-radius: 8px !important;
+          border: 1px solid rgba(191, 219, 254, 0.28) !important;
+          background-color: rgba(30, 41, 59, 0.85) !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+          cursor: pointer !important;
         }
         :host([data-moba-chat="1"]) #chatbox .input .wrapper,
         :host([data-moba-chat="1"]) #chatbox .input .inputbox {
