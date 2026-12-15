@@ -812,6 +812,13 @@ export function createWindowStyler({ api, listen, icons, components }) {
           background: url("${icons.send}") center / contain no-repeat;
         }
       `;
+    } else if (name === "ContextMenu") {
+      host?.setAttribute("data-moba-ctx", "1");
+      css = `
+        :host([data-moba-ctx="1"]) {
+          z-index: 5300 !important;
+        }
+      `;
     } else if (WIN_RE.test(name) || root.querySelector("#win_popup")) {
       host?.setAttribute("data-moba-win", "1");
       const isLogin = /^WinLogin/i.test(name);
