@@ -15,6 +15,24 @@ const NODE_H = 62;
 const PAD_X = 14;
 const PAD_Y = 14;
 
+/** Extract clean, line-broken text from `#SkillDescription .content` (preserving `<br>` and block boundaries). */
+function formatDescriptionHtml(contentEl) {
+  if (!contentEl) return "";
+  const clone = contentEl.cloneNode(true);
+  clone.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  clone.querySelectorAll("p, div, li, tr").forEach((el) => {
+    el.append("\n");
+  });
+  return (clone.textContent || "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/(Max Level:|Skill Form:|Requirement:|Description:)/gi, "\n$1")
+    .replace(/(\[(?:Lv|Level)\s*\d+[^\]]*\])/gi, "\n$1")
+    .replace(/^\n+/, "")
+    .trim();
+}
+
 /** Parse "current / max" level numbers from a skill element (and optional mini-list counterpart). */
 function parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo) {
   const metaMax = id > 0 ? SKILL_META[id]?.m : 0;
@@ -107,9 +125,11 @@ function extractTabTree(tabContent, comp, winEl, maxLevelById, iconSrcById) {
       miniEl?.querySelector(".type, td.type")?.textContent ||
       ""
     ).trim();
-    const isPassive = meta
-      ? Boolean(meta.p)
-      : skillInfo?.type === 0 || /passive/i.test(typeText) || skillEl.dataset.passive === "1";
+    const isPassive =
+      Boolean(meta?.p) ||
+      skillInfo?.type === 0 ||
+      /passive/i.test(typeText) ||
+      skillEl.dataset.passive === "1";
     const iconContainer = skillEl.querySelector('.icon, [class*="icon"]') || miniEl?.querySelector('.icon, [class*="icon"]');
     const iconImg = iconContainer?.querySelector("img");
     const rawIconSrc = iconImg?.getAttribute("src") || "";
@@ -258,11 +278,8 @@ export function attachSkillTree(root, api, listen, comp) {
 
   const captureSkillDescription = (compArg) => {
     if (!pendingDescSkillId || !/^SkillDescription/i.test(compArg?.name || "")) return;
-    const text = (
-      compArg?.root?.querySelector("#SkillDescription .content")?.innerText ||
-      compArg?.root?.querySelector("#SkillDescription .content")?.textContent ||
-      ""
-    ).trim();
+    const contentNode = compArg?.root?.querySelector("#SkillDescription .content");
+    const text = formatDescriptionHtml(contentNode);
     if (text) {
       descById.set(pendingDescSkillId, text);
       pendingDescSkillId = null;
@@ -274,7 +291,19 @@ export function attachSkillTree(root, api, listen, comp) {
   const offUiAppend = api?.on?.("ui:append", captureSkillDescription);
 
   // Build header Tree/List toggle button
+  const titleBar = winEl.querySelector(".titlebar");
   const titleRight = winEl.querySelector(".titlebar .right");
+  if (titleBar) {
+    const walker = document.createTreeWalker(titleBar, NodeFilter.SHOW_TEXT);
+    const toClear = [];
+    let tNode;
+    while ((tNode = walker.nextNode())) {
+      if (/view\s*skill\s*info/i.test(tNode.nodeValue || "")) toClear.push(tNode);
+    }
+    toClear.forEach((n) => {
+      n.nodeValue = "";
+    });
+  }
   const modeToggleBtn = document.createElement("button");
   modeToggleBtn.type = "button";
   modeToggleBtn.className = "moba-skill-mode-btn";
