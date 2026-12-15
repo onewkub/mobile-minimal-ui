@@ -1,0 +1,571 @@
+/**
+ * Interactive Skill Tree controller for `#SkillListV2`.
+ * Reads skill positions, levels, and prerequisites from `#SkillListV2 .contentbig`
+ * and renders a touch-first Skill Tree with SVG connectors and a Skill Detail Bar.
+ */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const NODE_STEP_X = 76;
+const NODE_STEP_Y = 82;
+const NODE_W = 62;
+const NODE_H = 62;
+const PAD_X = 14;
+const PAD_Y = 14;
+
+/** Parse "current / max" level numbers from a skill element. */
+function parseSkillLevels(skillEl) {
+  const lvlText = skillEl.querySelector(".level")?.textContent || "";
+  const m = lvlText.match(/(\d+)\s*\/\s*(\d+)/);
+  if (m) return { level: Number(m[1]), maxLevel: Number(m[2]) };
+  const single = lvlText.match(/(\d+)/);
+  return { level: single ? Number(single[1]) : 0, maxLevel: Number(skillEl.dataset.maxLevel || 10) };
+}
+
+/** Parse prerequisite list [{ id, level }] from DOM attributes or component API. */
+function parsePrerequisites(skillEl, comp) {
+  const raw = skillEl.getAttribute("data-prereq") || skillEl.dataset.prereq;
+  if (raw) {
+    return raw
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => {
+        const [idStr, lvlStr] = part.split(":");
+        return { id: Number(idStr), level: Number(lvlStr || 1) };
+      })
+      .filter((p) => Number.isFinite(p.id) && p.id > 0);
+  }
+  const id = Number(skillEl.getAttribute("data-index"));
+  const info = Number.isFinite(id) ? comp?.getSkillById?.(id) : null;
+  if (Array.isArray(info?.NeedSkillList)) {
+    return info.NeedSkillList
+      .map((p) => ({ id: Number(p.id ?? p.SKID), level: Number(p.level ?? p.lv ?? 1) }))
+      .filter((p) => Number.isFinite(p.id) && p.id > 0);
+  }
+  return [];
+}
+
+/** Extract skill nodes and grid dimensions from a `.tab-content` table in `.contentbig`. */
+function extractTabTree(tabContent, comp) {
+  const nodes = [];
+  const byId = new Map();
+  const rows = [...tabContent.querySelectorAll("tr")];
+  let maxRow = 0;
+  let maxCol = 0;
+
+  if (rows.length > 0) {
+    rows.forEach((tr, rIdx) => {
+      const cells = [...tr.children].filter((el) => el.tagName === "TD" || el.tagName === "TH");
+      cells.forEach((td, cIdx) => {
+        const skillEl = td.querySelector(".skill[data-index], .skill");
+        if (!skillEl) return;
+        const row = Number(td.dataset.row ?? skillEl.dataset.row ?? rIdx);
+        const col = Number(td.dataset.col ?? skillEl.dataset.col ?? cIdx);
+        const id = Number(skillEl.getAttribute("data-index") || 0);
+        const name = (
+          skillEl.querySelector(".name")?.childNodes?.[0]?.textContent ||
+          skillEl.querySelector(".name")?.textContent ||
+          `Skill #${id}`
+        ).trim();
+        const { level, maxLevel } = parseSkillLevels(skillEl);
+        const typeText = (skillEl.querySelector(".type, td.type")?.textContent || "").trim();
+        const isPassive = /passive/i.test(typeText) || skillEl.dataset.passive === "1";
+        const iconImg = skillEl.querySelector(".icon img");
+        const iconSrc = iconImg?.getAttribute("src") || "";
+        const iconBg = skillEl.querySelector(".icon")?.style.backgroundImage || "";
+        const incBtn = skillEl.querySelector(".increase, .levelup, .levelupcontainer button, .levelupcontainer .btn");
+        const hasIncBtn = Boolean(
+          incBtn &&
+          getComputedStyle(incBtn).display !== "none" &&
+          !incBtn.disabled &&
+          !incBtn.classList.contains("disabled"),
+        );
+        const prereqs = parsePrerequisites(skillEl, comp);
+        maxRow = Math.max(maxRow, row);
+        maxCol = Math.max(maxCol, col);
+        const node = {
+          id,
+          row,
+          col,
+          name,
+          level,
+          maxLevel,
+          typeText: typeText || (isPassive ? "Passive" : "Active"),
+          isPassive,
+          iconSrc,
+          iconBg,
+          hasIncBtn,
+          prereqs,
+          sourceEl: skillEl,
+          incBtn,
+        };
+        nodes.push(node);
+        if (id > 0) byId.set(id, node);
+      });
+    });
+  }
+
+  return {
+    nodes,
+    byId,
+    cols: Math.max(7, maxCol + 1),
+    rows: Math.max(1, maxRow + 1),
+  };
+}
+
+/** Parse remaining skill points from `.footer .text` or `.skillpoints`. */
+function parseSkillPoints(winEl) {
+  const txt =
+    winEl.querySelector(".footer .text")?.textContent ||
+    winEl.querySelector(".skillpoints")?.textContent ||
+    "";
+  const m = txt.match(/(\d+)/);
+  return m ? Number(m[1]) : 0;
+}
+
+/** Collect ancestor prerequisite node IDs and edges for a selected node. */
+function collectAncestorChain(node, byId) {
+  const visited = new Set();
+  const edgeKeys = new Set();
+  const walk = (curr) => {
+    if (!curr) return;
+    for (const p of curr.prereqs) {
+      const parent = byId.get(p.id);
+      if (!parent) continue;
+      edgeKeys.add(`${parent.id}->${curr.id}`);
+      if (!visited.has(parent.id)) {
+        visited.add(parent.id);
+        walk(parent);
+      }
+    }
+  };
+  walk(node);
+  return { ancestorIds: visited, edgeKeys };
+}
+
+/** Compute node visual state: locked | unlockable | learned | maxed. */
+function computeNodeState(node, byId, skillPoints) {
+  const prereqsMet = node.prereqs.every((p) => {
+    const parent = byId.get(p.id);
+    return !parent || parent.level >= p.level;
+  });
+  if (node.maxLevel > 0 && node.level >= node.maxLevel) return "maxed";
+  if (!prereqsMet) return "locked";
+  if (node.hasIncBtn || (skillPoints > 0 && node.level < node.maxLevel)) return "unlockable";
+  if (node.level > 0) return "learned";
+  return "locked";
+}
+
+/**
+ * Attach the interactive Skill Tree overlay & Skill Detail Bar to `#SkillListV2`.
+ * Leaves legacy `#SkillList` untouched as a flat-card fallback.
+ */
+export function attachSkillTree(root, api, listen, comp) {
+  const winEl = root.querySelector("#SkillListV2");
+  if (!winEl) return;
+
+  let viewMode = "tree"; // "tree" | "list"
+  let activeTabIndex = -1;
+  let selectedSkillId = null;
+  let assignOpen = false;
+  let syncing = false;
+  let rafSync = 0;
+
+  // Build header Tree/List toggle button
+  const titleRight = winEl.querySelector(".titlebar .right");
+  const modeToggleBtn = document.createElement("button");
+  modeToggleBtn.type = "button";
+  modeToggleBtn.className = "moba-skill-mode-btn";
+  modeToggleBtn.textContent = "List";
+  modeToggleBtn.title = "Switch between Skill Tree and List view";
+  if (titleRight) {
+    titleRight.prepend(modeToggleBtn);
+  }
+
+  // Build custom Skill Tree shell inside #SkillListV2 .panel (or winEl)
+  const panelEl = winEl.querySelector(".panel") || winEl;
+  const footerEl = winEl.querySelector(".footer");
+
+  const shell = document.createElement("div");
+  shell.className = "moba-skill-tree-shell";
+  shell.innerHTML = `
+    <div class="moba-st-tabs" role="tablist"></div>
+    <div class="moba-st-workspace">
+      <div class="moba-st-canvas-scroll">
+        <div class="moba-st-canvas">
+          <svg class="moba-st-edges" aria-hidden="true"></svg>
+          <div class="moba-st-nodes"></div>
+        </div>
+      </div>
+      <aside class="moba-st-detail" aria-label="Skill Detail Bar">
+        <div class="moba-st-detail-empty">Tap a skill node to inspect or upgrade.</div>
+      </aside>
+    </div>
+  `;
+
+  if (footerEl && footerEl.parentElement === panelEl) {
+    panelEl.insertBefore(shell, footerEl);
+  } else {
+    panelEl.appendChild(shell);
+  }
+
+  const tabsEl = shell.querySelector(".moba-st-tabs");
+  const canvasScrollEl = shell.querySelector(".moba-st-canvas-scroll");
+  const canvasEl = shell.querySelector(".moba-st-canvas");
+  const edgesSvg = shell.querySelector(".moba-st-edges");
+  const nodesEl = shell.querySelector(".moba-st-nodes");
+  const detailEl = shell.querySelector(".moba-st-detail");
+
+  const syncModeClasses = () => {
+    winEl.setAttribute("data-moba-skill-view", viewMode);
+    modeToggleBtn.textContent = viewMode === "tree" ? "List" : "Tree";
+    const contentEl = winEl.querySelector(".content");
+    const bigEl = winEl.querySelector(".contentbig");
+    if (viewMode === "tree") {
+      shell.style.display = "";
+      if (contentEl) contentEl.style.display = "none";
+      if (bigEl) bigEl.style.display = "none";
+    } else {
+      shell.style.display = "none";
+      if (contentEl) contentEl.style.display = "";
+      if (bigEl) bigEl.style.display = "none";
+    }
+  };
+
+  /** Sync Apply / Reset buttons from underlying `.contentbig` / `.footer` into `.footer`. */
+  const syncFooterControls = () => {
+    if (!footerEl) return;
+    let actionWrap = footerEl.querySelector(".moba-st-footer-actions");
+    const applySrc = winEl.querySelector(".contentbig .apply, .footer .apply, button.apply");
+    const resetSrc = winEl.querySelector(".contentbig .reset, .footer .reset, button.reset");
+    if (!applySrc && !resetSrc) {
+      if (actionWrap) actionWrap.remove();
+      return;
+    }
+    if (!actionWrap) {
+      actionWrap = document.createElement("div");
+      actionWrap.className = "moba-st-footer-actions";
+      footerEl.appendChild(actionWrap);
+    }
+    actionWrap.innerHTML = "";
+    if (resetSrc) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "moba-st-footer-btn moba-st-reset";
+      btn.textContent = resetSrc.textContent.trim() || "Reset";
+      btn.disabled = Boolean(resetSrc.disabled);
+      btn.addEventListener("click", () => resetSrc.click());
+      actionWrap.appendChild(btn);
+    }
+    if (applySrc) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "moba-st-footer-btn moba-st-apply";
+      btn.textContent = applySrc.textContent.trim() || "Apply";
+      btn.disabled = Boolean(applySrc.disabled);
+      btn.addEventListener("click", () => applySrc.click());
+      actionWrap.appendChild(btn);
+    }
+  };
+
+  const renderDetailBar = (tree, skillPoints) => {
+    const node = selectedSkillId ? tree.byId.get(selectedSkillId) : null;
+    if (!node) {
+      detailEl.innerHTML = `<div class="moba-st-detail-empty">Tap a skill node to inspect, upgrade, or assign.</div>`;
+      return;
+    }
+
+    const state = computeNodeState(node, tree.byId, skillPoints);
+    const missingPrereqs = node.prereqs
+      .map((p) => {
+        const parent = tree.byId.get(p.id);
+        const cur = parent ? parent.level : 0;
+        return {
+          id: p.id,
+          name: parent ? parent.name : `Skill #${p.id}`,
+          required: p.level,
+          current: cur,
+          met: cur >= p.level,
+        };
+      })
+      .filter((p) => !p.met);
+
+    const canLevelUp = state === "unlockable" && (node.hasIncBtn || skillPoints > 0);
+    const canUseOrAssign = !node.isPassive && node.level > 0;
+
+    const prereqHtml = missingPrereqs.length
+      ? `<div class="moba-st-prereqs">
+          ${missingPrereqs
+            .map(
+              (p) => `
+              <button type="button" class="moba-st-prereq-chip" data-jump-id="${p.id}">
+                Requires ${p.name} Lv.${p.required} (${p.current}/${p.required}) →
+              </button>`,
+            )
+            .join("")}
+        </div>`
+      : "";
+
+    const assignHtml =
+      assignOpen && canUseOrAssign
+        ? `<div class="moba-st-orb-picker">
+            <span>Bind to Skill Orb:</span>
+            ${[0, 1, 2, 3]
+              .map((slot) => `<button type="button" class="moba-st-orb-btn" data-orb-slot="${slot}">F${slot + 1}</button>`)
+              .join("")}
+          </div>`
+        : "";
+
+    detailEl.innerHTML = `
+      <div class="moba-st-detail-head">
+        <div class="moba-st-detail-icon"></div>
+        <div class="moba-st-detail-meta">
+          <div class="moba-st-detail-name"></div>
+          <div class="moba-st-detail-sub">
+            <span class="moba-st-detail-lvl">Lv. ${node.level}/${node.maxLevel}</span>
+            <span class="moba-st-detail-type">${node.typeText}</span>
+            <span class="moba-st-state-pill is-${state}">${state.toUpperCase()}</span>
+          </div>
+        </div>
+      </div>
+      ${prereqHtml}
+      <div class="moba-st-detail-actions">
+        <button type="button" class="moba-st-btn is-primary" data-act="levelup" ${canLevelUp ? "" : "disabled"}>+1 Level</button>
+        <button type="button" class="moba-st-btn" data-act="info">Info</button>
+        ${
+          !node.isPassive
+            ? `<button type="button" class="moba-st-btn" data-act="use" ${canUseOrAssign ? "" : "disabled"}>Use</button>
+               <button type="button" class="moba-st-btn ${assignOpen ? "is-active" : ""}" data-act="assign" ${canUseOrAssign ? "" : "disabled"}>Assign</button>`
+            : ""
+        }
+      </div>
+      ${assignHtml}
+    `;
+
+    detailEl.querySelector(".moba-st-detail-name").textContent = node.name;
+    const dIcon = detailEl.querySelector(".moba-st-detail-icon");
+    if (node.iconSrc) {
+      const img = document.createElement("img");
+      img.src = node.iconSrc;
+      img.alt = "";
+      dIcon.appendChild(img);
+    } else if (node.iconBg) {
+      dIcon.style.backgroundImage = node.iconBg;
+    }
+
+    detailEl.querySelectorAll("[data-jump-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedSkillId = Number(btn.dataset.jumpId);
+        assignOpen = false;
+        renderAll();
+      });
+    });
+
+    detailEl.querySelector('[data-act="levelup"]')?.addEventListener("click", () => {
+      if (node.incBtn) {
+        node.incBtn.click();
+      } else {
+        node.sourceEl.querySelector(".increase, .levelup")?.click();
+      }
+      scheduleRender();
+    });
+
+    detailEl.querySelector('[data-act="info"]')?.addEventListener("click", () => {
+      const target = node.sourceEl.querySelector(".icon, .name") || node.sourceEl;
+      target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    });
+
+    detailEl.querySelector('[data-act="use"]')?.addEventListener("click", () => {
+      const target = node.sourceEl.querySelector(".icon, .name") || node.sourceEl;
+      target.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
+    });
+
+    detailEl.querySelector('[data-act="assign"]')?.addEventListener("click", () => {
+      assignOpen = !assignOpen;
+      renderDetailBar(tree, skillPoints);
+    });
+
+    detailEl.querySelectorAll("[data-orb-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slot = Number(btn.dataset.orbSlot);
+        api?.actions?.perform?.("shortcut:assign", { slot, kind: "skill", id: node.id });
+        assignOpen = false;
+        renderDetailBar(tree, skillPoints);
+      });
+    });
+  };
+
+  const renderAll = () => {
+    if (syncing) return;
+    syncing = true;
+    try {
+      syncModeClasses();
+      syncFooterControls();
+
+      // Normalize mini radio group name so list mode works cleanly when toggled
+      for (const r of winEl.querySelectorAll(".tab-switch-mini")) {
+        if (r.name === "css-tabs") r.name = "css-tabs-mini";
+      }
+
+      const bigTabs = [...winEl.querySelectorAll(".contentbig .tab")];
+      const miniTabs = [...winEl.querySelectorAll(".content .tab-mini")];
+      const tabContainers = bigTabs.length > 0 ? bigTabs : miniTabs;
+
+      if (activeTabIndex < 0) {
+        const checkedIdx = tabContainers.findIndex((t) => t.querySelector(".tab-switch:checked, .tab-switch-mini:checked"));
+        activeTabIndex = checkedIdx >= 0 ? checkedIdx : 0;
+      }
+      if (activeTabIndex >= tabContainers.length) activeTabIndex = 0;
+
+      // Render job tabs
+      tabsEl.innerHTML = "";
+      tabContainers.forEach((tabEl, idx) => {
+        const label =
+          tabEl.querySelector(".tab-label, .tab-label-mini")?.textContent?.trim() ||
+          `Job ${idx + 1}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `moba-st-tab ${idx === activeTabIndex ? "is-active" : ""}`;
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          activeTabIndex = idx;
+          selectedSkillId = null;
+          assignOpen = false;
+          const radio = tabEl.querySelector(".tab-switch, .tab-switch-mini");
+          if (radio) radio.checked = true;
+          renderAll();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      const activeContainer = tabContainers[activeTabIndex];
+      const tabContent = activeContainer?.querySelector(".tab-content, .tab-content-mini");
+      if (!tabContent) {
+        nodesEl.innerHTML = "";
+        edgesSvg.innerHTML = "";
+        detailEl.innerHTML = `<div class="moba-st-detail-empty">No skill tree data available.</div>`;
+        return;
+      }
+
+      const tree = extractTabTree(tabContent, comp);
+      const skillPoints = parseSkillPoints(winEl);
+
+      // Keep selection valid for active tab
+      if (selectedSkillId && !tree.byId.has(selectedSkillId)) {
+        selectedSkillId = null;
+        assignOpen = false;
+      }
+
+      const canvasW = PAD_X * 2 + (tree.cols - 1) * NODE_STEP_X + NODE_W;
+      const canvasH = PAD_Y * 2 + (tree.rows - 1) * NODE_STEP_Y + NODE_H;
+      canvasEl.style.width = `${canvasW}px`;
+      canvasEl.style.height = `${canvasH}px`;
+      edgesSvg.setAttribute("viewBox", `0 0 ${canvasW} ${canvasH}`);
+      edgesSvg.setAttribute("width", String(canvasW));
+      edgesSvg.setAttribute("height", String(canvasH));
+
+      const selectedNode = selectedSkillId ? tree.byId.get(selectedSkillId) : null;
+      const { edgeKeys: highlightedEdges } = selectedNode
+        ? collectAncestorChain(selectedNode, tree.byId)
+        : { edgeKeys: new Set() };
+
+      // Render SVG prerequisite edges
+      edgesSvg.innerHTML = "";
+      for (const node of tree.nodes) {
+        for (const p of node.prereqs) {
+          const parent = tree.byId.get(p.id);
+          if (!parent) continue;
+          const x1 = PAD_X + parent.col * NODE_STEP_X + NODE_W / 2;
+          const y1 = PAD_Y + parent.row * NODE_STEP_Y + NODE_H / 2;
+          const x2 = PAD_X + node.col * NODE_STEP_X + NODE_W / 2;
+          const y2 = PAD_Y + node.row * NODE_STEP_Y + NODE_H / 2;
+          const midY = (y1 + y2) / 2;
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute("d", `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`);
+          const met = parent.level >= p.level;
+          const isHi = highlightedEdges.has(`${parent.id}->${node.id}`);
+          path.setAttribute("class", `moba-st-edge ${met ? "is-met" : "is-locked"} ${isHi ? "is-highlighted" : ""}`);
+          edgesSvg.appendChild(path);
+        }
+      }
+
+      // Render HTML Skill Nodes
+      nodesEl.innerHTML = "";
+      for (const node of tree.nodes) {
+        const state = computeNodeState(node, tree.byId, skillPoints);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `moba-st-node is-${state} ${node.id === selectedSkillId ? "is-selected" : ""}`;
+        btn.style.left = `${PAD_X + node.col * NODE_STEP_X}px`;
+        btn.style.top = `${PAD_Y + node.row * NODE_STEP_Y}px`;
+        btn.style.width = `${NODE_W}px`;
+        btn.style.height = `${NODE_H}px`;
+        btn.dataset.skillId = String(node.id);
+        btn.title = node.name;
+
+        const iconBox = document.createElement("span");
+        iconBox.className = "moba-st-node-icon";
+        if (node.iconSrc) {
+          const img = document.createElement("img");
+          img.src = node.iconSrc;
+          img.alt = "";
+          iconBox.appendChild(img);
+        } else if (node.iconBg) {
+          iconBox.style.backgroundImage = node.iconBg;
+        }
+        btn.appendChild(iconBox);
+
+        const badge = document.createElement("span");
+        badge.className = "moba-st-node-lvl";
+        badge.textContent = state === "maxed" ? "MAX" : `${node.level}/${node.maxLevel}`;
+        btn.appendChild(badge);
+
+        if (state === "locked") {
+          const lock = document.createElement("span");
+          lock.className = "moba-st-node-lock";
+          lock.textContent = "🔒";
+          btn.appendChild(lock);
+        }
+
+        btn.addEventListener("click", () => {
+          selectedSkillId = node.id;
+          assignOpen = false;
+          renderAll();
+        });
+
+        nodesEl.appendChild(btn);
+      }
+
+      renderDetailBar(tree, skillPoints);
+    } finally {
+      syncing = false;
+    }
+  };
+
+  const scheduleRender = () => {
+    if (rafSync) return;
+    rafSync = requestAnimationFrame(() => {
+      rafSync = 0;
+      renderAll();
+    });
+  };
+
+  listen(modeToggleBtn, "click", () => {
+    viewMode = viewMode === "tree" ? "list" : "tree";
+    syncModeClasses();
+  });
+
+  const obs = new MutationObserver(() => {
+    if (!syncing) scheduleRender();
+  });
+  obs.observe(winEl, { childList: true, subtree: true, characterData: true });
+
+  api.cleanup(() => {
+    obs.disconnect();
+    if (rafSync) cancelAnimationFrame(rafSync);
+    modeToggleBtn.remove();
+    shell.remove();
+  });
+
+  renderAll();
+}
