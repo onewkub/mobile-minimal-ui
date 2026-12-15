@@ -399,6 +399,46 @@ export function attachSkillTree(root, api, listen, comp) {
     }
   };
 
+  /** Sync custom `+` Draft buttons in List mode so clicking `+` always routes through `.contentbig` Draft+Apply. */
+  const syncListDraftButtons = () => {
+    for (const cont of winEl.querySelectorAll(".content .levelupcontainer")) {
+      const nativeBtn = cont.querySelector("ui-button.levelup, .btn.levelup, button.increase");
+      let mobaBtn = cont.querySelector(".moba-list-lvup");
+      const nativeHidden =
+        !nativeBtn ||
+        nativeBtn.style.display === "none" ||
+        nativeBtn.disabled ||
+        nativeBtn.classList.contains("disabled");
+      if (nativeHidden) {
+        if (mobaBtn) mobaBtn.remove();
+        continue;
+      }
+      if (!mobaBtn) {
+        mobaBtn = document.createElement("button");
+        mobaBtn.type = "button";
+        mobaBtn.className = "moba-list-lvup";
+        mobaBtn.textContent = "+";
+        mobaBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const skillEl = cont.closest(".skill[data-index]");
+          const id = skillEl?.getAttribute("data-index");
+          const bigSkill = id ? winEl.querySelector(`.contentbig .skill[data-index="${id}"]`) : null;
+          if (!bigSkill) return;
+          const contentEl = winEl.querySelector(".content");
+          const prevDisp = contentEl ? contentEl.style.display : "";
+          if (contentEl) contentEl.style.display = "none";
+          const target = bigSkill.querySelector(".icon") || bigSkill;
+          target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+          target.click();
+          if (contentEl) contentEl.style.display = prevDisp;
+          scheduleRender();
+        });
+        cont.appendChild(mobaBtn);
+      }
+    }
+  };
+
   /** Remove any legacy wrapper buttons so native `.footer .btn.reset` and `.btn.apply` are used directly. */
   const syncFooterControls = () => {
     footerEl?.querySelector(".moba-st-footer-actions")?.remove();
@@ -593,6 +633,7 @@ export function attachSkillTree(root, api, listen, comp) {
     try {
       syncModeClasses();
       syncFooterControls();
+      syncListDraftButtons();
       enhanceQuickSlotToolbar(root, listen);
 
       // Normalize mini radio group name so list mode works cleanly when toggled
@@ -767,38 +808,9 @@ export function attachSkillTree(root, api, listen, comp) {
     syncModeClasses();
   });
 
-  // In List mode: (1) block native pointer/mouse/click on `+` at ShadowRoot capture and route through `.contentbig` for Draft+Apply, (2) make the entire card tap-to-select.
-  const lvSelector = ".content .levelupcontainer, .content .levelupcontainer *";
-  for (const ev of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
-    listen(root, ev, (e) => {
-      if (viewMode !== "list") return;
-      if (e.target?.closest?.(lvSelector)) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    }, true);
-  }
+  // Make the entire card tap-to-select in List mode (excluding level-up buttons).
   listen(root, "click", (e) => {
     if (viewMode !== "list") return;
-    const lvContainer = e.target?.closest?.(".content .levelupcontainer");
-    if (lvContainer) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const skillEl = lvContainer.closest(".skill[data-index]");
-      const id = skillEl?.getAttribute("data-index");
-      const bigSkill = id ? winEl.querySelector(`.contentbig .skill[data-index="${id}"]`) : null;
-      if (bigSkill) {
-        const contentEl = winEl.querySelector(".content");
-        const prevDisp = contentEl ? contentEl.style.display : "";
-        if (contentEl) contentEl.style.display = "none";
-        const target = bigSkill.querySelector(".icon") || bigSkill;
-        target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-        target.click();
-        if (contentEl) contentEl.style.display = prevDisp;
-        scheduleRender();
-      }
-      return;
-    }
     if (e.target?.closest?.(".levelupcontainer, button, ui-button")) return;
     const card = e.target?.closest?.(".content .skill");
     if (!card || e.target?.closest?.("td.selectable")) return;
