@@ -321,6 +321,7 @@ export const SKILL_TREE_CSS = `
     min-height: 38px !important;
     display: flex !important;
     align-items: center !important;
+    gap: 8px !important;
     padding: 6px 14px !important;
     font-weight: 700 !important;
   }
@@ -328,6 +329,39 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .footer .text {
     padding: 0 !important;
     margin: 0 !important;
+    margin-right: auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.reset,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 32px !important;
+    min-width: 68px !important;
+    padding: 0 14px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(148, 197, 255, 0.35) !important;
+    background: rgba(30, 41, 59, 0.85) !important;
+    background-image: none !important;
+    color: #e2e8f0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply {
+    background: rgba(16, 185, 129, 0.28) !important;
+    border-color: rgba(52, 211, 153, 0.75) !important;
+    color: #d1fae5 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.reset:empty::after {
+    content: "Reset" !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply:empty::after {
+    content: "Apply" !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn[style*="display: none"],
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn[style*="display:none"] {
+    display: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar {
     flex-shrink: 0 !important;

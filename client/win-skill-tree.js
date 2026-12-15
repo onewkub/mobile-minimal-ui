@@ -99,10 +99,11 @@ function extractTabTree(tabContent, comp, winEl) {
     const iconSrc = iconImg?.getAttribute("src") || "";
     const iconBg = iconContainer?.style.backgroundImage || "";
     const incBtn =
-      skillEl.querySelector('.increase, .levelup, [class*="levelup"], .levelupcontainer button, .levelupcontainer .btn') ||
-      miniEl?.querySelector('.increase, .levelup, .levelupcontainer button, .levelupcontainer .btn');
+      skillEl.querySelector("button.increase, ui-button.levelup, .btn.levelup, .levelupcontainer button, .levelupcontainer ui-button") ||
+      miniEl?.querySelector("button.increase, ui-button.levelup, .btn.levelup, .levelupcontainer button, .levelupcontainer ui-button, .increase");
     const hasIncBtn = Boolean(
       incBtn &&
+      incBtn.style.display !== "none" &&
       getComputedStyle(incBtn).display !== "none" &&
       !incBtn.disabled &&
       !incBtn.classList.contains("disabled"),
@@ -303,40 +304,9 @@ export function attachSkillTree(root, api, listen, comp) {
     }
   };
 
-  /** Sync Apply / Reset buttons from underlying `.contentbig` / `.footer` into `.footer`. */
+  /** Remove any legacy wrapper buttons so native `.footer .btn.reset` and `.btn.apply` are used directly. */
   const syncFooterControls = () => {
-    if (!footerEl) return;
-    let actionWrap = footerEl.querySelector(".moba-st-footer-actions");
-    const applySrc = winEl.querySelector(".contentbig .apply, .footer .apply, button.apply");
-    const resetSrc = winEl.querySelector(".contentbig .reset, .footer .reset, button.reset");
-    if (!applySrc && !resetSrc) {
-      if (actionWrap) actionWrap.remove();
-      return;
-    }
-    if (!actionWrap) {
-      actionWrap = document.createElement("div");
-      actionWrap.className = "moba-st-footer-actions";
-      footerEl.appendChild(actionWrap);
-    }
-    actionWrap.innerHTML = "";
-    if (resetSrc) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "moba-st-footer-btn moba-st-reset";
-      btn.textContent = resetSrc.textContent.trim() || "Reset";
-      btn.disabled = Boolean(resetSrc.disabled);
-      btn.addEventListener("click", () => resetSrc.click());
-      actionWrap.appendChild(btn);
-    }
-    if (applySrc) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "moba-st-footer-btn moba-st-apply";
-      btn.textContent = applySrc.textContent.trim() || "Apply";
-      btn.disabled = Boolean(applySrc.disabled);
-      btn.addEventListener("click", () => applySrc.click());
-      actionWrap.appendChild(btn);
-    }
+    footerEl?.querySelector(".moba-st-footer-actions")?.remove();
   };
 
   const renderDetailBar = (tree, skillPoints) => {
@@ -435,10 +405,12 @@ export function attachSkillTree(root, api, listen, comp) {
     });
 
     detailEl.querySelector('[data-act="levelup"]')?.addEventListener("click", () => {
-      if (node.incBtn) {
-        node.incBtn.click();
-      } else {
-        node.sourceEl.querySelector(".increase, .levelup")?.click();
+      const targetBtn =
+        node.incBtn ||
+        winEl.querySelector(`.content .skill[data-index="${node.id}"] .btn.levelup, .content .skill[data-index="${node.id}"] .levelupcontainer button, .content .skill[data-index="${node.id}"] .levelupcontainer ui-button`);
+      if (targetBtn) {
+        targetBtn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        targetBtn.click();
       }
       scheduleRender();
     });
