@@ -17,6 +17,7 @@ import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
 import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
 import { STORAGE_CSS } from "./win-storage.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
+import { attachSkillTree } from "./win-skill-tree.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
 
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
@@ -717,41 +718,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       }
       if (isSkill) {
         host?.setAttribute("data-moba-split", "skill");
-        let syncingSkill = false;
-        const ensureMiniSkillList = () => {
-          if (syncingSkill) return;
-          syncingSkill = true;
-          try {
-            for (const r of root.querySelectorAll("#SkillListV2 .tab-switch-mini")) {
-              if (r.name === "css-tabs") r.name = "css-tabs-mini";
-            }
-            const contentEl = root.querySelector("#SkillListV2 .content");
-            const bigEl = root.querySelector("#SkillListV2 .contentbig");
-            if (contentEl && bigEl && contentEl.style.display === "none") {
-              const bigChecked = root.querySelector("#SkillListV2 .tab-switch:checked");
-              root.querySelector("#SkillListV2 .titlebar .mini")?.click();
-              if (contentEl.style.display === "none") {
-                contentEl.style.display = "";
-                bigEl.style.display = "none";
-              }
-              if (bigChecked) {
-                const tabNum = bigChecked.id.split("-")[1];
-                const targetMini = root.querySelector(`#tab-${tabNum}-mini`);
-                if (targetMini) targetMini.checked = true;
-              }
-            }
-            if (root.querySelector("#SkillListV2 .tab-switch-mini") && !root.querySelector("#SkillListV2 .tab-switch-mini:checked")) {
-              const firstMini = root.querySelector("#tab-1-mini") || root.querySelector("#SkillListV2 .tab-switch-mini");
-              if (firstMini) firstMini.checked = true;
-            }
-          } finally {
-            syncingSkill = false;
-          }
-        };
-        ensureMiniSkillList();
-        const skillObs = new MutationObserver(ensureMiniSkillList);
-        skillObs.observe(root, { childList: true, subtree: true });
-        api.cleanup(() => skillObs.disconnect());
+        attachSkillTree(root, api, listen, comp);
       }
       if (isStats) host?.setAttribute("data-moba-split", "stats");
       if (/^ItemInfo/i.test(name)) {

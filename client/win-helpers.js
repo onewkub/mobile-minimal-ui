@@ -369,3 +369,38 @@ export const PAIR_VARS_CSS = `
     transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
   }
 `;
+
+/**
+ * Collapse raw `Set F1`..`Set F4` buttons inside `.ro-mobile-toolbar` into a single `Quick Slot ▾` toggle.
+ */
+export function enhanceQuickSlotToolbar(root, listen) {
+  const toolbar = root.querySelector(".ro-mobile-toolbar");
+  if (!toolbar) return null;
+
+  const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
+    /^Set\s*F\d+$/i.test((b.textContent || "").trim()),
+  );
+  for (const btn of setBtns) {
+    if (btn.dataset.mobaQsItem !== "1") {
+      btn.dataset.mobaQsItem = "1";
+      listen(btn, "click", () => toolbar.removeAttribute("data-moba-qs-open"));
+    }
+  }
+
+  if (setBtns.length && !toolbar.querySelector(".moba-qs-toggle")) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "moba-qs-toggle";
+    toggle.textContent = "Quick Slot ▾";
+    listen(toggle, "click", (e) => {
+      e.stopPropagation();
+      if (toolbar.getAttribute("data-moba-qs-open") === "1") {
+        toolbar.removeAttribute("data-moba-qs-open");
+      } else {
+        toolbar.setAttribute("data-moba-qs-open", "1");
+      }
+    });
+    toolbar.appendChild(toggle);
+  }
+  return toolbar;
+}

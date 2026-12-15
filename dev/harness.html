@@ -62,6 +62,7 @@
     <button type="button" data-toggle="InventoryV3">Inventory</button>
     <button type="button" data-toggle="Quest" class="off">Quest</button>
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
+    <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -133,7 +134,23 @@
         perform(action, args) {
           console.log("[mock api.actions.perform]", action, args);
           if (action === "window" && args?.name) {
-            toggleWindow(args.name, args.open);
+            const target = components.has(args.name)
+              ? args.name
+              : args.name === "SkillList" && components.has("SkillListV2")
+                ? "SkillListV2"
+                : args.name;
+            toggleWindow(target, args.open);
+          } else if (action === "shortcut:assign" && typeof args?.slot === "number") {
+            const sc = components.get("ShortCut");
+            const slotImg = sc?.root?.querySelector(`.container[data-index="${args.slot}"] .img`);
+            const skillEl = components.get("SkillListV2")?.root?.querySelector(`.skill[data-index="${args.id}"]`);
+            if (slotImg && skillEl) {
+              const src = skillEl.querySelector(".icon img")?.getAttribute("src") || "";
+              const name = skillEl.querySelector(".name")?.childNodes?.[0]?.textContent?.trim() || `Skill #${args.id}`;
+              slotImg.style.backgroundImage = src ? `url("${src}")` : "";
+              slotImg.setAttribute("data-tooltip", name);
+              api.emit("ui:append", sc);
+            }
           } else if (action === "target") {
             const btn = mobileUiComp.root.querySelector("#toggleAutoTargetButton");
             btn?.classList.toggle("disabled");
@@ -450,6 +467,156 @@
     questInfoComp.root.querySelector(".quest-info-bottom-btn")?.addEventListener("click", () => {
       questInfoComp.root.querySelector("#QuestInfo").style.display = "none";
       toggleWindow("QuestHelper", false);
+    });
+
+    // 6. ShortCut & SkillListV2 mock
+    const shortcutComp = createShadowComp("ShortCut", `
+      <div id="ShortCut" class="ui-component-root" style="display:none;">
+        ${Array.from({ length: 36 }).map((_, i) => `<div class="container" data-index="${i}"><div class="img"></div></div>`).join("")}
+      </div>
+    `);
+    shortcutComp.host.style.display = "none";
+
+    const makeIconSvg = (bg, label) =>
+      `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="6" fill="${bg}"/><text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff">${label}</text></svg>`)}`;
+
+    let mockSkillPoints = 8;
+    const mockSkills = [
+      // Tab 1: Novice
+      { tab: 1, id: 1, row: 0, col: 0, name: "Basic Skill", lv: 9, max: 9, type: "Passive", prereq: "", color: "#0284c7", abbr: "BS" },
+      { tab: 1, id: 142, row: 1, col: 0, name: "First Aid", lv: 1, max: 1, type: "Active", prereq: "1:4", color: "#10b981", abbr: "FA" },
+      { tab: 1, id: 143, row: 1, col: 2, name: "Play Dead", lv: 0, max: 1, type: "Active", prereq: "1:9", color: "#6366f1", abbr: "PD" },
+      // Tab 2: Swordman (7-col tree)
+      { tab: 2, id: 2, row: 0, col: 1, name: "Sword Mastery", lv: 5, max: 10, type: "Passive", prereq: "", color: "#2563eb", abbr: "SM" },
+      { tab: 2, id: 3, row: 1, col: 1, name: "Two-Hand Sword", lv: 0, max: 10, type: "Passive", prereq: "2:1", color: "#1d4ed8", abbr: "2H" },
+      { tab: 2, id: 4, row: 0, col: 3, name: "Increase HP Rec", lv: 4, max: 10, type: "Passive", prereq: "", color: "#059669", abbr: "HP" },
+      { tab: 2, id: 5, row: 0, col: 5, name: "Bash", lv: 5, max: 10, type: "Active", prereq: "", color: "#dc2626", abbr: "BA" },
+      { tab: 2, id: 7, row: 1, col: 5, name: "Magnum Break", lv: 0, max: 10, type: "Active", prereq: "5:5", color: "#ea580c", abbr: "MB" },
+      { tab: 2, id: 6, row: 1, col: 3, name: "Provoke", lv: 3, max: 10, type: "Active", prereq: "", color: "#d97706", abbr: "PR" },
+      { tab: 2, id: 8, row: 2, col: 3, name: "Endure", lv: 0, max: 10, type: "Active", prereq: "6:5", color: "#7c3aed", abbr: "EN" },
+      { tab: 2, id: 144, row: 2, col: 1, name: "Moving HP Rec", lv: 0, max: 1, type: "Passive", prereq: "4:5", color: "#0d9488", abbr: "MR" },
+      { tab: 2, id: 145, row: 3, col: 5, name: "Fatal Blow", lv: 0, max: 1, type: "Passive", prereq: "5:5,7:3", color: "#be123c", abbr: "FB" },
+    ];
+
+    const renderSkillTable = (tabNum) => {
+      const tabSkills = mockSkills.filter((s) => s.tab === tabNum);
+      const maxRow = Math.max(...tabSkills.map((s) => s.row));
+      let html = "<table><tbody>";
+      for (let r = 0; r <= maxRow; r++) {
+        html += "<tr>";
+        for (let c = 0; c < 7; c++) {
+          const s = tabSkills.find((x) => x.row === r && x.col === c);
+          if (!s) {
+            html += "<td></td>";
+          } else {
+            html += `
+              <td data-row="${r}" data-col="${c}">
+                <div class="skill" data-index="${s.id}" data-prereq="${s.prereq}" data-max-level="${s.max}">
+                  <div class="icon"><img src="${makeIconSvg(s.color, s.abbr)}" alt="${s.name}" /></div>
+                  <div class="name">${s.name}<span class="level">${s.lv}/${s.max}</span></div>
+                  <span class="type">${s.type}</span>
+                  <div class="levelupcontainer"><button type="button" class="increase">+</button></div>
+                </div>
+              </td>`;
+          }
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table>";
+      return html;
+    };
+
+    const renderMiniList = (tabNum) => {
+      const tabSkills = mockSkills.filter((s) => s.tab === tabNum);
+      return `<table><tbody>${tabSkills
+        .map(
+          (s) => `
+          <tr>
+            <td>
+              <div class="skill" data-index="${s.id}">
+                <div class="icon"><img src="${makeIconSvg(s.color, s.abbr)}" alt="${s.name}" /></div>
+                <td class="selectable"><div class="name">${s.name} <span class="level">${s.lv}/${s.max}</span></div></td>
+                <td class="type">${s.type}</td>
+              </div>
+            </td>
+          </tr>`,
+        )
+        .join("")}</tbody></table>`;
+    };
+
+    const skillComp = createShadowComp("SkillListV2", `
+      <div id="SkillListV2" class="ui-component-root">
+        <div class="border">
+          <div class="panel">
+            <div class="titlebar">
+              <div class="left"><span class="text">Skill List</span></div>
+              <div class="right">
+                <button type="button" class="mini" title="Mini"></button>
+                <button type="button" class="close" title="Close"></button>
+              </div>
+            </div>
+            <div class="contentbig">
+              <div class="tabs">
+                <div class="tab">
+                  <input class="tab-switch" type="radio" id="tab-1" name="css-tabs" />
+                  <label class="tab-label" for="tab-1">Novice</label>
+                  <div class="tab-content">${renderSkillTable(1)}</div>
+                </div>
+                <div class="tab">
+                  <input class="tab-switch" type="radio" id="tab-2" name="css-tabs" checked />
+                  <label class="tab-label" for="tab-2">Swordman</label>
+                  <div class="tab-content">${renderSkillTable(2)}</div>
+                </div>
+              </div>
+            </div>
+            <div class="content" style="display:none;">
+              <div class="tabs-mini">
+                <div class="tab-mini">
+                  <input class="tab-switch-mini" type="radio" id="tab-1-mini" name="css-tabs-mini" />
+                  <label class="tab-label-mini" for="tab-1-mini">Novice</label>
+                  <div class="tab-content-mini">${renderMiniList(1)}</div>
+                </div>
+                <div class="tab-mini">
+                  <input class="tab-switch-mini" type="radio" id="tab-2-mini" name="css-tabs-mini" checked />
+                  <label class="tab-label-mini" for="tab-2-mini">Swordman</label>
+                  <div class="tab-content-mini">${renderMiniList(2)}</div>
+                </div>
+              </div>
+            </div>
+            <div class="footer">
+              <span class="text">Skill Points : ${mockSkillPoints}</span>
+              <button type="button" class="reset" style="display:none;">Reset</button>
+              <button type="button" class="apply" style="display:none;">Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+    skillComp.host.style.display = "none";
+
+    // Wire interactive SkillListV2 mock actions
+    skillComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("SkillListV2", false));
+    skillComp.root.addEventListener("click", (e) => {
+      const inc = e.target?.closest?.(".increase");
+      if (!inc) return;
+      const skEl = inc.closest(".skill[data-index]");
+      const id = Number(skEl?.dataset.index);
+      const s = mockSkills.find((x) => x.id === id);
+      if (s && mockSkillPoints > 0 && s.lv < s.max) {
+        s.lv += 1;
+        mockSkillPoints -= 1;
+        skEl.querySelector(".level").textContent = `${s.lv}/${s.max}`;
+        skillComp.root.querySelector(".footer .text").textContent = `Skill Points : ${mockSkillPoints}`;
+      }
+    });
+    skillComp.root.addEventListener("dblclick", (e) => {
+      const skEl = e.target?.closest?.(".skill[data-index]");
+      if (skEl) statusEl.textContent = `Used skill #${skEl.dataset.index}`;
+    });
+    skillComp.root.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const skEl = e.target?.closest?.(".skill[data-index]");
+      if (skEl) statusEl.textContent = `Opened SkillDescription for #${skEl.dataset.index}`;
     });
 
     // Load the real mod!
