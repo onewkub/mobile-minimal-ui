@@ -278,22 +278,28 @@ export function attachSkillTree(root, api, listen, comp) {
   const detailEl = shell.querySelector(".moba-st-detail");
 
   const syncModeClasses = () => {
-    winEl.setAttribute("data-moba-skill-view", viewMode);
-    modeToggleBtn.textContent = viewMode === "tree" ? "List" : "Tree";
+    if (winEl.getAttribute("data-moba-skill-view") !== viewMode) {
+      winEl.setAttribute("data-moba-skill-view", viewMode);
+    }
+    const nextBtnText = viewMode === "tree" ? "List" : "Tree";
+    if (modeToggleBtn.textContent !== nextBtnText) {
+      modeToggleBtn.textContent = nextBtnText;
+    }
     const titleTextEl = winEl.querySelector(".titlebar .left .text");
-    if (titleTextEl) {
-      titleTextEl.textContent = viewMode === "tree" ? "Skill Tree" : "Skill List";
+    const nextTitle = viewMode === "tree" ? "Skill Tree" : "Skill List";
+    if (titleTextEl && titleTextEl.textContent !== nextTitle) {
+      titleTextEl.textContent = nextTitle;
     }
     const contentEl = winEl.querySelector(".content");
     const bigEl = winEl.querySelector(".contentbig");
     if (viewMode === "tree") {
-      shell.style.display = "";
-      if (contentEl) contentEl.style.display = "none";
-      if (bigEl) bigEl.style.display = "none";
+      if (shell.style.display !== "") shell.style.display = "";
+      if (contentEl && contentEl.style.display !== "none") contentEl.style.display = "none";
+      if (bigEl && bigEl.style.display !== "none") bigEl.style.display = "none";
     } else {
-      shell.style.display = "none";
-      if (contentEl) contentEl.style.display = "";
-      if (bigEl) bigEl.style.display = "none";
+      if (shell.style.display !== "none") shell.style.display = "none";
+      if (contentEl && contentEl.style.display !== "") contentEl.style.display = "";
+      if (bigEl && bigEl.style.display !== "none") bigEl.style.display = "none";
     }
   };
 
@@ -625,20 +631,33 @@ export function attachSkillTree(root, api, listen, comp) {
     syncModeClasses();
   });
 
+  // Make the entire skill card in List mode tap-to-select (not just the narrow td.selectable text)
+  listen(winEl, "click", (e) => {
+    if (viewMode !== "list") return;
+    if (e.target?.closest?.(".levelupcontainer, button, ui-button")) return;
+    const card = e.target?.closest?.(".content .skill");
+    if (!card || e.target?.closest?.("td.selectable")) return;
+    const selectable = card.querySelector("td.selectable");
+    if (selectable) selectable.click();
+  });
+
   const obs = new MutationObserver((mutations) => {
     if (syncing) return;
     const hasExternalChange = mutations.some((m) => {
       const t = m.target;
       const el = t?.nodeType === 1 ? t : t?.parentElement;
       if (!el) return false;
-      if (el.closest?.(".moba-skill-tree-shell, .moba-st-footer-actions, .moba-skill-mode-btn")) {
-        return false;
-      }
-      return true;
+      // Only react to changes inside the underlying roBrowser skill containers or footer text
+      return Boolean(el.closest?.(".contentbig, .content, .footer .text"));
     });
     if (hasExternalChange) scheduleRender();
   });
-  obs.observe(winEl, { childList: true, subtree: true, characterData: true });
+  const bigTarget = winEl.querySelector(".contentbig");
+  const contentTarget = winEl.querySelector(".content");
+  const footerTextTarget = winEl.querySelector(".footer .text");
+  for (const target of [bigTarget, contentTarget, footerTextTarget]) {
+    if (target) obs.observe(target, { childList: true, subtree: true, characterData: true });
+  }
 
   api.cleanup(() => {
     obs.disconnect();

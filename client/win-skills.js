@@ -233,32 +233,52 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer {
     flex-shrink: 0 !important;
+    width: auto !important;
+    min-width: 34px !important;
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: center !important;
     margin-left: 6px !important;
+    padding: 0 !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer button,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer ui-button,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer .increase,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer .levelup,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer button,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer ui-button,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer .increase,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer .levelup {
-    min-width: 44px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
     height: 32px !important;
-    padding: 0 10px !important;
+    padding: 0 !important;
+    margin: 0 !important;
     border-radius: 8px !important;
-    border: 1px solid rgba(56, 189, 248, 0.72) !important;
+    border: 1px solid rgba(56, 189, 248, 0.75) !important;
     background: linear-gradient(180deg, rgba(14, 165, 233, 0.36), rgba(2, 132, 199, 0.28)) !important;
     background-image: linear-gradient(180deg, rgba(14, 165, 233, 0.36), rgba(2, 132, 199, 0.28)) !important;
     color: #e0f2fe !important;
-    font-size: 11.5px !important;
+    font-size: 15px !important;
     font-weight: 800 !important;
-    letter-spacing: 0.02em !important;
+    line-height: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
     box-shadow: 0 2px 6px rgba(2, 6, 23, 0.4) !important;
+    position: relative !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer .btn.levelup:empty::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer button:empty::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer .btn.levelup:empty::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer button:empty::after {
+    content: "+" !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    color: #e0f2fe !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer button:disabled,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer button:disabled {
