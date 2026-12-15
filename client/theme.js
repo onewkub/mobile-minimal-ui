@@ -1,7 +1,7 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|NpcStore|VendingShop|Storage|NpcBox|NpcMenu|Escape|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|NpcStore|VendingShop|Storage|NpcBox|NpcMenu|Escape|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -52,7 +52,8 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) .ItemInfo,
     :host([data-moba-win="1"]) #ItemCompare,
     :host([data-moba-win="1"]) .ItemCompare,
-    :host([data-moba-win="1"]) #PartyFriends {
+    :host([data-moba-win="1"]) #PartyFriends,
+    :host([data-moba-win="1"]) #Refine {
       background:
         radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
         linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;

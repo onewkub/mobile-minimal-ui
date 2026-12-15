@@ -159,7 +159,10 @@ export default function mobaMinimalUI(_params, api) {
   });
 
   const syncHud = mountMobaHud({ api, listen, components, icons: ICONS });
-  const timer = setInterval(syncHud, 180);
+  const timer = setInterval(() => {
+    syncHud();
+    syncWindowPairing(components);
+  }, 180);
   api.cleanup(() => clearInterval(timer));
   syncHud();
 }

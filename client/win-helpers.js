@@ -1,0 +1,371 @@
+const checkboxUrlCache = new Map();
+const touchScrollRoots = new WeakSet();
+
+function findScrollableContainer(startNode, root) {
+  let node = startNode;
+  while (node && node !== root) {
+    if (node.nodeType === 1 && node.scrollHeight > node.clientHeight + 1) {
+      const oy = getComputedStyle(node).overflowY;
+      if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+        return { el: node, customScrollbar: false };
+      }
+      if (node.querySelector(":scope > .ro-custom-scrollbar")) {
+        return { el: node, customScrollbar: true };
+      }
+    }
+    node = node.parentElement || (node.getRootNode?.() === root ? null : node.assignedSlot || node.getRootNode?.()?.host);
+  }
+  return null;
+}
+
+export function attachTouchScroll(root, listen) {
+  if (!root || touchScrollRoots.has(root)) return;
+  touchScrollRoots.add(root);
+
+  // Prevent touch gestures inside UI windows from reaching roBrowser's
+  // whole-window camera/map touch handler, which calls preventDefault().
+  for (const ev of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
+    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
+  }
+
+  let active = null;
+  let rafId = 0;
+  let blockClickTimer = 0;
+
+  const stopInertia = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  listen(root, "scroll", (e) => {
+    if (active && e.target === active.el && !active.fallbackActive) {
+      if (active.el.scrollTop !== active.lastSetScrollTop) {
+        active.nativeScrolled = true;
+      }
+    }
+  }, { capture: true, passive: true });
+
+  listen(root, "touchstart", (e) => {
+    stopInertia();
+    if (e.touches.length !== 1) {
+      active = null;
+      return;
+    }
+    const target = e.target;
+    if (target?.closest?.("input, textarea, select, option, .ro-custom-scrollbar, .track")) {
+      active = null;
+      return;
+    }
+    const found = findScrollableContainer(target, root);
+    if (!found) {
+      active = null;
+      return;
+    }
+    const { el, customScrollbar } = found;
+    const y = e.touches[0].clientY;
+    active = {
+      el,
+      customScrollbar,
+      startY: y,
+      lastY: y,
+      lastTime: performance.now(),
+      velocity: 0,
+      startScrollTop: el.scrollTop,
+      lastSetScrollTop: el.scrollTop,
+      nativeScrolled: false,
+      fallbackActive: false,
+    };
+  }, { passive: true });
+
+  listen(root, "touchmove", (e) => {
+    if (!active || e.touches.length !== 1) {
+      active = null;
+      return;
+    }
+    if (active.nativeScrolled) return;
+
+    const y = e.touches[0].clientY;
+    const dy = y - active.startY;
+    const maxScroll = Math.max(0, active.el.scrollHeight - active.el.clientHeight);
+
+    if (!active.fallbackActive) {
+      if (!active.customScrollbar && active.el.scrollTop !== active.lastSetScrollTop) {
+        active.nativeScrolled = true;
+        return;
+      }
+      const slop = active.customScrollbar ? 4 : 12;
+      if (Math.abs(dy) < slop) return;
+      const canScroll =
+        (dy < 0 && active.el.scrollTop < maxScroll - 0.5) ||
+        (dy > 0 && active.el.scrollTop > 0.5);
+      if (!canScroll) return;
+
+      active.fallbackActive = true;
+      active.startY = y;
+      active.startScrollTop = active.el.scrollTop;
+      active.lastY = y;
+      active.lastTime = performance.now();
+      return;
+    }
+
+    const now = performance.now();
+    const dt = now - active.lastTime;
+    if (dt > 0) {
+      const instV = (y - active.lastY) / dt;
+      active.velocity = active.velocity * 0.6 + instV * 0.4;
+    }
+    active.lastY = y;
+    active.lastTime = now;
+
+    const next = Math.max(0, Math.min(maxScroll, active.startScrollTop - (y - active.startY)));
+    active.el.scrollTop = next;
+    active.lastSetScrollTop = active.el.scrollTop;
+  }, { passive: true });
+
+  const finishTouch = () => {
+    if (!active) return;
+    const state = active;
+    active = null;
+    if (!state.fallbackActive) return;
+
+    if (blockClickTimer) clearTimeout(blockClickTimer);
+    const blockClick = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (blockClickTimer) {
+        clearTimeout(blockClickTimer);
+        blockClickTimer = 0;
+      }
+    };
+    root.addEventListener("click", blockClick, { capture: true, once: true });
+    blockClickTimer = setTimeout(() => {
+      root.removeEventListener("click", blockClick, { capture: true });
+      blockClickTimer = 0;
+    }, 350);
+
+    let v = state.velocity;
+    if (Math.abs(v) > 0.15) {
+      let last = performance.now();
+      const step = (now) => {
+        const dt = Math.min(32, now - last);
+        last = now;
+        const maxScroll = Math.max(0, state.el.scrollHeight - state.el.clientHeight);
+        const prev = state.el.scrollTop;
+        const next = Math.max(0, Math.min(maxScroll, prev - v * dt));
+        state.el.scrollTop = next;
+        v *= Math.pow(0.94, dt / 16);
+        if (Math.abs(v) > 0.04 && next !== prev) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = 0;
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    }
+  };
+
+  listen(root, "touchend", finishTouch, { passive: true });
+  listen(root, "touchcancel", finishTouch, { passive: true });
+}
+
+function extractBgUrl(bg) {
+  if (!bg || bg === "none") return "";
+  const m = bg.match(/url\((['"]?)(.*?)\1\)/i);
+  return m ? m[2] : "";
+}
+
+function detectCheckboxChecked(url, cb) {
+  if (!url) return;
+  if (/checkbox_1/i.test(url)) {
+    checkboxUrlCache.set(url, true);
+    cb(true);
+    return;
+  }
+  if (/checkbox_0/i.test(url)) {
+    checkboxUrlCache.set(url, false);
+    cb(false);
+    return;
+  }
+  if (checkboxUrlCache.has(url)) {
+    cb(checkboxUrlCache.get(url));
+    return;
+  }
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const w = img.naturalWidth || 10;
+      const h = img.naturalHeight || 10;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, w, h);
+      let darkPixels = 0;
+      const x0 = Math.max(1, Math.floor(w * 0.2));
+      const x1 = Math.min(w - 1, Math.ceil(w * 0.8));
+      const y0 = Math.max(1, Math.floor(h * 0.2));
+      const y1 = Math.min(h - 1, Math.ceil(h * 0.8));
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const idx = (y * w + x) * 4;
+          if (data[idx + 3] < 40) continue;
+          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          if (lum < 155) darkPixels++;
+        }
+      }
+      const checked = darkPixels >= 2;
+      checkboxUrlCache.set(url, checked);
+      cb(checked);
+    } catch {
+      cb(false);
+    }
+  };
+  img.src = url;
+}
+
+const CB_SELECTOR =
+  '[data-background*="checkbox_"], [bg*="checkbox_"], .show_equip, .show_costume, .motion-check';
+
+export function attachCheckboxStyler(root, api, listen) {
+  const syncOne = (el) => {
+    if (!el || el.tagName === "INPUT") return;
+    el.setAttribute("data-moba-cb", "1");
+    const inlineUrl = extractBgUrl(el.style?.backgroundImage || "");
+    const fallbackAttr = el.getAttribute("data-background") || el.getAttribute("bg") || "";
+    if (!el.hasAttribute("data-moba-checked")) {
+      el.setAttribute("data-moba-checked", /checkbox_1/i.test(fallbackAttr) ? "1" : "0");
+    }
+    if (inlineUrl) {
+      detectCheckboxChecked(inlineUrl, (checked) => {
+        if (extractBgUrl(el.style?.backgroundImage || "") === inlineUrl) {
+          el.setAttribute("data-moba-checked", checked ? "1" : "0");
+          el.setAttribute("aria-checked", String(checked));
+        }
+      });
+    }
+    if (el.classList.contains("motion-check") && !el.dataset.mobaLabelWired) {
+      el.dataset.mobaLabelWired = "1";
+      const sib = el.nextElementSibling;
+      if (sib && sib.tagName === "SPAN") {
+        sib.style.cursor = "pointer";
+        listen(sib, "click", () => {
+          el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        });
+      }
+    }
+  };
+
+  const syncAll = () => {
+    for (const el of root.querySelectorAll(CB_SELECTOR)) syncOne(el);
+  };
+  syncAll();
+
+  const obs = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === "attributes" && m.target?.matches?.(CB_SELECTOR)) {
+        syncOne(m.target);
+      } else if (m.type === "childList") {
+        syncAll();
+      }
+    }
+  });
+  obs.observe(root, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "bg", "data-background"],
+  });
+  api.cleanup(() => obs.disconnect());
+}
+
+export function attachColorFixer(root, api) {
+  const fixColors = () => {
+    for (const el of root.querySelectorAll("span, font, p, div, td, th")) {
+      if (el.children.length > 0 && !el.getAttribute("style") && !el.getAttribute("color")) continue;
+      const cs = getComputedStyle(el).color;
+      const m = cs.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) continue;
+      let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25) {
+        el.style.setProperty("color", "#f1f5f9", "important");
+      } else if (lum < 165) {
+        const lift = 0.58;
+        r = Math.round(r + (255 - r) * lift);
+        g = Math.round(g + (255 - g) * lift);
+        b = Math.round(b + (255 - b) * lift);
+        el.style.setProperty("color", `rgb(${r}, ${g}, ${b})`, "important");
+      }
+    }
+  };
+  fixColors();
+  const obs = new MutationObserver(fixColors);
+  obs.observe(root, { childList: true, subtree: true });
+  api.cleanup(() => obs.disconnect());
+}
+
+export function attachLongPressInfo(root, isSkill, listen) {
+  let holdTimer = null;
+  let holdStart = null;
+  let heldFired = false;
+  const clearHold = () => {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  };
+  listen(root, "pointerdown", (e) => {
+    const item = e.target?.closest?.(".item, .skill");
+    if (!item) return;
+    clearHold();
+    heldFired = false;
+    holdStart = { x: e.clientX, y: e.clientY };
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      heldFired = true;
+      const target = isSkill ? (item.querySelector(".icon, .name") || item) : item;
+      target.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          clientX: holdStart.x,
+          clientY: holdStart.y,
+        }),
+      );
+    }, 380);
+  }, { passive: true });
+  listen(root, "pointermove", (e) => {
+    if (!holdTimer || !holdStart) return;
+    if (Math.hypot(e.clientX - holdStart.x, e.clientY - holdStart.y) > 12) clearHold();
+  }, { passive: true });
+  listen(root, "pointerup", clearHold, { passive: true });
+  listen(root, "pointercancel", clearHold, { passive: true });
+  listen(root, "click", (e) => {
+    if (heldFired) {
+      heldFired = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+}
+
+export const PAIR_VARS_CSS = `
+  :host([data-moba-win="1"][data-moba-split]) {
+    --moba-vtop: var(--ro-view-top, 0px);
+    --moba-gap: 10px;
+    --moba-pad-x: 10px;
+    --moba-top-safe: 88px;
+    --moba-bot-safe: 10px;
+    --moba-left-ratio: 0.54;
+    --moba-right-ratio: 0.46;
+    --moba-pair-w: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2);
+    --moba-pair-h: calc(var(--ro-view-height, 100dvh) - var(--moba-top-safe) - var(--moba-bot-safe));
+    --moba-pair-left: var(--moba-pad-x);
+    --moba-pair-top: calc(var(--moba-vtop) + var(--moba-top-safe));
+    transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+  }
+`;

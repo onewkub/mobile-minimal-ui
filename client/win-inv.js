@@ -1,0 +1,463 @@
+import { PAIR_VARS_CSS } from "./win-helpers.js";
+
+export function buildInvCss(icons) {
+  return `
+    ${PAIR_VARS_CSS}
+    :host([data-moba-win="1"][data-moba-split="inv"]) {
+      left: calc(var(--moba-pair-left) + var(--moba-pair-w) * var(--moba-left-ratio) + var(--moba-gap) / 2) !important;
+      top: var(--moba-pair-top) !important;
+      width: calc(var(--moba-pair-w) * var(--moba-right-ratio) - var(--moba-gap) / 2) !important;
+      height: var(--moba-pair-h) !important;
+      transform: none !important;
+      max-width: none !important;
+      max-height: none !important;
+      z-index: 4200 !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"][data-moba-paired="solo"]) {
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: min(720px, calc(var(--ro-view-width, 100vw) - 20px)) !important;
+    }
+    @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+      :host([data-moba-win="1"][data-moba-split="inv"]:not([data-moba-paired="solo"])) {
+        left: var(--moba-pad-x) !important;
+        top: calc(var(--moba-vtop) + 8px + (var(--ro-view-height, 100dvh) - 22px) * 0.46 + 6px) !important;
+        width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
+        height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.54) !important;
+        transform: none !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="inv"][data-moba-paired="solo"]) {
+        top: calc(var(--moba-vtop) + 12px) !important;
+        height: min(680px, calc(var(--ro-view-height, 100dvh) - 24px)) !important;
+      }
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ui-component-root,
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 {
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      box-sizing: border-box !important;
+      container-type: inline-size !important;
+      container-name: invroot !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .hidden {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .panel,
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .middle {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .panel {
+      padding: clamp(6px, 1.3cqi, 10px) !important;
+      gap: clamp(5px, 1dvh, 8px) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs {
+      gap: clamp(4px, 1.1cqi, 8px) !important;
+      padding: 0 !important;
+      margin-bottom: clamp(5px, 1dvh, 8px) !important;
+      min-height: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      flex-shrink: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      min-height: clamp(32px, 5dvh, 42px) !important;
+      height: clamp(32px, 5dvh, 42px) !important;
+      padding: 0 6px !important;
+      left: 0 !important;
+      transform: none !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(4px, 1cqi, 7px) !important;
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(148, 197, 255, 0.25) !important;
+      font-size: clamp(11px, 2.3cqi, 13.5px) !important;
+      font-weight: 600 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab::before {
+      content: "";
+      display: inline-block;
+      width: clamp(14px, 3.2cqi, 19px);
+      height: clamp(14px, 3.2cqi, 19px);
+      flex-shrink: 0;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab:nth-child(1)::before { background-image: url("${icons.tab_use}"); }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab:nth-child(2)::before { background-image: url("${icons.tab_eqp}"); }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab:nth-child(3)::before { background-image: url("${icons.tab_etc}"); }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab:nth-child(4)::before { background-image: url("${icons.tab_fav}"); }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab.selected,
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab.on,
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab.active,
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab[aria-selected="true"] {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.28)) !important;
+      border-color: rgba(125, 211, 252, 0.78) !important;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(224, 242, 254, 0.35) !important;
+      color: #ffffff !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .container {
+      position: relative !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      border-radius: 12px !important;
+      background: rgba(10, 16, 30, 0.52) !important;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.32) !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .scroll-host {
+      position: absolute !important;
+      inset: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      scrollbar-width: thin !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .scroll-host::-webkit-scrollbar {
+      display: block !important;
+      width: 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content {
+      width: 100% !important;
+      min-height: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      margin: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      background-image: none !important;
+      box-sizing: border-box !important;
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(48px, 11.5cqi, 70px), 1fr)) !important;
+      grid-auto-rows: auto !important;
+      align-content: start !important;
+      gap: clamp(5px, 1.3cqi, 9px) !important;
+      padding: clamp(7px, 1.5cqi, 12px) !important;
+      overflow: visible !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item {
+      position: relative !important;
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 1 / 1 !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      border-radius: clamp(8px, 1.8cqi, 12px) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: linear-gradient(165deg, rgba(30, 46, 76, 0.48), rgba(15, 23, 42, 0.68)) !important;
+      border: 1px solid rgba(148, 197, 255, 0.24) !important;
+      box-sizing: border-box !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .icon {
+      position: static !important;
+      transform: scale(1.6) !important;
+      image-rendering: pixelated !important;
+    }
+    @container invroot (max-width: 390px) {
+      #InventoryV3 .content .item .icon { transform: scale(1.38) !important; }
+    }
+    @container invroot (min-width: 560px) {
+      #InventoryV3 .content .item .icon { transform: scale(1.8) !important; }
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .amount {
+      position: absolute !important;
+      bottom: 3px !important;
+      right: 4px !important;
+      left: auto !important;
+      top: auto !important;
+      padding: 1px 5px !important;
+      border-radius: 6px !important;
+      background: rgba(8, 12, 22, 0.84) !important;
+      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      font-size: clamp(9.5px, 2cqi, 11.5px) !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      text-shadow: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer {
+      position: relative !important;
+      min-height: clamp(34px, 5.2dvh, 42px) !important;
+      height: auto !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 4px 10px !important;
+      flex-shrink: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .extend {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer > div:not(.hidden) {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: auto !important;
+      height: auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .expand:not(.hidden) {
+      margin-right: auto !important;
+      padding: 3px 8px !important;
+      border-radius: 8px !important;
+      background: rgba(15, 23, 42, 0.55) !important;
+      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      font-size: clamp(11px, 2.2cqi, 12.5px) !important;
+      font-weight: 600 !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .expand .item_expansion {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
+      margin-right: 4px !important;
+      background-position: center !important;
+      background-size: contain !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer :is(.droplock, .compare, .deallock_on, .deallock_off, .sort) button {
+      width: auto !important;
+      min-width: clamp(32px, 5cqi, 38px) !important;
+      height: clamp(28px, 4.4dvh, 34px) !important;
+      min-height: clamp(28px, 4.4dvh, 34px) !important;
+      padding: 0 8px !important;
+      border-radius: 8px !important;
+      background-color: rgba(30, 46, 78, 0.55) !important;
+      background-position: 7px center !important;
+      background-repeat: no-repeat !important;
+      background-size: 15px 15px !important;
+      border: 1px solid rgba(148, 197, 255, 0.34) !important;
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18) !important;
+      color: #e0f2fe !important;
+      font-size: clamp(10.5px, 2cqi, 12px) !important;
+      font-weight: 600 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_drop_lock { padding-left: 26px !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_drop_lock::after { content: "Lock"; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_compare { padding-left: 26px !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_compare::after { content: "Compare"; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_sort { background-image: none !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_sort::after { content: "Sort"; }
+    @container invroot (max-width: 380px) {
+      #InventoryV3 .footer :is(.item_drop_lock, .item_compare) {
+        padding: 0 8px !important;
+        background-position: center !important;
+      }
+      #InventoryV3 .footer :is(.item_drop_lock, .item_compare)::after { content: "" !important; }
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar {
+      position: relative !important;
+      padding: clamp(6px, 1dvh, 9px) 10px !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      flex-shrink: 0 !important;
+      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: rgba(8, 13, 24, 0.42) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button {
+      min-height: 34px !important;
+      padding: 0 14px !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      border-radius: 9px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
+      display: inline-flex !important;
+      background: linear-gradient(170deg, rgba(20, 29, 48, 0.96), rgba(10, 15, 26, 0.98)) !important;
+      border: 1px solid rgba(148, 197, 255, 0.5) !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-toggle {
+      margin-left: auto !important;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 116, 144, 0.24)) !important;
+      border: 1px solid rgba(125, 211, 252, 0.52) !important;
+      color: #e0f2fe !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] .moba-qs-toggle,
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] button[data-moba-qs-item="1"] {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar output {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-refine-send {
+      display: none !important;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.42), rgba(37, 99, 235, 0.36)) !important;
+      border: 1px solid rgba(125, 211, 252, 0.72) !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"][data-moba-refine-open="1"]) .ro-mobile-toolbar .moba-refine-send {
+      display: inline-flex !important;
+    }
+  `;
+}
+
+export function attachInvToolbarEnhancer(root, api, listen, components) {
+  let lastTappedItem = null;
+  let lastTapAt = 0;
+
+  const sendItemToRefine = (itemEl) => {
+    if (!itemEl || !itemEl.isConnected) return false;
+    let payload = "";
+    const dragEv = new Event("dragstart", { bubbles: true, cancelable: true });
+    Object.defineProperty(dragEv, "dataTransfer", {
+      value: {
+        setData: (_k, val) => {
+          payload = val;
+        },
+        setDragImage: () => {},
+      },
+    });
+    itemEl.dispatchEvent(dragEv);
+    if (!payload && window._OBJ_DRAG_) {
+      payload = JSON.stringify(window._OBJ_DRAG_);
+    }
+    if (!payload) return false;
+    const refineComp = components
+      ? Array.from(components.values()).find((c) => /^Refine/i.test(c?.name || ""))
+      : null;
+    const dropTarget = refineComp?.root?.querySelector("#Refine .item_to_refine");
+    if (!dropTarget) return false;
+    const dropEv = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(dropEv, "dataTransfer", {
+      value: {
+        getData: () => payload,
+      },
+    });
+    dropTarget.dispatchEvent(dropEv);
+    return true;
+  };
+
+  listen(
+    root,
+    "click",
+    (e) => {
+      const item = e.target?.closest?.("#InventoryV3 .content .item");
+      if (!item) return;
+      const now = Date.now();
+      const isDoubleTap = lastTappedItem === item && now - lastTapAt < 400;
+      lastTappedItem = item;
+      lastTapAt = now;
+      if (isDoubleTap && root.host?.getAttribute("data-moba-refine-open") === "1") {
+        sendItemToRefine(item);
+      }
+    },
+    true,
+  );
+
+  const updateTabContext = (toolbar) => {
+    if (!toolbar) return;
+    const tabs = Array.from(root.querySelectorAll("#InventoryV3 .tabs .tab"));
+    if (!tabs.length) {
+      toolbar.removeAttribute("data-moba-qs-hide");
+      return;
+    }
+    const activeIdx = tabs.findIndex(
+      (t) =>
+        t.classList.contains("selected") ||
+        t.classList.contains("on") ||
+        t.classList.contains("active") ||
+        t.getAttribute("aria-selected") === "true"
+    );
+    const hideQuickSlot = activeIdx === 1 || activeIdx === 2;
+    if (hideQuickSlot) {
+      toolbar.setAttribute("data-moba-qs-hide", "1");
+      toolbar.removeAttribute("data-moba-qs-open");
+    } else {
+      toolbar.removeAttribute("data-moba-qs-hide");
+    }
+  };
+
+  const syncToolbar = () => {
+    const toolbar = root.querySelector(".ro-mobile-toolbar");
+    if (!toolbar) return;
+
+    const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
+      /^Set\s*F\d+$/i.test((b.textContent || "").trim())
+    );
+    for (const btn of setBtns) {
+      if (btn.dataset.mobaQsItem !== "1") {
+        btn.dataset.mobaQsItem = "1";
+        listen(btn, "click", () => toolbar.removeAttribute("data-moba-qs-open"));
+      }
+    }
+
+    if (setBtns.length && !toolbar.querySelector(".moba-qs-toggle")) {
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "moba-qs-toggle";
+      toggle.textContent = "Quick Slot ▾";
+      listen(toggle, "click", (e) => {
+        e.stopPropagation();
+        if (toolbar.getAttribute("data-moba-qs-open") === "1") {
+          toolbar.removeAttribute("data-moba-qs-open");
+        } else {
+          toolbar.setAttribute("data-moba-qs-open", "1");
+        }
+      });
+      toolbar.appendChild(toggle);
+    }
+
+    if (!toolbar.querySelector(".moba-refine-send")) {
+      const refineBtn = document.createElement("button");
+      refineBtn.type = "button";
+      refineBtn.className = "moba-refine-send";
+      refineBtn.textContent = "Refine Item";
+      listen(refineBtn, "click", () => {
+        const selected =
+          root.querySelector("#InventoryV3 .item.ro-mobile-selected") ||
+          root.querySelector("#InventoryV3 .item.selected") ||
+          (lastTappedItem?.isConnected ? lastTappedItem : null);
+        sendItemToRefine(selected);
+      });
+      toolbar.appendChild(refineBtn);
+    }
+
+    const tabsEl = root.querySelector("#InventoryV3 .tabs");
+    if (tabsEl && tabsEl.dataset.mobaTabWired !== "1") {
+      tabsEl.dataset.mobaTabWired = "1";
+      listen(tabsEl, "click", () => requestAnimationFrame(() => updateTabContext(toolbar)));
+    }
+    updateTabContext(toolbar);
+  };
+
+  syncToolbar();
+  const obs = new MutationObserver(syncToolbar);
+  obs.observe(root, { childList: true, subtree: true });
+  api.cleanup(() => obs.disconnect());
+}

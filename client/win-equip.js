@@ -1,0 +1,462 @@
+import { PAIR_VARS_CSS } from "./win-helpers.js";
+
+export function buildEquipCss(icons) {
+  return `
+    ${PAIR_VARS_CSS}
+    :host([data-moba-win="1"][data-moba-split="equip"]) {
+      left: var(--moba-pair-left) !important;
+      top: var(--moba-pair-top) !important;
+      width: calc(var(--moba-pair-w) * var(--moba-left-ratio) - var(--moba-gap) / 2) !important;
+      height: var(--moba-pair-h) !important;
+      transform: none !important;
+      max-width: none !important;
+      max-height: none !important;
+      z-index: 4200 !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) {
+      height: calc(var(--moba-pair-h) * 0.53 - var(--moba-gap) / 2) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="solo"]) {
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: min(680px, calc(var(--ro-view-width, 100vw) - 20px)) !important;
+    }
+    @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+      :host([data-moba-win="1"][data-moba-split="equip"]:not([data-moba-paired="solo"])) {
+        left: var(--moba-pad-x) !important;
+        top: calc(var(--moba-vtop) + 8px) !important;
+        width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
+        height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
+        transform: none !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) {
+        height: calc((var(--ro-view-height, 100dvh) - 26px) * 0.36) !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="solo"]) {
+        top: calc(var(--moba-vtop) + 12px) !important;
+        height: min(680px, calc(var(--ro-view-height, 100dvh) - 24px)) !important;
+      }
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) .ui-component-root,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 {
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      box-sizing: border-box !important;
+      container-type: inline-size !important;
+      container-name: equiproot !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .titlebar {
+      width: 100% !important;
+      flex-shrink: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab-manager {
+      display: flex !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      flex-shrink: 0 !important;
+      gap: clamp(3px, 1cqi, 6px) !important;
+      padding: clamp(4px, 1cqi, 7px) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: clamp(5px, 1.1cqi, 8px) clamp(3px, 0.9cqi, 8px) !important;
+      min-height: clamp(30px, 4.8dvh, 38px) !important;
+      height: 100% !important;
+      font-size: clamp(10.5px, 2.4cqi, 13px) !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: clamp(3px, 0.9cqi, 6px) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a span {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      text-align: center !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a::before {
+      content: "";
+      display: inline-block;
+      width: clamp(13px, 3.2cqi, 17px);
+      height: clamp(13px, 3.2cqi, 17px);
+      flex-shrink: 0;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+    @container equiproot (max-width: 340px) {
+      #EquipmentV4 .tab a::before { display: none !important; }
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab:nth-child(1) a::before { background-image: url("${icons.tab_general}"); }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab:nth-child(2) a::before { background-image: url("${icons.tab_costume}"); }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab:nth-child(3) a::before { background-image: url("${icons.tab_title}"); }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab:nth-child(4) a::before { background-image: url("${icons.atk}"); }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .panel {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      padding: clamp(6px, 1.4cqi, 12px) !important;
+      gap: clamp(4px, 1dvh, 8px) !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      container-type: size !important;
+      container-name: equippanel !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content.hide {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#general, #costume):not(.hide) {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      flex: 1 1 auto !important;
+      overflow: hidden !important;
+      background-image: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.2) 44%, transparent 66%) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#general, #costume):not(.hide) tbody {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(68px, 24%) minmax(0, 1fr) !important;
+      grid-template-rows: repeat(5, minmax(34px, 1fr)) !important;
+      gap: clamp(4px, 1.1cqh, 8px) clamp(6px, 1.5cqi, 12px) !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#general, #costume):not(.hide) tr {
+      display: contents !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col1,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col3 {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      position: relative !important;
+      border-radius: clamp(8px, 2cqi, 12px) !important;
+      background: rgba(15, 23, 42, 0.42) !important;
+      border: 1px dashed rgba(148, 197, 255, 0.18) !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col1 { grid-column: 1 !important; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col3 { grid-column: 3 !important; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 :is(.col1, .col3):has(.item) {
+      border-style: solid !important;
+      border-color: transparent !important;
+      background: transparent !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 :is(.col1, .col3):not(:has(.item))::before {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(9.5px, 2cqi, 11.5px);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(148, 163, 184, 0.46);
+      pointer-events: none;
+      text-align: center;
+      padding: 2px 6px;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .head_top:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .costume_head_top:not(:has(.item))::before { content: "Head Top"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .head_mid:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .costume_head_mid:not(:has(.item))::before { content: "Head Mid"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .head_bottom:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .costume_head_bottom:not(:has(.item))::before { content: "Head Low"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .armor:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_armor:not(:has(.item))::before { content: "Armor"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .weapon:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_weapon:not(:has(.item))::before { content: "Weapon"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shield:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_shield:not(:has(.item))::before { content: "Shield"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .garment:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_garment:not(:has(.item))::before { content: "Garment"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shoes:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_shoes:not(:has(.item))::before { content: "Shoes"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .accessory1:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_accessory1:not(:has(.item))::before { content: "Accessory L"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .accessory2:not(:has(.item))::before,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_accessory2:not(:has(.item))::before { content: "Accessory R"; }
+
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 td[rowspan] {
+      grid-column: 2 !important;
+      grid-row: 1 / 6 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col2 {
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      position: relative !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col2 canvas {
+      width: clamp(54px, min(20cqi, 23cqh), 124px) !important;
+      height: auto !important;
+      aspect-ratio: 55 / 125 !important;
+      transform: none !important;
+      image-rendering: pixelated !important;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      padding: clamp(4px, 1cqi, 8px) clamp(6px, 1.6cqi, 12px) !important;
+      border-radius: clamp(8px, 2cqi, 12px) !important;
+      gap: clamp(6px, 1.5cqi, 10px) !important;
+      background: linear-gradient(165deg, rgba(30, 46, 76, 0.58), rgba(15, 23, 42, 0.72)) !important;
+      border: 1px solid rgba(148, 197, 255, 0.28) !important;
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.14) !important;
+      display: flex !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item .itemName {
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      gap: clamp(6px, 1.4cqi, 10px) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col1 .item button,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col3 .item button,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col1 .item span,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col3 .item span {
+      float: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item button {
+      width: 24px !important;
+      height: 24px !important;
+      transform: scale(1.3) !important;
+      transform-origin: center !important;
+      flex-shrink: 0 !important;
+      margin: 0 2px !important;
+    }
+    @container equippanel (max-height: 270px) {
+      #EquipmentV4 .item button { transform: scale(1.08) !important; }
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item span {
+      width: auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      font-size: clamp(10.5px, 2.35cqi, 13.5px) !important;
+      line-height: 1.28 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75) !important;
+      word-break: break-word !important;
+      white-space: normal !important;
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2 !important;
+      -webkit-box-orient: vertical !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #title td,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin td {
+      vertical-align: top !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #title .title-list {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 140px !important;
+      box-sizing: border-box !important;
+      background: rgba(15, 23, 42, 0.72) !important;
+      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      border-radius: 12px !important;
+      padding: 8px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .title-option {
+      min-height: 36px !important;
+      display: flex !important;
+      align-items: center !important;
+      padding: 6px 10px !important;
+      border-radius: 8px !important;
+      color: #e2e8f0 !important;
+      box-sizing: border-box !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .title-option.selected,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .title-option:hover {
+      background: rgba(56, 189, 248, 0.24) !important;
+      border-color: rgba(125, 211, 252, 0.6) !important;
+      color: #ffffff !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .damageskin-selector {
+      width: 100% !important;
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important;
+      gap: 10px !important;
+      padding: 10px !important;
+      box-sizing: border-box !important;
+      background: rgba(15, 23, 42, 0.72) !important;
+      background-image: none !important;
+      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      border-radius: 12px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .skin-wrapper {
+      width: 100% !important;
+      padding: 8px 6px !important;
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(148, 197, 255, 0.18) !important;
+      box-sizing: border-box !important;
+      gap: 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .skin-option {
+      width: 100% !important;
+      height: 82px !important;
+      border-radius: 8px !important;
+      background-color: rgba(30, 46, 78, 0.45) !important;
+      background-image: none !important;
+      border: 1px solid rgba(148, 197, 255, 0.28) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .skin-option span {
+      top: 0 !important;
+      margin-bottom: 4px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .skin-wrapper > div:first-child {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      margin-top: 2px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .panel :is(span, p, label, td, th, div) {
+      color: #f1f5f9 !important;
+      text-shadow: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .attachment-controls {
+      height: auto !important;
+      min-height: 32px !important;
+      background-image: none !important;
+      background: rgba(15, 23, 42, 0.55) !important;
+      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      border-radius: 10px !important;
+      padding: 4px 10px !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      align-items: center !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .attachment-control {
+      position: static !important;
+      height: auto !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer {
+      height: auto !important;
+      min-height: clamp(34px, 5.2dvh, 42px) !important;
+      padding: clamp(5px, 1dvh, 8px) 10px !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      flex-shrink: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .clear {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .left,
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .right {
+      float: none !important;
+      margin: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .left label {
+      font-size: clamp(11.5px, 2.3cqi, 13px) !important;
+      font-weight: 600 !important;
+      line-height: 24px !important;
+      padding: 0 6px 0 2px !important;
+      margin: 0 4px 0 0 !important;
+      cursor: pointer !important;
+      user-select: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .left label[style*="display: none"],
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .left label[style*="display:none"] {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer :is(.switch_equip, .remove_equip) {
+      width: auto !important;
+      height: clamp(26px, 4.2dvh, 32px) !important;
+      padding: 0 10px !important;
+      border-radius: 8px !important;
+      background-image: none !important;
+      background: linear-gradient(180deg, rgba(56, 82, 128, 0.42), rgba(24, 36, 62, 0.68)) !important;
+      border: 1px solid rgba(148, 197, 255, 0.34) !important;
+      color: #e0f2fe !important;
+      font-size: clamp(10.5px, 2.2cqi, 12px) !important;
+      font-weight: 600 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .switch_equip::after { content: "Swap"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .remove_equip::after { content: "Take Off"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) .ro-mobile-toolbar {
+      padding: clamp(5px, 1dvh, 8px) 10px !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: rgba(8, 13, 24, 0.42) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .titlebar {
+      min-height: 32px !important;
+      height: 32px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .tab-manager {
+      padding: 4px 6px !important;
+      gap: 4px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .tab a {
+      min-height: 28px !important;
+      padding: 3px 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .panel {
+      padding: 5px 8px !important;
+      gap: 4px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .footer {
+      min-height: 30px !important;
+      padding: 4px 8px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) .ro-mobile-toolbar {
+      padding: 4px 8px !important;
+    }
+  `;
+}

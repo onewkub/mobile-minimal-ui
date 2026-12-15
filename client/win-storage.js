@@ -1,0 +1,60 @@
+import { PAIR_VARS_CSS } from "./win-helpers.js";
+
+export const STORAGE_CSS = `
+  ${PAIR_VARS_CSS}
+  :host([data-moba-win="1"][data-moba-split="storage"]) {
+    left: var(--moba-pair-left) !important;
+    top: var(--moba-pair-top) !important;
+    width: calc(var(--moba-pair-w) * var(--moba-left-ratio) - var(--moba-gap) / 2) !important;
+    height: var(--moba-pair-h) !important;
+    transform: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    z-index: 4200 !important;
+    overflow: hidden !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="storage"][data-moba-paired="solo"]) {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(680px, calc(var(--ro-view-width, 100vw) - 20px)) !important;
+  }
+  @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+    :host([data-moba-win="1"][data-moba-split="storage"]:not([data-moba-paired="solo"])) {
+      left: var(--moba-pad-x) !important;
+      top: calc(var(--moba-vtop) + 8px) !important;
+      width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
+      height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
+      transform: none !important;
+    }
+  }
+  :host([data-moba-win="1"][data-moba-split="storage"]) .ui-component-root,
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .panel,
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .panel table,
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .panel tbody,
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .panel tr,
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .panel td:has(.container) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .content {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+`;
