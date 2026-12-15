@@ -64,6 +64,11 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right > :not(.moba-skill-mode-btn):not(.close) {
     display: none !important;
   }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::before,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::after {
+    display: none !important;
+    content: none !important;
+  }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .view_skill_info,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar label,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .resize,
@@ -358,10 +363,6 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply:empty::after {
     content: "Apply" !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn[style*="display: none"],
-  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn[style*="display:none"] {
-    display: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar {
     flex-shrink: 0 !important;

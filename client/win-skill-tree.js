@@ -15,28 +15,35 @@ const PAD_X = 14;
 const PAD_Y = 14;
 
 /** Parse "current / max" level numbers from a skill element (and optional mini-list counterpart). */
-function parseSkillLevels(skillEl, miniEl) {
+function parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo) {
   const candidates = [
     skillEl.querySelector(".level")?.textContent,
     miniEl?.querySelector(".level")?.textContent,
-    skillEl.querySelector('[class*="tab"]')?.textContent,
     skillEl.textContent,
   ];
   for (const txt of candidates) {
     if (!txt) continue;
     const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
-    if (m) return { level: Number(m[1]), maxLevel: Number(m[2]) };
-  }
-  const spans = [...skillEl.querySelectorAll('[class*="tab"] span')];
-  if (spans.length >= 2) {
-    const a = Number(spans[0].textContent?.trim());
-    const b = Number(spans[1].textContent?.trim());
-    if (Number.isFinite(a) && Number.isFinite(b) && b > 0) {
-      return { level: a, maxLevel: b };
+    if (m) {
+      const level = Number(m[1]);
+      const maxLevel = Number(m[2]);
+      if (id > 0 && maxLevel > 0) maxLevelById.set(id, maxLevel);
+      return { level, maxLevel };
     }
   }
-  const single = (skillEl.querySelector(".level") || miniEl?.querySelector(".level"))?.textContent?.match(/(\d+)/);
-  return { level: single ? Number(single[1]) : 0, maxLevel: Number(skillEl.dataset.maxLevel || 10) };
+  const curText =
+    skillEl.querySelector(".level .current")?.textContent ||
+    miniEl?.querySelector(".level .current")?.textContent ||
+    skillEl.querySelector(".level")?.textContent ||
+    miniEl?.querySelector(".level")?.textContent ||
+    "";
+  const single = curText.match(/(\d+)/);
+  const level = single ? Number(single[1]) : 0;
+  const maxLevel =
+    (id > 0 ? maxLevelById.get(id) : 0) ||
+    Number(skillInfo?.maxLevel || skillInfo?.MaxLv || skillEl.dataset.maxLevel || 0) ||
+    10;
+  return { level, maxLevel };
 }
 
 /** Parse prerequisite list [{ id, level }] from DOM attributes or component API. */
@@ -64,7 +71,7 @@ function parsePrerequisites(skillEl, comp) {
 }
 
 /** Extract skill nodes and grid dimensions from a `.tab-content` table or 6x7 div grid in `.contentbig`. */
-function extractTabTree(tabContent, comp, winEl) {
+function extractTabTree(tabContent, comp, winEl, maxLevelById) {
   const nodes = [];
   const byId = new Map();
   let maxRow = 0;
@@ -84,7 +91,7 @@ function extractTabTree(tabContent, comp, winEl) {
       bigNameEl?.textContent ||
       `Skill #${id}`;
     const name = String(rawName).trim();
-    const { level, maxLevel } = parseSkillLevels(skillEl, miniEl);
+    const { level, maxLevel } = parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo);
     const typeText = (
       skillEl.querySelector(".type, td.type")?.textContent ||
       miniEl?.querySelector(".type, td.type")?.textContent ||
@@ -232,6 +239,7 @@ export function attachSkillTree(root, api, listen, comp) {
   let assignNotice = "";
   let syncing = false;
   let rafSync = 0;
+  const maxLevelById = new Map();
 
   // Build header Tree/List toggle button
   const titleRight = winEl.querySelector(".titlebar .right");
@@ -494,7 +502,7 @@ export function attachSkillTree(root, api, listen, comp) {
         return;
       }
 
-      const tree = extractTabTree(tabContent, comp, winEl);
+      const tree = extractTabTree(tabContent, comp, winEl, maxLevelById);
       const skillPoints = parseSkillPoints(winEl);
 
       // Keep selection valid for active tab
