@@ -774,30 +774,6 @@ export function mountMobaHud({ api, listen, components, icons }) {
   for (const qBtn of shadow.querySelectorAll("[data-win]")) {
     bindTap(qBtn, () => {
       const name = qBtn.dataset.win;
-      if (name === "Inventory" || name === "Equipment") {
-        const invOpen = isWinOpen("Inventory");
-        const eqOpen = isWinOpen("Equipment");
-        if (!invOpen && !eqOpen) {
-          api.actions.perform("window", { name: "Equipment", open: true });
-          setTimeout(() => {
-            api.actions.perform("window", { name: "Inventory", open: true });
-            syncWindowPairing(components);
-          }, 40);
-        } else if (invOpen && eqOpen) {
-          api.actions.perform("window", { name: "Equipment", open: false });
-          setTimeout(() => {
-            api.actions.perform("window", { name: "Inventory", open: false });
-            syncWindowPairing(components);
-          }, 40);
-        } else if (name === "Inventory") {
-          api.actions.perform("window", { name: "Inventory", open: !invOpen });
-          setTimeout(() => syncWindowPairing(components), 40);
-        } else {
-          api.actions.perform("window", { name: "Equipment", open: !eqOpen });
-          setTimeout(() => syncWindowPairing(components), 40);
-        }
-        return;
-      }
       api.actions.perform("window", { name, open: !isWinOpen(name) });
       setTimeout(() => syncWindowPairing(components), 40);
     });
