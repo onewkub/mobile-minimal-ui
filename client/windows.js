@@ -16,6 +16,7 @@ import { buildEquipCss } from "./win-equip.js";
 import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
 import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
 import { STORAGE_CSS } from "./win-storage.js";
+import { buildCashShopCss, attachCashShopEnhancer } from "./win-cashshop.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
 import { attachSkillTree } from "./win-skill-tree.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
@@ -101,6 +102,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
   const darkSurfaceCss = buildDarkSurfaceCss(icons);
   const equipCss = buildEquipCss(icons);
   const invCss = buildInvCss(icons);
+  const cashShopCss = buildCashShopCss(icons);
   const itemInfoCss = ITEM_INFO_CSS.replace("ICON_CLOSE_PLACEHOLDER", icons.close);
   const questCss = QUEST_CSS
     .replaceAll("ICON_QUEST_PLACEHOLDER", icons.quest)
@@ -671,6 +673,13 @@ export function createWindowStyler({ api, listen, icons, components }) {
           background: url("${icons.send}") center / contain no-repeat;
         }
       `;
+    } else if (/^CashShopIcon/i.test(name)) {
+      css = `
+        :host {
+          display: none !important;
+          pointer-events: none !important;
+        }
+      `;
     } else if (WIN_RE.test(name) || root.querySelector("#win_popup")) {
       host?.setAttribute("data-moba-win", "1");
       const isLogin = /^WinLogin/i.test(name);
@@ -682,6 +691,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       const isEquip = /^Equipment/.test(name);
       const isInv = /^Inventory/.test(name);
       const isStorage = /^Storage/.test(name);
+      const isCashShop = /^CashShop$/i.test(name);
       const isRefine = /^Refine/.test(name);
       const isSkill = /^SkillList/.test(name);
       const isStats = /^WinStats/.test(name);
@@ -691,6 +701,11 @@ export function createWindowStyler({ api, listen, icons, components }) {
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
       if (isInv) host?.setAttribute("data-moba-split", "inv");
       if (isStorage) host?.setAttribute("data-moba-split", "storage");
+      if (isCashShop) {
+        host?.setAttribute("data-moba-split", "cashshop");
+        host?.setAttribute("data-moba-paired", "solo");
+        attachCashShopEnhancer(root, api, listen, comp);
+      }
       if (isRefine) host?.setAttribute("data-moba-split", "refine");
       if (isQuest) host?.setAttribute("data-moba-split", "quest");
       if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
@@ -906,7 +921,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
         /^WinStats/.test(name) ? icons.stats :
         /^SkillList/.test(name) ? icons.skills :
         /^Quest/.test(name) ? icons.quest :
-        /^NpcStore/.test(name) ? icons.shop :
+        /^NpcStore|^CashShop$/i.test(name) ? icons.shop :
         /^NpcBox|^NpcMenu/.test(name) ? icons.talk : "";
       const iconCss = winIcon ? `
         :host([data-moba-win="1"]) .titlebar {
@@ -917,7 +932,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
           background-position: 10px center, 0 0 !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isItemInfo ? itemInfoCss : "";
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isItemInfo ? itemInfoCss : "";
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
