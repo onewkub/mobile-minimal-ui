@@ -126,16 +126,24 @@ export function mountMobaHud({ api, listen, components, icons }) {
         overflow: hidden;
         margin-bottom: 5px;
       }
-      .meter-pill:last-of-type { margin-bottom: 0; }
-      .fill-hp, .fill-sp {
+      .meter-pill.meter-exp {
+        height: 13px;
+        margin-bottom: 4px;
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+      .meter-pill.meter-last { margin-bottom: 0; }
+      .fill-hp, .fill-sp, .fill-bexp, .fill-jexp {
         position: absolute;
         inset: 0 auto 0 0;
-        width: 100%;
+        width: 0%;
         border-radius: 999px;
         transition: width 0.14s linear;
       }
+      .fill-hp, .fill-sp { width: 100%; }
       .fill-hp { background: linear-gradient(90deg, #22c55e, #4ade80); }
       .fill-sp { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+      .fill-bexp { background: linear-gradient(90deg, #d97706, #fbbf24); }
+      .fill-jexp { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
       .meter-text {
         position: relative;
         z-index: 1;
@@ -149,6 +157,10 @@ export function mountMobaHud({ api, listen, components, icons }) {
         font-variant-numeric: tabular-nums;
         color: #ffffff;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      }
+      .meter-pill.meter-exp .meter-text {
+        font-size: 9px;
+        padding: 0 7px;
       }
 
       .target-pill {
@@ -493,6 +505,14 @@ export function mountMobaHud({ api, listen, components, icons }) {
           <div class="meter-pill">
             <div class="fill-sp" id="moba-sp-bar"></div>
             <div class="meter-text"><span>SP</span><span id="moba-sp-text">0 / 0</span></div>
+          </div>
+          <div class="meter-pill meter-exp">
+            <div class="fill-bexp" id="moba-bexp-bar"></div>
+            <div class="meter-text"><span>EXP</span><span id="moba-bexp-text">0.0%</span></div>
+          </div>
+          <div class="meter-pill meter-exp meter-last">
+            <div class="fill-jexp" id="moba-jexp-bar"></div>
+            <div class="meter-text"><span>Job EXP</span><span id="moba-jexp-text">0.0%</span></div>
           </div>
           <div class="target-pill" id="moba-target" hidden></div>
         </div>
@@ -921,22 +941,78 @@ export function mountMobaHud({ api, listen, components, icons }) {
       }
     } catch {}
 
+    const readExpPercent = (root, barSelectors, valSelectors) => {
+      if (!root) return null;
+      const clampPct = (n) => Math.max(0, Math.min(100, n));
+      const parsePctText = (str) => {
+        if (!str) return null;
+        const pctMatch = str.match(/(\d+(?:\.\d+)?)\s*%/);
+        if (pctMatch) return clampPct(parseFloat(pctMatch[1]));
+        const ratioMatch = str.match(/([\d,]+)\s*\/\s*([\d,]+)/);
+        if (ratioMatch) {
+          const cur = Number(ratioMatch[1].replace(/,/g, ""));
+          const max = Number(ratioMatch[2].replace(/,/g, ""));
+          if (Number.isFinite(cur) && Number.isFinite(max) && max > 0) {
+            return clampPct((cur / max) * 100);
+          }
+        }
+        return null;
+      };
+      for (const sel of valSelectors) {
+        const el = root.querySelector?.(sel);
+        if (!el) continue;
+        const parsed = parsePctText(el.textContent) ?? parsePctText(el.getAttribute?.("title"));
+        if (parsed !== null) return parsed;
+      }
+      for (const sel of barSelectors) {
+        const el = root.querySelector?.(sel);
+        if (!el) continue;
+        const prog = el.tagName === "PROGRESS" ? el : el.querySelector?.("progress");
+        if (prog && Number.isFinite(prog.value) && Number.isFinite(prog.max) && prog.max > 0) {
+          return clampPct((prog.value / prog.max) * 100);
+        }
+        const widthStr = el.style?.width || "";
+        if (widthStr.endsWith("%")) {
+          const n = parseFloat(widthStr);
+          if (Number.isFinite(n)) return clampPct(n);
+        }
+        const child = el.querySelector?.("div, span, .bar, .fill");
+        const childW = child?.style?.width || "";
+        if (childW.endsWith("%")) {
+          const n = parseFloat(childW);
+          if (Number.isFinite(n)) return clampPct(n);
+        }
+        const parsed = parsePctText(el.textContent) ?? parsePctText(el.getAttribute?.("title"));
+        if (parsed !== null) return parsed;
+      }
+      return null;
+    };
+
     const basicComp = [...components.values()].find((c) => /^BasicInfo/.test(c?.name || ""));
     const basicRoot = basicComp?.root;
     const domLv = basicRoot?.querySelector?.(".blvl, .base_level, .lv_base")?.textContent?.match(/\d+/)?.[0];
+    const domJobLv = basicRoot?.querySelector?.(".jlvl, .job_level, .lv_job")?.textContent?.match(/\d+/)?.[0];
     const domJob = basicRoot?.querySelector?.(".job, .job_name")?.textContent?.trim();
 
     const lvVal = p.level ?? (domLv ? Number(domLv) : cachedChar?.level) ?? 1;
+    const jobLvVal = p.jobLevel ?? (domJobLv ? Number(domJobLv) : cachedChar?.jobLevel);
     const jobLabel = p.jobName || domJob || cachedChar?.jobName || "Adventurer";
     const jobId = p.job ?? cachedChar?.job;
 
+    const bExpPct = readExpPercent(basicRoot, [".bexp", ".base_exp", ".exp_base"], [".bexp_value", ".base_exp_value", ".bexp-text"]);
+    const jExpPct = readExpPercent(basicRoot, [".jexp", ".job_exp", ".exp_job"], [".jexp_value", ".job_exp_value", ".jexp-text"]);
+
     shadow.querySelector("#moba-name").textContent = p.name || "Player";
     shadow.querySelector("#moba-lv").textContent = `Lv.${lvVal}`;
-    shadow.querySelector("#moba-job").textContent = jobLabel;
+    shadow.querySelector("#moba-job").textContent = Number.isFinite(jobLvVal) ? `${jobLabel} · J.Lv.${jobLvVal}` : jobLabel;
     shadow.querySelector("#moba-hp-text").textContent = `${Math.max(0, p.hp)} / ${Math.max(0, p.maxHp)}`;
     shadow.querySelector("#moba-sp-text").textContent = `${Math.max(0, p.sp)} / ${Math.max(0, p.maxSp)}`;
     shadow.querySelector("#moba-hp-bar").style.width = `${Math.max(0, Math.min(100, (100 * p.hp) / Math.max(1, p.maxHp)))}%`;
     shadow.querySelector("#moba-sp-bar").style.width = `${Math.max(0, Math.min(100, (100 * p.sp) / Math.max(1, p.maxSp)))}%`;
+    shadow.querySelector("#moba-bexp-text").textContent = bExpPct !== null ? `${bExpPct.toFixed(1)}%` : "0.0%";
+    shadow.querySelector("#moba-jexp-text").textContent = jExpPct !== null ? `${jExpPct.toFixed(1)}%` : "0.0%";
+    shadow.querySelector("#moba-bexp-bar").style.width = `${bExpPct ?? 0}%`;
+    shadow.querySelector("#moba-jexp-bar").style.width = `${jExpPct ?? 0}%`;
 
     if (jobId !== undefined && jobId !== lastJobId) {
       lastJobId = jobId;
