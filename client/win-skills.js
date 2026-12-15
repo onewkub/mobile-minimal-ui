@@ -56,6 +56,7 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right {
     font-size: 0 !important;
+    width: auto !important;
     display: flex !important;
     align-items: center !important;
     gap: 6px !important;
@@ -65,7 +66,9 @@ export const SKILL_TREE_CSS = `
     display: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::before,
-  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::after {
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right > :not(.moba-skill-mode-btn):not(.close)::before,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right > :not(.moba-skill-mode-btn):not(.close)::after {
     display: none !important;
     content: none !important;
   }
@@ -338,6 +341,9 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.reset,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply {
+    position: static !important;
+    inset: auto !important;
+    margin: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
