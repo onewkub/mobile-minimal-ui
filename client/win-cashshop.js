@@ -490,8 +490,8 @@ export function buildCashShopCss(icons) {
       gap: 6px !important;
     }
 
-    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-down {
-      order: 0 !important;
+    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-down,
+    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-up {
       width: 32px !important;
       height: 30px !important;
       border-radius: 8px !important;
@@ -503,6 +503,10 @@ export function buildCashShopCss(icons) {
       font-weight: 700 !important;
       cursor: pointer !important;
       padding: 0 !important;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-down {
+      order: 0 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-down::after {
@@ -520,17 +524,6 @@ export function buildCashShopCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-up {
       order: 2 !important;
-      width: 32px !important;
-      height: 30px !important;
-      border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
-      color: #f1f5f9 !important;
-      font-size: 15px !important;
-      font-weight: 700 !important;
-      cursor: pointer !important;
-      padding: 0 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-up::after {
@@ -608,7 +601,7 @@ export function buildCashShopCss(icons) {
       box-sizing: border-box !important;
     }
 
-    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-max-fp-btn {
+    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-max-free-points-btn {
       margin-left: 4px;
       height: 28px;
       padding: 0 8px;
@@ -621,7 +614,7 @@ export function buildCashShopCss(icons) {
       cursor: pointer;
     }
 
-    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-max-fp-btn[aria-pressed="true"] {
+    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-max-free-points-btn[aria-pressed="true"] {
       background: rgba(56, 189, 248, 0.45);
       border-color: #7dd3fc;
       color: #ffffff;
@@ -843,6 +836,24 @@ export function buildCashShopCss(icons) {
         cursor: pointer;
       }
 
+      :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-buy {
+        padding: 4px 12px;
+        min-height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, rgba(56, 189, 248, 0.48), rgba(14, 116, 144, 0.48));
+        border: 1px solid rgba(125, 211, 252, 0.8);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-buy:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        filter: grayscale(0.6);
+      }
+
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop:not([data-moba-cart-open="1"]) .panel-cart-header,
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop:not([data-moba-cart-open="1"]) .panel-cart-body,
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop:not([data-moba-cart-open="1"]) .panel-cart-footer {
@@ -860,25 +871,96 @@ export function buildCashShopCss(icons) {
   `;
 }
 
-export function attachCashShopEnhancer(root, api, listen, comp) {
-  const shopEl = root.querySelector("#CashShop");
-  if (!shopEl || shopEl.dataset.mobaCashShopInit === "1") return;
-  shopEl.dataset.mobaCashShopInit = "1";
+function formatPoints(value) {
+  return `${value} C`;
+}
 
-  const menuEl = root.querySelector("#panel-menu");
-  const itemsEl = root.querySelector("#panel-items");
-  const searchInput = root.querySelector("#cashshop-search");
-  const panelFooter = root.querySelector(".panel-footer");
-  const cartEl = root.querySelector(".panel-cart");
-  const cartListItems = root.querySelector("#cart-list .items");
-  const cartTitleEl = root.querySelector(".panel-cart-header-title");
-  const freePointsInput = root.querySelector("#use-free-points");
-  const purchaseBtn = root.querySelector("#purchase-btn");
-  const cartFooter = root.querySelector(".panel-cart-footer");
+function computePointsBreakdown({ cashPoints, freePoints, cartTotal, useFreePoints }) {
+  const freePointsExceeded = useFreePoints > freePoints;
+  const appliedFreePoints = Math.min(freePoints, useFreePoints);
+  const cashDue = Math.max(0, cartTotal - appliedFreePoints);
+  const deficit = Math.max(0, cashDue - cashPoints);
+  return {
+    freePointsExceeded,
+    appliedFreePoints,
+    cashDue,
+    deficit,
+  };
+}
 
-  // 1. Inject search clear button
-  let searchClearBtn = null;
-  if (panelFooter && !panelFooter.querySelector(".moba-search-clear")) {
+function getPointsState(root, freePointsInput, cartListItems) {
+  const cashPoints = parsePoints(root.querySelector("#cashpoint span")?.textContent);
+  const freePoints = parsePoints(root.querySelector(".free-point")?.textContent);
+  const cartTotal = parsePoints(root.querySelector(".cart-footer-action .total-price span")?.textContent);
+  const useFreePoints = Math.max(0, parsePoints(freePointsInput?.value));
+  const cartCount = cartListItems ? cartListItems.querySelectorAll(".item[data-index]").length : 0;
+  return { cashPoints, freePoints, cartTotal, useFreePoints, cartCount };
+}
+
+function selectFirstNonEmptyTab(menuEl, tabs = [...menuEl.querySelectorAll(".tab")]) {
+  const activeTab = menuEl.querySelector(".tab.active");
+  const nextTab = tabs.find((t) => t.getAttribute("data-moba-empty") !== "1");
+  if (nextTab && nextTab !== activeTab) nextTab.click();
+}
+
+function syncCategoryTabs(menuEl, comp) {
+  if (!menuEl) return;
+  const tabs = [...menuEl.querySelectorAll(".tab")];
+  const catalogList = Array.isArray(comp?.cashShopListItem) ? comp.cashShopListItem : null;
+  for (const tab of tabs) {
+    if (!tab.textContent.trim() && tab.dataset.title) {
+      tab.textContent = tab.dataset.title;
+    }
+    if (catalogList) {
+      const idx = parseInt(tab.dataset.index, 10);
+      const entry = catalogList.find((x) => x && x.tabNum === idx);
+      if (!entry || !Array.isArray(entry.items) || entry.items.length === 0) {
+        tab.setAttribute("data-moba-empty", "1");
+      } else {
+        tab.removeAttribute("data-moba-empty");
+      }
+    }
+  }
+  const activeTab = menuEl.querySelector(".tab.active");
+  if (activeTab?.getAttribute("data-moba-empty") === "1") {
+    selectFirstNonEmptyTab(menuEl, tabs);
+  }
+}
+
+function applySearchFilter(itemsEl, searchInput, searchClearBtn) {
+  if (!itemsEl) return;
+  const q = (searchInput?.value || "").trim().toLowerCase();
+  if (searchClearBtn) searchClearBtn.style.display = q ? "" : "none";
+  const cards = [...itemsEl.querySelectorAll(".item")];
+  let visibleCount = 0;
+  for (const card of cards) {
+    const name = (card.getAttribute("title") || card.querySelector(".item-name")?.textContent || "").toLowerCase();
+    const match = !q || name.includes(q);
+    if (match) {
+      card.removeAttribute("data-moba-filtered");
+      visibleCount += 1;
+    } else {
+      card.setAttribute("data-moba-filtered", "1");
+    }
+  }
+  let emptyEl = itemsEl.querySelector(".moba-empty-search");
+  if (q && cards.length > 0 && visibleCount === 0) {
+    if (!emptyEl) {
+      emptyEl = document.createElement("div");
+      emptyEl.className = "moba-empty-search";
+      emptyEl.textContent = "No matching items in this category.";
+      itemsEl.appendChild(emptyEl);
+    }
+  } else if (emptyEl) {
+    emptyEl.remove();
+  }
+}
+
+function createEnhancerDom(root, shopEl, refs) {
+  const { panelFooter, cartEl, freePointsInput, cartFooter } = refs;
+
+  let searchClearBtn = panelFooter?.querySelector(".moba-search-clear") || null;
+  if (panelFooter && !searchClearBtn) {
     searchClearBtn = document.createElement("button");
     searchClearBtn.type = "button";
     searchClearBtn.className = "moba-search-clear";
@@ -887,8 +969,7 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
     panelFooter.appendChild(searchClearBtn);
   }
 
-  // 2. Inject portrait collapsible Cart Summary Bar
-  let summaryBar = cartEl?.querySelector(".moba-cart-summary-bar");
+  let summaryBar = cartEl?.querySelector(".moba-cart-summary-bar") || null;
   if (cartEl && !summaryBar) {
     summaryBar = document.createElement("div");
     summaryBar.className = "moba-cart-summary-bar";
@@ -898,25 +979,25 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
       </div>
       <div class="moba-summary-right">
         <span class="moba-summary-total">0 C</span>
+        <button type="button" class="moba-summary-buy">Purchase</button>
         <button type="button" class="moba-summary-toggle">Expand ▲</button>
       </div>
     `;
     cartEl.prepend(summaryBar);
   }
+  const summaryBuyBtn = summaryBar?.querySelector(".moba-summary-buy") || null;
 
-  // 3. Inject 1-tap Max Free Points button
-  let maxFpBtn = root.querySelector(".moba-max-fp-btn");
-  if (freePointsInput?.parentElement && !maxFpBtn) {
-    maxFpBtn = document.createElement("button");
-    maxFpBtn.type = "button";
-    maxFpBtn.className = "moba-max-fp-btn";
-    maxFpBtn.textContent = "Max";
-    maxFpBtn.setAttribute("aria-pressed", "false");
-    freePointsInput.insertAdjacentElement("afterend", maxFpBtn);
+  let maxFreePointsBtn = root.querySelector(".moba-max-free-points-btn");
+  if (freePointsInput?.parentElement && !maxFreePointsBtn) {
+    maxFreePointsBtn = document.createElement("button");
+    maxFreePointsBtn.type = "button";
+    maxFreePointsBtn.className = "moba-max-free-points-btn";
+    maxFreePointsBtn.textContent = "Max";
+    maxFreePointsBtn.setAttribute("aria-pressed", "false");
+    freePointsInput.insertAdjacentElement("afterend", maxFreePointsBtn);
   }
 
-  // 4. Inject insufficient-balance warning
-  let warningEl = cartFooter?.querySelector(".moba-cart-warning");
+  let warningEl = cartFooter?.querySelector(".moba-cart-warning") || null;
   if (cartFooter && !warningEl) {
     warningEl = document.createElement("div");
     warningEl.className = "moba-cart-warning";
@@ -924,22 +1005,13 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
     cartFooter.insertBefore(warningEl, actionRow || null);
   }
 
-  // 5. Inject inline toast for 8/8 cart-full feedback
   let toastEl = shopEl.querySelector(".moba-shop-toast");
   if (!toastEl) {
     toastEl = document.createElement("div");
     toastEl.className = "moba-shop-toast";
     shopEl.appendChild(toastEl);
   }
-  let toastTimer = null;
-  const showToast = (msg) => {
-    toastEl.textContent = msg;
-    toastEl.classList.add("visible");
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("visible"), 2200);
-  };
 
-  // 6. Inject lightweight Buy confirmation overlay
   let confirmOverlay = shopEl.querySelector(".moba-confirm-overlay");
   if (!confirmOverlay) {
     confirmOverlay = document.createElement("div");
@@ -948,10 +1020,10 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
       <div class="moba-confirm-card">
         <div class="moba-confirm-title">Confirm Purchase</div>
         <div class="moba-confirm-rows">
-          <div class="moba-confirm-row"><span>Items</span><strong class="moba-cf-items">0</strong></div>
-          <div class="moba-confirm-row"><span>Total</span><strong class="moba-cf-total">0 C</strong></div>
-          <div class="moba-confirm-row"><span>Free Points</span><strong class="moba-cf-free">0 C</strong></div>
-          <div class="moba-confirm-row"><span>Cash Points</span><strong class="moba-cf-cash">0 C</strong></div>
+          <div class="moba-confirm-row"><span>Items</span><strong class="moba-confirm-items">0</strong></div>
+          <div class="moba-confirm-row"><span>Total</span><strong class="moba-confirm-total">0 C</strong></div>
+          <div class="moba-confirm-row"><span>Free Points</span><strong class="moba-confirm-free">0 C</strong></div>
+          <div class="moba-confirm-row"><span>Cash Points</span><strong class="moba-confirm-cash">0 C</strong></div>
         </div>
         <div class="moba-confirm-actions">
           <button type="button" class="moba-confirm-cancel">Cancel</button>
@@ -962,124 +1034,106 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
     shopEl.appendChild(confirmOverlay);
   }
 
-  // Populate category tab labels from data-title and hide known-empty tabs
-  const syncCategoryTabs = () => {
-    if (!menuEl) return;
-    const tabs = [...menuEl.querySelectorAll(".tab")];
-    const catalogList = Array.isArray(comp?.cashShopListItem) ? comp.cashShopListItem : null;
-    for (const tab of tabs) {
-      if (!tab.textContent.trim() && tab.dataset.title) {
-        tab.textContent = tab.dataset.title;
-      }
-      if (catalogList) {
-        const idx = parseInt(tab.dataset.index, 10);
-        const entry = catalogList.find((x) => x && x.tabNum === idx);
-        if (!entry || !Array.isArray(entry.items) || entry.items.length === 0) {
-          tab.setAttribute("data-moba-empty", "1");
-        } else {
-          tab.removeAttribute("data-moba-empty");
-        }
-      }
-    }
-    // If active tab is empty, switch to first non-empty tab
-    const activeTab = menuEl.querySelector(".tab.active");
-    if (activeTab?.getAttribute("data-moba-empty") === "1") {
-      const firstVisible = tabs.find((t) => t.getAttribute("data-moba-empty") !== "1");
-      if (firstVisible) firstVisible.click();
-    }
+  return {
+    searchClearBtn,
+    summaryBar,
+    summaryBuyBtn,
+    maxFreePointsBtn,
+    warningEl,
+    toastEl,
+    confirmOverlay,
   };
+}
 
-  // Client-side search filter
-  const applySearchFilter = () => {
-    if (!itemsEl) return;
-    const q = (searchInput?.value || "").trim().toLowerCase();
-    if (searchClearBtn) searchClearBtn.style.display = q ? "" : "none";
-    const cards = [...itemsEl.querySelectorAll(".item")];
-    let visibleCount = 0;
-    for (const card of cards) {
-      const name = (card.getAttribute("title") || card.querySelector(".item-name")?.textContent || "").toLowerCase();
-      const match = !q || name.includes(q);
-      if (match) {
-        card.removeAttribute("data-moba-filtered");
-        visibleCount += 1;
-      } else {
-        card.setAttribute("data-moba-filtered", "1");
-      }
+function syncCartAndValidation(ctx) {
+  const {
+    root,
+    freePointsInput,
+    cartListItems,
+    cartTitleEl,
+    summaryBar,
+    summaryBuyBtn,
+    maxFreePointsBtn,
+    warningEl,
+    purchaseBtn,
+    state,
+  } = ctx;
+
+  const { cashPoints, freePoints, cartTotal, cartCount } = getPointsState(root, freePointsInput, cartListItems);
+
+  if (state.maxFreePointsLocked && freePointsInput) {
+    const targetFreePoints = Math.min(freePoints, cartTotal);
+    if (parsePoints(freePointsInput.value) !== targetFreePoints) {
+      freePointsInput.value = String(targetFreePoints);
     }
-    let emptyEl = itemsEl.querySelector(".moba-empty-search");
-    if (q && cards.length > 0 && visibleCount === 0) {
-      if (!emptyEl) {
-        emptyEl = document.createElement("div");
-        emptyEl.className = "moba-empty-search";
-        emptyEl.textContent = "No matching items in this category.";
-        itemsEl.appendChild(emptyEl);
-      }
-    } else if (emptyEl) {
-      emptyEl.remove();
+  }
+  const effectiveFreePoints = Math.max(0, parsePoints(freePointsInput?.value));
+  const maxPossibleFreePoints = Math.min(freePoints, cartTotal);
+  if (maxFreePointsBtn) {
+    maxFreePointsBtn.setAttribute(
+      "aria-pressed",
+      String(state.maxFreePointsLocked && effectiveFreePoints === maxPossibleFreePoints && maxPossibleFreePoints > 0)
+    );
+  }
+
+  const label = `Cart (${cartCount}/8)`;
+  if (cartTitleEl) cartTitleEl.textContent = label;
+  const summaryCount = summaryBar?.querySelector(".moba-summary-count");
+  const summaryTotal = summaryBar?.querySelector(".moba-summary-total");
+  if (summaryCount) summaryCount.textContent = label;
+  if (summaryTotal) summaryTotal.textContent = formatPoints(cartTotal);
+
+  const { freePointsExceeded, cashDue, deficit } = computePointsBreakdown({
+    cashPoints,
+    freePoints,
+    cartTotal,
+    useFreePoints: effectiveFreePoints,
+  });
+  const insufficientPoints = cartCount > 0 && (cashPoints + freePoints < cartTotal || cashDue > cashPoints);
+
+  if (warningEl) {
+    if (freePointsExceeded) {
+      warningEl.textContent = `Free Points cannot exceed ${formatPoints(freePoints)}`;
+      warningEl.classList.add("visible");
+    } else if (insufficientPoints) {
+      warningEl.textContent = `Insufficient Points (need ${deficit} more C)`;
+      warningEl.classList.add("visible");
+    } else {
+      warningEl.textContent = "";
+      warningEl.classList.remove("visible");
     }
-  };
+  }
 
-  const getPointsState = () => {
-    const cashPoints = parsePoints(root.querySelector("#cashpoint span")?.textContent);
-    const freePoints = parsePoints(root.querySelector(".free-point")?.textContent);
-    const cartTotal = parsePoints(root.querySelector(".cart-footer-action .total-price span")?.textContent);
-    const rawUseFp = parsePoints(freePointsInput?.value);
-    const useFp = Math.max(0, rawUseFp);
-    const cartCount = cartListItems ? cartListItems.querySelectorAll(".item[data-index]").length : 0;
-    return { cashPoints, freePoints, cartTotal, useFp, cartCount };
-  };
+  const disabled = cartCount === 0 || insufficientPoints || freePointsExceeded;
+  for (const btn of [purchaseBtn, summaryBuyBtn]) {
+    if (!btn) continue;
+    btn.disabled = disabled;
+    btn.setAttribute("aria-disabled", String(disabled));
+  }
+}
 
-  let maxFpLocked = false;
-  const syncCartAndValidation = () => {
-    const { cashPoints, freePoints, cartTotal, useFp, cartCount } = getPointsState();
+function bindEnhancerEvents(ctx) {
+  const {
+    root,
+    shopEl,
+    listen,
+    itemsEl,
+    searchInput,
+    searchClearBtn,
+    summaryBar,
+    summaryBuyBtn,
+    cartListItems,
+    freePointsInput,
+    maxFreePointsBtn,
+    purchaseBtn,
+    confirmOverlay,
+    showToast,
+    state,
+  } = ctx;
 
-    if (maxFpLocked && freePointsInput) {
-      const targetFp = Math.min(freePoints, cartTotal);
-      if (parsePoints(freePointsInput.value) !== targetFp) {
-        freePointsInput.value = String(targetFp);
-      }
-    }
-    const effectiveFp = Math.max(0, parsePoints(freePointsInput?.value));
-    const maxPossibleFp = Math.min(freePoints, cartTotal);
-    if (maxFpBtn) {
-      maxFpBtn.setAttribute("aria-pressed", String(maxFpLocked && effectiveFp === maxPossibleFp && maxPossibleFp > 0));
-    }
-
-    const label = `Cart (${cartCount}/8)`;
-    if (cartTitleEl) cartTitleEl.textContent = label;
-    const sumCount = summaryBar?.querySelector(".moba-summary-count");
-    const sumTotal = summaryBar?.querySelector(".moba-summary-total");
-    if (sumCount) sumCount.textContent = label;
-    if (sumTotal) sumTotal.textContent = `${cartTotal} C`;
-
-    const fpExceeded = effectiveFp > freePoints;
-    const cashDue = Math.max(0, cartTotal - effectiveFp);
-    const insufficient = cartCount > 0 && (cashPoints + freePoints < cartTotal || cashDue > cashPoints || fpExceeded);
-
-    if (warningEl) {
-      if (fpExceeded) {
-        warningEl.textContent = `Free Points cannot exceed ${freePoints} C`;
-        warningEl.classList.add("visible");
-      } else if (insufficient) {
-        const deficit = Math.max(0, cashDue - cashPoints);
-        warningEl.textContent = `Insufficient Points (need ${deficit} more C)`;
-        warningEl.classList.add("visible");
-      } else {
-        warningEl.textContent = "";
-        warningEl.classList.remove("visible");
-      }
-    }
-
-    if (purchaseBtn) {
-      const disabled = cartCount === 0 || insufficient;
-      purchaseBtn.disabled = disabled;
-      purchaseBtn.setAttribute("aria-disabled", String(disabled));
-    }
-  };
-
-  // Portrait summary bar expand/collapse
   if (summaryBar) {
-    listen(summaryBar, "click", () => {
+    listen(summaryBar, "click", (e) => {
+      if (e.target?.closest?.(".moba-summary-buy")) return;
       const isOpen = shopEl.getAttribute("data-moba-cart-open") === "1";
       if (isOpen) {
         shopEl.removeAttribute("data-moba-cart-open");
@@ -1091,31 +1145,38 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
     });
   }
 
-  // Search input & clear
+  if (summaryBuyBtn && purchaseBtn) {
+    listen(summaryBuyBtn, "click", (e) => {
+      e.stopPropagation();
+      if (summaryBuyBtn.disabled) return;
+      purchaseBtn.click();
+    });
+  }
+
   if (searchInput) {
-    listen(searchInput, "input", applySearchFilter);
+    listen(searchInput, "input", () => applySearchFilter(itemsEl, searchInput, searchClearBtn));
     listen(searchInput, "keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        applySearchFilter();
+        applySearchFilter(itemsEl, searchInput, searchClearBtn);
       }
     });
   }
+
   if (searchClearBtn) {
     listen(searchClearBtn, "click", () => {
       if (searchInput) searchInput.value = "";
-      applySearchFilter();
+      applySearchFilter(itemsEl, searchInput, searchClearBtn);
     });
   }
 
-  // Tap item card -> add to cart (and 8/8 feedback)
   if (itemsEl) {
     listen(itemsEl, "click", (e) => {
       const card = e.target?.closest?.(".item");
       if (!card) return;
       const itemId = card.dataset.index;
-      const { cartCount } = getPointsState();
+      const { cartCount } = getPointsState(root, freePointsInput, cartListItems);
       const alreadyInCart = Boolean(cartListItems?.querySelector(`.item[data-index="${itemId}"]`));
       if (cartCount >= 8 && !alreadyInCart) {
         e.preventDefault();
@@ -1129,43 +1190,48 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
     }, true);
   }
 
-  // Max Free Points toggle
-  if (maxFpBtn && freePointsInput) {
-    listen(maxFpBtn, "click", () => {
-      const { freePoints, cartTotal } = getPointsState();
-      const targetFp = Math.min(freePoints, cartTotal);
-      if (maxFpLocked && parsePoints(freePointsInput.value) === targetFp) {
-        maxFpLocked = false;
+  if (maxFreePointsBtn && freePointsInput) {
+    listen(maxFreePointsBtn, "click", () => {
+      const { freePoints, cartTotal } = getPointsState(root, freePointsInput, cartListItems);
+      const targetFreePoints = Math.min(freePoints, cartTotal);
+      if (state.maxFreePointsLocked && parsePoints(freePointsInput.value) === targetFreePoints) {
+        state.maxFreePointsLocked = false;
         freePointsInput.value = "0";
       } else {
-        maxFpLocked = true;
-        freePointsInput.value = String(targetFp);
+        state.maxFreePointsLocked = true;
+        freePointsInput.value = String(targetFreePoints);
       }
       freePointsInput.dispatchEvent(new Event("input", { bubbles: true }));
       freePointsInput.dispatchEvent(new Event("change", { bubbles: true }));
-      syncCartAndValidation();
+      syncCartAndValidation(ctx);
     });
     listen(freePointsInput, "input", () => {
-      maxFpLocked = false;
-      syncCartAndValidation();
+      state.maxFreePointsLocked = false;
+      syncCartAndValidation(ctx);
     });
   }
 
-  // Lightweight Buy confirmation prompt
-  let bypassConfirm = false;
   if (purchaseBtn) {
     listen(purchaseBtn, "click", (e) => {
-      if (bypassConfirm) return;
+      if (state.bypassConfirm) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      const { freePoints, cartTotal, useFp, cartCount } = getPointsState();
+      const { cashPoints, freePoints, cartTotal, useFreePoints, cartCount } = getPointsState(
+        root,
+        freePointsInput,
+        cartListItems
+      );
       if (cartCount === 0 || purchaseBtn.disabled) return;
-      const appliedFp = Math.min(freePoints, useFp);
-      const cashDue = Math.max(0, cartTotal - appliedFp);
-      confirmOverlay.querySelector(".moba-cf-items").textContent = `${cartCount}/8`;
-      confirmOverlay.querySelector(".moba-cf-total").textContent = `${cartTotal} C`;
-      confirmOverlay.querySelector(".moba-cf-free").textContent = `${appliedFp} C`;
-      confirmOverlay.querySelector(".moba-cf-cash").textContent = `${cashDue} C`;
+      const { appliedFreePoints, cashDue } = computePointsBreakdown({
+        cashPoints,
+        freePoints,
+        cartTotal,
+        useFreePoints,
+      });
+      confirmOverlay.querySelector(".moba-confirm-items").textContent = `${cartCount}/8`;
+      confirmOverlay.querySelector(".moba-confirm-total").textContent = formatPoints(cartTotal);
+      confirmOverlay.querySelector(".moba-confirm-free").textContent = formatPoints(appliedFreePoints);
+      confirmOverlay.querySelector(".moba-confirm-cash").textContent = formatPoints(cashDue);
       confirmOverlay.classList.add("visible");
     }, true);
   }
@@ -1176,37 +1242,84 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
   listen(confirmOverlay.querySelector(".moba-confirm-ok"), "click", () => {
     confirmOverlay.classList.remove("visible");
     if (!purchaseBtn) return;
-    bypassConfirm = true;
+    state.bypassConfirm = true;
     purchaseBtn.click();
-    bypassConfirm = false;
+    state.bypassConfirm = false;
   });
+}
 
-  // Observe dynamic updates to items, cart, and points
+export function attachCashShopEnhancer(root, api, listen, comp) {
+  const shopEl = root.querySelector("#CashShop");
+  if (!shopEl || shopEl.dataset.mobaCashShopInit === "1") return;
+  shopEl.dataset.mobaCashShopInit = "1";
+
+  const refs = {
+    menuEl: root.querySelector("#panel-menu"),
+    itemsEl: root.querySelector("#panel-items"),
+    searchInput: root.querySelector("#cashshop-search"),
+    panelFooter: root.querySelector(".panel-footer"),
+    cartEl: root.querySelector(".panel-cart"),
+    cartListItems: root.querySelector("#cart-list .items"),
+    cartTitleEl: root.querySelector(".panel-cart-header-title"),
+    freePointsInput: root.querySelector("#use-free-points"),
+    purchaseBtn: root.querySelector("#purchase-btn"),
+    cartFooter: root.querySelector(".panel-cart-footer"),
+  };
+
+  const dom = createEnhancerDom(root, shopEl, refs);
+  let toastTimer = null;
+  const showToast = (msg) => {
+    dom.toastEl.textContent = msg;
+    dom.toastEl.classList.add("visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => dom.toastEl.classList.remove("visible"), 2200);
+  };
+
+  const ctx = {
+    root,
+    shopEl,
+    listen,
+    comp,
+    ...refs,
+    ...dom,
+    showToast,
+    state: {
+      maxFreePointsLocked: false,
+      bypassConfirm: false,
+    },
+  };
+
+  bindEnhancerEvents(ctx);
+
   const obs = new MutationObserver(() => {
-    // Check if active tab rendered 0 items without search query -> mark empty
-    if (menuEl && itemsEl && !(searchInput?.value || "").trim()) {
-      const activeTab = menuEl.querySelector(".tab.active");
-      const hasEmptyMsg = itemsEl.querySelector(".moba-empty-search");
-      if (activeTab && !hasEmptyMsg && itemsEl.children.length === 0) {
+    syncCategoryTabs(refs.menuEl, comp);
+    if (refs.menuEl && refs.itemsEl && !(refs.searchInput?.value || "").trim()) {
+      const activeTab = refs.menuEl.querySelector(".tab.active");
+      const hasEmptyMsg = refs.itemsEl.querySelector(".moba-empty-search");
+      if (activeTab && !hasEmptyMsg && refs.itemsEl.children.length === 0) {
         activeTab.setAttribute("data-moba-empty", "1");
-        const nextTab = [...menuEl.querySelectorAll(".tab")].find((t) => t.getAttribute("data-moba-empty") !== "1");
-        if (nextTab && nextTab !== activeTab) nextTab.click();
+        selectFirstNonEmptyTab(refs.menuEl);
       }
     }
-    applySearchFilter();
-    syncCartAndValidation();
+    applySearchFilter(refs.itemsEl, refs.searchInput, dom.searchClearBtn);
+    syncCartAndValidation(ctx);
   });
-  if (itemsEl) obs.observe(itemsEl, { childList: true });
-  if (cartListItems) obs.observe(cartListItems, { childList: true, subtree: true, characterData: true });
-  const totalSpan = root.querySelector(".cart-footer-action .total-price");
-  if (totalSpan) obs.observe(totalSpan, { childList: true, subtree: true, characterData: true });
-  const cashPtEl = root.querySelector("#cashpoint");
-  if (cashPtEl) obs.observe(cashPtEl, { childList: true, subtree: true, characterData: true });
-  const freePtEl = root.querySelector(".free-point");
-  if (freePtEl) obs.observe(freePtEl, { childList: true, subtree: true, characterData: true });
+
+  for (const el of [refs.menuEl, refs.itemsEl]) {
+    if (el) obs.observe(el, { childList: true });
+  }
+  const subtreeTargets = [
+    refs.cartListItems,
+    root.querySelector(".cart-footer-action .total-price"),
+    root.querySelector("#cashpoint"),
+    root.querySelector(".free-point"),
+  ];
+  for (const el of subtreeTargets) {
+    if (el) obs.observe(el, { childList: true, subtree: true, characterData: true });
+  }
   api.cleanup(() => obs.disconnect());
 
-  syncCategoryTabs();
-  applySearchFilter();
-  syncCartAndValidation();
+  syncCategoryTabs(refs.menuEl, comp);
+  applySearchFilter(refs.itemsEl, refs.searchInput, dom.searchClearBtn);
+  syncCartAndValidation(ctx);
 }
