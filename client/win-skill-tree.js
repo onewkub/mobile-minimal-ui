@@ -391,6 +391,11 @@ export function attachSkillTree(root, api, listen, comp) {
     } else {
       if (shell.style.display !== "none") shell.style.display = "none";
       if (contentEl && contentEl.style.display !== "") contentEl.style.display = "";
+      const miniRadios = [...winEl.querySelectorAll(".content .tab-switch-mini")];
+      const targetIdx = activeTabIndex >= 0 && activeTabIndex < miniRadios.length ? activeTabIndex : 0;
+      if (miniRadios[targetIdx] && !miniRadios[targetIdx].checked) {
+        miniRadios[targetIdx].checked = true;
+      }
     }
   };
 
@@ -762,10 +767,20 @@ export function attachSkillTree(root, api, listen, comp) {
     syncModeClasses();
   });
 
-  // In List mode: (1) route `+` level-up clicks through `.contentbig` for Draft+Apply, (2) make the entire card tap-to-select.
+  // In List mode: (1) block native mousedown/pointerdown/click on `+` and route through `.contentbig` for Draft+Apply, (2) make the entire card tap-to-select.
+  const lvSelector = ".content .levelupcontainer button, .content .levelupcontainer ui-button, .content .levelupcontainer .btn";
+  for (const ev of ["pointerdown", "mousedown"]) {
+    listen(winEl, ev, (e) => {
+      if (viewMode !== "list") return;
+      if (e.target?.closest?.(lvSelector)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+  }
   listen(winEl, "click", (e) => {
     if (viewMode !== "list") return;
-    const lvBtn = e.target?.closest?.(".content .levelupcontainer button, .content .levelupcontainer ui-button, .content .levelupcontainer .btn");
+    const lvBtn = e.target?.closest?.(lvSelector);
     if (lvBtn) {
       const skillEl = lvBtn.closest(".skill[data-index]");
       const id = skillEl?.getAttribute("data-index");
@@ -773,7 +788,7 @@ export function attachSkillTree(root, api, listen, comp) {
       const bigEl = winEl.querySelector(".contentbig");
       if (bigSkill && bigEl && bigEl.style.display !== "none") {
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
         const target = bigSkill.querySelector(".icon") || bigSkill;
         target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
         target.click();
