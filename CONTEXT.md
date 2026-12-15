@@ -16,6 +16,14 @@ _Avoid_: Right controller, skill pad, right pad
 The distance between a HUD control group and the viewport edges, inclusive of device safe-area insets.
 _Avoid_: Margin, padding, offset
 
+**Skill Orb**:
+A circular skill shortcut button (`F1`–`F4`) inside the **Action Cluster** that supports tap-to-cast and press-and-drag aiming.
+_Avoid_: Skill button, ability slot
+
+**Aim Reticle**:
+The on-screen targeting ring and tether line controlled by dragging a **Skill Orb** to place ground AoE skills or pick a specific target.
+_Avoid_: Crosshair, cursor overlay
+
 **Skill Tree**:
 The visual node-and-connector graph of a job's skills showing prerequisite paths and skill progression states (Locked, Unlockable, Learned, Maxed).
 _Avoid_: Skill grid, skill panel, flat skill list

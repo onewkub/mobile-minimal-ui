@@ -54,6 +54,7 @@
   </style>
 </head>
 <body>
+  <canvas id="mock-canvas" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;"></canvas>
   <div id="dev-bar">
     <strong>Dev Harness:</strong>
     <button type="button" data-toggle="EquipmentV4">Equip</button>
@@ -62,6 +63,8 @@
     <button type="button" data-toggle="Quest" class="off">Quest</button>
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
+    <button type="button" id="dev-clear-target">Clear Target</button>
+    <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
   </div>
 
@@ -77,6 +80,24 @@
     const listeners = new Map();
     const cleanups = [];
     const components = new Map();
+
+    let mockYaw = 0;
+    let mockTarget = null;
+    let canvasClicks = 0;
+    const telemetryEl = document.getElementById("dev-telemetry");
+    const updateTelemetry = (lastAction = "-") => {
+      const tLabel = mockTarget ? mockTarget.name : "none";
+      telemetryEl.textContent = `Yaw: ${mockYaw.toFixed(1)}° | Target: ${tLabel} | Clicks: ${canvasClicks} | Action: ${lastAction}`;
+    };
+    document.getElementById("mock-canvas")?.addEventListener("click", () => {
+      canvasClicks += 1;
+      updateTelemetry("canvas-click");
+    });
+    document.getElementById("dev-clear-target")?.addEventListener("click", () => {
+      mockTarget = null;
+      updateTelemetry("clear-target");
+      api.emit("state", api.snapshot());
+    });
 
     const api = {
       version: 1,
@@ -101,8 +122,15 @@
       snapshot: () => ({
         map: "prontera",
         player: { name: "Novice", level: 99, job: "Assassin Cross", hp: 8500, maxHp: 10000, sp: 620, maxSp: 800 },
+        target: mockTarget,
       }),
       actions: {
+        rotateCamera(degrees) {
+          if (!Number.isFinite(degrees)) return false;
+          mockYaw = Math.max(-360, Math.min(360, mockYaw + degrees));
+          updateTelemetry(`rotate(${degrees.toFixed(1)}°)`);
+          return true;
+        },
         perform(action, args) {
           console.log("[mock api.actions.perform]", action, args);
           if (action === "window" && args?.name) {
@@ -112,8 +140,7 @@
                 ? "SkillListV2"
                 : args.name;
             toggleWindow(target, args.open);
-          }
-          if (action === "shortcut:assign" && typeof args?.slot === "number") {
+          } else if (action === "shortcut:assign" && typeof args?.slot === "number") {
             const sc = components.get("ShortCut");
             const slotImg = sc?.root?.querySelector(`.container[data-index="${args.slot}"] .img`);
             const skillEl = components.get("SkillListV2")?.root?.querySelector(`.skill[data-index="${args.id}"]`);
@@ -124,6 +151,18 @@
               slotImg.setAttribute("data-tooltip", name);
               api.emit("ui:append", sc);
             }
+          } else if (action === "target") {
+            const btn = mobileUiComp.root.querySelector("#toggleAutoTargetButton");
+            btn?.classList.toggle("disabled");
+            updateTelemetry(`target(${btn?.classList.contains("disabled") ? "off" : "on"})`);
+          } else if (action === "attack") {
+            mockTarget = { name: "Poring", hp: 50, maxHp: 50 };
+            updateTelemetry("attack");
+            api.emit("state", api.snapshot());
+          } else if (action === "shortcut") {
+            updateTelemetry(`shortcut(${args?.index})`);
+          } else {
+            updateTelemetry(action);
           }
         },
       },
@@ -145,12 +184,18 @@
         #joystickThumb { width: 44px; height: 44px; border-radius: 50%; pointer-events: none; }
       </style>
       <div id="MobileUI">
+        <button id="toggleTargetingButton" style="display:none;"></button>
+        <button id="toggleAutoTargetButton" class="disabled" style="display:none;"></button>
         <div id="joystickContainer">
           <div id="joystickBase"><div id="joystickThumb"></div></div>
         </div>
       </div>
     `);
     {
+      mobileUiComp.root.querySelector("#toggleTargetingButton")?.addEventListener("click", (e) => {
+        e.currentTarget.classList.toggle("active");
+        updateTelemetry(`touchTargeting(${e.currentTarget.classList.contains("active") ? "on" : "off"})`);
+      });
       const base = mobileUiComp.root.querySelector("#joystickBase");
       const thumb = mobileUiComp.root.querySelector("#joystickThumb");
       let ptr = null;
