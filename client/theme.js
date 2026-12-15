@@ -1,13 +1,13 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest|NpcStore|VendingShop|Storage|NpcBox|NpcMenu|Escape|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|NpcStore|VendingShop|Storage|NpcBox|NpcMenu|Escape|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
 
 export const COLOR_FIX_RE =
-  /^(NpcBox|NpcMenu|Quest|SkillDescription|ItemInfo|ItemCompare)/i;
+  /^(NpcBox|NpcMenu|Quest(?!Window)|SkillDescription|ItemInfo|ItemCompare)/i;
 
 export const HOLD_INFO_RE =
   /^(Inventory|Equipment|Storage|NpcStore|VendingShop|SkillList)/i;
@@ -162,15 +162,41 @@ export function buildDarkSurfaceCss(icons) {
       background-position: center;
       background-size: contain;
     }
+    :host([data-moba-win="1"]),
+    :host([data-moba-win="1"]) * {
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+    }
     :host([data-moba-win="1"]) ::-webkit-scrollbar {
       width: 6px !important;
       height: 6px !important;
+      background: transparent !important;
+      background-image: none !important;
     }
-    :host([data-moba-win="1"]) ::-webkit-scrollbar-track {
-      background: rgba(0, 0, 0, 0.15) !important;
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:start,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:end,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:single-button,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:double-button,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:vertical:increment,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-button:vertical:decrement {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+      background-image: none !important;
+    }
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-track,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-track-piece,
+    :host([data-moba-win="1"]) ::-webkit-scrollbar-corner {
+      background: rgba(15, 23, 42, 0.25) !important;
+      background-image: none !important;
+      border: none !important;
     }
     :host([data-moba-win="1"]) ::-webkit-scrollbar-thumb {
-      background: rgba(148, 197, 255, 0.3) !important;
+      background: rgba(148, 197, 255, 0.42) !important;
+      background-image: none !important;
+      border: none !important;
       border-radius: 999px !important;
     }
     :host([data-moba-win="1"]) .titlebar .text,
