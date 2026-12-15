@@ -5,6 +5,7 @@
  */
 
 import { enhanceQuickSlotToolbar } from "./win-helpers.js";
+import { SKILL_META } from "./skill-prereqs.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const NODE_STEP_X = 76;
@@ -39,14 +40,16 @@ function parseSkillLevels(skillEl, miniEl, maxLevelById, id, skillInfo) {
     "";
   const single = curText.match(/(\d+)/);
   const level = single ? Number(single[1]) : 0;
+  const metaMax = id > 0 ? SKILL_META[id]?.m : 0;
   const maxLevel =
     (id > 0 ? maxLevelById.get(id) : 0) ||
     Number(skillInfo?.maxLevel || skillInfo?.MaxLv || skillEl.dataset.maxLevel || 0) ||
+    metaMax ||
     10;
   return { level, maxLevel };
 }
 
-/** Parse prerequisite list [{ id, level }] from DOM attributes or component API. */
+/** Parse prerequisite list [{ id, level }] from DOM attributes, component API, or static SKILL_META. */
 function parsePrerequisites(skillEl, comp) {
   const raw = skillEl.getAttribute("data-prereq") || skillEl.dataset.prereq;
   if (raw) {
@@ -67,6 +70,10 @@ function parsePrerequisites(skillEl, comp) {
       .map((p) => ({ id: Number(p.id ?? p.SKID), level: Number(p.level ?? p.lv ?? 1) }))
       .filter((p) => Number.isFinite(p.id) && p.id > 0);
   }
+  const metaReqs = Number.isFinite(id) ? SKILL_META[id]?.r : null;
+  if (Array.isArray(metaReqs)) {
+    return metaReqs.map(([reqId, reqLv]) => ({ id: reqId, level: reqLv }));
+  }
   return [];
 }
 
@@ -79,6 +86,7 @@ function extractTabTree(tabContent, comp, winEl, maxLevelById) {
 
   const addSkillNode = (skillEl, row, col) => {
     const id = Number(skillEl.getAttribute("data-index") || 0);
+    const meta = id > 0 ? SKILL_META[id] : null;
     const skillInfo = id > 0 ? comp?.getSkillById?.(id) : null;
     const miniEl = id > 0 ? winEl?.querySelector(`.content .skill[data-index="${id}"]`) : null;
     const miniNameEl = miniEl?.querySelector('.name, [class*="name"]');
@@ -87,6 +95,7 @@ function extractTabTree(tabContent, comp, winEl, maxLevelById) {
       skillInfo?.name ||
       miniNameEl?.childNodes?.[0]?.textContent ||
       miniNameEl?.textContent ||
+      meta?.n ||
       bigNameEl?.childNodes?.[0]?.textContent ||
       bigNameEl?.textContent ||
       `Skill #${id}`;
@@ -97,10 +106,9 @@ function extractTabTree(tabContent, comp, winEl, maxLevelById) {
       miniEl?.querySelector(".type, td.type")?.textContent ||
       ""
     ).trim();
-    const isPassive =
-      skillInfo?.type === 0 ||
-      /passive/i.test(typeText) ||
-      skillEl.dataset.passive === "1";
+    const isPassive = meta
+      ? Boolean(meta.p)
+      : skillInfo?.type === 0 || /passive/i.test(typeText) || skillEl.dataset.passive === "1";
     const iconContainer = skillEl.querySelector('.icon, [class*="icon"]') || miniEl?.querySelector('.icon, [class*="icon"]');
     const iconImg = iconContainer?.querySelector("img");
     const iconSrc = iconImg?.getAttribute("src") || "";
@@ -212,9 +220,9 @@ function collectAncestorChain(node, byId) {
 }
 
 /** Compute node visual state: locked | unlockable | learned | maxed. */
-function computeNodeState(node, byId, skillPoints) {
+function computeNodeState(node, byId, skillPoints, allSkillsById = byId) {
   const prereqsMet = node.prereqs.every((p) => {
-    const parent = byId.get(p.id);
+    const parent = allSkillsById.get(p.id) || byId.get(p.id);
     return !parent || parent.level >= p.level;
   });
   if (node.maxLevel > 0 && node.level >= node.maxLevel) return "maxed";
@@ -317,21 +325,23 @@ export function attachSkillTree(root, api, listen, comp) {
     footerEl?.querySelector(".moba-st-footer-actions")?.remove();
   };
 
-  const renderDetailBar = (tree, skillPoints) => {
+  const renderDetailBar = (tree, skillPoints, allSkillsById) => {
     const node = selectedSkillId ? tree.byId.get(selectedSkillId) : null;
     if (!node) {
       detailEl.innerHTML = `<div class="moba-st-detail-empty">Tap a skill node to inspect, upgrade, or assign.</div>`;
       return;
     }
 
-    const state = computeNodeState(node, tree.byId, skillPoints);
+    const state = computeNodeState(node, tree.byId, skillPoints, allSkillsById);
     const missingPrereqs = node.prereqs
       .map((p) => {
-        const parent = tree.byId.get(p.id);
+        const parent = allSkillsById.get(p.id) || tree.byId.get(p.id);
         const cur = parent ? parent.level : 0;
+        const metaName = SKILL_META[p.id]?.n;
         return {
           id: p.id,
-          name: parent ? parent.name : `Skill #${p.id}`,
+          name: parent ? parent.name : metaName || `Skill #${p.id}`,
+          tabIndex: parent?.tabIndex ?? activeTabIndex,
           required: p.level,
           current: cur,
           met: cur >= p.level,
@@ -406,8 +416,14 @@ export function attachSkillTree(root, api, listen, comp) {
 
     detailEl.querySelectorAll("[data-jump-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        selectedSkillId = Number(btn.dataset.jumpId);
+        const jumpId = Number(btn.dataset.jumpId);
+        const targetInfo = allSkillsById.get(jumpId);
+        if (targetInfo && typeof targetInfo.tabIndex === "number" && targetInfo.tabIndex !== activeTabIndex) {
+          activeTabIndex = targetInfo.tabIndex;
+        }
+        selectedSkillId = jumpId;
         assignOpen = false;
+        assignNotice = "";
         renderAll();
       });
     });
@@ -435,7 +451,7 @@ export function attachSkillTree(root, api, listen, comp) {
 
     detailEl.querySelector('[data-act="assign"]')?.addEventListener("click", () => {
       assignOpen = !assignOpen;
-      renderDetailBar(tree, skillPoints);
+      renderDetailBar(tree, skillPoints, allSkillsById);
     });
 
     detailEl.querySelectorAll("[data-orb-slot]").forEach((btn) => {
@@ -444,7 +460,7 @@ export function attachSkillTree(root, api, listen, comp) {
         api?.actions?.perform?.("shortcut:assign", { slot, kind: "skill", id: node.id });
         assignOpen = false;
         assignNotice = `Assigned to Skill Orb F${slot + 1} ✓`;
-        renderDetailBar(tree, skillPoints);
+        renderDetailBar(tree, skillPoints, allSkillsById);
       });
     });
   };
@@ -503,6 +519,15 @@ export function attachSkillTree(root, api, listen, comp) {
       }
 
       const tree = extractTabTree(tabContent, comp, winEl, maxLevelById);
+      const allSkillsById = new Map();
+      tabContainers.forEach((tEl, tIdx) => {
+        const tContent = tEl.querySelector(".tab-content, .tab-content-mini");
+        if (!tContent) return;
+        const tTree = tIdx === activeTabIndex ? tree : extractTabTree(tContent, comp, winEl, maxLevelById);
+        for (const [id, n] of tTree.byId.entries()) {
+          if (!allSkillsById.has(id)) allSkillsById.set(id, { ...n, tabIndex: tIdx });
+        }
+      });
       const skillPoints = parseSkillPoints(winEl);
 
       // Keep selection valid for active tab
@@ -547,7 +572,7 @@ export function attachSkillTree(root, api, listen, comp) {
       // Render HTML Skill Nodes
       nodesEl.innerHTML = "";
       for (const node of tree.nodes) {
-        const state = computeNodeState(node, tree.byId, skillPoints);
+        const state = computeNodeState(node, tree.byId, skillPoints, allSkillsById);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `moba-st-node is-${state} ${node.id === selectedSkillId ? "is-selected" : ""}`;
@@ -592,7 +617,7 @@ export function attachSkillTree(root, api, listen, comp) {
         nodesEl.appendChild(btn);
       }
 
-      renderDetailBar(tree, skillPoints);
+      renderDetailBar(tree, skillPoints, allSkillsById);
     } finally {
       syncing = false;
     }
