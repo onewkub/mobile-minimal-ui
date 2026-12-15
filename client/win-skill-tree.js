@@ -788,9 +788,13 @@ export function attachSkillTree(root, api, listen, comp) {
       const id = skillEl?.getAttribute("data-index");
       const bigSkill = id ? winEl.querySelector(`.contentbig .skill[data-index="${id}"]`) : null;
       if (bigSkill) {
+        const contentEl = winEl.querySelector(".content");
+        const prevDisp = contentEl ? contentEl.style.display : "";
+        if (contentEl) contentEl.style.display = "none";
         const target = bigSkill.querySelector(".icon") || bigSkill;
         target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
         target.click();
+        if (contentEl) contentEl.style.display = prevDisp;
         scheduleRender();
       }
       return;
