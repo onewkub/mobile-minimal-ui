@@ -492,6 +492,26 @@ export function createWindowStyler({ api, listen, icons, components }) {
       for (const btn of root.querySelectorAll("button, .ro-mobile-button")) {
         if (/^send$/i.test((btn.textContent || "").trim())) btn.setAttribute("data-moba-send", "1");
       }
+      const usernameInput = root.querySelector("#chatbox .input input.username, input.username");
+      if (usernameInput && !usernameInput.getAttribute("placeholder")) {
+        usernameInput.setAttribute("placeholder", "Whisper");
+      }
+      const header = root.querySelector("#chatbox .header");
+      if (header && !header.querySelector('[data-moba-chat-close="1"]')) {
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.setAttribute("data-moba-chat-close", "1");
+        closeBtn.setAttribute("aria-label", "Close chat");
+        closeBtn.textContent = "×";
+        header.appendChild(closeBtn);
+        listen(closeBtn, "click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (host) delete host.dataset.roChatOpen;
+          root.activeElement?.blur?.();
+          window.dispatchEvent(new CustomEvent("moba:chat-close"));
+        });
+      }
       css = `
         :host([data-moba-chat="1"]:not([data-ro-chat-open])) { display: none !important; }
         :host([data-moba-chat="1"][data-ro-chat-open]) {
@@ -521,9 +541,14 @@ export function createWindowStyler({ api, listen, icons, components }) {
         }
         :host([data-moba-chat="1"]) #chatbox {
           position: static !important;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 6px !important;
           width: 100% !important;
           max-width: 100% !important;
           height: auto !important;
+          max-height: 48vh !important;
           background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(10, 14, 24, 0.96)) !important;
           background-image: none !important;
           border: 1.5px solid rgba(191, 219, 254, 0.36) !important;
@@ -534,18 +559,24 @@ export function createWindowStyler({ api, listen, icons, components }) {
           color: #f1f5f9 !important;
           overflow: hidden !important;
         }
+        :host([data-moba-chat="1"]) #chatbox .size,
+        :host([data-moba-chat="1"]) #chatbox > .event {
+          display: none !important;
+        }
         :host([data-moba-chat="1"]) #chatbox .header {
           position: static !important;
+          flex: 0 0 auto !important;
           width: 100% !important;
           height: auto !important;
           min-height: 28px !important;
           display: flex !important;
           align-items: center !important;
           justify-content: space-between !important;
+          gap: 8px !important;
           background: transparent !important;
           background-image: none !important;
           border: none !important;
-          padding: 0 2px 6px !important;
+          padding: 0 2px 4px !important;
         }
         :host([data-moba-chat="1"]) #chatbox .header .tabs,
         :host([data-moba-chat="1"]) #chatbox .tabs {
@@ -581,21 +612,34 @@ export function createWindowStyler({ api, listen, icons, components }) {
         }
         :host([data-moba-chat="1"]) #chatbox .header button,
         :host([data-moba-chat="1"]) #chatbox .header .btn {
-          width: 22px !important;
-          height: 22px !important;
-          min-width: 22px !important;
+          width: 24px !important;
+          height: 24px !important;
+          min-width: 24px !important;
           padding: 0 !important;
           border-radius: 6px !important;
           background: rgba(255, 255, 255, 0.1) !important;
           border: 1px solid rgba(191, 219, 254, 0.24) !important;
+          color: #f8fafc !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          cursor: pointer !important;
         }
-        :host([data-moba-chat="1"]) #chatbox .content {
+        :host([data-moba-chat="1"]) #chatbox .header [data-moba-chat-close="1"] {
+          margin-left: auto !important;
+          font-size: 16px !important;
+          line-height: 1 !important;
+          flex-shrink: 0 !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .contentwrapper {
           position: static !important;
+          flex: 1 1 auto !important;
           width: 100% !important;
           height: auto !important;
           min-height: 110px !important;
           max-height: 24vh !important;
           overflow-y: auto !important;
+          overflow-x: hidden !important;
           touch-action: pan-y !important;
           overscroll-behavior: contain !important;
           -webkit-overflow-scrolling: touch !important;
@@ -604,41 +648,76 @@ export function createWindowStyler({ api, listen, icons, components }) {
           border: 1px solid rgba(191, 219, 254, 0.18) !important;
           border-radius: 10px !important;
           padding: 8px 10px !important;
-          margin-bottom: 8px !important;
-          color: #f1f5f9 !important;
+          margin: 0 !important;
         }
-        :host([data-moba-chat="1"]) #chatbox .input {
+        :host([data-moba-chat="1"]) #chatbox .content {
           position: static !important;
           width: 100% !important;
           height: auto !important;
+          min-height: 0 !important;
+          max-height: none !important;
+          overflow: visible !important;
+          background: transparent !important;
+          background-image: none !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          color: #f1f5f9 !important;
+          word-break: break-word !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .input {
+          position: static !important;
+          flex: 0 0 auto !important;
+          width: 100% !important;
+          height: auto !important;
           min-height: 38px !important;
+          background: transparent !important;
+          background-image: none !important;
+          display: flex !important;
+          flex-direction: row !important;
+          align-items: center !important;
+          gap: 6px !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .input input.username {
+          position: static !important;
+          flex: 0 0 100px !important;
+          width: 100px !important;
+          min-width: 80px !important;
+          max-width: 110px !important;
+          height: 38px !important;
+          min-height: 38px !important;
+          background: rgba(15, 23, 42, 0.72) !important;
+          background-image: none !important;
+          border: 1px solid rgba(191, 219, 254, 0.34) !important;
+          border-radius: 10px !important;
+          color: #f8fafc !important;
+          padding: 0 10px !important;
+          font-size: 13px !important;
+          outline: none !important;
+        }
+        :host([data-moba-chat="1"]) #chatbox .input .wrapper,
+        :host([data-moba-chat="1"]) #chatbox .input .inputbox {
+          position: static !important;
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+          width: auto !important;
+          max-width: 100% !important;
+          height: auto !important;
           background: transparent !important;
           background-image: none !important;
           display: flex !important;
           align-items: center !important;
-          gap: 6px !important;
         }
-        :host([data-moba-chat="1"]) #chatbox .input .wrapper,
-        :host([data-moba-chat="1"]) #chatbox .input .message,
-        :host([data-moba-chat="1"]) #chatbox .input .inputbox {
-          position: static !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          height: auto !important;
-          background: transparent !important;
-          background-image: none !important;
-          display: flex !important;
-          flex: 1 1 auto !important;
-          min-width: 0 !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .input input,
+        :host([data-moba-chat="1"]) #chatbox .input .message.input-chatbox,
         :host([data-moba-chat="1"]) .input-chatbox {
           position: static !important;
-          width: 100% !important;
+          flex: 1 1 auto !important;
+          width: auto !important;
           max-width: 100% !important;
           min-width: 0 !important;
           height: 38px !important;
           min-height: 38px !important;
+          line-height: 36px !important;
           background: rgba(15, 23, 42, 0.72) !important;
           background-image: none !important;
           border: 1px solid rgba(191, 219, 254, 0.34) !important;
@@ -647,8 +726,16 @@ export function createWindowStyler({ api, listen, icons, components }) {
           padding: 0 12px !important;
           font-size: 13.5px !important;
           outline: none !important;
+          overflow-x: auto !important;
+          white-space: nowrap !important;
+          cursor: text !important;
+          user-select: text !important;
+          -webkit-user-select: text !important;
+          pointer-events: auto !important;
         }
         :host([data-moba-chat="1"]) .ro-mobile-button {
+          flex: 0 0 auto !important;
+          white-space: nowrap !important;
           background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)) !important;
           border: 1px solid rgba(191, 219, 254, 0.38) !important;
           border-radius: 999px !important;
