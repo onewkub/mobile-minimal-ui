@@ -16,3 +16,17 @@ Tablet/Mobile MOBA Minimal Frost + Dark Fantasy RPG UI mod for Ragnarok Offline.
 - `E:\Ro_Offline_Again\ragnarokoffline.app\patches\client\PregameViews.mjs`
 - `E:\Ro_Offline_Again\ragnarokoffline.app\patches\client\ExtensionBridge.mjs`
 - `E:\Ro_Offline_Again\ragnarokoffline.app\docs\MODDING.md`
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`CONTEXT.md` + `docs/adr/` at the repo root). See `docs/agents/domain.md`.
