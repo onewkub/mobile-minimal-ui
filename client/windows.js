@@ -451,10 +451,24 @@ export function createWindowStyler({ api, listen, icons, components }) {
     } else if (name === "MobileUI") {
       css = `
         #MobileUI[id] #joystickContainer {
+          left: calc(env(safe-area-inset-left) + clamp(18px, 3.6vw, 46px)) !important;
+          bottom: calc(env(safe-area-inset-bottom) + clamp(18px, 4.2dvh, 36px)) !important;
           width: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
           height: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
+          opacity: 0.56 !important;
+          pointer-events: none !important;
+          transition: opacity 0.14s ease !important;
+        }
+        #MobileUI[id] #joystickContainer[data-moba-joy-active="1"] {
+          left: var(--moba-joy-x, 50%) !important;
+          top: var(--moba-joy-y, 50%) !important;
+          bottom: auto !important;
+          transform: translate(-50%, -50%) !important;
+          opacity: 1 !important;
+          transition: none !important;
         }
         #MobileUI[id] #joystickBase {
+          pointer-events: none !important;
           border: 1.5px solid rgba(191, 219, 254, 0.44) !important;
           background: rgba(15, 23, 42, 0.46) !important;
           box-shadow: 0 6px 20px rgba(8, 13, 24, 0.4), inset 0 0 14px rgba(147, 197, 253, 0.12) !important;
