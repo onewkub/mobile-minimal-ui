@@ -418,6 +418,49 @@ export const SKILL_TREE_CSS = `
     font-weight: 700 !important;
     text-align: center !important;
   }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-desc {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 10px !important;
+    border-radius: 10px !important;
+    background: rgba(8, 13, 25, 0.56) !important;
+    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    overflow-y: auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-title {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #7dd3fc !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-reqs {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    font-size: 11.5px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-req.is-met {
+    color: #86efac !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-req.is-unmet {
+    color: #fde68a !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-body {
+    margin-top: 4px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    color: #cbd5e1 !important;
+    white-space: pre-wrap !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-hint {
+    margin-top: 4px !important;
+    font-size: 11.5px !important;
+    color: #94a3b8 !important;
+  }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] ~ .ro-mobile-toolbar,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .ro-mobile-toolbar {
     display: none !important;

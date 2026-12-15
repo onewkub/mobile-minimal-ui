@@ -138,6 +138,7 @@ function extractTabTree(tabContent, comp, winEl, maxLevelById, iconSrcById) {
       maxLevel,
       typeText: typeText || (isPassive ? "Passive" : "Active"),
       isPassive,
+      desc: String(skillInfo?.description || skillInfo?.desc || "").trim(),
       iconSrc,
       iconBg,
       hasIncBtn,
@@ -252,6 +253,25 @@ export function attachSkillTree(root, api, listen, comp) {
   let rafSync = 0;
   const maxLevelById = new Map();
   const iconSrcById = new Map();
+  const descById = new Map();
+  let pendingDescSkillId = null;
+
+  const captureSkillDescription = (compArg) => {
+    if (!pendingDescSkillId || !/^SkillDescription/i.test(compArg?.name || "")) return;
+    const text = (
+      compArg?.root?.querySelector("#SkillDescription .content")?.innerText ||
+      compArg?.root?.querySelector("#SkillDescription .content")?.textContent ||
+      ""
+    ).trim();
+    if (text) {
+      descById.set(pendingDescSkillId, text);
+      pendingDescSkillId = null;
+      compArg.root?.querySelector(".close")?.click();
+      if (compArg.host) compArg.host.style.display = "none";
+      scheduleRender();
+    }
+  };
+  const offUiAppend = api?.on?.("ui:append", captureSkillDescription);
 
   // Build header Tree/List toggle button
   const titleRight = winEl.querySelector(".titlebar .right");
@@ -387,6 +407,31 @@ export function attachSkillTree(root, api, listen, comp) {
           ? `<div class="moba-st-orb-notice">${assignNotice}</div>`
           : "";
 
+    const descText = descById.get(node.id) || node.desc || "";
+    const allPrereqSummary = node.prereqs.length
+      ? node.prereqs
+          .map((p) => {
+            const parent = allSkillsById.get(p.id) || tree.byId.get(p.id);
+            const cur = parent ? parent.level : 0;
+            const pName = parent ? parent.name : SKILL_META[p.id]?.n || `Skill #${p.id}`;
+            const met = cur >= p.level;
+            return `<div class="moba-st-desc-req ${met ? "is-met" : "is-unmet"}">${met ? "✓" : "•"} ${pName} Lv.${p.level} (${cur}/${p.level})</div>`;
+          })
+          .join("")
+      : `<div class="moba-st-desc-req is-met">No prerequisites</div>`;
+
+    const descHtml = `
+      <div class="moba-st-detail-desc">
+        <div class="moba-st-desc-title">Skill Info</div>
+        <div class="moba-st-desc-reqs">${allPrereqSummary}</div>
+        ${
+          descText
+            ? `<div class="moba-st-desc-body"></div>`
+            : `<div class="moba-st-desc-hint">Tap <b>Info</b> to load full skill description here.</div>`
+        }
+      </div>
+    `;
+
     detailEl.innerHTML = `
       <div class="moba-st-detail-head">
         <div class="moba-st-detail-icon"></div>
@@ -411,9 +456,12 @@ export function attachSkillTree(root, api, listen, comp) {
         }
       </div>
       ${assignHtml}
+      ${descHtml}
     `;
 
     detailEl.querySelector(".moba-st-detail-name").textContent = node.name;
+    const descBodyEl = detailEl.querySelector(".moba-st-desc-body");
+    if (descBodyEl) descBodyEl.textContent = descText;
     const dIcon = detailEl.querySelector(".moba-st-detail-icon");
     if (node.iconSrc) {
       const img = document.createElement("img");
@@ -459,7 +507,11 @@ export function attachSkillTree(root, api, listen, comp) {
     });
 
     detailEl.querySelector('[data-act="info"]')?.addEventListener("click", () => {
-      const target = node.sourceEl.querySelector(".icon, .name") || node.sourceEl;
+      pendingDescSkillId = node.id;
+      const target =
+        winEl.querySelector(`.content .skill[data-index="${node.id}"] .icon, .content .skill[data-index="${node.id}"] .name`) ||
+        node.sourceEl.querySelector(".icon, .name") ||
+        node.sourceEl;
       target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     });
 
@@ -685,6 +737,7 @@ export function attachSkillTree(root, api, listen, comp) {
 
   api.cleanup(() => {
     obs.disconnect();
+    if (typeof offUiAppend === "function") offUiAppend();
     if (rafSync) cancelAnimationFrame(rafSync);
     modeToggleBtn.remove();
     shell.remove();
