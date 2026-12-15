@@ -1,0 +1,970 @@
+import { patchMobileUiHost, syncWindowPairing } from "./windows.js";
+
+export function mountMobaHud({ api, listen, components, icons }) {
+  let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
+  const imageCache = new Map();
+  const loadGameImage = (path) => {
+    if (imageCache.has(path)) return imageCache.get(path);
+    const p = Promise.resolve(api.screens?.image?.(path)).catch(() => null);
+    imageCache.set(path, p);
+    return p;
+  };
+
+  const hudHost = document.createElement("div");
+  hudHost.id = "ro-moba-minimal-hud";
+  const shadow = hudHost.attachShadow({ mode: "open" });
+  shadow.innerHTML = `
+    <style>
+      :host {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1410;
+        font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #f8fafc;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      * { box-sizing: border-box; }
+      .hud[hidden] { display: none !important; }
+      .hud { position: absolute; inset: 0; pointer-events: none; }
+
+      /* TOP-LEFT: Vitals Card (Tap for Stats + Equipment) */
+      .top-left-wrap {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 10px);
+        left: calc(env(safe-area-inset-left) + 12px);
+        pointer-events: auto;
+      }
+      .vitals-card {
+        width: clamp(206px, 24vw, 248px);
+        padding: 9px 11px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.74), rgba(15, 23, 42, 0.5));
+        border: 1.5px solid rgba(191, 219, 254, 0.36);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.38);
+        cursor: pointer;
+        transition: border-color 0.15s ease, transform 0.1s ease;
+      }
+      .vitals-card:hover { border-color: rgba(147, 197, 253, 0.72); }
+      .vitals-card:active { transform: scale(0.985); }
+      .vitals-card.active {
+        border-color: #93c5fd;
+        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.32), 0 8px 24px rgba(8, 13, 24, 0.44);
+      }
+
+      .vitals-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 7px;
+      }
+      .job-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(145deg, rgba(96, 165, 250, 0.42), rgba(30, 58, 138, 0.62));
+        border: 1.5px solid rgba(191, 219, 254, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+      }
+      .job-badge img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      .job-badge svg { width: 18px; height: 18px; color: #e0f2fe; }
+      .id-meta { flex: 1; min-width: 0; }
+      .id-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .char-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+      }
+      .char-lv {
+        font-size: 10.5px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(59, 130, 246, 0.32);
+        border: 1px solid rgba(147, 197, 253, 0.45);
+        color: #dbeafe;
+        flex-shrink: 0;
+      }
+      .char-job {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #cbd5e1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 1px;
+      }
+
+      .meter-pill {
+        position: relative;
+        height: 16px;
+        border-radius: 999px;
+        background: rgba(12, 18, 30, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        overflow: hidden;
+        margin-bottom: 5px;
+      }
+      .meter-pill:last-of-type { margin-bottom: 0; }
+      .fill-hp, .fill-sp {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 100%;
+        border-radius: 999px;
+        transition: width 0.14s linear;
+      }
+      .fill-hp { background: linear-gradient(90deg, #22c55e, #4ade80); }
+      .fill-sp { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+      .meter-text {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      }
+
+      .target-pill {
+        margin-top: 6px;
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: rgba(127, 29, 29, 0.68);
+        border: 1px solid rgba(248, 113, 113, 0.52);
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #fecaca;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .target-pill[hidden] { display: none; }
+
+      /* TOP-RIGHT: Floating Icons (Bag, Equip, Skills, Quest, Shop, Menu) beside Minimap */
+      .top-right-bar {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 10px);
+        right: calc(env(safe-area-inset-right) + clamp(134px, 14vw, 158px));
+        display: flex;
+        align-items: flex-start;
+        gap: clamp(3px, 0.5vw, 6px);
+        pointer-events: auto;
+      }
+      .q-float {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 3px 5px;
+        border-radius: 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: #f8fafc;
+        font-family: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      }
+      .q-float:active { transform: scale(0.93); }
+      .q-float-ico {
+        width: clamp(30px, 3.6vw, 36px);
+        height: clamp(30px, 3.6vw, 36px);
+        border-radius: 11px;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.66), rgba(15, 23, 42, 0.42));
+        border: 1.5px solid rgba(191, 219, 254, 0.34);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(8, 13, 24, 0.32);
+        transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      }
+      .q-float-ico img {
+        width: 21px;
+        height: 21px;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .q-float-ico svg {
+        width: 18px;
+        height: 18px;
+        color: #f1f5f9;
+        pointer-events: none;
+      }
+      .q-float-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        color: #f8fafc;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 5px rgba(0, 0, 0, 0.65);
+      }
+      .q-float.active .q-float-ico {
+        background: linear-gradient(180deg, rgba(96, 165, 250, 0.52), rgba(37, 99, 235, 0.68));
+        border-color: #ffffff;
+        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.45), 0 6px 16px rgba(37, 99, 235, 0.42);
+      }
+
+      /* BOTTOM-CENTER: In-Game Chat Bar */
+      .bottom-chat {
+        position: absolute;
+        left: 50%;
+        bottom: calc(env(safe-area-inset-bottom) + 12px);
+        transform: translateX(-50%);
+        width: min(340px, calc(100vw - 450px));
+        min-width: 210px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.78));
+        border: 1px solid rgba(191, 219, 254, 0.28);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42);
+        overflow: hidden;
+        pointer-events: auto;
+      }
+      @media (max-width: 720px) {
+        .bottom-chat { display: none; }
+      }
+      .chat-log {
+        padding: 6px 10px 4px;
+        max-height: 54px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .chat-line {
+        font-size: 11px;
+        line-height: 1.25;
+        color: #e2e8f0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      }
+      .chat-input-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        background: rgba(15, 23, 42, 0.56);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .chat-input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 500;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      .chat-input::placeholder { color: rgba(203, 213, 225, 0.68); }
+      .chat-send-btn {
+        height: 22px;
+        padding: 0 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(191, 219, 254, 0.45);
+        background: linear-gradient(180deg, #60a5fa, #3b82f6);
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* BOTTOM-RIGHT: MOBA Cluster (4 Item Slots + Compact Row Icon + 4 Skill Orbs + Attack) */
+      .moba-cluster {
+        position: absolute;
+        right: calc(env(safe-area-inset-right) + 12px);
+        bottom: calc(env(safe-area-inset-bottom) + 12px);
+        width: 274px;
+        height: 248px;
+        pointer-events: none;
+        transform: scale(clamp(0.76, min(calc(100vw / 1160), calc(100dvh / 640)), 1.06));
+        transform-origin: bottom right;
+      }
+      .orb {
+        position: absolute;
+        pointer-events: auto;
+        touch-action: none;
+        border-radius: 999px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: radial-gradient(circle at 30% 25%, rgba(51, 65, 85, 0.78), rgba(15, 23, 42, 0.88));
+        border: 1.5px solid rgba(191, 219, 254, 0.42);
+        box-shadow: 0 6px 16px rgba(8, 13, 24, 0.42);
+        backdrop-filter: blur(10px);
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: 32px;
+        padding: 0;
+        cursor: pointer;
+        transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      }
+      .orb:active, .orb.aiming {
+        transform: scale(0.92);
+        border-color: #ffffff;
+        box-shadow: 0 0 14px rgba(96, 165, 250, 0.55);
+      }
+      .orb-atk {
+        right: 4px;
+        bottom: 4px;
+        width: 78px;
+        height: 78px;
+        background: linear-gradient(180deg, #6ba3ff 0%, #467cf5 52%, #3162d9 100%);
+        border: 2.5px solid rgba(224, 240, 255, 0.94);
+        box-shadow:
+          inset 0 2px 6px rgba(255, 255, 255, 0.5),
+          inset 0 -4px 8px rgba(15, 23, 42, 0.32),
+          0 8px 24px rgba(37, 99, 235, 0.52);
+      }
+      .orb-sub {
+        width: 42px;
+        height: 42px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      #moba-talk { right: 170px; bottom: 4px; }
+      #moba-loot { right: 170px; bottom: 54px; }
+
+      .orb-skill { width: 48px; height: 48px; font-size: 11px; font-weight: 700; }
+      .orb-item {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        font-size: 10.5px;
+        font-weight: 700;
+        background-size: 28px;
+      }
+      .key-badge {
+        position: absolute;
+        bottom: -3px;
+        right: -3px;
+        padding: 1px 5px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(191, 219, 254, 0.4);
+        font-size: 9px;
+        line-height: 1.1;
+      }
+
+      /* 4 Primary Skill Orbs (F1-F4) in Arc around Attack */
+      [data-slot="0"] { right: 106px; bottom: 6px; }
+      [data-slot="1"] { right: 98px;  bottom: 64px; }
+      [data-slot="2"] { right: 56px;  bottom: 108px; }
+      [data-slot="3"] { right: 6px;   bottom: 126px; }
+
+      /* Top 4 Potion / Usable Item Slots (F5-F8) */
+      [data-slot="4"] { right: 194px; top: 4px; }
+      [data-slot="5"] { right: 146px; top: 4px; }
+      [data-slot="6"] { right: 98px;  top: 4px; }
+      [data-slot="7"] { right: 50px;  top: 4px; }
+
+      /* Compact Row Switcher Icon */
+      .row-btn {
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        pointer-events: auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.52));
+        border: 1.5px solid rgba(191, 219, 254, 0.42);
+        color: #e0f2fe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(8, 13, 24, 0.35);
+      }
+      .row-btn:active { transform: scale(0.92); }
+      .row-btn svg { width: 16px; height: 16px; pointer-events: none; }
+      .row-badge {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #3b82f6;
+        border: 1.5px solid #ffffff;
+        color: #ffffff;
+        font-size: 9.5px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cancel-zone {
+        position: absolute;
+        right: 6px;
+        bottom: 256px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(220, 38, 38, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 700;
+        backdrop-filter: blur(6px);
+      }
+      .cancel-zone[hidden] { display: none; }
+      .cancel-zone.hot { transform: scale(1.1); background: rgba(239, 68, 68, 0.94); }
+
+      .aim-reticle {
+        position: fixed;
+        width: 68px;
+        height: 68px;
+        margin-left: -34px;
+        margin-top: -34px;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+        pointer-events: none;
+      }
+      .aim-reticle::after {
+        content: "";
+        position: absolute;
+        left: 50%; top: 50%;
+        width: 8px; height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 999px;
+        background: #fff;
+      }
+      .aim-reticle[hidden] { display: none; }
+    </style>
+    <div class="hud" hidden>
+      <div class="top-left-wrap">
+        <div class="vitals-card" id="moba-vitals-btn" title="Tap to open Stats & Equipment">
+          <div class="vitals-head">
+            <div class="job-badge">
+              <img id="moba-job-img" alt="" hidden />
+              <svg id="moba-job-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.2 6.5L22 9.5l-5 4.9 1.2 6.8L12 18l-6.2 3.2L7 14.4 2 9.5l6.8-1L12 2z"/></svg>
+            </div>
+            <div class="id-meta">
+              <div class="id-row">
+                <span class="char-name" id="moba-name">Player</span>
+                <span class="char-lv" id="moba-lv">Lv.1</span>
+              </div>
+              <div class="char-job" id="moba-job">Adventurer</div>
+            </div>
+          </div>
+          <div class="meter-pill">
+            <div class="fill-hp" id="moba-hp-bar"></div>
+            <div class="meter-text"><span>HP</span><span id="moba-hp-text">0 / 0</span></div>
+          </div>
+          <div class="meter-pill">
+            <div class="fill-sp" id="moba-sp-bar"></div>
+            <div class="meter-text"><span>SP</span><span id="moba-sp-text">0 / 0</span></div>
+          </div>
+          <div class="target-pill" id="moba-target" hidden></div>
+        </div>
+      </div>
+
+      <div class="top-right-bar">
+        <button class="q-float" data-win="Inventory">
+          <span class="q-float-ico"><img src="${icons.bag}" alt="" /></span>
+          <span class="q-float-lbl">Bag</span>
+        </button>
+        <button class="q-float" data-win="Equipment">
+          <span class="q-float-ico"><img src="${icons.equip}" alt="" /></span>
+          <span class="q-float-lbl">Equip</span>
+        </button>
+        <button class="q-float" data-win="SkillList">
+          <span class="q-float-ico"><img src="${icons.skills}" alt="" /></span>
+          <span class="q-float-lbl">Skills</span>
+        </button>
+        <button class="q-float" data-win="Quest">
+          <span class="q-float-ico"><img src="${icons.quest}" alt="" /></span>
+          <span class="q-float-lbl">Quest</span>
+        </button>
+        <button class="q-float" id="moba-shop-btn">
+          <span class="q-float-ico"><img src="${icons.shop}" alt="" /></span>
+          <span class="q-float-lbl">Shop</span>
+        </button>
+        <button class="q-float" id="moba-menu-btn" aria-label="Menu">
+          <span class="q-float-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </span>
+          <span class="q-float-lbl">Menu</span>
+        </button>
+      </div>
+
+      <div class="bottom-chat" id="moba-bottom-chat">
+        <div class="chat-log" id="moba-chat-log" title="Tap to expand Chat">
+          <div class="chat-line" style="opacity:0.65;">Tap to open chat...</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="moba-chat-input" placeholder="Tap to chat..." />
+          <button type="button" class="chat-send-btn" id="moba-chat-send">Send</button>
+        </div>
+      </div>
+
+      <div class="moba-cluster">
+        <button class="orb orb-atk" id="moba-atk" aria-label="Attack">
+          <img src="${icons.atk}" alt="" style="width:42px;height:42px;object-fit:contain;pointer-events:none;" />
+        </button>
+        <button class="orb orb-sub" id="moba-talk" aria-label="Talk">
+          <img src="${icons.talk}" alt="" style="width:24px;height:24px;object-fit:contain;pointer-events:none;" />
+        </button>
+        <button class="orb orb-sub" id="moba-loot" aria-label="Loot">
+          <img src="${icons.loot}" alt="" style="width:24px;height:24px;object-fit:contain;pointer-events:none;" />
+        </button>
+        ${[0, 1, 2, 3]
+          .map(
+            (i) =>
+              `<button class="orb orb-skill" data-slot="${i}"><span class="slot-lbl">F${i + 1}</span><span class="key-badge">${i + 1}</span></button>`,
+          )
+          .join("")}
+        ${[4, 5, 6, 7]
+          .map(
+            (i) =>
+              `<button class="orb orb-item" data-slot="${i}"><span class="slot-lbl">F${i + 1}</span><span class="key-badge">${i + 1}</span></button>`,
+          )
+          .join("")}
+        <button class="row-btn" id="moba-row-btn" aria-label="Switch Skill Row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span class="row-badge" id="moba-row-num">1</span>
+        </button>
+        <div class="cancel-zone" id="moba-cancel" hidden>✕ Cancel</div>
+      </div>
+      <div class="aim-reticle" id="moba-reticle" hidden></div>
+    </div>
+  `;
+  document.body.appendChild(hudHost);
+  api.cleanup(() => hudHost.remove());
+
+  for (const ev of [
+    "pointerdown", "pointermove", "pointerup",
+    "mousedown", "mousemove", "mouseup", "click",
+    "touchstart", "touchmove", "touchend", "touchcancel",
+  ]) {
+    listen(shadow, ev, (e) => e.stopPropagation());
+  }
+
+  const hudEl = shadow.querySelector(".hud");
+  const reticleEl = shadow.querySelector("#moba-reticle");
+  const cancelEl = shadow.querySelector("#moba-cancel");
+  const rowBtn = shadow.querySelector("#moba-row-btn");
+  const rowNum = shadow.querySelector("#moba-row-num");
+  rowNum.textContent = String(activeRow + 1);
+
+  let lastJobId = null;
+
+  function dispatchCanvasEvent(type, clientX, clientY) {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) return;
+    canvas.dispatchEvent(
+      new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        clientX,
+        clientY,
+        button: 0,
+        buttons: type === "mousedown" ? 1 : 0,
+      }),
+    );
+  }
+
+  const bindTap = (el, fn) => {
+    if (!el) return;
+    let pid = null;
+    listen(el, "pointerdown", (e) => {
+      pid = e.pointerId;
+      el.setPointerCapture(pid);
+    });
+    listen(el, "pointerup", (e) => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      fn();
+    });
+    listen(el, "click", (e) => {
+      if (e.detail === 0) fn();
+    });
+  };
+
+  const isWinOpen = (prefix) => {
+    const re = new RegExp(`^${prefix}`);
+    return [...components.values()].some((comp) => {
+      if (!re.test(comp?.name || "") || !comp?.host?.isConnected) return false;
+      const st = getComputedStyle(comp.host);
+      if (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0) return false;
+      if (/^WinStats/.test(comp?.name || "") && comp.root?.querySelector("#WinStats")?.style?.display === "none") return false;
+      const r = comp.host.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+  };
+
+  bindTap(shadow.querySelector("#moba-atk"), () => api.actions.perform("attack"));
+  bindTap(shadow.querySelector("#moba-talk"), () => api.actions.perform("interact"));
+  bindTap(shadow.querySelector("#moba-loot"), () => api.actions.perform("pickup"));
+  bindTap(rowBtn, () => {
+    activeRow = (activeRow + 1) % 4;
+    api.preferences.set("row", activeRow);
+    rowNum.textContent = String(activeRow + 1);
+    syncShortcuts();
+  });
+
+  // Vitals Card tap -> open/toggle all 3 (Equipment + Status + Inventory) in 3-Zone Split Dock
+  bindTap(shadow.querySelector("#moba-vitals-btn"), () => {
+    const eqOpen = isWinOpen("Equipment");
+    const statsOpen = isWinOpen("WinStats");
+    const invOpen = isWinOpen("Inventory");
+    if (eqOpen && statsOpen && invOpen) {
+      api.actions.perform("window", { name: "Equipment", open: false });
+      setTimeout(() => api.actions.perform("window", { name: "WinStats", open: false }), 25);
+      setTimeout(() => api.actions.perform("window", { name: "Inventory", open: false }), 50);
+      setTimeout(() => syncWindowPairing(components), 90);
+      return;
+    }
+    if (!eqOpen) api.actions.perform("window", { name: "Equipment", open: true });
+    setTimeout(() => {
+      if (!statsOpen) api.actions.perform("window", { name: "WinStats", open: true });
+    }, 25);
+    setTimeout(() => {
+      if (!invOpen) api.actions.perform("window", { name: "Inventory", open: true });
+    }, 50);
+    setTimeout(() => syncWindowPairing(components), 90);
+  });
+
+  // Shop button -> click CashShopIcon or close CashShop
+  bindTap(shadow.querySelector("#moba-shop-btn"), () => {
+    const shopWin = [...components.values()].find((c) => /^CashShop$/i.test(c?.name || ""));
+    if (shopWin?.host?.isConnected && getComputedStyle(shopWin.host).display !== "none") {
+      shopWin.root?.querySelector(".close, .btn_close, button")?.click();
+      return;
+    }
+    const iconComp = components.get("CashShopIcon");
+    const target =
+      iconComp?.root?.querySelector("#cashshop_icon, button, img, div") ||
+      iconComp?.root?.firstElementChild ||
+      iconComp?.host;
+    target?.click?.();
+  });
+
+  // Menu Hamburger -> toggle mobile-ui's #menuButton
+  bindTap(shadow.querySelector("#moba-menu-btn"), () => {
+    const mobileHost = document.getElementById("ragnarok-mobile");
+    mobileHost?.shadowRoot?.querySelector("#menuButton")?.click();
+  });
+
+  // Bottom-center Chat Log tap -> toggle full ChatBox
+  const toggleFullChat = () => {
+    const chat = components.get("ChatBox");
+    if (!chat?.host) return;
+    if (chat.host.dataset.roChatOpen) {
+      delete chat.host.dataset.roChatOpen;
+      chat.root?.activeElement?.blur?.();
+    } else {
+      chat.host.dataset.roChatOpen = "true";
+      chat.root?.querySelector(".input-chatbox")?.focus();
+    }
+  };
+  bindTap(shadow.querySelector("#moba-chat-log"), toggleFullChat);
+
+  // Bottom-center inline chat input & send
+  const chatInput = shadow.querySelector("#moba-chat-input");
+  const sendInlineChat = () => {
+    const text = (chatInput?.value || "").trim();
+    if (!text) return;
+    if (/^[@#]/.test(text) && api.server?.command?.(text)) {
+      chatInput.value = "";
+      setTimeout(syncChatPreview, 60);
+      return;
+    }
+    const chat = components.get("ChatBox");
+    const boxInput = chat?.root?.querySelector(".input-chatbox, #chatbox .input input, #chatbox input[type='text']");
+    if (chat?.host && boxInput) {
+      const wasOpen = Boolean(chat.host.dataset.roChatOpen);
+      if (!wasOpen) chat.host.dataset.roChatOpen = "true";
+      boxInput.focus();
+      boxInput.value = text;
+      boxInput.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      boxInput.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      const evOpts = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+      boxInput.dispatchEvent(new KeyboardEvent("keydown", evOpts));
+      boxInput.dispatchEvent(new KeyboardEvent("keypress", evOpts));
+      boxInput.dispatchEvent(new KeyboardEvent("keyup", evOpts));
+      try {
+        if (window.jQuery) {
+          const jq = window.jQuery(boxInput);
+          jq.trigger(window.jQuery.Event("keydown", { keyCode: 13, which: 13 }));
+          jq.trigger(window.jQuery.Event("keyup", { keyCode: 13, which: 13 }));
+        }
+      } catch {}
+      chat.root?.querySelector('[data-moba-send="1"]')?.click();
+      chatInput.value = "";
+      if (!wasOpen) {
+        setTimeout(() => {
+          delete chat.host.dataset.roChatOpen;
+          boxInput.blur();
+          syncChatPreview();
+        }, 40);
+      }
+    } else {
+      toggleFullChat();
+    }
+  };
+  listen(chatInput, "keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendInlineChat();
+    }
+  });
+  bindTap(shadow.querySelector("#moba-chat-send"), sendInlineChat);
+
+  for (const qBtn of shadow.querySelectorAll("[data-win]")) {
+    bindTap(qBtn, () => {
+      const name = qBtn.dataset.win;
+      if (name === "Inventory" || name === "Equipment") {
+        const invOpen = isWinOpen("Inventory");
+        const eqOpen = isWinOpen("Equipment");
+        if (!invOpen && !eqOpen) {
+          api.actions.perform("window", { name: "Equipment", open: true });
+          setTimeout(() => {
+            api.actions.perform("window", { name: "Inventory", open: true });
+            syncWindowPairing(components);
+          }, 40);
+        } else if (invOpen && eqOpen) {
+          api.actions.perform("window", { name: "Equipment", open: false });
+          setTimeout(() => {
+            api.actions.perform("window", { name: "Inventory", open: false });
+            syncWindowPairing(components);
+          }, 40);
+        } else if (name === "Inventory") {
+          api.actions.perform("window", { name: "Inventory", open: !invOpen });
+          setTimeout(() => syncWindowPairing(components), 40);
+        } else {
+          api.actions.perform("window", { name: "Equipment", open: !eqOpen });
+          setTimeout(() => syncWindowPairing(components), 40);
+        }
+        return;
+      }
+      api.actions.perform("window", { name, open: !isWinOpen(name) });
+      setTimeout(() => syncWindowPairing(components), 40);
+    });
+  }
+
+  for (const btn of shadow.querySelectorAll("[data-slot]")) {
+    const slotIdx = Number(btn.dataset.slot);
+    let state = null;
+
+    listen(btn, "pointerdown", (e) => {
+      e.preventDefault();
+      btn.setPointerCapture(e.pointerId);
+      state = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        aiming: false,
+        aimX: window.innerWidth / 2,
+        aimY: window.innerHeight / 2,
+      };
+    });
+
+    listen(btn, "pointermove", (e) => {
+      if (!state || e.pointerId !== state.id) return;
+      const dx = e.clientX - state.startX;
+      const dy = e.clientY - state.startY;
+      if (!state.aiming && Math.hypot(dx, dy) > 14) {
+        state.aiming = true;
+        btn.classList.add("aiming");
+        cancelEl.hidden = false;
+        reticleEl.hidden = false;
+        api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
+      }
+      if (state.aiming) {
+        const scale = 3.2;
+        state.aimX = Math.max(20, Math.min(window.innerWidth - 20, window.innerWidth / 2 + dx * scale));
+        state.aimY = Math.max(20, Math.min(window.innerHeight - 20, window.innerHeight / 2 + dy * scale));
+        reticleEl.style.left = `${state.aimX}px`;
+        reticleEl.style.top = `${state.aimY}px`;
+        dispatchCanvasEvent("mousemove", state.aimX, state.aimY);
+
+        const cBox = cancelEl.getBoundingClientRect();
+        const inCancel =
+          e.clientX >= cBox.left - 10 &&
+          e.clientX <= cBox.right + 10 &&
+          e.clientY >= cBox.top - 10 &&
+          e.clientY <= cBox.bottom + 10;
+        cancelEl.classList.toggle("hot", inCancel);
+      }
+    });
+
+    const finish = (e, cancelled) => {
+      if (!state || e.pointerId !== state.id) return;
+      const { aiming: wasAiming, aimX, aimY } = state;
+      const inCancel = cancelEl.classList.contains("hot");
+      state = null;
+      btn.classList.remove("aiming");
+      cancelEl.classList.remove("hot");
+      cancelEl.hidden = true;
+      reticleEl.hidden = true;
+
+      if (cancelled || (wasAiming && inCancel)) {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 27, bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", keyCode: 27, bubbles: true }));
+        return;
+      }
+      if (wasAiming) {
+        dispatchCanvasEvent("mousedown", aimX, aimY);
+        dispatchCanvasEvent("mouseup", aimX, aimY);
+        dispatchCanvasEvent("click", aimX, aimY);
+      } else {
+        api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
+      }
+    };
+
+    listen(btn, "pointerup", (e) => finish(e, false));
+    listen(btn, "pointercancel", (e) => finish(e, true));
+  }
+
+  function syncShortcuts() {
+    const shortcuts = components.get("ShortCut");
+    if (!shortcuts?.root) return;
+    for (const btn of shadow.querySelectorAll("[data-slot]")) {
+      const slotIdx = Number(btn.dataset.slot);
+      const index = activeRow * 9 + slotIdx;
+      const slot = shortcuts.root.querySelector(`.container[data-index="${index}"]`);
+      const image = slot?.querySelector(".img")?.style.backgroundImage || "";
+      btn.style.backgroundImage = image;
+      btn.querySelector(".slot-lbl").textContent = image ? "" : `F${slotIdx + 1}`;
+      btn.setAttribute(
+        "aria-label",
+        image ? `Use ${slot.getAttribute("data-tooltip") || `slot ${slotIdx + 1}`}` : `Row ${activeRow + 1} Slot ${slotIdx + 1}`,
+      );
+    }
+  }
+
+  function syncChatPreview() {
+    const chat = components.get("ChatBox");
+    const logEl = shadow.querySelector("#moba-chat-log");
+    const bottomChat = shadow.querySelector("#moba-bottom-chat");
+    if (!logEl || !bottomChat) return;
+    const isExpanded = Boolean(chat?.host?.dataset?.roChatOpen);
+    bottomChat.style.display = isExpanded ? "none" : "";
+    if (!chat?.root || isExpanded) return;
+
+    const lines = [...chat.root.querySelectorAll("#chatbox .content div, #chatbox .content p")].slice(-3);
+    if (!lines.length) return;
+    const html = lines
+      .map((node) => `<div class="chat-line">${node.textContent || ""}</div>`)
+      .join("");
+    if (logEl.dataset.lastHtml !== html) {
+      logEl.dataset.lastHtml = html;
+      logEl.innerHTML = html;
+    }
+  }
+
+  return function syncHud() {
+    patchMobileUiHost(api, icons);
+    syncWindowPairing(components);
+    const mobileHost = document.getElementById("ragnarok-mobile");
+    const mobileHud = mobileHost?.shadowRoot?.querySelector(".hud");
+    const state = api.snapshot();
+    const show = Boolean(state.map && state.player && mobileHud && !mobileHud.hidden);
+    hudEl.hidden = !show;
+    if (!show) return;
+
+    for (const qBtn of shadow.querySelectorAll("[data-win]")) {
+      qBtn.classList.toggle("active", isWinOpen(qBtn.dataset.win));
+    }
+    shadow.querySelector("#moba-vitals-btn")?.classList.toggle("active", isWinOpen("WinStats"));
+
+    const menuOpen = Boolean(mobileHost?.shadowRoot?.querySelector(".menu") && !mobileHost.shadowRoot.querySelector(".menu").hidden);
+    shadow.querySelector("#moba-menu-btn")?.classList.toggle("active", menuOpen);
+
+    const p = state.player;
+    let cachedChar = null;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem("ro:moba:activeChar") || "null");
+      if (raw && (raw.id === p.characterId || (raw.name && raw.name === p.name))) {
+        cachedChar = raw;
+      }
+    } catch {}
+
+    const basicComp = [...components.values()].find((c) => /^BasicInfo/.test(c?.name || ""));
+    const basicRoot = basicComp?.root;
+    const domLv = basicRoot?.querySelector?.(".blvl, .base_level, .lv_base")?.textContent?.match(/\d+/)?.[0];
+    const domJob = basicRoot?.querySelector?.(".job, .job_name")?.textContent?.trim();
+
+    const lvVal = p.level ?? (domLv ? Number(domLv) : cachedChar?.level) ?? 1;
+    const jobLabel = p.jobName || domJob || cachedChar?.jobName || "Adventurer";
+    const jobId = p.job ?? cachedChar?.job;
+
+    shadow.querySelector("#moba-name").textContent = p.name || "Player";
+    shadow.querySelector("#moba-lv").textContent = `Lv.${lvVal}`;
+    shadow.querySelector("#moba-job").textContent = jobLabel;
+    shadow.querySelector("#moba-hp-text").textContent = `${Math.max(0, p.hp)} / ${Math.max(0, p.maxHp)}`;
+    shadow.querySelector("#moba-sp-text").textContent = `${Math.max(0, p.sp)} / ${Math.max(0, p.maxSp)}`;
+    shadow.querySelector("#moba-hp-bar").style.width = `${Math.max(0, Math.min(100, (100 * p.hp) / Math.max(1, p.maxHp)))}%`;
+    shadow.querySelector("#moba-sp-bar").style.width = `${Math.max(0, Math.min(100, (100 * p.sp) / Math.max(1, p.maxSp)))}%`;
+
+    if (jobId !== undefined && jobId !== lastJobId) {
+      lastJobId = jobId;
+      const img = shadow.querySelector("#moba-job-img");
+      const svg = shadow.querySelector("#moba-job-svg");
+      if (img) img.hidden = true;
+      if (svg) svg.style.display = "";
+      loadGameImage(`renewalparty/icon_jobs_${jobId}.bmp`).then((url) => {
+        if (url && img && jobId === lastJobId) {
+          img.src = url;
+          img.hidden = false;
+          if (svg) svg.style.display = "none";
+        }
+      });
+    }
+
+    const targetEl = shadow.querySelector("#moba-target");
+    if (state.target?.name) {
+      targetEl.hidden = false;
+      const hasHp = Number.isFinite(state.target.hp) && Number.isFinite(state.target.maxHp);
+      targetEl.textContent = hasHp
+        ? `Target: ${state.target.name} (${state.target.hp}/${state.target.maxHp})`
+        : `Target: ${state.target.name}`;
+    } else {
+      targetEl.hidden = true;
+    }
+
+    syncShortcuts();
+    syncChatPreview();
+  };
+}

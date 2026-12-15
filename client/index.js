@@ -1,0 +1,134 @@
+import { ICONS } from "./icons.js";
+import { createWindowStyler, syncWindowPairing } from "./windows.js";
+import { mountMobaHud } from "./hud.js";
+import { mountCharSelectScreen } from "./char-select.js";
+import { mountCharCreateScreen } from "./char-create.js";
+
+function isMobileLayout() {
+  let mode = "auto";
+  try {
+    const pref = JSON.parse(localStorage.getItem("ragnarok:plugin:mobile-ui:layout") || "{}");
+    if (["auto", "on", "off"].includes(pref?.mode)) mode = pref.mode;
+  } catch {}
+  if (mode === "on") return true;
+  if (mode === "off") return false;
+  return (
+    Math.min(screen.width, screen.height) <= 900 &&
+    (navigator.maxTouchPoints > 0 || "ontouchstart" in window)
+  );
+}
+
+export default function mobaMinimalUI(_params, api) {
+  if (api?.version !== 1 || !isMobileLayout()) return;
+
+  const abort = new AbortController();
+  const listen = (node, ev, fn, opts = {}) =>
+    node?.addEventListener(ev, fn, { ...opts, signal: abort.signal });
+  api.cleanup(() => abort.abort());
+
+  const syncViewportVars = () => {
+    const vv = window.visualViewport;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--ro-view-width", `${vv?.width || window.innerWidth}px`);
+    rootStyle.setProperty("--ro-view-height", `${vv?.height || window.innerHeight}px`);
+    rootStyle.setProperty("--ro-view-top", `${vv?.offsetTop || 0}px`);
+  };
+  syncViewportVars();
+  listen(window, "resize", syncViewportVars, { passive: true });
+  if (window.visualViewport) {
+    listen(window.visualViewport, "resize", syncViewportVars, { passive: true });
+    listen(window.visualViewport, "scroll", syncViewportVars, { passive: true });
+  }
+
+  // Re-enable RO official cursor (hidden unconditionally by mobile-ui's `.cursor{display:none!important}`)
+  // whenever a mouse or stylus is used, while still hiding it during finger touch input.
+  const cursorStyle = document.createElement("style");
+  cursorStyle.dataset.mobaCursor = "true";
+  cursorStyle.textContent = `
+    body.custom-cursor:not(.ro-touch-input) .cursor:has(.cursor__sprite) {
+      display: block !important;
+      z-index: 2147483647 !important;
+    }
+    body.custom-cursor:not(:has(.cursor .cursor__sprite)) {
+      --ro-game-cursor: off !important;
+    }
+    body.custom-cursor:not(:has(.cursor .cursor__sprite)),
+    body.custom-cursor:not(:has(.cursor .cursor__sprite)) * {
+      cursor: auto !important;
+    }
+  `;
+  document.head.appendChild(cursorStyle);
+  api.cleanup(() => cursorStyle.remove());
+
+  const syncPointerCursor = (e) => {
+    if (!document.body) return;
+    if (e.pointerType === "mouse" || e.pointerType === "pen") {
+      document.body.classList.remove("ro-touch-input");
+    } else if (e.pointerType === "touch") {
+      document.body.classList.add("ro-touch-input");
+    }
+  };
+  listen(window, "pointermove", syncPointerCursor, { capture: true, passive: true });
+  listen(window, "pointerdown", syncPointerCursor, { capture: true, passive: true });
+
+  const components = new Map();
+  let accountName = "";
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || "";
+      if (/WinLogin/i.test(k)) {
+        const parsed = JSON.parse(localStorage.getItem(k) || "{}");
+        if (typeof parsed?.user_id === "string" && parsed.user_id.trim()) {
+          accountName = parsed.user_id.trim();
+          break;
+        }
+      }
+    }
+  } catch {}
+
+  mountCharSelectScreen({
+    api,
+    getAccountName: () => accountName,
+  });
+
+  mountCharCreateScreen({
+    api,
+    getAccountName: () => accountName,
+  });
+
+  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components });
+
+  const offAppend = api.on(
+    "ui:append",
+    (comp) => {
+      if (!comp?.name) return;
+      components.set(comp.name, comp);
+      if (/^WinLogin/i.test(comp.name) && comp.root) {
+        const userInput = comp.root.querySelector("input.user, input[type=text]");
+        const syncUser = () => {
+          const val = (userInput?.value || "").trim();
+          if (val) accountName = val;
+        };
+        syncUser();
+        listen(userInput, "input", syncUser, { passive: true });
+        listen(userInput, "change", syncUser, { passive: true });
+      }
+      styleComponent(comp);
+      syncWindowPairing(components);
+    },
+    { replay: true },
+  );
+  const offRemove = api.on("ui:remove", (comp) => {
+    if (comp?.name) components.delete(comp.name);
+    syncWindowPairing(components);
+  });
+  api.cleanup(() => {
+    offAppend();
+    offRemove();
+  });
+
+  const syncHud = mountMobaHud({ api, listen, components, icons: ICONS });
+  const timer = setInterval(syncHud, 180);
+  api.cleanup(() => clearInterval(timer));
+  syncHud();
+}
