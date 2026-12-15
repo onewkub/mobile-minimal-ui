@@ -472,17 +472,38 @@ export function mountMobaHud({ api, listen, components, icons }) {
       .cancel-zone[hidden] { display: none; }
       .cancel-zone.hot { transform: scale(1.1); background: rgba(239, 68, 68, 0.94); }
 
+      .aim-tether {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .aim-tether[hidden] { display: none; }
+      .aim-tether line {
+        stroke: rgba(147, 197, 253, 0.72);
+        stroke-width: 2.5;
+        stroke-dasharray: 6 5;
+        stroke-linecap: round;
+      }
+      .aim-tether.cancelling line { stroke: rgba(248, 113, 113, 0.85); }
+
       .aim-reticle {
         position: fixed;
-        width: 68px;
-        height: 68px;
-        margin-left: -34px;
-        margin-top: -34px;
+        width: 76px;
+        height: 76px;
+        margin-left: -38px;
+        margin-top: -38px;
         border-radius: 999px;
-        border: 2px solid rgba(255, 255, 255, 0.92);
-        background: rgba(255, 255, 255, 0.12);
-        box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+        border: 2px solid rgba(147, 197, 253, 0.95);
+        background: rgba(59, 130, 246, 0.16);
+        box-shadow: 0 0 22px rgba(96, 165, 250, 0.45), inset 0 0 12px rgba(191, 219, 254, 0.25);
         pointer-events: none;
+      }
+      .aim-reticle.cancelling {
+        border-color: rgba(248, 113, 113, 0.95);
+        background: rgba(239, 68, 68, 0.18);
+        box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
       }
       .aim-reticle::after {
         content: "";
@@ -600,6 +621,9 @@ export function mountMobaHud({ api, listen, components, icons }) {
         </button>
         <div class="cancel-zone" id="moba-cancel" hidden>✕ Cancel</div>
       </div>
+      <svg class="aim-tether" id="moba-aim-tether" hidden>
+        <line id="moba-aim-line" x1="0" y1="0" x2="0" y2="0" />
+      </svg>
       <div class="aim-reticle" id="moba-reticle" hidden></div>
     </div>
   `;
@@ -615,6 +639,8 @@ export function mountMobaHud({ api, listen, components, icons }) {
   }
 
   const hudEl = shadow.querySelector(".hud");
+  const aimTetherEl = shadow.querySelector("#moba-aim-tether");
+  const aimLineEl = shadow.querySelector("#moba-aim-line");
   const reticleEl = shadow.querySelector("#moba-reticle");
   const cancelEl = shadow.querySelector("#moba-cancel");
   const rowBtn = shadow.querySelector("#moba-row-btn");
@@ -794,6 +820,19 @@ export function mountMobaHud({ api, listen, components, icons }) {
     });
   }
 
+  let touchTargetingChecked = false;
+  const getTouchTargetBtn = () => components.get("MobileUI")?.root?.querySelector("#toggleTargetingButton");
+  const isTouchTargetingOn = () => Boolean(getTouchTargetBtn()?.classList.contains("active"));
+  const ensureTouchTargeting = () => {
+    if (touchTargetingChecked) return;
+    const btn = getTouchTargetBtn();
+    if (!btn) return;
+    touchTargetingChecked = true;
+    if (!btn.classList.contains("active")) {
+      btn.click();
+    }
+  };
+
   for (const btn of shadow.querySelectorAll("[data-slot]")) {
     const slotIdx = Number(btn.dataset.slot);
     let state = null;
@@ -819,15 +858,28 @@ export function mountMobaHud({ api, listen, components, icons }) {
         state.aiming = true;
         btn.classList.add("aiming");
         cancelEl.hidden = false;
+        aimTetherEl.removeAttribute("hidden");
         reticleEl.hidden = false;
+        // Temporarily disable TouchTargeting while drag-aiming so single-target skills
+        // enter SkillTargetSelection instead of auto-casting on the previous target.
+        if (isTouchTargetingOn()) {
+          state.restoreTouchTargeting = true;
+          getTouchTargetBtn()?.click();
+        }
         api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
       }
       if (state.aiming) {
-        const scale = 3.2;
-        state.aimX = Math.max(20, Math.min(window.innerWidth - 20, window.innerWidth / 2 + dx * scale));
-        state.aimY = Math.max(20, Math.min(window.innerHeight - 20, window.innerHeight / 2 + dy * scale));
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const scale = Math.max(3.6, Math.min(5.2, Math.max(window.innerWidth, window.innerHeight) / 220));
+        state.aimX = Math.max(20, Math.min(window.innerWidth - 20, cx + dx * scale));
+        state.aimY = Math.max(20, Math.min(window.innerHeight - 20, cy + dy * scale));
         reticleEl.style.left = `${state.aimX}px`;
         reticleEl.style.top = `${state.aimY}px`;
+        aimLineEl.setAttribute("x1", String(cx));
+        aimLineEl.setAttribute("y1", String(cy));
+        aimLineEl.setAttribute("x2", String(state.aimX));
+        aimLineEl.setAttribute("y2", String(state.aimY));
         dispatchCanvasEvent("mousemove", state.aimX, state.aimY);
 
         const cBox = cancelEl.getBoundingClientRect();
@@ -837,29 +889,42 @@ export function mountMobaHud({ api, listen, components, icons }) {
           e.clientY >= cBox.top - 10 &&
           e.clientY <= cBox.bottom + 10;
         cancelEl.classList.toggle("hot", inCancel);
+        reticleEl.classList.toggle("cancelling", inCancel);
+        aimTetherEl.classList.toggle("cancelling", inCancel);
       }
     });
 
     const finish = (e, cancelled) => {
       if (!state || e.pointerId !== state.id) return;
-      const { aiming: wasAiming, aimX, aimY } = state;
+      const { aiming: wasAiming, aimX, aimY, restoreTouchTargeting } = state;
       const inCancel = cancelEl.classList.contains("hot");
       state = null;
       btn.classList.remove("aiming");
       cancelEl.classList.remove("hot");
+      reticleEl.classList.remove("cancelling");
+      aimTetherEl.classList.remove("cancelling");
       cancelEl.hidden = true;
+      aimTetherEl.setAttribute("hidden", "");
       reticleEl.hidden = true;
 
       if (cancelled || (wasAiming && inCancel)) {
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 27, bubbles: true }));
         window.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", keyCode: 27, bubbles: true }));
+        if (restoreTouchTargeting && !isTouchTargetingOn()) getTouchTargetBtn()?.click();
         return;
       }
       if (wasAiming) {
         dispatchCanvasEvent("mousedown", aimX, aimY);
         dispatchCanvasEvent("mouseup", aimX, aimY);
         dispatchCanvasEvent("click", aimX, aimY);
+        if (restoreTouchTargeting && !isTouchTargetingOn()) getTouchTargetBtn()?.click();
       } else {
+        if (slotIdx < 4) {
+          ensureTouchTargeting();
+          if (!api.snapshot?.()?.target?.name) {
+            api.actions.perform("attack");
+          }
+        }
         api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
       }
     };
@@ -867,6 +932,100 @@ export function mountMobaHud({ api, listen, components, icons }) {
     listen(btn, "pointerup", (e) => finish(e, false));
     listen(btn, "pointercancel", (e) => finish(e, true));
   }
+
+  // Tablet single-finger camera drag on empty canvas (yaw via api.actions.rotateCamera).
+  // Shield roBrowser Mobile.js (bubble-phase touchstart -> 200ms delayedClick walk)
+  // so dragging to rotate the camera never makes the character walk.
+  const activeCanvasTouches = new Set();
+  let camDrag = null;
+  let canvasTouchShield = false;
+  listen(
+    window,
+    "touchstart",
+    (e) => {
+      if (hudEl.hidden || e.touches.length !== 1 || e.target?.tagName !== "CANVAS") {
+        canvasTouchShield = false;
+        return;
+      }
+      canvasTouchShield = true;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    { capture: true, passive: false },
+  );
+  listen(
+    window,
+    "touchmove",
+    (e) => {
+      if (!canvasTouchShield) return;
+      if (e.touches.length > 1) {
+        canvasTouchShield = false;
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    { capture: true, passive: false },
+  );
+  listen(
+    window,
+    "touchend",
+    (e) => {
+      if (!canvasTouchShield) return;
+      canvasTouchShield = false;
+      e.stopImmediatePropagation();
+    },
+    { capture: true, passive: false },
+  );
+
+  listen(window, "pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    activeCanvasTouches.add(e.pointerId);
+    if (activeCanvasTouches.size > 1) {
+      camDrag = null;
+      return;
+    }
+    if (hudEl.hidden || !e.isPrimary || e.target?.tagName !== "CANVAS") return;
+    camDrag = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      dragging: false,
+    };
+  });
+  listen(window, "pointermove", (e) => {
+    if (!camDrag || e.pointerId !== camDrag.id) return;
+    if (activeCanvasTouches.size > 1) {
+      camDrag = null;
+      return;
+    }
+    if (!camDrag.dragging) {
+      if (Math.hypot(e.clientX - camDrag.startX, e.clientY - camDrag.startY) < 10) return;
+      camDrag.dragging = true;
+      camDrag.lastX = e.clientX;
+    }
+    const stepDx = e.clientX - camDrag.lastX;
+    camDrag.lastX = e.clientX;
+    if (stepDx !== 0) {
+      api.actions?.rotateCamera?.(stepDx * 0.35);
+    }
+  });
+  const endCamDrag = (e, cancelled = false) => {
+    activeCanvasTouches.delete(e.pointerId);
+    if (camDrag && e.pointerId === camDrag.id) {
+      const { dragging, startX, startY } = camDrag;
+      camDrag = null;
+      if (!cancelled && !dragging) {
+        dispatchCanvasEvent("mousemove", startX, startY);
+        dispatchCanvasEvent("mousedown", startX, startY);
+        dispatchCanvasEvent("mouseup", startX, startY);
+        dispatchCanvasEvent("click", startX, startY);
+      }
+    }
+  };
+  listen(window, "pointerup", (e) => endCamDrag(e, false));
+  listen(window, "pointercancel", (e) => endCamDrag(e, true));
 
   // Floating Movement Joystick: touch anywhere in bottom-left Touch Zone to center joystick under thumb
   const joyZone = shadow.querySelector("#moba-joy-zone");
@@ -1017,6 +1176,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
     const show = Boolean(state.map && state.player && mobileHud && !mobileHud.hidden);
     hudEl.hidden = !show;
     if (!show) return;
+    ensureTouchTargeting();
 
     for (const qBtn of shadow.querySelectorAll("[data-win]")) {
       qBtn.classList.toggle("active", isWinOpen(qBtn.dataset.win));
