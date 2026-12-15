@@ -12,3 +12,15 @@ See [CLAUDE.md](./CLAUDE.md) for the full mod development and sync workflow.
 
 - Always create new Git worktrees inside `.worktrees/` at the repository root (e.g., `.worktrees/<branch-or-task-name>`), never outside the repo or in other directories.
 - `.worktrees/` is already listed in `.gitignore`; keep it ignored and never commit worktree directories.
+
+## Live Game Proxy (`dev/server.mjs`)
+
+- `dev/server.mjs` is a local live-reload dev proxy and UI harness server (`node dev/server.mjs`).
+- Listens on `http://127.0.0.1:4173/` (override with `PORT`) and proxies HTTP + WebSocket game traffic to Ragnarok Offline at `http://127.0.0.1:3338` (override with `TARGET`).
+- Intercepts `/moba-minimal-ui/*` requests and serves them live from `./client/` with `Cache-Control: no-store`, allowing instant UI testing in the browser without running `sync-to-app.ps1` + **Apply & restart** on every edit.
+- Also serves `/dev/*` and `/client/*` directly (including the standalone UI harness at `http://127.0.0.1:4173/dev/harness.html`).
+
+## Verification Before Handoff
+
+- Before reporting any UI change as complete for the user to check, **verify it visually** in a real browser (using `dev/server.mjs` + `http://127.0.0.1:4173/dev/harness.html`, adding/updating mock components in `dev/harness.html` if needed) in addition to running `.\sync-to-app.ps1` (`node --check`).
+- Inspect the rendered result and **attach or link the verification screenshot** in your response so the user can see that the layout and behavior were verified.

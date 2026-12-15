@@ -19,6 +19,10 @@ import { STORAGE_CSS } from "./win-storage.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
 
+export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
+export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
+import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
+
 export function syncWindowPairing(components) {
   const findVisible = (re) => {
     for (const comp of components.values()) {
@@ -27,7 +31,8 @@ export function syncWindowPairing(components) {
         comp?.host?.isConnected &&
         comp.host.getClientRects().length > 0 &&
         getComputedStyle(comp.host).display !== "none" &&
-        (!/^WinStats/.test(comp?.name || "") || comp.root?.querySelector("#WinStats")?.style?.display !== "none")
+        (!/^WinStats/.test(comp?.name || "") || comp.root?.querySelector("#WinStats")?.style?.display !== "none") &&
+        (!/^QuestHelper/.test(comp?.name || "") || (comp.root?.querySelector("#QuestInfo")?.style?.display !== "none" && comp.root?.querySelector(".ui-component-root")?.style?.display !== "none"))
       ) {
         return comp;
       }
@@ -42,9 +47,18 @@ export function syncWindowPairing(components) {
   const stats = findVisible(/^WinStats/);
   const itemInfo = findVisible(/^ItemInfo/);
   const itemCompare = findVisible(/^ItemCompare/);
+  const quest = findVisible(/^Quest(?!Window|Helper)/);
+  const questHelper = findVisible(/^QuestHelper/);
 
   if (itemInfo?.host) {
     itemInfo.host.setAttribute("data-moba-paired", itemCompare ? "pair" : "solo");
+  }
+  if (quest && questHelper) {
+    quest.host.setAttribute("data-moba-paired", "pair");
+    questHelper.host.setAttribute("data-moba-paired", "pair");
+  } else {
+    if (quest?.host) quest.host.setAttribute("data-moba-paired", "solo");
+    if (questHelper?.host) questHelper.host.setAttribute("data-moba-paired", "solo");
   }
   if (inv?.host) {
     if (refine) inv.host.setAttribute("data-moba-refine-open", "1");
@@ -87,6 +101,12 @@ export function createWindowStyler({ api, listen, icons, components }) {
   const equipCss = buildEquipCss(icons);
   const invCss = buildInvCss(icons);
   const itemInfoCss = ITEM_INFO_CSS.replace("ICON_CLOSE_PLACEHOLDER", icons.close);
+  const questCss = QUEST_CSS
+    .replaceAll("ICON_QUEST_PLACEHOLDER", icons.quest)
+    .replaceAll("ICON_CLOSE_PLACEHOLDER", icons.close);
+  const questInfoCss = QUEST_INFO_CSS
+    .replaceAll("ICON_QUEST_PLACEHOLDER", icons.quest)
+    .replaceAll("ICON_CLOSE_PLACEHOLDER", icons.close);
   let pendingCardArt = null;
 
   const openCardModal = ({ titleHtml, descHtml, closeIcon }) => {
@@ -316,12 +336,12 @@ export function createWindowStyler({ api, listen, icons, components }) {
         :host([data-moba-ui="1"]) {
           display: block !important;
           position: fixed !important;
-          top: calc(env(safe-area-inset-top) + 158px) !important;
-          right: calc(env(safe-area-inset-right) + 12px) !important;
-          left: auto !important;
+          top: calc(env(safe-area-inset-top) + 160px) !important;
+          left: calc(env(safe-area-inset-left) + 12px) !important;
+          right: auto !important;
           bottom: auto !important;
           width: auto !important;
-          max-width: 240px !important;
+          max-width: clamp(206px, 24vw, 248px) !important;
           z-index: 1420 !important;
           pointer-events: auto !important;
         }
@@ -329,7 +349,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
           position: static !important;
           display: flex !important;
           flex-wrap: wrap !important;
-          justify-content: flex-end !important;
+          justify-content: flex-start !important;
           gap: 4px !important;
           width: auto !important;
           height: auto !important;
@@ -361,7 +381,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
         :host([data-moba-quest-hud="1"]) {
           display: block !important;
           position: fixed !important;
-          top: calc(env(safe-area-inset-top) + 190px) !important;
+          top: calc(env(safe-area-inset-top) + 158px) !important;
           right: calc(env(safe-area-inset-right) + 10px) !important;
           left: auto !important;
           bottom: auto !important;
@@ -434,10 +454,24 @@ export function createWindowStyler({ api, listen, icons, components }) {
     } else if (name === "MobileUI") {
       css = `
         #MobileUI[id] #joystickContainer {
+          left: calc(env(safe-area-inset-left) + ${MOBA_EDGE_X}) !important;
+          bottom: calc(env(safe-area-inset-bottom) + ${MOBA_EDGE_Y}) !important;
           width: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
           height: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
+          opacity: 0.56 !important;
+          pointer-events: none !important;
+          transition: opacity 0.14s ease !important;
+        }
+        #MobileUI[id] #joystickContainer[data-moba-joy-active="1"] {
+          left: var(--moba-joy-x, 50%) !important;
+          top: var(--moba-joy-y, 50%) !important;
+          bottom: auto !important;
+          transform: translate(-50%, -50%) !important;
+          opacity: 1 !important;
+          transition: none !important;
         }
         #MobileUI[id] #joystickBase {
+          pointer-events: none !important;
           border: 1.5px solid rgba(191, 219, 254, 0.44) !important;
           background: rgba(15, 23, 42, 0.46) !important;
           box-shadow: 0 6px 20px rgba(8, 13, 24, 0.4), inset 0 0 14px rgba(147, 197, 253, 0.12) !important;
@@ -650,11 +684,15 @@ export function createWindowStyler({ api, listen, icons, components }) {
       const isRefine = /^Refine/.test(name);
       const isSkill = /^SkillList/.test(name);
       const isStats = /^WinStats/.test(name);
+      const isQuest = /^Quest(?!Window|Helper)/i.test(name);
+      const isQuestHelper = /^QuestHelper/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
       if (isInv) host?.setAttribute("data-moba-split", "inv");
       if (isStorage) host?.setAttribute("data-moba-split", "storage");
       if (isRefine) host?.setAttribute("data-moba-split", "refine");
+      if (isQuest) host?.setAttribute("data-moba-split", "quest");
+      if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
       if (isStats) {
         const statsClose = root.querySelector(".titlebar .close");
         if (statsClose && !statsClose.dataset.mobaCloseBound) {
@@ -832,8 +870,13 @@ export function createWindowStyler({ api, listen, icons, components }) {
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
 
-      if (isEquip || isInv || isStorage || isRefine || isStats) {
-        listen(root.querySelector(".titlebar .close"), "click", () => {
+      if (isEquip || isInv || isStorage || isRefine || isStats || isQuest || isQuestHelper) {
+        const closeSelector = isQuest
+          ? ".moba-quest-close, .close-quest-container-btn"
+          : isQuestHelper
+            ? ".quest-info-bottom-btn, .quest-info-close-btn"
+            : ".titlebar .close";
+        listen(root.querySelector(closeSelector), "click", () => {
           if (components) {
             requestAnimationFrame(() => syncWindowPairing(components));
             setTimeout(() => syncWindowPairing(components), 60);
@@ -848,6 +891,27 @@ export function createWindowStyler({ api, listen, icons, components }) {
       }
       if (isStats) {
         attachWinStatsLayout(root, api, listen);
+      }
+      if (isQuest) {
+        attachQuestEnhancer(root, api, listen, components);
+      }
+      if (isQuestHelper) {
+        attachQuestInfoEnhancer(root, api, listen, () => {
+          if (components) {
+            requestAnimationFrame(() => syncWindowPairing(components));
+            setTimeout(() => syncWindowPairing(components), 60);
+          }
+        });
+        const qi = root.querySelector("#QuestInfo");
+        const uiRoot = root.querySelector(".ui-component-root");
+        if (components && (qi || uiRoot)) {
+          const qiObs = new MutationObserver(() => {
+            requestAnimationFrame(() => syncWindowPairing(components));
+          });
+          if (qi) qiObs.observe(qi, { attributes: true, attributeFilter: ["style"] });
+          if (uiRoot) qiObs.observe(uiRoot, { attributes: true, attributeFilter: ["style"] });
+          api.cleanup(() => qiObs.disconnect());
+        }
       }
 
       if (name === "Escape") {
@@ -886,7 +950,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
           background-position: 10px center, 0 0 !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isItemInfo ? itemInfoCss : "";
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isItemInfo ? itemInfoCss : "";
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -898,18 +962,13 @@ export function createWindowStyler({ api, listen, icons, components }) {
           z-index: 5200 !important;
         }
       ` : "";
-      const posCss = (isAuth || /^NpcStore|^NpcBox|^NpcMenu|^Quest|^PartyFriends/i.test(name)) ? `
+      const posCss = (isAuth || /^NpcStore|^NpcBox|^NpcMenu|^PartyFriends/i.test(name)) ? `
         :host([data-moba-win="1"]) {
           ${isAuth ? "top: calc(var(--ro-view-top, 0px) + 20px) !important; max-height: calc(var(--ro-view-height, 100dvh) - 40px) !important;" : ""}
           ${/^NpcBox|^NpcMenu/i.test(name) ? "width: min(680px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
           ${/^NpcStore/i.test(name) ? "width: min(760px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
-          ${/^Quest/i.test(name) ? "left: 50% !important; transform: translateX(-50%) !important; width: min(740px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
           ${/^PartyFriends/i.test(name) ? "left: 50% !important; transform: translateX(-50%) !important; width: min(560px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
           ${isCenteredCard ? "left: 50% !important; transform: translateX(-50%) !important;" : ""}
-        }
-        :host([data-moba-win="1"]) #Quest .quest-right-panel {
-          max-height: calc(var(--ro-view-height, 100dvh) - 250px) !important;
-          height: clamp(200px, 46dvh, 440px) !important;
         }
         :host([data-moba-win="1"]) #NpcStore .content {
           max-height: 32dvh !important;

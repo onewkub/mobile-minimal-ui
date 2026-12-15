@@ -1,4 +1,4 @@
-import { patchMobileUiHost, syncWindowPairing } from "./windows.js";
+import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost, syncWindowPairing } from "./windows.js";
 
 export function mountMobaHud({ api, listen, components, icons }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
@@ -16,6 +16,8 @@ export function mountMobaHud({ api, listen, components, icons }) {
   shadow.innerHTML = `
     <style>
       :host {
+        --moba-edge-x: ${MOBA_EDGE_X};
+        --moba-edge-y: ${MOBA_EDGE_Y};
         position: fixed;
         inset: 0;
         pointer-events: none;
@@ -247,10 +249,10 @@ export function mountMobaHud({ api, listen, components, icons }) {
       .bottom-chat {
         position: absolute;
         left: 50%;
-        bottom: calc(env(safe-area-inset-bottom) + 12px);
+        bottom: calc(env(safe-area-inset-bottom) + var(--moba-edge-y));
         transform: translateX(-50%);
-        width: min(340px, calc(100vw - 450px));
-        min-width: 210px;
+        width: min(320px, calc(100vw - 2 * var(--moba-edge-x) - 520px));
+        min-width: 200px;
         border-radius: 16px;
         background: linear-gradient(180deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.78));
         border: 1px solid rgba(191, 219, 254, 0.28);
@@ -314,15 +316,26 @@ export function mountMobaHud({ api, listen, components, icons }) {
         cursor: pointer;
       }
 
+      /* BOTTOM-LEFT: Floating Movement Joystick Touch Zone */
+      .joy-zone {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: clamp(220px, 32vw, 380px);
+        height: clamp(120px, min(44dvh, calc(100dvh - 175px)), 360px);
+        pointer-events: auto;
+        touch-action: none;
+      }
+
       /* BOTTOM-RIGHT: MOBA Cluster (4 Item Slots + Compact Row Icon + 4 Skill Orbs + Attack) */
       .moba-cluster {
         position: absolute;
-        right: calc(env(safe-area-inset-right) + 12px);
-        bottom: calc(env(safe-area-inset-bottom) + 12px);
+        right: calc(env(safe-area-inset-right) + var(--moba-edge-x));
+        bottom: calc(env(safe-area-inset-bottom) + var(--moba-edge-y));
         width: 274px;
         height: 248px;
         pointer-events: none;
-        transform: scale(clamp(0.76, min(calc(100vw / 1160), calc(100dvh / 640)), 1.06));
+        transform: scale(clamp(0.76, min(calc(100vw / 1060), calc(100dvh / 640)), 1.06));
         transform-origin: bottom right;
       }
       .orb {
@@ -546,6 +559,8 @@ export function mountMobaHud({ api, listen, components, icons }) {
           <span class="q-float-lbl">Menu</span>
         </button>
       </div>
+
+      <div class="joy-zone" id="moba-joy-zone" aria-hidden="true"></div>
 
       <div class="bottom-chat" id="moba-bottom-chat">
         <div class="chat-log" id="moba-chat-log" title="Tap to expand Chat">
@@ -851,6 +866,109 @@ export function mountMobaHud({ api, listen, components, icons }) {
 
     listen(btn, "pointerup", (e) => finish(e, false));
     listen(btn, "pointercancel", (e) => finish(e, true));
+  }
+
+  // Floating Movement Joystick: touch anywhere in bottom-left Touch Zone to center joystick under thumb
+  const joyZone = shadow.querySelector("#moba-joy-zone");
+  if (joyZone) {
+    let joyPointer = null;
+    let activeBase = null;
+    let activeContainer = null;
+
+    const resolveJoystickNodes = () => {
+      const mobileUi = components.get("MobileUI")?.root;
+      const container = mobileUi?.querySelector("#joystickContainer");
+      const base = mobileUi?.querySelector("#joystickBase");
+      return { container, base };
+    };
+
+    const guardJoystickCapture = (base) => {
+      if (!base || base.dataset.mobaCaptureGuarded) return;
+      base.dataset.mobaCaptureGuarded = "1";
+      const origCapture = base.setPointerCapture;
+      if (typeof origCapture === "function") {
+        base.setPointerCapture = (id) => {
+          // Keep pointer capture on joyZone while relaying a floating drag.
+          if (id === joyPointer) return;
+          try { return origCapture.call(base, id); } catch {}
+        };
+      }
+    };
+
+    const relayPointer = (target, type, e) => {
+      if (!target) return;
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: e.pointerId,
+          pointerType: e.pointerType,
+          button: e.button,
+          buttons: e.buttons,
+          clientX: e.clientX,
+          clientY: e.clientY,
+          isPrimary: e.isPrimary,
+          bubbles: false,
+          cancelable: true,
+        }),
+      );
+    };
+
+    const endFloatingJoy = (e, type) => {
+      if (e.pointerId !== joyPointer) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const base = activeBase;
+      const container = activeContainer;
+      joyPointer = null;
+      activeBase = null;
+      activeContainer = null;
+      if (joyZone.hasPointerCapture?.(e.pointerId)) {
+        try { joyZone.releasePointerCapture(e.pointerId); } catch {}
+      }
+      relayPointer(base, type, e);
+      if (container) {
+        delete container.dataset.mobaJoyActive;
+        container.style.removeProperty("--moba-joy-x");
+        container.style.removeProperty("--moba-joy-y");
+      }
+    };
+
+    listen(joyZone, "pointerdown", (e) => {
+      if (joyPointer !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const { container, base } = resolveJoystickNodes();
+      if (!container || !base) return;
+      guardJoystickCapture(base);
+      e.preventDefault();
+      e.stopPropagation();
+
+      const half = Math.max(48, (container.getBoundingClientRect().width || 112) / 2);
+      const cx = Math.max(half + 8, Math.min(window.innerWidth - half - 8, e.clientX));
+      const cy = Math.max(half + 8, Math.min(window.innerHeight - half - 8, e.clientY));
+      container.dataset.mobaJoyActive = "1";
+      container.style.setProperty("--moba-joy-x", `${cx}px`);
+      container.style.setProperty("--moba-joy-y", `${cy}px`);
+
+      joyPointer = e.pointerId;
+      activeBase = base;
+      activeContainer = container;
+      try { joyZone.setPointerCapture(e.pointerId); } catch {}
+      relayPointer(base, "pointerdown", e);
+    });
+
+    listen(joyZone, "pointermove", (e) => {
+      if (e.pointerId !== joyPointer) return;
+      e.preventDefault();
+      e.stopPropagation();
+      relayPointer(activeBase, "pointermove", e);
+    });
+
+    listen(joyZone, "pointerup", (e) => endFloatingJoy(e, "pointerup"));
+    listen(joyZone, "pointercancel", (e) => endFloatingJoy(e, "pointercancel"));
+    listen(joyZone, "lostpointercapture", (e) => endFloatingJoy(e, "pointercancel"));
+    // Prevent compatibility mouse/touch events from reaching window camera/walk handlers.
+    listen(joyZone, "mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
+    for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
+      listen(joyZone, type, (e) => e.stopPropagation(), { passive: true });
+    }
   }
 
   function syncShortcuts() {
