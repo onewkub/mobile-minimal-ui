@@ -1,7 +1,7 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Storage|NpcBox|NpcMenu|Escape|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Storage|CashShop|NpcBox|NpcMenu|Escape|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -10,7 +10,7 @@ export const COLOR_FIX_RE =
   /^(NpcBox|NpcMenu|Quest(?!Window)|QuestHelper|SkillDescription|ItemInfo|ItemCompare)/i;
 
 export const HOLD_INFO_RE =
-  /^(Inventory|Equipment|Storage|NpcStore|VendingShop|SkillList)/i;
+  /^(Inventory|Equipment|Storage|NpcStore|VendingShop|SkillList|CashShop)/i;
 
 export function buildDarkSurfaceCss(icons) {
   return `
@@ -34,6 +34,7 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #inputbox,
     :host([data-moba-win="1"]) #inputbox .border,
     :host([data-moba-win="1"]) #Storage,
+    :host([data-moba-win="1"]) #CashShop,
     :host([data-moba-win="1"]) #NpcStore > div,
     :host([data-moba-win="1"]) #Escape,
     :host([data-moba-win="1"]) #WinLogin,

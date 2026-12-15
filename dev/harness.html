@@ -63,6 +63,7 @@
     <button type="button" data-toggle="Quest" class="off">Quest</button>
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
+    <button type="button" data-toggle="CashShop" class="off">Shop</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -625,6 +626,281 @@
       e.preventDefault();
       const skEl = e.target?.closest?.(".skill[data-index]");
       if (skEl) statusEl.textContent = `Opened SkillDescription for #${skEl.dataset.index}`;
+    });
+
+    // 7. CashShopIcon & CashShop
+    const cashShopTabs = [
+      { tabNum: 0, title: "New" },
+      { tabNum: 1, title: "Popular" },
+      { tabNum: 2, title: "Limited Sale" },
+      { tabNum: 3, title: "Rental Equipment" },
+      { tabNum: 4, title: "Permanent Equipment" },
+      { tabNum: 5, title: "Scrolls" },
+      { tabNum: 6, title: "Consumables" },
+      { tabNum: 7, title: "Other" },
+      { tabNum: 8, title: "Account Limited" },
+    ];
+    const cashShopCatalog = {
+      0: [
+        { itemId: 12210, name: "Bubble Gum", price: 150, color: "#f472b6", abbr: "BG" },
+        { itemId: 12208, name: "Field Manual", price: 120, color: "#38bdf8", abbr: "FM" },
+        { itemId: 14533, name: "HE Bubble Gum", price: 300, color: "#e879f9", abbr: "HE" },
+        { itemId: 12412, name: "Battle Manual X3", price: 450, color: "#60a5fa", abbr: "X3" },
+        { itemId: 12103, name: "Bloody Branch", price: 500, color: "#ef4444", abbr: "BB" },
+        { itemId: 14592, name: "Job Manual 50", price: 200, color: "#f59e0b", abbr: "JM" },
+        { itemId: 12214, name: "Convex Mirror", price: 100, color: "#a78bfa", abbr: "CM" },
+        { itemId: 12221, name: "Megaphone", price: 80, color: "#34d399", abbr: "MP" },
+        { itemId: 12411, name: "HE Battle Manual", price: 250, color: "#22d3ee", abbr: "HM" },
+      ],
+      1: [
+        { itemId: 12900, name: "Battle Manual Box(10)", price: 1000, color: "#38bdf8", abbr: "BM" },
+        { itemId: 12902, name: "Bubble Gum Box(10)", price: 1200, color: "#f472b6", abbr: "GB" },
+        { itemId: 14232, name: "Yggdrasilberry Box", price: 650, color: "#4ade80", abbr: "YG" },
+        { itemId: 12913, name: "Blessing Scroll Box", price: 400, color: "#facc15", abbr: "BL" },
+      ],
+      2: [],
+      3: [],
+      4: [
+        { itemId: 5374, name: "Large Baphomet Horns", price: 2500, color: "#f87171", abbr: "BH" },
+        { itemId: 5497, name: "CD in Mouth", price: 1800, color: "#94a3b8", abbr: "CD" },
+        { itemId: 18597, name: "Mercury Riser", price: 2200, color: "#60a5fa", abbr: "MR" },
+      ],
+      5: [
+        { itemId: 12215, name: "Blessing Lv10 Scroll", price: 50, color: "#fde047", abbr: "B10" },
+        { itemId: 12216, name: "Increase Agi Lv10 Scroll", price: 50, color: "#86efac", abbr: "A10" },
+        { itemId: 12217, name: "Aspersio Lv5 Scroll", price: 75, color: "#93c5fd", abbr: "AS" },
+      ],
+      6: [
+        { itemId: 12020, name: "Kafra Card", price: 60, color: "#c084fc", abbr: "KC" },
+        { itemId: 12263, name: "Kafra Storage Bell", price: 90, color: "#fbbf24", abbr: "SB" },
+      ],
+      7: [],
+      8: [],
+    };
+    let mockCashPoints = 3000;
+    let mockFreePoints = 600;
+    let mockActiveCashTab = 0;
+    let mockCart = [];
+
+    const cashShopIconComp = createShadowComp("CashShopIcon", `
+      <div id="CashShopIcon">
+        <button class="cashshop-icon" type="button" title="Cash Shop"></button>
+      </div>
+    `);
+    cashShopIconComp.root.querySelector(".cashshop-icon")?.addEventListener("click", () => {
+      toggleWindow("CashShop");
+    });
+
+    const cashShopComp = createShadowComp("CashShop", `
+      <div id="CashShop" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left"><button class="base" type="button"></button><span class="text">Sell List</span></div>
+          <div class="right"><button class="base close" type="button"></button></div>
+          <div class="clear"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-content">
+            <div class="panel-banner">
+              <div class="banner-slides">
+                <div class="banner-slide active" data-index="0"><button class="btn-banner" type="button">Promo Banner</button></div>
+              </div>
+              <ul class="banner-dots">
+                <li class="banner-dot active" data-index="0"><button class="btn-banner" type="button"></button></li>
+              </ul>
+            </div>
+            <div id="panel-menu" class="panel-menu">
+              ${cashShopTabs
+                .map(
+                  (t) =>
+                    `<button class="tab${t.tabNum === 0 ? " active" : ""}" type="button" data-index="${t.tabNum}" data-title="${t.title}"></button>`,
+                )
+                .join("")}
+            </div>
+            <div id="panel-items" class="panel-items"></div>
+            <div class="panel-pagination">
+              <button class="go-first pagi-handler" type="button" data-index="1"></button>
+              <button class="go-prev pagi-handler" type="button" data-index="2"></button>
+              <span class="pagi-changepage">1</span><span>/</span><span class="pagi-countpage">1</span>
+              <button class="go-next pagi-handler" type="button" data-index="3"></button>
+              <button class="go-last pagi-handler" type="button" data-index="4"></button>
+            </div>
+            <div class="panel-footer">
+              <input id="cashshop-search" class="cashshop-search" type="text" placeholder="Item Search" />
+              <button id="cashshop-search-btn" class="cashshop-search-btn" type="button"></button>
+            </div>
+          </div>
+          <div class="panel-cart">
+            <div class="panel-cart-header">
+              <div class="panel-cart-header-title">Buy List</div>
+              <div class="panel-cart-charging-view">
+                <div id="cashpoint" class="view-cash-point"><span>${mockCashPoints}</span></div>
+                <div class="panel-cart-cash-points"><button class="panel-cart-charge-btn" type="button">Charging</button></div>
+              </div>
+            </div>
+            <div class="panel-cart-body">
+              <div id="cart-list" class="cart-list">
+                <ul class="items"></ul>
+              </div>
+            </div>
+            <div class="panel-cart-footer">
+              <table>
+                <tr><td class="txt">Free Points</td><td class="value free-point">${mockFreePoints} C</td></tr>
+                <tr><td class="txt">Use Free Points</td><td class="value"><input id="use-free-points" class="use-free-points" type="number" placeholder="0" value="0" /> C</td></tr>
+                <tr><td class="txt">Cash Point</td><td class="value cashpoint_footer">${mockCashPoints} C</td></tr>
+              </table>
+              <div class="cart-footer-action">
+                <div class="total-price"><span>0 C</span></div>
+                <button id="purchase-btn" type="button">Purchase</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="overlay" style="display:none;"></div>
+      </div>
+    `);
+    cashShopComp.cashShopListItem = cashShopTabs.map((t) => ({
+      tabNum: t.tabNum,
+      items: (cashShopCatalog[t.tabNum] || []).map((x) => ({ ...x })),
+    }));
+    cashShopComp.host.style.display = "none";
+
+    const renderMockCashItems = (items) => {
+      const container = cashShopComp.root.querySelector("#panel-items");
+      if (!container) return;
+      container.innerHTML = items
+        .map(
+          (item) => `
+          <div class="item" draggable="true" title="${item.name}" data-index="${item.itemId}">
+            <div class="top-con"><span class="item-name">${item.name}</span></div>
+            <div class="lower-con">
+              <div class="item-left-img" style="background-image:url('${makeIconSvg(item.color, item.abbr)}');background-size:contain;background-repeat:no-repeat;background-position:center;"></div>
+              <div class="item-right-desc">
+                <div class="item-desc-price"><span>${item.price}</span></div>
+                <div class="purchase-btn-container">
+                  <button class="add-to-cart" type="button" data-itemid="${item.itemId}">Purchase</button>
+                </div>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join("");
+    };
+
+    const updateMockCashPointsUi = () => {
+      const cpSpan = cashShopComp.root.querySelector("#cashpoint span");
+      const cpFooter = cashShopComp.root.querySelector(".cashpoint_footer");
+      const fpEl = cashShopComp.root.querySelector(".free-point");
+      if (cpSpan) cpSpan.textContent = String(mockCashPoints);
+      if (cpFooter) cpFooter.textContent = `${mockCashPoints} C`;
+      if (fpEl) fpEl.textContent = `${mockFreePoints} C`;
+    };
+
+    const renderMockCart = () => {
+      const list = cashShopComp.root.querySelector("#cart-list .items");
+      const totalSpan = cashShopComp.root.querySelector(".cart-footer-action .total-price span");
+      if (list) {
+        list.innerHTML = mockCart
+          .map(
+            (c) => `
+            <li class="item" data-index="${c.itemId}">
+              <div class="inner-item-dt">
+                <div class="delete-item"></div>
+                <div class="item-dt-img" style="background-image:url('${makeIconSvg(c.color, c.abbr)}');background-size:contain;background-repeat:no-repeat;background-position:center;"></div>
+                <div class="item-dt-desc">
+                  <div class="item-desc-top">${c.name}</div>
+                  <div class="item-counter">
+                    <div class="item-cnt">${c.amount}</div>
+                    <button class="counter-btn item-cnt-up" type="button" data-index="up"></button>
+                    <button class="counter-btn item-cnt-down" type="button" data-index="down"></button>
+                  </div>
+                  <div class="item-desc-price"><span>${c.price}</span> C</div>
+                </div>
+              </div>
+            </li>`,
+          )
+          .join("");
+      }
+      const total = mockCart.reduce((acc, x) => acc + x.price * x.amount, 0);
+      if (totalSpan) totalSpan.textContent = `${total} C`;
+    };
+
+    renderMockCashItems(cashShopCatalog[0]);
+
+    cashShopComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("CashShop", false));
+    cashShopComp.root.addEventListener("click", (e) => {
+      const tab = e.target?.closest?.("#panel-menu .tab");
+      if (tab) {
+        mockActiveCashTab = parseInt(tab.dataset.index, 10);
+        cashShopComp.root.querySelectorAll("#panel-menu .tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const searchInput = cashShopComp.root.querySelector("#cashshop-search");
+        if (searchInput) searchInput.value = "";
+        renderMockCashItems(cashShopCatalog[mockActiveCashTab] || []);
+        return;
+      }
+
+      const addBtn = e.target?.closest?.(".add-to-cart");
+      if (addBtn) {
+        const itemId = parseInt(addBtn.dataset.itemid, 10);
+        const allItems = Object.values(cashShopCatalog).flat();
+        const item = allItems.find((x) => x.itemId === itemId);
+        if (!item) return;
+        const existing = mockCart.find((x) => x.itemId === itemId);
+        if (!existing && mockCart.length >= 8) {
+          statusEl.textContent = "8 Items can only be stored in cart!";
+          return;
+        }
+        if (existing) {
+          if (existing.amount < 99) existing.amount += 1;
+        } else {
+          mockCart.push({ ...item, amount: 1 });
+        }
+        renderMockCart();
+        return;
+      }
+
+      const cntBtn = e.target?.closest?.("#cart-list .counter-btn");
+      if (cntBtn) {
+        const row = cntBtn.closest(".item[data-index]");
+        const itemId = parseInt(row?.dataset.index, 10);
+        const entry = mockCart.find((x) => x.itemId === itemId);
+        if (!entry) return;
+        if (cntBtn.dataset.index === "up" && entry.amount < 99) entry.amount += 1;
+        if (cntBtn.dataset.index === "down" && entry.amount > 1) entry.amount -= 1;
+        renderMockCart();
+        return;
+      }
+
+      const delBtn = e.target?.closest?.("#cart-list .delete-item");
+      if (delBtn) {
+        const row = delBtn.closest(".item[data-index]");
+        const itemId = parseInt(row?.dataset.index, 10);
+        mockCart = mockCart.filter((x) => x.itemId !== itemId);
+        renderMockCart();
+        return;
+      }
+
+      const buyBtn = e.target?.closest?.("#purchase-btn");
+      if (buyBtn && !buyBtn.disabled) {
+        const total = mockCart.reduce((acc, x) => acc + x.price * x.amount, 0);
+        const fpInput = cashShopComp.root.querySelector("#use-free-points");
+        const useFp = Math.max(0, Math.min(mockFreePoints, parseInt(fpInput?.value || "0", 10) || 0));
+        const cashDue = Math.max(0, total - useFp);
+        if (mockCart.length === 0 || cashDue > mockCashPoints) return;
+        mockFreePoints -= useFp;
+        mockCashPoints -= cashDue;
+        mockCart = [];
+        if (fpInput) fpInput.value = "0";
+        updateMockCashPointsUi();
+        renderMockCart();
+        statusEl.textContent = `Purchased! (-${useFp} Free, -${cashDue} Cash)`;
+      }
+    });
+
+    cashShopComp.root.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const itemEl = e.target?.closest?.("#panel-items .item[data-index]");
+      if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
     });
 
     // Load the real mod!
