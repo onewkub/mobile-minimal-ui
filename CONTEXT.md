@@ -35,3 +35,15 @@ _Avoid_: Skill card, skill row, skill cell
 **Skill Detail Bar**:
 The contextual panel (side-docked in landscape, bottom-docked in portrait) showing the selected Skill Node's name, missing prerequisites, level-up control, info trigger, and active skill actions.
 _Avoid_: Skill footer, bottom sheet, info popup
+
+**Cash Shop**:
+The in-game premium storefront window where players browse categorized items, manage a purchase cart, and buy items using **Cash Points** and **Free Points**.
+_Avoid_: Cash Store, Mall, Item Mall
+
+**Cash Points**:
+The primary paid currency spent in the **Cash Shop**.
+_Avoid_: Premium points, CP, real money points
+
+**Free Points**:
+The secondary promotional currency that can be applied toward **Cash Shop** purchases alongside or instead of **Cash Points**.
+_Avoid_: Kafra Points, KP, bonus points
