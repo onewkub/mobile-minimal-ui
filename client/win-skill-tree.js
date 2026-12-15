@@ -711,6 +711,14 @@ export function attachSkillTree(root, api, listen, comp) {
           assignOpen = false;
           assignNotice = "";
           renderAll();
+          if (!descById.has(node.id) && !node.desc) {
+            pendingDescSkillId = node.id;
+            const target =
+              winEl.querySelector(`.content .skill[data-index="${node.id}"] .icon, .content .skill[data-index="${node.id}"] .name`) ||
+              node.sourceEl.querySelector(".icon, .name") ||
+              node.sourceEl;
+            target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+          }
         });
 
         nodesEl.appendChild(btn);
