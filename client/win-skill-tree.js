@@ -275,17 +275,36 @@ export function attachSkillTree(root, api, listen, comp) {
   const iconSrcById = new Map();
   const descById = new Map();
   let pendingDescSkillId = null;
+  let lastDescComp = null;
+  let lastCapturedDescText = "";
+
+  const tryCaptureDesc = (compArg) => {
+    if (compArg) lastDescComp = compArg;
+    const targetComp = compArg || lastDescComp;
+    if (viewMode !== "tree" || !pendingDescSkillId || !targetComp?.root) return false;
+    const contentNode = targetComp.root.querySelector("#SkillDescription .content");
+    const text = formatDescriptionHtml(contentNode);
+    if (!text) return false;
+    // Wait if #SkillDescription still holds the exact previous skill's text (unless it's the same skill)
+    if (text === lastCapturedDescText && descById.get(pendingDescSkillId) !== text) return false;
+    lastCapturedDescText = text;
+    descById.set(pendingDescSkillId, text);
+    pendingDescSkillId = null;
+    targetComp.root.querySelector(".close")?.click();
+    scheduleRender();
+    return true;
+  };
 
   const captureSkillDescription = (compArg) => {
     if (viewMode !== "tree" || !pendingDescSkillId || !/^SkillDescription/i.test(compArg?.name || "")) return;
-    const contentNode = compArg?.root?.querySelector("#SkillDescription .content");
-    const text = formatDescriptionHtml(contentNode);
-    if (text) {
-      descById.set(pendingDescSkillId, text);
-      pendingDescSkillId = null;
-      compArg.root?.querySelector(".close")?.click();
-      scheduleRender();
-    }
+    lastDescComp = compArg;
+    let attempts = 0;
+    const poll = () => {
+      if (!pendingDescSkillId || viewMode !== "tree") return;
+      if (tryCaptureDesc(compArg)) return;
+      if (++attempts < 12) requestAnimationFrame(poll);
+    };
+    requestAnimationFrame(poll);
   };
   const offUiAppend = api?.on?.("ui:append", captureSkillDescription);
 
