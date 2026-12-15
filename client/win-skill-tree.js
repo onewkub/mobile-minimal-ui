@@ -12,12 +12,28 @@ const NODE_H = 62;
 const PAD_X = 14;
 const PAD_Y = 14;
 
-/** Parse "current / max" level numbers from a skill element. */
-function parseSkillLevels(skillEl) {
-  const lvlText = skillEl.querySelector(".level")?.textContent || "";
-  const m = lvlText.match(/(\d+)\s*\/\s*(\d+)/);
-  if (m) return { level: Number(m[1]), maxLevel: Number(m[2]) };
-  const single = lvlText.match(/(\d+)/);
+/** Parse "current / max" level numbers from a skill element (and optional mini-list counterpart). */
+function parseSkillLevels(skillEl, miniEl) {
+  const candidates = [
+    skillEl.querySelector(".level")?.textContent,
+    miniEl?.querySelector(".level")?.textContent,
+    skillEl.querySelector('[class*="tab"]')?.textContent,
+    skillEl.textContent,
+  ];
+  for (const txt of candidates) {
+    if (!txt) continue;
+    const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+    if (m) return { level: Number(m[1]), maxLevel: Number(m[2]) };
+  }
+  const spans = [...skillEl.querySelectorAll('[class*="tab"] span')];
+  if (spans.length >= 2) {
+    const a = Number(spans[0].textContent?.trim());
+    const b = Number(spans[1].textContent?.trim());
+    if (Number.isFinite(a) && Number.isFinite(b) && b > 0) {
+      return { level: a, maxLevel: b };
+    }
+  }
+  const single = (skillEl.querySelector(".level") || miniEl?.querySelector(".level"))?.textContent?.match(/(\d+)/);
   return { level: single ? Number(single[1]) : 0, maxLevel: Number(skillEl.dataset.maxLevel || 10) };
 }
 
@@ -45,64 +61,106 @@ function parsePrerequisites(skillEl, comp) {
   return [];
 }
 
-/** Extract skill nodes and grid dimensions from a `.tab-content` table in `.contentbig`. */
-function extractTabTree(tabContent, comp) {
+/** Extract skill nodes and grid dimensions from a `.tab-content` table or 6x7 div grid in `.contentbig`. */
+function extractTabTree(tabContent, comp, winEl) {
   const nodes = [];
   const byId = new Map();
-  const rows = [...tabContent.querySelectorAll("tr")];
   let maxRow = 0;
   let maxCol = 0;
 
-  if (rows.length > 0) {
-    rows.forEach((tr, rIdx) => {
+  const addSkillNode = (skillEl, row, col) => {
+    const id = Number(skillEl.getAttribute("data-index") || 0);
+    const skillInfo = id > 0 ? comp?.getSkillById?.(id) : null;
+    const miniEl = id > 0 ? winEl?.querySelector(`.content .skill[data-index="${id}"]`) : null;
+    const miniNameEl = miniEl?.querySelector('.name, [class*="name"]');
+    const bigNameEl = skillEl.querySelector('.name, [class*="name"]');
+    const rawName =
+      skillInfo?.name ||
+      miniNameEl?.childNodes?.[0]?.textContent ||
+      miniNameEl?.textContent ||
+      bigNameEl?.childNodes?.[0]?.textContent ||
+      bigNameEl?.textContent ||
+      `Skill #${id}`;
+    const name = String(rawName).trim();
+    const { level, maxLevel } = parseSkillLevels(skillEl, miniEl);
+    const typeText = (
+      skillEl.querySelector(".type, td.type")?.textContent ||
+      miniEl?.querySelector(".type, td.type")?.textContent ||
+      ""
+    ).trim();
+    const isPassive =
+      skillInfo?.type === 0 ||
+      /passive/i.test(typeText) ||
+      skillEl.dataset.passive === "1";
+    const iconContainer = skillEl.querySelector('.icon, [class*="icon"]') || miniEl?.querySelector('.icon, [class*="icon"]');
+    const iconImg = iconContainer?.querySelector("img");
+    const iconSrc = iconImg?.getAttribute("src") || "";
+    const iconBg = iconContainer?.style.backgroundImage || "";
+    const incBtn =
+      skillEl.querySelector('.increase, .levelup, [class*="levelup"], .levelupcontainer button, .levelupcontainer .btn') ||
+      miniEl?.querySelector('.increase, .levelup, .levelupcontainer button, .levelupcontainer .btn');
+    const hasIncBtn = Boolean(
+      incBtn &&
+      getComputedStyle(incBtn).display !== "none" &&
+      !incBtn.disabled &&
+      !incBtn.classList.contains("disabled"),
+    );
+    const prereqs = parsePrerequisites(skillEl, comp);
+    maxRow = Math.max(maxRow, row);
+    maxCol = Math.max(maxCol, col);
+    const node = {
+      id,
+      row,
+      col,
+      name,
+      level,
+      maxLevel,
+      typeText: typeText || (isPassive ? "Passive" : "Active"),
+      isPassive,
+      iconSrc,
+      iconBg,
+      hasIncBtn,
+      prereqs,
+      sourceEl: skillEl,
+      incBtn,
+    };
+    nodes.push(node);
+    if (id > 0) byId.set(id, node);
+  };
+
+  const trRows = [...tabContent.querySelectorAll("tr")];
+  if (trRows.length > 0) {
+    trRows.forEach((tr, rIdx) => {
       const cells = [...tr.children].filter((el) => el.tagName === "TD" || el.tagName === "TH");
       cells.forEach((td, cIdx) => {
         const skillEl = td.querySelector(".skill[data-index], .skill");
         if (!skillEl) return;
         const row = Number(td.dataset.row ?? skillEl.dataset.row ?? rIdx);
         const col = Number(td.dataset.col ?? skillEl.dataset.col ?? cIdx);
-        const id = Number(skillEl.getAttribute("data-index") || 0);
-        const name = (
-          skillEl.querySelector(".name")?.childNodes?.[0]?.textContent ||
-          skillEl.querySelector(".name")?.textContent ||
-          `Skill #${id}`
-        ).trim();
-        const { level, maxLevel } = parseSkillLevels(skillEl);
-        const typeText = (skillEl.querySelector(".type, td.type")?.textContent || "").trim();
-        const isPassive = /passive/i.test(typeText) || skillEl.dataset.passive === "1";
-        const iconImg = skillEl.querySelector(".icon img");
-        const iconSrc = iconImg?.getAttribute("src") || "";
-        const iconBg = skillEl.querySelector(".icon")?.style.backgroundImage || "";
-        const incBtn = skillEl.querySelector(".increase, .levelup, .levelupcontainer button, .levelupcontainer .btn");
-        const hasIncBtn = Boolean(
-          incBtn &&
-          getComputedStyle(incBtn).display !== "none" &&
-          !incBtn.disabled &&
-          !incBtn.classList.contains("disabled"),
-        );
-        const prereqs = parsePrerequisites(skillEl, comp);
-        maxRow = Math.max(maxRow, row);
-        maxCol = Math.max(maxCol, col);
-        const node = {
-          id,
-          row,
-          col,
-          name,
-          level,
-          maxLevel,
-          typeText: typeText || (isPassive ? "Passive" : "Active"),
-          isPassive,
-          iconSrc,
-          iconBg,
-          hasIncBtn,
-          prereqs,
-          sourceEl: skillEl,
-          incBtn,
-        };
-        nodes.push(node);
-        if (id > 0) byId.set(id, node);
+        addSkillNode(skillEl, row, col);
       });
     });
+  } else {
+    // roBrowserLegacy `.contentbig .tab-content` uses a 6x7 div grid inside first child
+    const gridContainer = tabContent.firstElementChild;
+    const divRows = gridContainer ? [...gridContainer.children] : [];
+    let foundInDivGrid = false;
+    divRows.forEach((rowEl, rIdx) => {
+      const cells = [...rowEl.children];
+      cells.forEach((cellEl, cIdx) => {
+        const skillEl = cellEl.matches?.(".skill") ? cellEl : cellEl.querySelector?.(".skill[data-index], .skill");
+        if (!skillEl) return;
+        foundInDivGrid = true;
+        const row = Number(cellEl.dataset?.row ?? skillEl.dataset?.row ?? rIdx);
+        const col = Number(cellEl.dataset?.col ?? skillEl.dataset?.col ?? cIdx);
+        addSkillNode(skillEl, row, col);
+      });
+    });
+    if (!foundInDivGrid) {
+      [...tabContent.querySelectorAll(".skill[data-index], .skill")].forEach((skillEl, idx) => {
+        addSkillNode(skillEl, Math.floor(idx / 7), idx % 7);
+      });
+    }
   }
 
   return {
@@ -330,7 +388,7 @@ export function attachSkillTree(root, api, listen, comp) {
       </div>
       ${prereqHtml}
       <div class="moba-st-detail-actions">
-        <button type="button" class="moba-st-btn is-primary" data-act="levelup" ${canLevelUp ? "" : "disabled"}>+1 Level</button>
+        ${state !== "maxed" ? `<button type="button" class="moba-st-btn is-primary" data-act="levelup" ${canLevelUp ? "" : "disabled"}>+1 Level</button>` : ""}
         <button type="button" class="moba-st-btn" data-act="info">Info</button>
         ${
           !node.isPassive
@@ -432,7 +490,7 @@ export function attachSkillTree(root, api, listen, comp) {
           selectedSkillId = null;
           assignOpen = false;
           const radio = tabEl.querySelector(".tab-switch, .tab-switch-mini");
-          if (radio) radio.checked = true;
+          if (radio) radio.click();
           renderAll();
         });
         tabsEl.appendChild(btn);
@@ -447,7 +505,7 @@ export function attachSkillTree(root, api, listen, comp) {
         return;
       }
 
-      const tree = extractTabTree(tabContent, comp);
+      const tree = extractTabTree(tabContent, comp, winEl);
       const skillPoints = parseSkillPoints(winEl);
 
       // Keep selection valid for active tab
@@ -555,8 +613,18 @@ export function attachSkillTree(root, api, listen, comp) {
     syncModeClasses();
   });
 
-  const obs = new MutationObserver(() => {
-    if (!syncing) scheduleRender();
+  const obs = new MutationObserver((mutations) => {
+    if (syncing) return;
+    const hasExternalChange = mutations.some((m) => {
+      const t = m.target;
+      const el = t?.nodeType === 1 ? t : t?.parentElement;
+      if (!el) return false;
+      if (el.closest?.(".moba-skill-tree-shell, .moba-st-footer-actions, .moba-skill-mode-btn")) {
+        return false;
+      }
+      return true;
+    });
+    if (hasExternalChange) scheduleRender();
   });
   obs.observe(winEl, { childList: true, subtree: true, characterData: true });
 

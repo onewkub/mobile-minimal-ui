@@ -58,9 +58,14 @@ export const SKILL_TREE_CSS = `
     font-size: 0 !important;
     display: flex !important;
     align-items: center !important;
+    gap: 6px !important;
     margin-left: auto !important;
   }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right > :not(.moba-skill-mode-btn):not(.close) {
+    display: none !important;
+  }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .view_skill_info,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar label,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .resize,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .extend {
     display: none !important;
