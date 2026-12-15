@@ -199,6 +199,14 @@ export const SKILL_TREE_CSS = `
     border-color: rgba(125, 211, 252, 0.85) !important;
     outline: 2px solid #38bdf8 !important;
   }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill.ro-mobile-selected .selectable,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill.selected .selectable,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill td.selectable,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .skill td.selectable {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #f8fafc !important;
+  }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .icon,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .icon {
     padding: 0 !important;
@@ -269,6 +277,36 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar {
     flex-shrink: 0 !important;
     align-items: center !important;
+    gap: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
+    display: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
+    display: inline-flex !important;
+    background: linear-gradient(170deg, rgba(20, 29, 48, 0.96), rgba(10, 15, 26, 0.98)) !important;
+    border: 1px solid rgba(148, 197, 255, 0.5) !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-qs-toggle {
+    margin-left: auto !important;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 116, 144, 0.24)) !important;
+    border: 1px solid rgba(125, 211, 252, 0.52) !important;
+    color: #e0f2fe !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar output {
+    display: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-notice {
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    background: rgba(16, 185, 129, 0.18) !important;
+    border: 1px solid rgba(52, 211, 153, 0.5) !important;
+    color: #a7f3d0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] ~ .ro-mobile-toolbar,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .ro-mobile-toolbar {

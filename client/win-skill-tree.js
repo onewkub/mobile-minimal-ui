@@ -4,6 +4,8 @@
  * and renders a touch-first Skill Tree with SVG connectors and a Skill Detail Bar.
  */
 
+import { enhanceQuickSlotToolbar } from "./win-helpers.js";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const NODE_STEP_X = 76;
 const NODE_STEP_Y = 82;
@@ -226,6 +228,7 @@ export function attachSkillTree(root, api, listen, comp) {
   let activeTabIndex = -1;
   let selectedSkillId = null;
   let assignOpen = false;
+  let assignNotice = "";
   let syncing = false;
   let rafSync = 0;
 
@@ -277,6 +280,10 @@ export function attachSkillTree(root, api, listen, comp) {
   const syncModeClasses = () => {
     winEl.setAttribute("data-moba-skill-view", viewMode);
     modeToggleBtn.textContent = viewMode === "tree" ? "List" : "Tree";
+    const titleTextEl = winEl.querySelector(".titlebar .left .text");
+    if (titleTextEl) {
+      titleTextEl.textContent = viewMode === "tree" ? "Skill Tree" : "Skill List";
+    }
     const contentEl = winEl.querySelector(".content");
     const bigEl = winEl.querySelector(".contentbig");
     if (viewMode === "tree") {
@@ -372,7 +379,9 @@ export function attachSkillTree(root, api, listen, comp) {
               .map((slot) => `<button type="button" class="moba-st-orb-btn" data-orb-slot="${slot}">F${slot + 1}</button>`)
               .join("")}
           </div>`
-        : "";
+        : assignNotice
+          ? `<div class="moba-st-orb-notice">${assignNotice}</div>`
+          : "";
 
     detailEl.innerHTML = `
       <div class="moba-st-detail-head">
@@ -448,6 +457,7 @@ export function attachSkillTree(root, api, listen, comp) {
         const slot = Number(btn.dataset.orbSlot);
         api?.actions?.perform?.("shortcut:assign", { slot, kind: "skill", id: node.id });
         assignOpen = false;
+        assignNotice = `Assigned to Skill Orb F${slot + 1} ✓`;
         renderDetailBar(tree, skillPoints);
       });
     });
@@ -459,6 +469,7 @@ export function attachSkillTree(root, api, listen, comp) {
     try {
       syncModeClasses();
       syncFooterControls();
+      enhanceQuickSlotToolbar(root, listen);
 
       // Normalize mini radio group name so list mode works cleanly when toggled
       for (const r of winEl.querySelectorAll(".tab-switch-mini")) {
@@ -588,6 +599,7 @@ export function attachSkillTree(root, api, listen, comp) {
         btn.addEventListener("click", () => {
           selectedSkillId = node.id;
           assignOpen = false;
+          assignNotice = "";
           renderAll();
         });
 
