@@ -750,15 +750,43 @@ export function mountMobaHud({ api, listen, components, icons }) {
   });
 
   // Bottom-center Chat Log tap -> toggle full ChatBox
+  const getDeepActiveElement = () => {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    return active;
+  };
+
+  const isEditableTarget = (el) => {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = el.tagName?.toUpperCase();
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  };
+
+  const getChatMessageInput = (chat = components.get("ChatBox")) =>
+    chat?.root?.querySelector(".message.input-chatbox, .input-chatbox");
+
+  const collapseExpandedChat = (chat = components.get("ChatBox")) => {
+    if (!chat?.host) return;
+    delete chat.host.dataset.roChatOpen;
+    chat.root?.activeElement?.blur?.();
+    const deepActive = getDeepActiveElement();
+    if (deepActive && (chat.root?.contains(deepActive) || chat.host.contains(deepActive))) {
+      deepActive.blur?.();
+    }
+    syncChatPreview();
+  };
+
   const toggleFullChat = () => {
     const chat = components.get("ChatBox");
     if (!chat?.host) return;
     if (chat.host.dataset.roChatOpen) {
-      delete chat.host.dataset.roChatOpen;
-      chat.root?.activeElement?.blur?.();
+      collapseExpandedChat(chat);
     } else {
       chat.host.dataset.roChatOpen = "true";
-      chat.root?.querySelector(".input-chatbox")?.focus();
+      getChatMessageInput(chat)?.focus();
     }
   };
   bindTap(shadow.querySelector("#moba-chat-log"), toggleFullChat);
@@ -774,12 +802,16 @@ export function mountMobaHud({ api, listen, components, icons }) {
       return;
     }
     const chat = components.get("ChatBox");
-    const boxInput = chat?.root?.querySelector(".input-chatbox, #chatbox .input input, #chatbox input[type='text']");
+    const boxInput = getChatMessageInput(chat);
     if (chat?.host && boxInput) {
       const wasOpen = Boolean(chat.host.dataset.roChatOpen);
-      if (!wasOpen) chat.host.dataset.roChatOpen = "true";
+      if (!wasOpen) chat.host.dataset.mobaChatSending = "1";
+      const whisperTargetInput = chat.root.querySelector("#chatbox .input input.username, input.username");
+      if (whisperTargetInput && whisperTargetInput.value) {
+        whisperTargetInput.value = "";
+      }
       boxInput.focus();
-      boxInput.value = text;
+      boxInput.textContent = text;
       boxInput.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
       boxInput.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
       const evOpts = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
@@ -793,11 +825,13 @@ export function mountMobaHud({ api, listen, components, icons }) {
           jq.trigger(window.jQuery.Event("keyup", { keyCode: 13, which: 13 }));
         }
       } catch {}
-      chat.root?.querySelector('[data-moba-send="1"]')?.click();
+      if ((boxInput.textContent || "").trim()) {
+        chat.root?.querySelector('[data-moba-send="1"]')?.click();
+      }
       chatInput.value = "";
       if (!wasOpen) {
         setTimeout(() => {
-          delete chat.host.dataset.roChatOpen;
+          delete chat.host.dataset.mobaChatSending;
           boxInput.blur();
           syncChatPreview();
         }, 40);
@@ -813,6 +847,44 @@ export function mountMobaHud({ api, listen, components, icons }) {
     }
   });
   bindTap(shadow.querySelector("#moba-chat-send"), sendInlineChat);
+  listen(window, "moba:chat-close", () => collapseExpandedChat());
+
+  listen(
+    window,
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") {
+        const chat = components.get("ChatBox");
+        if (!chat?.host?.dataset?.roChatOpen) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        collapseExpandedChat(chat);
+        return;
+      }
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (hudEl.hidden) return;
+      const active = getDeepActiveElement();
+      const target = e.composedPath?.()?.[0];
+      if (isEditableTarget(active) || isEditableTarget(target)) return;
+      if (isWinOpen("(Win(Popup|Prompt|MSG|Error|Wait)|InputBox|Escape|NpcBox|NpcMenu)")) return;
+      const chat = components.get("ChatBox");
+      if (chat?.host?.dataset?.roChatOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        getChatMessageInput(chat)?.focus();
+        return;
+      }
+      if (chatInput) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        chatInput.focus();
+      }
+    },
+    { capture: true },
+  );
 
   for (const qBtn of shadow.querySelectorAll("[data-win]")) {
     bindTap(qBtn, () => {
