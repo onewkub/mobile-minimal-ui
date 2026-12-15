@@ -58,6 +58,8 @@
     <button type="button" data-toggle="EquipmentV4">Equip</button>
     <button type="button" data-toggle="WinStats">Status</button>
     <button type="button" data-toggle="InventoryV3">Inventory</button>
+    <button type="button" data-toggle="Quest" class="off">Quest</button>
+    <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <span id="dev-status">Booting...</span>
   </div>
 
@@ -90,6 +92,11 @@
       cleanup(fn) {
         cleanups.push(fn);
       },
+      preferences: {
+        get: (_k, d) => d,
+        set() {},
+      },
+      snapshot: () => ({}),
       actions: {
         perform(action, args) {
           console.log("[mock api.actions.perform]", action, args);
@@ -255,6 +262,102 @@
 
     document.querySelectorAll("[data-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => toggleWindow(btn.dataset.toggle));
+    });
+
+    // 5. Quest & QuestHelper
+    const questComp = createShadowComp("Quest", `
+      <div id="Quest" class="ui-component-root">
+        <div class="titlebar">
+          <div class="quest-top-panel"><span class="quest-top-panel-text">Quest Information</span></div>
+          <div class="quest-left-panel">
+            <ul class="quest-menu">
+              <li id="active" class="quest-menu-item">Active</li>
+              <li id="feature" class="quest-menu-item">Story</li>
+              <li id="inactive" class="quest-menu-item">Inactive</li>
+              <li id="cooldown" class="quest-menu-item">Cooldown</li>
+            </ul>
+          </div>
+          <div class="quest-right-panel">
+            <ul id="active-quest-list" class="quest-list" style="display: block;">
+              <li>
+                <div class="quest-item-icon"><div class="quest-item-icon-image"></div></div>
+                <div class="quest-item-title"><span class="quest-item-title-text">Shop Guide</span></div>
+                <div class="quest-item-display"><button class="quest-item-display-image" type="button"></button></div>
+                <div class="quest-item-summary"><span class="quest-item-summary-text">Talk to Leonie</span></div>
+                <div class="quest-item-toggle"><div class="quest-item-toggle-image"></div></div>
+              </li>
+              <li>
+                <div class="quest-item-icon"><div class="quest-item-icon-image"></div></div>
+                <div class="quest-item-title"><span class="quest-item-title-text">Poring Hunt</span></div>
+                <div class="quest-item-display"><button class="quest-item-display-image" type="button"></button></div>
+                <div class="quest-item-summary"><span class="quest-item-summary-text">Defeat 10 Porings near Prontera</span></div>
+                <div class="quest-item-toggle"><div class="quest-item-toggle-image"></div></div>
+              </li>
+            </ul>
+            <ul id="feature-quest-list" class="quest-list" style="display: none;"></ul>
+            <ul id="inactive-quest-list" class="quest-list" style="display: none;"></ul>
+            <ul id="cooldown-quest-list" class="quest-list" style="display: none;"></ul>
+          </div>
+          <div class="quest-bottom-panel">
+            <div class="toggle-quest-list"><button class="toggle-quest-image" type="button"></button></div>
+            <div class="toggle-quest-text"><span>Show Quest</span></div>
+            <div class="close-quest-container">
+              <button class="close-quest-container-btn" type="button">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+    questComp.host.style.display = "none";
+
+    const questInfoComp = createShadowComp("QuestHelper", `
+      <div id="QuestInfo" class="ui-component-root" style="display: none;">
+        <div class="titlebar">
+          <div class="quest-info-top-panel"><div class="quest-info-top-panel-title">Quest Information</div></div>
+          <div class="quest-info-mid-panel">
+            <div class="quest-info-title-panel"><div class="quest-info-title-panel-text">Shop Guide</div></div>
+            <div class="quest-info-description-panel">
+              <div class="quest-info-description-panel-title"><span class="quest-ui-title-span">Description</span></div>
+              <div class="quest-info-description-panel-text"><span class="quest-ui-text-span">Listen the information about how to use the shop from the Shop Helper Leonie.</span></div>
+            </div>
+            <div class="quest-info-monster-panel">
+              <div class="quest-info-monster-panel-title"><span class="quest-ui-title-span">Monster</span></div>
+              <div class="quest-info-monster-panel-text"><span class="quest-ui-text-span"></span></div>
+            </div>
+            <div class="quest-info-reward-panel">
+              <div class="quest-info-reward-panel-title"><span class="quest-ui-title-span">Reward</span></div>
+              <div class="quest-info-reward-panel-text"><span class="quest-ui-text-span">EXP: 100<br>JEXP: 50</span></div>
+            </div>
+          </div>
+          <div class="quest-info-bottom-panel">
+            <div class="quest-info-bottom-text"><button class="quest-info-bottom-btn" type="button"></button></div>
+          </div>
+        </div>
+      </div>
+    `);
+    questInfoComp.host.style.display = "none";
+
+    // Wire Quest tabs & clicking quest row -> open QuestInfo in harness
+    const qTabs = questComp.root.querySelectorAll(".quest-menu-item");
+    const qLists = questComp.root.querySelectorAll(".quest-list");
+    qTabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => {
+        qLists.forEach((ul, i) => { ul.style.display = i === idx ? "block" : "none"; });
+      });
+    });
+    questComp.root.querySelectorAll("#active-quest-list > li").forEach((li) => {
+      li.addEventListener("click", (e) => {
+        if (e.target.closest("button, .quest-item-toggle")) return;
+        const title = li.querySelector(".quest-item-title-text")?.textContent || "";
+        questInfoComp.root.querySelector(".quest-info-title-panel-text").textContent = title;
+        questInfoComp.root.querySelector("#QuestInfo").style.display = "block";
+        toggleWindow("QuestHelper", true);
+      });
+    });
+    questComp.root.querySelector(".close-quest-container-btn")?.addEventListener("click", () => toggleWindow("Quest", false));
+    questInfoComp.root.querySelector(".quest-info-bottom-btn")?.addEventListener("click", () => {
+      questInfoComp.root.querySelector("#QuestInfo").style.display = "none";
+      toggleWindow("QuestHelper", false);
     });
 
     // Load the real mod!
