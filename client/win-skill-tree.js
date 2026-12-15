@@ -79,7 +79,7 @@ function parsePrerequisites(skillEl, comp) {
 }
 
 /** Extract skill nodes and grid dimensions from a `.tab-content` table or 6x7 div grid in `.contentbig`. */
-function extractTabTree(tabContent, comp, winEl, maxLevelById) {
+function extractTabTree(tabContent, comp, winEl, maxLevelById, iconSrcById) {
   const nodes = [];
   const byId = new Map();
   let maxRow = 0;
@@ -112,7 +112,9 @@ function extractTabTree(tabContent, comp, winEl, maxLevelById) {
       : skillInfo?.type === 0 || /passive/i.test(typeText) || skillEl.dataset.passive === "1";
     const iconContainer = skillEl.querySelector('.icon, [class*="icon"]') || miniEl?.querySelector('.icon, [class*="icon"]');
     const iconImg = iconContainer?.querySelector("img");
-    const iconSrc = iconImg?.getAttribute("src") || "";
+    const rawIconSrc = iconImg?.getAttribute("src") || "";
+    if (id > 0 && rawIconSrc) iconSrcById.set(id, rawIconSrc);
+    const iconSrc = rawIconSrc || (id > 0 ? iconSrcById.get(id) || "" : "");
     const iconBg = iconContainer?.style.backgroundImage || "";
     const incBtn =
       skillEl.querySelector("button.increase, ui-button.levelup, .btn.levelup, .levelupcontainer button, .levelupcontainer ui-button") ||
@@ -249,6 +251,7 @@ export function attachSkillTree(root, api, listen, comp) {
   let syncing = false;
   let rafSync = 0;
   const maxLevelById = new Map();
+  const iconSrcById = new Map();
 
   // Build header Tree/List toggle button
   const titleRight = winEl.querySelector(".titlebar .right");
@@ -310,11 +313,17 @@ export function attachSkillTree(root, api, listen, comp) {
     }
     const contentEl = winEl.querySelector(".content");
     const bigEl = winEl.querySelector(".contentbig");
+    const miniBtn = winEl.querySelector(".titlebar .mini");
     if (viewMode === "tree") {
+      if (bigEl && bigEl.style.display === "none" && miniBtn) {
+        miniBtn.click();
+      }
       if (shell.style.display !== "") shell.style.display = "";
       if (contentEl && contentEl.style.display !== "none") contentEl.style.display = "none";
-      if (bigEl && bigEl.style.display !== "none") bigEl.style.display = "none";
     } else {
+      if (contentEl && contentEl.style.display === "none" && miniBtn) {
+        miniBtn.click();
+      }
       if (shell.style.display !== "none") shell.style.display = "none";
       if (contentEl && contentEl.style.display !== "") contentEl.style.display = "";
       if (bigEl && bigEl.style.display !== "none") bigEl.style.display = "none";
@@ -430,12 +439,21 @@ export function attachSkillTree(root, api, listen, comp) {
     });
 
     detailEl.querySelector('[data-act="levelup"]')?.addEventListener("click", () => {
-      const targetBtn =
+      // In Full Tree (Big) mode, roBrowserLegacy handles draft level-up on `.contentbig .skill` / `.levelupcontainer`.
+      const bigTarget =
+        node.sourceEl.querySelector(".levelupcontainer") ||
+        node.sourceEl.querySelector(".icon") ||
+        node.sourceEl;
+      const miniBtnTarget =
         node.incBtn ||
         winEl.querySelector(`.content .skill[data-index="${node.id}"] .btn.levelup, .content .skill[data-index="${node.id}"] .levelupcontainer button, .content .skill[data-index="${node.id}"] .levelupcontainer ui-button`);
-      if (targetBtn) {
-        targetBtn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-        targetBtn.click();
+      const bigEl = winEl.querySelector(".contentbig");
+      if (bigEl && bigEl.style.display !== "none" && bigTarget) {
+        bigTarget.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        bigTarget.click();
+      } else if (miniBtnTarget) {
+        miniBtnTarget.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+        miniBtnTarget.click();
       }
       scheduleRender();
     });
@@ -519,12 +537,12 @@ export function attachSkillTree(root, api, listen, comp) {
         return;
       }
 
-      const tree = extractTabTree(tabContent, comp, winEl, maxLevelById);
+      const tree = extractTabTree(tabContent, comp, winEl, maxLevelById, iconSrcById);
       const allSkillsById = new Map();
       tabContainers.forEach((tEl, tIdx) => {
         const tContent = tEl.querySelector(".tab-content, .tab-content-mini");
         if (!tContent) return;
-        const tTree = tIdx === activeTabIndex ? tree : extractTabTree(tContent, comp, winEl, maxLevelById);
+        const tTree = tIdx === activeTabIndex ? tree : extractTabTree(tContent, comp, winEl, maxLevelById, iconSrcById);
         for (const [id, n] of tTree.byId.entries()) {
           if (!allSkillsById.has(id)) allSkillsById.set(id, { ...n, tabIndex: tIdx });
         }

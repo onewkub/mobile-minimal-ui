@@ -424,6 +424,13 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .content {
     display: none !important;
   }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .contentbig {
+    position: absolute !important;
+    inset: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+  }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-skill-mode-btn {
     height: 28px !important;
     padding: 0 12px !important;
