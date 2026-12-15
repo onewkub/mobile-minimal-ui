@@ -208,6 +208,33 @@ export function buildDarkSurfaceCss(icons) {
       border: none !important;
       border-radius: 999px !important;
     }
+    :host([data-moba-win="1"]) .track {
+      width: 6px !important;
+      background: rgba(15, 23, 42, 0.35) !important;
+      background-color: rgba(15, 23, 42, 0.35) !important;
+      background-image: none !important;
+      border: none !important;
+      border-radius: 999px !important;
+    }
+    :host([data-moba-win="1"]) .track .thumb {
+      width: 6px !important;
+      left: 0 !important;
+      background: rgba(148, 197, 255, 0.45) !important;
+      background-color: rgba(148, 197, 255, 0.45) !important;
+      background-image: none !important;
+      -webkit-border-image: none !important;
+      border-image: none !important;
+      border: none !important;
+      border-radius: 999px !important;
+    }
+    :host([data-moba-win="1"]) .ro-custom-scrollbar {
+      width: 6px !important;
+      right: 4px !important;
+    }
+    :host([data-moba-win="1"]) .ro-custom-scrollbar :is(.btn-up, .btn-down, .up, .down) {
+      display: none !important;
+      height: 0 !important;
+    }
     :host([data-moba-win="1"]) .titlebar .text,
     :host([data-moba-win="1"]) .text,
     :host([data-moba-win="1"]) label,
