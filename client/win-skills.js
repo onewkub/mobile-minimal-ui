@@ -67,6 +67,10 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::before,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar::before,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .left::after,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .close::before,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right > :not(.moba-skill-mode-btn):not(.close)::before,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .right > :not(.moba-skill-mode-btn):not(.close)::after {
     display: none !important;
