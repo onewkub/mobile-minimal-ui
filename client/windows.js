@@ -27,6 +27,14 @@ export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
 import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
 import { buildPartyFriendsCss, attachPartyFriendsEnhancer } from "./win-party-friends.js";
+import {
+  buildNpcBoxCss,
+  buildNpcMenuCss,
+  buildNpcStoreCss,
+  attachNpcBoxEnhancer,
+  attachNpcMenuEnhancer,
+  attachNpcStoreEnhancer,
+} from "./win-npc.js";
 
 export function syncWindowPairing(components) {
   const findVisible = (re) => {
@@ -513,7 +521,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       host?.setAttribute("data-moba-win", "1");
       const isLogin = /^WinLogin/i.test(name);
       const isAuth = /^CharSelect|^CharCreate/i.test(name);
-      const isCenteredCard = /^CharCreate|^NpcStore|^NpcBox|^NpcMenu/i.test(name);
+      const isCenteredCard = /^CharCreate/i.test(name);
       const isModalPopup = MODAL_RE.test(name) || Boolean(root.querySelector("#win_popup"));
       if (isModalPopup) host?.setAttribute("data-moba-modal", "1");
 
@@ -529,6 +537,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isPartyFriends = /^PartyFriends/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       const isWorldMap = /^WorldMap/i.test(name);
+      const isNpcBox = /^NpcBox/i.test(name);
+      const isNpcMenu = /^NpcMenu/i.test(name);
+      const isNpcStore = /^NpcStore/i.test(name);
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
       if (isInv) host?.setAttribute("data-moba-split", "inv");
       if (isStorage) host?.setAttribute("data-moba-split", "storage");
@@ -541,6 +552,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isQuest) host?.setAttribute("data-moba-split", "quest");
       if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
       if (isPartyFriends) host?.setAttribute("data-moba-split", "partyfriends");
+      if (isNpcBox) host?.setAttribute("data-moba-split", "npcbox");
+      if (isNpcMenu) host?.setAttribute("data-moba-split", "npcmenu");
+      if (isNpcStore) host?.setAttribute("data-moba-split", "npcstore");
       if (isStats) {
         const statsClose = root.querySelector(".titlebar .close");
         if (statsClose && !statsClose.dataset.mobaCloseBound) {
@@ -734,6 +748,15 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isPartyFriends) {
         attachPartyFriendsEnhancer(root, api, listen, components);
       }
+      if (isNpcBox) {
+        attachNpcBoxEnhancer(root, api, listen);
+      }
+      if (isNpcMenu) {
+        attachNpcMenuEnhancer(root, api, listen);
+      }
+      if (isNpcStore) {
+        attachNpcStoreEnhancer(root, api, listen, components);
+      }
 
       if (name === "Escape") {
         const openSystemHubIfVisible = () => {
@@ -779,6 +802,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         }
       ` : "";
       const partyFriendsCss = isPartyFriends ? buildPartyFriendsCss(icons) : "";
+      const npcBoxCss = isNpcBox ? buildNpcBoxCss(icons) : "";
+      const npcMenuCss = isNpcMenu ? buildNpcMenuCss(icons) : "";
+      const npcStoreCss = isNpcStore ? buildNpcStoreCss(icons) : "";
       const escapeCss = (name === "Escape" || hubTabForOption) ? `
         :host([data-moba-win="1"]) {
           background: transparent !important;
@@ -797,7 +823,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isNpcBox ? npcBoxCss : isNpcMenu ? npcMenuCss : isNpcStore ? npcStoreCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -809,34 +835,11 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           z-index: 5200 !important;
         }
       ` : "";
-      const posCss = (isAuth || /^NpcStore|^NpcBox|^NpcMenu/i.test(name)) ? `
+      const posCss = isAuth ? `
         :host([data-moba-win="1"]) {
-          ${isAuth ? "top: calc(var(--ro-view-top, 0px) + 20px) !important; max-height: calc(var(--ro-view-height, 100dvh) - 40px) !important;" : ""}
-          ${/^NpcBox|^NpcMenu/i.test(name) ? "width: min(680px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
-          ${/^NpcStore/i.test(name) ? "width: min(760px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
+          top: calc(var(--ro-view-top, 0px) + 20px) !important;
+          max-height: calc(var(--ro-view-height, 100dvh) - 40px) !important;
           ${isCenteredCard ? "left: 50% !important; transform: translateX(-50%) !important;" : ""}
-        }
-        :host([data-moba-win="1"]) #NpcStore .content {
-          max-height: 32dvh !important;
-          height: clamp(140px, 26dvh, 260px) !important;
-          overflow-y: auto !important;
-          overflow-x: hidden !important;
-        }
-        :host([data-moba-win="1"]):has(#NpcMenu),
-        :host([data-moba-win="1"]):has(#NpcBox) {
-          overflow: hidden !important;
-        }
-        :host([data-moba-win="1"]) #NpcMenu .content {
-          overflow: visible !important;
-          height: auto !important;
-          max-height: none !important;
-        }
-        :host([data-moba-win="1"]) :is(#NpcMenu .middle, #NpcBox .content, #NpcStore .content, #VendingShop .content, #PartyFriends .content, #SkillDescription .content) {
-          overflow-y: auto !important;
-          overflow-x: hidden !important;
-        }
-        :host([data-moba-win="1"]) :is(#NpcMenu .middle, #NpcStore .content):has(.ro-custom-scrollbar) {
-          padding-right: 4px !important;
         }
       ` : "";
       const loginCss = isLogin ? `
