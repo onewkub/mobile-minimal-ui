@@ -582,18 +582,26 @@ export function buildNpcStoreCss(icons) {
       grid-template-columns: minmax(0, 1fr) 290px !important;
     }
 
-    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > div {
+    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > div,
+    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .InputWindow,
+    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .OutputWindow {
       position: relative !important;
       inset: auto !important;
-      width: auto !important;
-      height: auto !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100% !important;
+      height: 100% !important;
       min-height: 0 !important;
+      max-height: 100% !important;
       margin: 0 !important;
       border: none !important;
       border-radius: 0 !important;
       background: transparent !important;
       box-shadow: none !important;
       backdrop-filter: none !important;
+      overflow: hidden !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .InputWindow {
