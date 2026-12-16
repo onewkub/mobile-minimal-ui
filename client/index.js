@@ -166,15 +166,35 @@ export default function mobaMinimalUI(_params, api) {
   });
 
   // Intercept standalone ui-scale window if opened by ui-scale mod
-  const uiScaleObs = new MutationObserver(() => {
+  let observedUiScaleWin = null;
+  let uiScaleStyleObs = null;
+  const syncUiScaleIntercept = () => {
     const uiScaleWin = document.getElementById("ui-scale");
+    if (uiScaleWin && uiScaleWin !== observedUiScaleWin) {
+      observedUiScaleWin = uiScaleWin;
+      uiScaleStyleObs?.disconnect();
+      uiScaleStyleObs = new MutationObserver(() => {
+        if (uiScaleWin.style.display !== "none") {
+          uiScaleWin.style.display = "none";
+          settingsHub.open("display");
+        }
+      });
+      uiScaleStyleObs.observe(uiScaleWin, { attributes: true, attributeFilter: ["style"] });
+    }
     if (uiScaleWin && uiScaleWin.style.display !== "none") {
       uiScaleWin.style.display = "none";
       settingsHub.open("display");
     }
+  };
+  const uiScaleObs = new MutationObserver(syncUiScaleIntercept);
+  if (document.body) {
+    uiScaleObs.observe(document.body, { childList: true });
+    syncUiScaleIntercept();
+  }
+  api.cleanup(() => {
+    uiScaleObs.disconnect();
+    uiScaleStyleObs?.disconnect();
   });
-  uiScaleObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
-  api.cleanup(() => uiScaleObs.disconnect());
 
   const syncHud = mountMobaHud({ api, listen, components, icons: ICONS, settingsHub });
   const timer = setInterval(() => {
