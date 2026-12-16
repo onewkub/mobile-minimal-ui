@@ -67,3 +67,39 @@ _Avoid_: Friend/Party window, PartyFriends
 **Expanded Chat**:
 The full chat history and channel-composer drawer opened from the HUD chat preview or **Menu Drawer**.
 _Avoid_: ChatBox, chat popup
+
+**Emoticon Picker**:
+The compact floating grid popover (`Alt+L`) for sending character emoticons with large touch tiles and optional auto-close on tap.
+_Avoid_: Emoticon window, emoji popup
+
+**Guild**:
+The centered HUD-safe tablet modal (`Alt+G`) for managing guild info, members, positions, skills, expulsion, and notices.
+_Avoid_: Guild panel, Alt+G window
+
+**Achievements**:
+The centered HUD-safe tablet modal (`Alt+K`) displaying achievement categories, progress bars, reward badges, and title/reward actions.
+_Avoid_: Achievement window, Alt+K popup
+
+**Chat Room**:
+The tablet modal (`Alt+C`) for creating a player chat room (`ChatRoomCreate`) or participating in an active room (`ChatRoom`).
+_Avoid_: Pub, chatroom dialog
+
+**NPC Dialogue**:
+The center-safe RPG dialogue card (`NpcBox`) and full-width pill choice sheet (`NpcMenu`) rendered above the bottom HUD controls.
+_Avoid_: NPC popup, dialog box
+
+**NPC Store**:
+The tablet shop window (`NpcStore`) for buying from or selling to NPCs using touch quantity steppers and a cart summary.
+_Avoid_: Shop window, NPC vendor
+
+**Trade**:
+The two-panel player-to-player exchange window (`Deal`) showing Your Offer and Partner Offer with Zeny quick-amount chips and lock/confirm controls.
+_Avoid_: Deal window, trade popup
+
+**Bank**:
+The centered Zeny deposit and withdrawal window (`Bank`) with balance display and quick-amount chips.
+_Avoid_: Kafra Bank, bank dialog
+
+**Mail (RODEX)**:
+The split-pane mail window (`Rodex`) with Inbox/Reader tabs, item and Zeny attachment claiming, and a Compose view.
+_Avoid_: Rodex popup, mail box
