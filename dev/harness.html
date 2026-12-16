@@ -64,6 +64,7 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="PartyFriendsV1" class="off">Party/Friends</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -901,6 +902,144 @@
       e.preventDefault();
       const itemEl = e.target?.closest?.("#panel-items .item[data-index]");
       if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
+    });
+
+    // 8. PartyFriends (PartyFriendsV1 mock with native mousedown bindings)
+    const pfComp = createShadowComp("PartyFriendsV1", `
+      <div id="PartyFriends" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left">
+            <button class="base"></button>
+            <span class="friend">Friends (<span class="friendcount">3</span>)</span>
+            <span class="party" style="display:none;">Party <span class="partyname">(Midgard)</span></span>
+          </div>
+          <div class="right">
+            <button class="base close" type="button"></button>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="content">
+          <div class="friend">
+            <div class="node online" data-aid="101"><span class="name">Aria_HP</span></div>
+            <div class="node online" data-aid="102"><span class="name">Kaito_RK</span></div>
+            <div class="node" data-aid="103"><span class="name">Mina_Sorc</span></div>
+          </div>
+          <div class="party info-v2" style="display:none;">
+            <div class="node leader online" data-aid="200">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 99</span><span class="name">Leonard</span><span class="map">(prontera)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">14200/15000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+            <div class="node online" data-aid="101">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 99</span><span class="name">Aria_HP</span><span class="map">(prontera)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">8800/10000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+            <div class="node online" data-aid="102">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 98</span><span class="name">Kaito_RK</span><span class="map">(gl_knt01)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">4200/18000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="navigation">
+          <button class="friend mail" type="button"></button>
+          <button class="friend privatemessage" type="button"></button>
+          <button class="friend remove" type="button"></button>
+          <button class="info" type="button"></button>
+          <button class="party create" type="button" style="display:none;"></button>
+          <button class="party add" type="button" style="display:none;"></button>
+          <button class="party leave" type="button" style="display:none;"></button>
+          <button class="party sort" type="button" style="display:none;"></button>
+        </div>
+        <div class="footer">
+          <div class="friend">
+            <button class="switchtab on" type="button">Friends</button>
+            <button class="switchtab off" type="button">Party</button>
+          </div>
+          <div class="party" style="display:none;">
+            <button class="switchtab off" type="button">Friends</button>
+            <button class="switchtab on" type="button">Party</button>
+            <div class="member-count-container">
+              <div class="footer-label">Cap</div>
+              <span class="count-box"><span class="inner-count">3/12</span></span>
+            </div>
+          </div>
+          <button class="resize" type="button"></button>
+        </div>
+      </div>
+    `);
+    pfComp.host.style.display = "none";
+
+    // Draw mock party HP bars onto canvas.life
+    pfComp.root.querySelectorAll(".content .party .node").forEach((node) => {
+      const canvas = node.querySelector("canvas.life");
+      const hpTxt = node.querySelector(".hp")?.textContent || "";
+      const [cur, max] = hpTxt.split("/").map(Number);
+      if (canvas && max > 0) {
+        const ctx = canvas.getContext("2d");
+        const ratio = cur / max;
+        ctx.fillStyle = ratio <= 0.25 ? "#ef1010" : "#32cd32";
+        ctx.fillRect(0, 0, Math.floor(ratio * 75), 5);
+      }
+    });
+
+    // Native PartyFriends mousedown bindings
+    let mockPfFriendTab = true;
+    const syncMockPfTab = () => {
+      pfComp.root.querySelectorAll(".friend").forEach((el) => {
+        el.style.display = mockPfFriendTab ? "" : "none";
+      });
+      pfComp.root.querySelectorAll(".party").forEach((el) => {
+        el.style.display = mockPfFriendTab ? "none" : "";
+      });
+      if (!mockPfFriendTab) {
+        const createBtn = pfComp.root.querySelector(".navigation .party.create");
+        if (createBtn) createBtn.style.display = "none";
+      }
+      pfComp.root.querySelectorAll(".node").forEach((n) => n.classList.remove("selection"));
+    };
+    pfComp.root.querySelectorAll(".switchtab.off").forEach((btn) => {
+      btn.addEventListener("mousedown", () => {
+        mockPfFriendTab = !mockPfFriendTab;
+        syncMockPfTab();
+        statusEl.textContent = `PartyFriends tab: ${mockPfFriendTab ? "Friends" : "Party"}`;
+      });
+    });
+    pfComp.root.querySelector(".content")?.addEventListener("mousedown", (e) => {
+      const node = e.target?.closest?.(".node");
+      if (!node) return;
+      pfComp.root.querySelectorAll(".node").forEach((n) => n.classList.remove("selection"));
+      node.classList.add("selection");
+      statusEl.textContent = `Selected: ${node.querySelector(".name")?.textContent || ""}`;
+    });
+    pfComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("PartyFriendsV1", false));
+    pfComp.root.querySelector(".navigation .privatemessage")?.addEventListener("mousedown", () => {
+      const sel = pfComp.root.querySelector(".node.selection .name")?.textContent || "";
+      statusEl.textContent = `Whisper -> ${sel}`;
+    });
+    pfComp.root.querySelector(".navigation .party.add")?.addEventListener("mousedown", () => {
+      statusEl.textContent = "Opened Party Invitation";
+    });
+    pfComp.root.querySelector(".navigation .remove")?.addEventListener("mousedown", () => {
+      const sel = pfComp.root.querySelector(".node.selection");
+      if (sel) {
+        const name = sel.querySelector(".name")?.textContent || "";
+        sel.remove();
+        statusEl.textContent = `Removed ${name}`;
+      }
+    });
+    pfComp.root.querySelector(".navigation .info")?.addEventListener("mousedown", () => {
+      statusEl.textContent = `Opened ${mockPfFriendTab ? "Friend Setup" : "Party Settings"}`;
+    });
+    pfComp.root.querySelector(".navigation .party.leave")?.addEventListener("mousedown", () => {
+      statusEl.textContent = "Left Party";
     });
 
     // Load the real mod!

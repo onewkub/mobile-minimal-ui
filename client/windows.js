@@ -24,6 +24,7 @@ import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
 import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
+import { buildPartyFriendsCss, attachPartyFriendsEnhancer } from "./win-party-friends.js";
 
 export function syncWindowPairing(components) {
   const findVisible = (re) => {
@@ -845,6 +846,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       const isStats = /^WinStats/.test(name);
       const isQuest = /^Quest(?!Window|Helper)/i.test(name);
       const isQuestHelper = /^QuestHelper/i.test(name);
+      const isPartyFriends = /^PartyFriends/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
       if (isInv) host?.setAttribute("data-moba-split", "inv");
@@ -857,6 +859,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       if (isRefine) host?.setAttribute("data-moba-split", "refine");
       if (isQuest) host?.setAttribute("data-moba-split", "quest");
       if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
+      if (isPartyFriends) host?.setAttribute("data-moba-split", "partyfriends");
       if (isStats) {
         const statsClose = root.querySelector(".titlebar .close");
         if (statsClose && !statsClose.dataset.mobaCloseBound) {
@@ -1043,6 +1046,9 @@ export function createWindowStyler({ api, listen, icons, components }) {
           api.cleanup(() => qiObs.disconnect());
         }
       }
+      if (isPartyFriends) {
+        attachPartyFriendsEnhancer(root, api, listen);
+      }
 
       if (name === "Escape") {
         const labelEscapeButtons = () => {
@@ -1080,7 +1086,8 @@ export function createWindowStyler({ api, listen, icons, components }) {
           background-position: 10px center, 0 0 !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isItemInfo ? itemInfoCss : "";
+      const partyFriendsCss = isPartyFriends ? buildPartyFriendsCss(icons) : "";
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : "";
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -1092,12 +1099,11 @@ export function createWindowStyler({ api, listen, icons, components }) {
           z-index: 5200 !important;
         }
       ` : "";
-      const posCss = (isAuth || /^NpcStore|^NpcBox|^NpcMenu|^PartyFriends/i.test(name)) ? `
+      const posCss = (isAuth || /^NpcStore|^NpcBox|^NpcMenu/i.test(name)) ? `
         :host([data-moba-win="1"]) {
           ${isAuth ? "top: calc(var(--ro-view-top, 0px) + 20px) !important; max-height: calc(var(--ro-view-height, 100dvh) - 40px) !important;" : ""}
           ${/^NpcBox|^NpcMenu/i.test(name) ? "width: min(680px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
           ${/^NpcStore/i.test(name) ? "width: min(760px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
-          ${/^PartyFriends/i.test(name) ? "left: 50% !important; transform: translateX(-50%) !important; width: min(560px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
           ${isCenteredCard ? "left: 50% !important; transform: translateX(-50%) !important;" : ""}
         }
         :host([data-moba-win="1"]) #NpcStore .content {
