@@ -31,6 +31,9 @@ export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
 import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
 import { buildPartyFriendsCss, attachPartyFriendsEnhancer } from "./win-party-friends.js";
+import { buildGuildCss, attachGuildEnhancer } from "./win-guild.js";
+import { buildAchievementCss, attachAchievementEnhancer } from "./win-achievement.js";
+import { buildChatRoomCss, attachChatRoomCreateEnhancer, attachChatRoomEnhancer } from "./win-chatroom.js";
 import {
   buildNpcBoxCss,
   buildNpcMenuCss,
@@ -556,6 +559,10 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isQuest = /^Quest(?!Window|Helper)/i.test(name);
       const isQuestHelper = /^QuestHelper/i.test(name);
       const isPartyFriends = /^PartyFriends/i.test(name);
+      const isGuild = /^Guild(?:Companion)?$/i.test(name);
+      const isAchievement = /^Achievement$/i.test(name);
+      const isChatRoomCreate = /^ChatRoomCreate$/i.test(name);
+      const isChatRoom = /^ChatRoom$/i.test(name);
       const isRodex = /^Rodex$/i.test(name);
       const isRodexSub = /^(ReadRodex|WriteRodex)$/i.test(name);
       const isRodexIcon = /^RodexIcon$/i.test(name);
@@ -577,6 +584,10 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isQuest) host?.setAttribute("data-moba-split", "quest");
       if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
       if (isPartyFriends) host?.setAttribute("data-moba-split", "partyfriends");
+      if (isGuild) host?.setAttribute("data-moba-split", "guild");
+      if (isAchievement) host?.setAttribute("data-moba-split", "achievement");
+      if (isChatRoomCreate) host?.setAttribute("data-moba-split", "chatroom-create");
+      if (isChatRoom) host?.setAttribute("data-moba-split", "chatroom");
       if (isTrade) host?.setAttribute("data-moba-split", "trade");
       if (isBank) host?.setAttribute("data-moba-split", "bank");
       if (isNpcBox) host?.setAttribute("data-moba-split", "npcbox");
@@ -779,6 +790,18 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isPartyFriends) {
         attachPartyFriendsEnhancer(root, api, listen, components);
       }
+      if (isGuild) {
+        attachGuildEnhancer(root, api, listen);
+      }
+      if (isAchievement) {
+        attachAchievementEnhancer(root, api, listen);
+      }
+      if (isChatRoomCreate) {
+        attachChatRoomCreateEnhancer(root, api, listen);
+      }
+      if (isChatRoom) {
+        attachChatRoomEnhancer(root, api, listen);
+      }
       if (isTrade) {
         attachTradeEnhancer(root, api, listen);
       }
@@ -847,6 +870,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         }
       ` : "";
       const partyFriendsCss = isPartyFriends ? buildPartyFriendsCss(icons) : "";
+      const guildCss = isGuild ? buildGuildCss(icons) : "";
+      const achievementCss = isAchievement ? buildAchievementCss(icons) : "";
+      const chatRoomCss = (isChatRoomCreate || isChatRoom) ? buildChatRoomCss(icons) : "";
       const tradeCss = isTrade ? buildTradeCss(icons) : "";
       const bankCss = isBank ? buildBankCss() : "";
       const npcBoxCss = isNpcBox ? buildNpcBoxCss(icons) : "";
@@ -871,7 +897,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isTrade ? tradeCss : isBank ? bankCss : isNpcBox ? npcBoxCss : isNpcMenu ? npcMenuCss : isNpcStore ? npcStoreCss : (isRodex || isRodexSub || isRodexIcon) ? rodexCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : isSecondaryDialog ? secondaryDialogsCss : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isGuild ? guildCss : isAchievement ? achievementCss : (isChatRoomCreate || isChatRoom) ? chatRoomCss : isTrade ? tradeCss : isBank ? bankCss : isNpcBox ? npcBoxCss : isNpcMenu ? npcMenuCss : isNpcStore ? npcStoreCss : (isRodex || isRodexSub || isRodexIcon) ? rodexCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : isSecondaryDialog ? secondaryDialogsCss : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
