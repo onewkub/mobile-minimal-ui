@@ -20,6 +20,7 @@ import { buildCashShopCss, attachCashShopEnhancer } from "./win-cashshop.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
 import { attachSkillTree } from "./win-skill-tree.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
+import { WORLD_MAP_CSS, attachWorldMapEnhancer } from "./win-worldmap.js";
 import { buildChatCss, CONTEXT_MENU_CSS, attachChatBoxEnhancer } from "./win-chat.js";
 
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
@@ -524,6 +525,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isQuestHelper = /^QuestHelper/i.test(name);
       const isPartyFriends = /^PartyFriends/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
+      const isWorldMap = /^WorldMap/i.test(name);
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
       if (isInv) host?.setAttribute("data-moba-split", "inv");
       if (isStorage) host?.setAttribute("data-moba-split", "storage");
@@ -563,6 +565,10 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         attachSkillTree(root, api, listen, comp);
       }
       if (isStats) host?.setAttribute("data-moba-split", "stats");
+      if (isWorldMap) {
+        host?.setAttribute("data-moba-split", "worldmap");
+        attachWorldMapEnhancer(root, api, listen);
+      }
       if (/^ItemInfo/i.test(name)) {
         host?.setAttribute("data-moba-split", "iteminfo");
         const itemInfoEl = root.querySelector(".ItemInfo");
@@ -788,7 +794,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;

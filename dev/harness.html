@@ -64,6 +64,7 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="WorldMap" class="off">Map</button>
     <button type="button" data-toggle="PartyFriends" class="off">Party/Friends</button>
     <button type="button" data-toggle="Escape" class="off">Escape</button>
     <button type="button" id="dev-open-display">Display</button>
@@ -1119,17 +1120,85 @@
       statusEl.textContent = "Left Party";
     });
 
-    // 9. WorldMap, Escape (Tier 1 Menu Drawer targets)
-    const worldMapComp = createShadowComp("WorldMap", `
-      <div id="WorldMap" style="width:420px;height:280px;padding:14px;color:#e0f2fe;background:rgba(15,23,42,0.92);border:1px solid rgba(148,197,255,0.35);border-radius:12px;">
-        <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
-          <span>World Map</span><button class="close" type="button">✕</button>
+    // 9. WorldMap (starts hidden)
+    const worldMapComp = createShadowComp(
+      "WorldMap",
+      `
+        <style>
+          #WorldMap { width: 640px; height: 480px; position: relative; }
+          #WorldMap .worldmap { width: 640px; height: 420px; position: relative; background: radial-gradient(circle at 45% 45%, rgba(56,189,248,0.16), rgba(15,23,42,0.9)); }
+          #WorldMap .section {
+            position: absolute; padding: 6px 10px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 197, 255, 0.35);
+            color: #f8fafc; font-size: 12px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+          }
+          #WorldMap .section .level-range-text {
+            font-size: 10px; padding: 1px 6px; border-radius: 999px;
+            background: rgba(239, 68, 68, 0.28); color: #fecaca;
+          }
+          #WorldMap .section.currentmap { border-color: #38bdf8; }
+          #WorldMap .section.is-dungeon { border-color: #f87171; }
+        </style>
+        <div id="WorldMap">
+          <div class="border">
+            <div class="titlebar">
+              <select id="WorldMaps">
+                <option value="midgard" selected>Rune-Midgarts</option>
+                <option value="schwarzwald">Schwaltzvalt</option>
+                <option value="arunafeltz">Arunafeltz</option>
+              </select>
+              <button type="button" class="showlvl">Show Mobs</button>
+              <button type="button" class="togglemaps">All Maps</button>
+              <button type="button" class="close">Close</button>
+            </div>
+            <div class="map">
+              <div class="content">
+                <div class="worldmap show-lvls">
+                  <div class="section currentmap" id="prontera" data-displayname="Prontera Capital" data-mobs="Poring (Lv.1), Lunatic (Lv.3)" style="left:58%;top:54%;">
+                    <span class="displayname">Prontera</span>
+                    <span class="level-range-text">Lv.1–15</span>
+                  </div>
+                  <div class="section is-dungeon" id="glast_01" data-displayname="Glast Heim" data-mobs="Raydric (Lv.85), Abysmal Knight (Lv.115)" style="left:22%;top:44%;">
+                    <span class="displayname">Glast Heim</span>
+                    <span class="level-range-text">Lv.85–115</span>
+                  </div>
+                  <div class="section is-dungeon" id="odin_tem01" data-displayname="Odin's Temple" data-mobs="Skeggiold (Lv.95), Valkyrie (Lv.120)" style="left:74%;top:22%;">
+                    <span class="displayname">Odin's Temple</span>
+                    <span class="level-range-text">Lv.95–120</span>
+                  </div>
+                  <div class="section is-dungeon" id="moc_pryd01" data-displayname="Morocc Pyramid" data-mobs="Mummy (Lv.45), Osiris (Lv.65)" style="left:40%;top:72%;">
+                    <span class="displayname">Morocc Pyramid</span>
+                    <span class="level-range-text">Lv.35–65</span>
+                  </div>
+                </div>
+              </div>
+              <div id="map-tooltip">
+                <div class="tooltip-img"></div>
+                <div class="tooltip-mapname"></div>
+                <div class="tooltip-mapid"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div style="font-size:13px;color:#94a3b8;">Midgard World Map Mock</div>
-      </div>
-    `);
-    worldMapComp.host.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1300;display:none;";
-    worldMapComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("WorldMap", false));
+      `,
+    );
+    worldMapComp.host.style.display = "none";
+    worldMapComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("WorldMap", false));
+    worldMapComp.root.querySelector("button.showlvl")?.addEventListener("click", () => {
+      worldMapComp.root.querySelector(".worldmap")?.classList.toggle("show-lvls");
+    });
+    worldMapComp.root.querySelector("button.togglemaps")?.addEventListener("click", () => {
+      worldMapComp.root.querySelectorAll(".worldmap .section").forEach((s) => s.classList.toggle("allmapvisible"));
+    });
+    worldMapComp.root.querySelector(".worldmap")?.addEventListener("mouseover", (e) => {
+      const sec = e.target?.closest?.(".section");
+      if (!sec) return;
+      const tip = worldMapComp.root.querySelector("#map-tooltip");
+      if (!tip) return;
+      tip.querySelector(".tooltip-mapname").textContent = sec.dataset.displayname || sec.id;
+      tip.querySelector(".tooltip-mapid").textContent = sec.id;
+    });
 
     const escapeComp = createShadowComp("Escape", `
       <div id="Escape">
@@ -1252,7 +1321,7 @@
       });
     });
 
-    // 8. ChatBox & ContextMenu
+    // 10. ChatBox & ContextMenu
     let mockChatChannel = "All";
     const ctxMenuComp = createShadowComp("ContextMenu", `
       <div id="ContextMenu" class="ui-component-root">
