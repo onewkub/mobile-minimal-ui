@@ -1,4 +1,5 @@
 // Expanded Chat (ChatBox) frosted dark-fantasy drawer & inline channel selector
+import { openEmoticonPicker } from "./win-emoticons.js";
 
 export const CHAT_FILTER_TABS = ["All", "Party", "Guild", "Battle", "Whisper"];
 export const CHAT_SEND_CHANNELS = ["All", "Party", "Guild", "Clan"];
@@ -187,6 +188,35 @@ export function buildChatCss(icons) {
       display: inline-flex !important;
       align-items: center !important;
       gap: 8px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-chat-header-actions {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox [data-moba-chat-emoticons="1"] {
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 10px !important;
+      border-radius: 10px !important;
+      background: rgba(56, 189, 248, 0.14) !important;
+      border: 1px solid rgba(125, 211, 252, 0.36) !important;
+      color: #e0f2fe !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox [data-moba-chat-emoticons="1"]:hover {
+      background: rgba(56, 189, 248, 0.28) !important;
+      border-color: rgba(125, 211, 252, 0.72) !important;
+      color: #ffffff !important;
     }
     :host([data-moba-chat="1"]) #chatbox [data-moba-chat-close="1"] {
       width: 36px !important;
@@ -535,6 +565,13 @@ function submitChatInput(boxInput) {
 }
 
 /**
+ * Route the Expanded Chat quick-emoticon trigger to open the Emoticon Picker (Alt+L).
+ */
+export function triggerChatEmoticons({ api, components, dispatchAltKey } = {}) {
+  return openEmoticonPicker({ api, components, dispatchAltKey });
+}
+
+/**
  * Enhance the native ChatBox component with the frosted drawer header,
  * channel filter tabs, inline To: <Channel> popover, and touch composer.
  */
@@ -546,13 +583,22 @@ export function attachChatBoxEnhancer({ root, host, api, listen, components }) {
   let activeFilter = "All";
   let selectedChannel = "All";
 
-  // 1. Header with title + close button
+  // 1. Header with title + quick emoticon trigger + close button
   const headerEl = document.createElement("div");
   headerEl.className = "moba-chat-header";
   headerEl.innerHTML = `
     <div class="moba-chat-title">💬 Expanded Chat</div>
-    <button type="button" data-moba-chat-close="1" aria-label="Close chat">✕</button>
+    <div class="moba-chat-header-actions">
+      <button type="button" data-moba-chat-emoticons="1" aria-label="Open emoticons" title="Emoticons (Alt+L)">😊</button>
+      <button type="button" data-moba-chat-close="1" aria-label="Close chat">✕</button>
+    </div>
   `;
+  const emoticonBtn = headerEl.querySelector('[data-moba-chat-emoticons="1"]');
+  listen(emoticonBtn, "click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerChatEmoticons({ api, components });
+  });
   const closeBtn = headerEl.querySelector('[data-moba-chat-close="1"]');
   listen(closeBtn, "click", (e) => {
     e.preventDefault();

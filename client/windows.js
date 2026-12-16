@@ -25,6 +25,7 @@ import { attachSkillTree } from "./win-skill-tree.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
 import { WORLD_MAP_CSS, attachWorldMapEnhancer } from "./win-worldmap.js";
 import { buildChatCss, CONTEXT_MENU_CSS, attachChatBoxEnhancer, isContextMenuSuppressed } from "./win-chat.js";
+import { buildEmoticonsCss, attachEmoticonsEnhancer } from "./win-emoticons.js";
 
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
@@ -510,6 +511,11 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       attachOverlayPropagationGuard(root, listen);
       attachChatBoxEnhancer({ root, host, api, listen, components });
       css = buildChatCss(icons);
+    } else if (/^Emoticons$/i.test(name)) {
+      host?.setAttribute("data-moba-emoticons", "1");
+      attachTouchScroll(root, listen);
+      attachEmoticonsEnhancer({ root, host, api, listen });
+      css = buildEmoticonsCss();
     } else if (/^CashShopIcon/i.test(name)) {
       css = `
         :host {
