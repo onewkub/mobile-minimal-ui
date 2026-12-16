@@ -270,6 +270,58 @@ export function buildChatCss(icons) {
       border-radius: 0 !important;
       padding: 10px 14px !important;
       margin: 0 !important;
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+    }
+    :host([data-moba-chat="1"]) * {
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+    }
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar {
+      width: 6px !important;
+      height: 6px !important;
+      background: transparent !important;
+      background-image: none !important;
+    }
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button:start,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button:end,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button:single-button,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button:double-button,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button:vertical:increment,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-button:vertical:decrement,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-button,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-button:vertical:increment,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-button:vertical:decrement {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+      background-image: none !important;
+    }
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-track,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-track-piece,
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-corner,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-track,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-track-piece,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-corner {
+      background: rgba(15, 23, 42, 0.25) !important;
+      background-image: none !important;
+      border: none !important;
+    }
+    :host([data-moba-chat="1"]) ::-webkit-scrollbar-thumb,
+    :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-thumb {
+      background: rgba(148, 197, 255, 0.42) !important;
+      background-image: none !important;
+      border: none !important;
+      border-radius: 999px !important;
+    }
+    :host([data-moba-chat="1"]) .ro-custom-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      pointer-events: none !important;
     }
     :host([data-moba-chat="1"]) #chatbox .content {
       position: static !important;
