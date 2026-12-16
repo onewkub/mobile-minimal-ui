@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>moba-minimal-ui — Tier 2 Tablet UX/UI Mockups (1180×820)</title>
+  <style>
+    :root {
+      --glass-bg: linear-gradient(165deg, rgba(16, 25, 44, 0.92) 0%, rgba(9, 14, 27, 0.95) 100%);
+      --glass-card: rgba(19, 30, 52, 0.72);
+      --glass-card-hover: rgba(30, 48, 82, 0.85);
+      --border-frost: rgba(148, 197, 255, 0.28);
+      --border-strong: rgba(125, 211, 252, 0.55);
+      --ice: #38bdf8;
+      --ice-soft: #bae6fd;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-win: 0 24px 60px rgba(3, 7, 18, 0.82), 0 0 28px rgba(56, 189, 248, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: #050811;
+      user-select: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* 1180x820 Tablet Stage (edge-to-edge at 1180x820, centered on larger screens) */
+    .tablet-stage {
+      position: relative;
+      width: min(1180px, 100vw);
+      height: min(820px, 100dvh);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 28% 30%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 74% 68%, rgba(251, 191, 36, 0.08), transparent 40%),
+        linear-gradient(135deg, #1b2436 0%, #111827 55%, #090e1a 100%);
+      box-shadow: 0 0 0 1px rgba(148, 197, 255, 0.2), 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Simulated Prontera cobblestone grid backdrop */
+    .world-bg {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(255,255,255,0.03) 0%, transparent 55%),
+        linear-gradient(rgba(148, 197, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 197, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Center character sprite placeholder + emote bubble */
+    .char-placeholder {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      opacity: 0.72;
+    }
+    .char-sprite {
+      width: 44px; height: 58px; border-radius: 14px 14px 10px 10px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.28), rgba(15, 23, 42, 0.75));
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .char-nameplate {
+      font-size: 11px; font-weight: 700; color: var(--ice-soft);
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(9, 14, 27, 0.78); border: 1px solid rgba(148, 197, 255, 0.22);
+    }
+    .emote-toast {
+      position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%) scale(0.9);
+      padding: 6px 12px; border-radius: 14px;
+      background: rgba(11, 18, 34, 0.94); border: 1px solid var(--gold);
+      color: #fde68a; font-size: 15px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      opacity: 0; transition: 0.2s ease;
+    }
+    .emote-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    /* Optional Safe-Zone Debug Overlay */
+    .safezone-overlay {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none; display: none;
+    }
+    .tablet-stage.show-safezones .safezone-overlay { display: block; }
+    .sz-box {
+      position: absolute; border: 1.5px dashed rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.05); border-radius: 14px;
+      display: flex; align-items: flex-end; justify-content: flex-start;
+      padding: 4px 8px; font-size: 10px; font-weight: 700; color: var(--gold);
+    }
+
+    /* Mockup Switcher Bar (top-center, fits cleanly between Vitals 240px and Minimap+Menu 180px) */
+    #mockup-bar {
+      position: absolute; left: 252px; right: 192px; top: 10px;
+      z-index: 9000; display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap;
+      padding: 6px 9px; border-radius: 14px;
+      background: rgba(7, 11, 22, 0.94);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+      font-size: 11px;
+    }
+    #mockup-bar .tag {
+      font-weight: 800; color: var(--gold); letter-spacing: 0.05em;
+      text-transform: uppercase; font-size: 10px; padding: 0 4px;
+    }
+    #mockup-bar button {
+      border: 1px solid rgba(148, 197, 255, 0.24);
+      background: rgba(30, 41, 59, 0.72); color: var(--ice-soft);
+      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    #mockup-bar button:hover { border-color: var(--ice); color: #fff; }
+    #mockup-bar button.active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.45));
+      border-color: var(--ice); color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+    #mockup-bar button.sz-btn.active {
+      border-color: var(--gold); background: var(--gold-soft); color: #fde68a;
+      box-shadow: none;
+    }
+
+    /* Simulated Tier 1 Tablet HUD */
+    .hud-layer { transition: opacity 0.2s ease; }
+    .tablet-stage.is-login .hud-layer { opacity: 0; pointer-events: none; }
+
+    .hud-vitals {
+      position: absolute; left: 16px; top: 14px; z-index: 10; width: 224px;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(11, 18, 34, 0.86); border: 1px solid var(--border-frost);
+      backdrop-filter: blur(10px);
+    }
+    .hud-vitals-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .hud-vitals-name { font-weight: 700; font-size: 13px; }
+    .hud-vitals-lv { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.18); color: var(--ice-soft); font-weight: 700; }
+    .bar-row { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 5px; overflow: hidden; }
+    .bar-fill.hp { width: 92%; height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .bar-fill.sp { width: 84%; height: 100%; background: linear-gradient(90deg, #2563eb, #38bdf8); }
+
+    .hud-top-right {
+      position: absolute; right: 134px; top: 14px; z-index: 30;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .hud-icon-btn {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: rgba(11, 18, 34, 0.86); border: 1px solid var(--border-frost);
+      color: var(--text); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px;
+      font-size: 10px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .hud-icon-btn.active { border-color: var(--ice); background: rgba(20, 42, 74, 0.92); color: var(--ice-soft); }
+    .hud-icon-btn span.ico { font-size: 16px; line-height: 1; }
+
+    .hud-minimap {
+      position: absolute; right: 16px; top: 14px; z-index: 10;
+      width: 108px; height: 108px; border-radius: 14px;
+      background: radial-gradient(circle, rgba(45, 65, 95, 0.55), rgba(11, 18, 34, 0.9));
+      border: 1px solid var(--border-frost);
+      display: flex; align-items: flex-end; justify-content: center; padding: 6px;
+      font-size: 10px; color: var(--muted);
+    }
+
+    .hud-joystick {
+      position: absolute; left: 32px; bottom: 26px; z-index: 10;
+      width: 104px; height: 104px; border-radius: 50%;
+      border: 1px solid rgba(148, 197, 255, 0.25); background: rgba(15, 23, 42, 0.35);
+      display: flex; align-items: center; justify-content: center; opacity: 0.7;
+    }
+    .hud-joystick::after {
+      content: ""; width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(148, 197, 255, 0.35); border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .hud-chat-pill {
+      position: absolute; left: 154px; bottom: 18px; z-index: 10;
+      width: 300px; padding: 9px 12px; border-radius: 12px;
+      background: rgba(11, 18, 34, 0.86); border: 1px solid var(--border-frost);
+      font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+      gap: 8px;
+    }
+
+    .hud-action-cluster {
+      position: absolute; right: 18px; bottom: 18px; z-index: 10;
+      width: 184px; height: 184px; pointer-events: none;
+    }
+    .hud-atk-orb {
+      position: absolute; right: 6px; bottom: 8px;
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.55));
+      border: 2px solid rgba(186, 230, 253, 0.65);
+      display: flex; align-items: center; justify-content: center; font-size: 24px; opacity: 0.85;
+    }
+    .hud-skill-orb {
+      position: absolute; width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-frost);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--ice-soft); opacity: 0.85;
+    }
+
+    /* Shared Frosted Window Shell */
+    .win-layer {
+      position: absolute; inset: 0; z-index: 100; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      padding: 118px 220px 150px 248px;
+    }
+    .win-panel {
+      display: none; pointer-events: auto;
+      background: var(--glass-bg);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-win);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .win-panel.open { display: flex; }
+
+    .win-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.14);
+      background: rgba(15, 23, 42, 0.58);
+      flex-shrink: 0;
+    }
+    .win-title { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; }
+    .win-subtitle { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .close-btn {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid var(--border-frost); background: rgba(30, 41, 59, 0.75);
+      color: var(--text); font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .close-btn:hover { border-color: var(--ice); color: var(--ice-soft); }
+
+    /* Shared Controls */
+    .btn-fantasy {
+      min-height: 40px; padding: 0 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-frost); background: rgba(30, 48, 82, 0.72);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.14s ease;
+    }
+    .btn-fantasy:hover { border-color: var(--ice); background: rgba(36, 58, 98, 0.85); }
+    .btn-fantasy.primary {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.55));
+      border-color: var(--ice); color: #fff;
+    }
+    .btn-fantasy.gold {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.28), rgba(180, 83, 9, 0.45));
+      border-color: var(--gold); color: #fef3c7;
+    }
+    .btn-fantasy.danger {
+      background: var(--danger-bg); border-color: rgba(248, 113, 113, 0.5); color: #fecaca;
+    }
+    .btn-fantasy:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .glass-input, .glass-textarea, .glass-select {
+      width: 100%; min-height: 40px; padding: 8px 12px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 197, 255, 0.24); background: rgba(10, 16, 30, 0.88);
+      color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+    }
+    .glass-input:focus, .glass-textarea:focus { border-color: var(--ice); }
+    .glass-textarea { min-height: 82px; resize: none; }
+
+    .seg-tabs {
+      display: flex; gap: 6px; padding: 9px 14px;
+      background: rgba(8, 13, 25, 0.42); border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      flex-shrink: 0; overflow-x: auto;
+    }
+    .seg-tab {
+      min-height: 36px; padding: 0 13px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: rgba(19, 30, 52, 0.5);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .seg-tab.active {
+      background: rgba(56, 189, 248, 0.2); border-color: var(--ice); color: #fff;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.16); color: var(--ice-soft); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.gold { background: var(--gold-soft); color: #fde68a; border-color: rgba(251, 191, 36, 0.45); }
+    .badge.ok { background: var(--ok-bg); color: #86efac; border-color: rgba(74, 222, 128, 0.45); }
+    .badge.danger { background: var(--danger-bg); color: #fecaca; border-color: rgba(248, 113, 113, 0.45); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quick-chip {
+      min-height: 34px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--border-frost); background: var(--glass-card);
+      color: var(--ice-soft); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .quick-chip:hover { border-color: var(--ice); background: var(--glass-card-hover); }
+    .quick-chip.clear { color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
+
+    /* ============================================================
+       1. EMOTICON PICKER (Top-Right Safe Zone Floating Popover)
+       ============================================================ */
+    #win-emoticon {
+      position: absolute; right: 192px; top: 82px; width: 312px; z-index: 120;
+    }
+    .emote-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 12px;
+    }
+    .emote-tile {
+      min-width: 48px; min-height: 48px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.18);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; transition: 0.12s ease; color: var(--text);
+    }
+    .emote-tile:hover { background: var(--glass-card-hover); border-color: var(--ice); transform: translateY(-1px); }
+    .emote-tile .em-ico { font-size: 20px; line-height: 1; }
+    .emote-tile .em-cmd { font-size: 9px; color: var(--muted); font-weight: 600; }
+    .pin-btn {
+      min-height: 30px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--border-frost); background: var(--glass-card);
+      color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .pin-btn.on { border-color: var(--gold); background: var(--gold-soft); color: #fde68a; }
+    .emote-reopen-hint {
+      position: absolute; right: 192px; top: 82px; z-index: 115; display: none;
+    }
+    .emote-reopen-hint.show { display: block; }
+
+    /* ============================================================
+       2. GUILD (Alt+G) & 3. ACHIEVEMENTS (Alt+K) & 4. CHAT ROOM
+       ============================================================ */
+    .modal-std { width: 690px; height: 495px; }
+    .modal-body { flex: 1; padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .card-row {
+      padding: 10px 12px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .card-row.selected { border-color: var(--ice); background: var(--glass-card-hover); }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .info-stat {
+      padding: 10px 12px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.15);
+    }
+    .info-stat .lbl { font-size: 11px; color: var(--muted); }
+    .info-stat .val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+    .prog-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80); }
+
+    /* Chat Room split */
+    .chatroom-split { flex: 1; display: grid; grid-template-columns: 1fr 195px; min-height: 0; }
+    .chatroom-main { display: flex; flex-direction: column; border-right: 1px solid rgba(148, 197, 255, 0.14); min-height: 0; }
+    .chatroom-log { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .chatroom-members { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; background: rgba(8, 13, 25, 0.45); }
+
+    /* ============================================================
+       5. NPC DIALOGUE (Center-Safe RPG Card + Pill Choice Sheet)
+       ============================================================ */
+    #win-npc-dialogue {
+      position: absolute; left: 50%; bottom: 165px; transform: translateX(-50%);
+      width: 630px; z-index: 130;
+    }
+    .npc-card-body {
+      padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+    }
+    .npc-portrait {
+      width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center; font-size: 30px;
+    }
+    .npc-text { font-size: 14px; line-height: 1.55; color: var(--text); }
+    .npc-menu-pills {
+      display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px;
+    }
+    .npc-pill-choice {
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 999px;
+      border: 1px solid var(--border-frost); background: var(--glass-card);
+      color: var(--text); font-size: 13px; font-weight: 600; text-align: left;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .npc-pill-choice:hover { border-color: var(--ice); background: var(--glass-card-hover); }
+
+    /* ============================================================
+       6. NPC STORE & 7. TRADE & 9. MAIL (Split-Pane Layouts)
+       ============================================================ */
+    .split-pane-2 { flex: 1; display: grid; grid-template-columns: 1fr 250px; min-height: 0; }
+    .pane-left { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid rgba(148, 197, 255, 0.14); }
+    .pane-right { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: rgba(8, 13, 25, 0.45); }
+
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .step-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--border-frost); background: var(--glass-card);
+      color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .step-btn:hover { border-color: var(--ice); }
+    .step-val {
+      width: 44px; height: 34px; text-align: center; border-radius: 8px;
+      border: 1px solid rgba(148, 197, 255, 0.22); background: rgba(10, 16, 30, 0.9);
+      color: #fff; font-size: 12px; font-weight: 700;
+    }
+
+    /* Trade 2-column */
+    .trade-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+    .trade-col { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    .trade-col:first-child { border-right: 1px solid rgba(148, 197, 255, 0.14); }
+    .slot-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .item-slot {
+      aspect-ratio: 1; border-radius: 10px; background: var(--glass-card);
+      border: 1px solid rgba(148, 197, 255, 0.2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 18px; position: relative;
+    }
+    .item-slot .qty { position: absolute; right: 4px; bottom: 2px; font-size: 10px; font-weight: 700; color: var(--ice-soft); }
+
+    /* ============================================================
+       8. BANK (Centered Card)
+       ============================================================ */
+    #win-bank { width: 490px; }
+    .bank-balances { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bank-bal-card {
+      padding: 12px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.2);
+    }
+
+    /* ============================================================
+       11. WINLOGIN (Full-Bleed 100vw x 100dvh Cover Fill)
+       ============================================================ */
+    #win-login-screen {
+      position: absolute; inset: 0; z-index: 500;
+      width: 100%; height: 100%;
+      display: none; align-items: center; justify-content: center;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.28), transparent 48%),
+        radial-gradient(circle at 22% 76%, rgba(251, 191, 36, 0.18), transparent 42%),
+        linear-gradient(175deg, #172847 0%, #0f1b33 48%, #0a1020 100%);
+      background-size: cover;
+      background-position: center;
+    }
+    #win-login-screen.open { display: flex; }
+    .login-castle-bg {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+      background:
+        linear-gradient(0deg, rgba(8, 14, 28, 0.85) 0%, transparent 45%),
+        repeating-linear-gradient(90deg, transparent 0 110px, rgba(148, 197, 255, 0.05) 110px 111px);
+    }
+    .login-card {
+      position: relative; z-index: 2; width: 400px;
+      background: var(--glass-bg); border: 1px solid var(--border-strong);
+      border-radius: 20px; box-shadow: var(--shadow-win); backdrop-filter: blur(20px);
+      padding: 24px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .login-logo { text-align: center; }
+    .login-logo h1 { margin: 0; font-size: 22px; letter-spacing: 0.02em; color: #fff; }
+    .login-logo p { margin: 4px 0 0; font-size: 12px; color: var(--ice-soft); }
+  </style>
+</head>
+<body>
+  <div class="tablet-stage" id="stage">
+    <div class="world-bg"></div>
+
+    <!-- Simulated Character + Emote Bubble -->
+    <div class="char-placeholder">
+      <div class="emote-toast" id="emote-toast">/lv ❤️</div>
+      <div class="char-sprite">🗡️</div>
+      <div class="char-nameplate">Leonard · Lv.99</div>
+    </div>
+
+    <!-- Safe Zone Debug Overlay (toggleable) -->
+    <div class="safezone-overlay">
+      <div class="sz-box" style="left:16px;top:14px;width:224px;height:94px;">HUD: Vitals Card</div>
+      <div class="sz-box" style="right:16px;top:14px;width:166px;height:108px;">HUD: Minimap + Menu</div>
+      <div class="sz-box" style="left:16px;bottom:14px;width:444px;height:124px;">HUD: Joystick + Chat Preview</div>
+      <div class="sz-box" style="right:16px;bottom:14px;width:188px;height:188px;">HUD: Action Cluster</div>
+    </div>
+
+    <!-- Mockup Switcher Bar -->
+    <div id="mockup-bar">
+      <span class="tag">Tier 2 · 1180×820</span>
+      <button type="button" data-show="emoticon" class="active">Emoticons</button>
+      <button type="button" data-show="guild">Guild</button>
+      <button type="button" data-show="achievements">Achievements</button>
+      <button type="button" data-show="chatroom">Chat Room</button>
+      <button type="button" data-show="npc">NPC Dialogue</button>
+      <button type="button" data-show="store">NPC Store</button>
+      <button type="button" data-show="trade">Trade</button>
+      <button type="button" data-show="bank">Bank</button>
+      <button type="button" data-show="mail">Mail (RODEX)</button>
+      <button type="button" data-show="secondary">Secondary</button>
+      <button type="button" data-show="login">WinLogin</button>
+      <button type="button" class="sz-btn" id="btn-safezones">Safe Zones</button>
+    </div>
+
+    <!-- Simulated Tier 1 Tablet HUD -->
+    <div class="hud-layer">
+      <div class="hud-vitals">
+        <div class="hud-vitals-top">
+          <span class="hud-vitals-name">Leonard</span>
+          <span class="hud-vitals-lv">Lv.99</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Guillotine Cross · J.Lv 50</div>
+        <div class="bar-row"><div class="bar-fill hp"></div></div>
+        <div class="bar-row"><div class="bar-fill sp"></div></div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-icon-btn" id="hud-menu-trigger"><span class="ico">☰</span>Menu</div>
+      </div>
+
+      <div class="hud-minimap">Prontera 151,162</div>
+      <div class="hud-joystick"></div>
+      <div class="hud-chat-pill">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">[Guild] Aria_HP: Ready for Glast Heim?</span>
+        <span style="color:var(--ice-soft);font-weight:700;">Chat</span>
+      </div>
+      <div class="hud-action-cluster">
+        <div class="hud-skill-orb" style="right:104px;bottom:14px;">F1</div>
+        <div class="hud-skill-orb" style="right:94px;bottom:72px;">F2</div>
+        <div class="hud-skill-orb" style="right:52px;bottom:112px;">F3</div>
+        <div class="hud-skill-orb" style="right:6px;bottom:108px;">F4</div>
+        <div class="hud-atk-orb">⚔️</div>
+      </div>
+    </div>
+
+    <!-- 1. EMOTICON PICKER (Top-Right Safe Zone) -->
+    <div id="win-emoticon" class="win-panel open">
+      <div class="win-header" style="padding:10px 12px;">
+        <span class="win-title" style="font-size:13px;">😊 Emoticons <span class="win-subtitle">Alt+L</span></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="pin-btn" id="btn-emote-pin">📌 Auto-Close</button>
+          <button type="button" class="close-btn" style="width:28px;height:28px;font-size:13px;" data-close="emoticon">✕</button>
+        </div>
+      </div>
+      <div class="emote-grid" id="emote-grid"></div>
+    </div>
+    <button type="button" class="btn-fantasy primary emote-reopen-hint" id="btn-emote-reopen">😊 Reopen Emoticons (Auto-closed)</button>
+
+    <!-- 5. NPC DIALOGUE (Center-Safe RPG Card + Pill Choice Sheet) -->
+    <div id="win-npc-dialogue" class="win-panel">
+      <div class="win-header" style="padding:10px 14px;">
+        <div class="win-title" style="font-size:14px;">💬 Kafra Employee <span class="badge" id="npc-mode-badge">NpcBox</span></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-fantasy" style="min-height:30px;padding:0 10px;" id="btn-npc-toggle-mode">Switch to NpcMenu</button>
+          <button type="button" class="close-btn" style="width:28px;height:28px;font-size:13px;" data-close="npc">✕</button>
+        </div>
+      </div>
+      <div id="npc-box-view">
+        <div class="npc-card-body" id="npc-card-tap" title="Tap card body or Next to advance">
+          <div class="npc-portrait">👩🏻‍💼</div>
+          <div class="npc-text" id="npc-dialogue-text">
+            Welcome to the Kafra Corporation! Our services are always on your side. Tap anywhere on this card or press <strong>Next</strong> to choose a service.
+          </div>
+        </div>
+        <div style="padding:0 16px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;color:var(--muted);" id="npc-step-lbl">Page 1 / 2 · Tap card body to advance</span>
+          <button type="button" class="btn-fantasy primary" id="btn-npc-next">Next ▸</button>
+        </div>
+      </div>
+      <div id="npc-menu-view" style="display:none;padding-top:12px;">
+        <div class="npc-menu-pills">
+          <button type="button" class="npc-pill-choice"><span>🏠 Save Respawn Point</span><span style="color:var(--muted);">▸</span></button>
+          <button type="button" class="npc-pill-choice"><span>📦 Use Storage (40 z)</span><span style="color:var(--muted);">▸</span></button>
+          <button type="button" class="npc-pill-choice"><span>✨ Teleport Service</span><span style="color:var(--muted);">▸</span></button>
+          <button type="button" class="npc-pill-choice" style="border-color:rgba(248,113,113,0.35);color:#fecaca;"><span>✕ Cancel</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centered HUD-Safe Modal Layer -->
+    <div class="win-layer">
+
+      <!-- 2. GUILD (Alt+G) -->
+      <div id="win-guild" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">🏰 Valhalla <span class="badge gold">Lv.24</span> <span class="win-subtitle">Alt+G</span></div>
+          <button type="button" class="close-btn" data-close="guild">✕</button>
+        </div>
+        <div class="seg-tabs" id="guild-tabs">
+          <button type="button" class="seg-tab active" data-gtab="info">Info</button>
+          <button type="button" class="seg-tab" data-gtab="members">Members (18/36)</button>
+          <button type="button" class="seg-tab" data-gtab="positions">Positions</button>
+          <button type="button" class="seg-tab" data-gtab="skills">Skills</button>
+          <button type="button" class="seg-tab" data-gtab="expulsion">Expulsion</button>
+          <button type="button" class="seg-tab" data-gtab="notice">Notice</button>
+        </div>
+        <div class="modal-body" id="guild-body"></div>
+      </div>
+
+      <!-- 3. ACHIEVEMENTS (Alt+K) -->
+      <div id="win-achievements" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">🏆 Achievements <span class="badge gold">Rank Lv.8 · 1,420 pts</span> <span class="win-subtitle">Alt+K</span></div>
+          <button type="button" class="close-btn" data-close="achievements">✕</button>
+        </div>
+        <div class="seg-tabs" id="ach-tabs">
+          <button type="button" class="seg-tab active" data-acat="all">All</button>
+          <button type="button" class="seg-tab" data-acat="character">Character</button>
+          <button type="button" class="seg-tab" data-acat="adventure">Adventure</button>
+          <button type="button" class="seg-tab" data-acat="battle">Battle</button>
+          <button type="button" class="seg-tab" data-acat="quest">Quest</button>
+        </div>
+        <div class="modal-body" id="ach-body"></div>
+      </div>
+
+      <!-- 4. CHAT ROOM (Alt+C) -->
+      <div id="win-chatroom" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">🗨️ Chat Room <span class="win-subtitle">Alt+C</span></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn-fantasy" style="min-height:32px;padding:0 10px;" id="btn-chatroom-switch">View Active Room</button>
+            <button type="button" class="close-btn" data-close="chatroom">✕</button>
+          </div>
+        </div>
+        <div class="modal-body" id="chatroom-create-view">
+          <div class="card-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <label style="font-size:12px;font-weight:700;color:var(--ice-soft);">Room Title (ChatRoomCreate)</label>
+            <input class="glass-input" id="cr-title-input" value="Prontera MVP Party Recruiting" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ice-soft);margin-bottom:6px;">Max Users</div>
+                <div class="chip-row" id="cr-max-chips">
+                  <button type="button" class="quick-chip">2</button>
+                  <button type="button" class="quick-chip">5</button>
+                  <button type="button" class="quick-chip" style="border-color:var(--ice);color:#fff;">10</button>
+                  <button type="button" class="quick-chip">20</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ice-soft);margin-bottom:6px;">Privacy</div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" class="btn-fantasy" id="btn-cr-lock">🔓 Public</button>
+                  <input class="glass-input" id="cr-pass-input" type="password" placeholder="Password..." style="display:none;" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:auto;">
+            <button type="button" class="btn-fantasy" data-close="chatroom">Cancel</button>
+            <button type="button" class="btn-fantasy primary" id="btn-cr-create">Create Chat Room</button>
+          </div>
+        </div>
+        <div class="chatroom-split" id="chatroom-active-view" style="display:none;">
+          <div class="chatroom-main">
+            <div style="padding:8px 14px;border-bottom:1px solid rgba(148,197,255,0.12);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <strong id="cr-active-title">Prontera MVP Party Recruiting</strong>
+              <span class="badge">3 / 10</span>
+            </div>
+            <div class="chatroom-log" id="cr-log">
+              <div><strong style="color:var(--gold);">[Leonard]:</strong> Need 1 Arch Bishop and 1 Genetic for ET!</div>
+              <div><strong style="color:var(--ice-soft);">[Aria_HP]:</strong> I can heal, omw to Prontera!</div>
+            </div>
+            <div style="padding:10px 12px;border-top:1px solid rgba(148,197,255,0.12);display:flex;gap:8px;">
+              <input class="glass-input" id="cr-msg-input" placeholder="Send message to room..." />
+              <button type="button" class="btn-fantasy primary" id="btn-cr-send">Send</button>
+            </div>
+          </div>
+          <div class="chatroom-members">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Members (3)</div>
+            <div class="card-row" style="padding:8px 10px;"><span style="font-size:12px;font-weight:700;">👑 Leonard</span></div>
+            <div class="card-row" style="padding:8px 10px;"><span style="font-size:12px;">Aria_HP</span></div>
+            <div class="card-row" style="padding:8px 10px;"><span style="font-size:12px;">Kaito_RK</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. NPC STORE -->
+      <div id="win-store" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">🧪 Tool Dealer <span class="badge gold" id="store-zeny">2,450,000 z</span></div>
+          <button type="button" class="close-btn" data-close="store">✕</button>
+        </div>
+        <div class="seg-tabs">
+          <button type="button" class="seg-tab active" data-storemode="buy">Buy Items</button>
+          <button type="button" class="seg-tab" data-storemode="sell">Sell Inventory</button>
+        </div>
+        <div class="split-pane-2">
+          <div class="pane-left" id="store-list"></div>
+          <div class="pane-right">
+            <div style="font-size:12px;font-weight:700;color:var(--ice-soft);text-transform:uppercase;">Cart Summary</div>
+            <div id="store-cart" style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+            <div style="border-top:1px solid rgba(148,197,255,0.14);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                <span>Total</span><span style="color:var(--gold);" id="store-total">0 z</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn-fantasy" id="btn-store-clear" style="flex:1;">Clear</button>
+                <button type="button" class="btn-fantasy primary" id="btn-store-confirm" style="flex:2;">Confirm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. TRADE (DEAL) -->
+      <div id="win-trade" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">🤝 Trade (Deal) <span class="win-subtitle">with Aria_HP</span></div>
+          <button type="button" class="close-btn" data-close="trade">✕</button>
+        </div>
+        <div class="trade-grid">
+          <div class="trade-col">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13px;">Your Offer (Leonard)</strong>
+              <span class="badge" id="trade-my-status">Editing</span>
+            </div>
+            <div class="slot-grid-5">
+              <div class="item-slot">⚔️<span class="qty">1</span></div>
+              <div class="item-slot">🧪<span class="qty">25</span></div>
+              <div class="item-slot">🍓<span class="qty">10</span></div>
+              <div class="item-slot" style="opacity:0.4;">+</div>
+              <div class="item-slot" style="opacity:0.4;">+</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);">Zeny Offer (Max: 2,450,000 z)</div>
+            <input class="glass-input" id="trade-zeny-input" inputmode="numeric" value="100000" />
+            <div class="chip-row" id="trade-chips">
+              <button type="button" class="quick-chip" data-add="10000">+10k</button>
+              <button type="button" class="quick-chip" data-add="100000">+100k</button>
+              <button type="button" class="quick-chip" data-add="1000000">+1M</button>
+              <button type="button" class="quick-chip" data-set="2450000">Max</button>
+              <button type="button" class="quick-chip clear" data-set="0">Clear</button>
+            </div>
+            <div style="margin-top:auto;display:flex;gap:8px;">
+              <button type="button" class="btn-fantasy" id="btn-trade-lock" style="flex:1;">🔒 Lock Offer</button>
+              <button type="button" class="btn-fantasy primary" id="btn-trade-confirm" style="flex:1;" disabled>✓ Trade</button>
+            </div>
+          </div>
+          <div class="trade-col" style="background:rgba(8,13,25,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13px;">Partner Offer (Aria_HP)</strong>
+              <span class="badge ok">Locked ✓</span>
+            </div>
+            <div class="slot-grid-5">
+              <div class="item-slot">🃏<span class="qty">1</span></div>
+              <div class="item-slot">💎<span class="qty">4</span></div>
+              <div class="item-slot" style="opacity:0.25;"></div>
+              <div class="item-slot" style="opacity:0.25;"></div>
+              <div class="item-slot" style="opacity:0.25;"></div>
+            </div>
+            <div class="info-stat">
+              <div class="lbl">Partner Zeny Offer</div>
+              <div class="val" style="color:var(--gold);">150,000 z</div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:auto;">
+              Both players must lock their offers before <strong>Trade</strong> can be finalized.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. BANK -->
+      <div id="win-bank" class="win-panel">
+        <div class="win-header">
+          <div class="win-title">🏦 Kafra Bank <span class="win-subtitle">Zeny Vault</span></div>
+          <button type="button" class="close-btn" data-close="bank">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="bank-balances">
+            <div class="bank-bal-card">
+              <div style="font-size:11px;color:var(--muted);">Character Zeny</div>
+              <div style="font-size:17px;font-weight:800;color:var(--gold);margin-top:4px;" id="bank-char-bal">2,450,000 z</div>
+            </div>
+            <div class="bank-bal-card">
+              <div style="font-size:11px;color:var(--muted);">Bank Balance</div>
+              <div style="font-size:17px;font-weight:800;color:var(--ice-soft);margin-top:4px;" id="bank-vault-bal">15,000,000 z</div>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--ice-soft);">Amount</div>
+          <input class="glass-input" id="bank-amount-input" inputmode="numeric" value="100000" />
+          <div class="chip-row" id="bank-chips">
+            <button type="button" class="quick-chip" data-add="10000">+10k</button>
+            <button type="button" class="quick-chip" data-add="100000">+100k</button>
+            <button type="button" class="quick-chip" data-add="1000000">+1M</button>
+            <button type="button" class="quick-chip" data-max="1">Max</button>
+            <button type="button" class="quick-chip clear" data-clear="1">Clear</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+            <button type="button" class="btn-fantasy primary" id="btn-bank-deposit">⬇ Deposit</button>
+            <button type="button" class="btn-fantasy gold" id="btn-bank-withdraw">⬆ Withdraw</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. MAIL (RODEX) -->
+      <div id="win-mail" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">✉️ Mail (RODEX)</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn-fantasy primary" style="min-height:32px;padding:0 12px;" id="btn-mail-compose">✎ Compose</button>
+            <button type="button" class="close-btn" data-close="mail">✕</button>
+          </div>
+        </div>
+        <div id="mail-inbox-view" class="split-pane-2" style="grid-template-columns:255px 1fr;">
+          <div class="pane-left" style="padding:10px;">
+            <div class="chip-row" id="mail-filters" style="margin-bottom:4px;">
+              <button type="button" class="quick-chip" data-mfilter="all" style="border-color:var(--ice);color:#fff;">All</button>
+              <button type="button" class="quick-chip" data-mfilter="unread">Unread</button>
+              <button type="button" class="quick-chip" data-mfilter="attach">Attachments</button>
+            </div>
+            <div id="mail-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+          <div class="pane-right" id="mail-reader" style="padding:14px 16px;"></div>
+        </div>
+        <div id="mail-compose-view" class="modal-body" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <input class="glass-input" placeholder="Recipient (e.g. Aria_HP)" />
+            <input class="glass-input" placeholder="Subject" />
+          </div>
+          <textarea class="glass-textarea" placeholder="Write your message..."></textarea>
+          <div class="card-row">
+            <span style="font-size:12px;font-weight:700;">Attach Zeny &amp; Items</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="glass-input" style="width:140px;" inputmode="numeric" value="0" />
+              <div class="item-slot" style="width:40px;height:40px;font-size:14px;">+</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:auto;">
+            <button type="button" class="btn-fantasy" id="btn-mail-back">Back to Inbox</button>
+            <button type="button" class="btn-fantasy primary" id="btn-mail-send">Send Mail</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. SECONDARY GLASS DIALOGS -->
+      <div id="win-secondary" class="win-panel modal-std">
+        <div class="win-header">
+          <div class="win-title">🧩 Secondary Glass Dialogs</div>
+          <button type="button" class="close-btn" data-close="secondary">✕</button>
+        </div>
+        <div class="seg-tabs" id="sec-tabs">
+          <button type="button" class="seg-tab active" data-sec="shortcuts">ShortCuts (Alt+M)</button>
+          <button type="button" class="seg-tab" data-sec="vendingshop">VendingShop</button>
+          <button type="button" class="seg-tab" data-sec="vending">Vending</button>
+          <button type="button" class="seg-tab" data-sec="buyingstore">BuyingStore</button>
+          <button type="button" class="seg-tab" data-sec="cart">Cart (Alt+W)</button>
+        </div>
+        <div class="modal-body" id="sec-body"></div>
+      </div>
+
+    </div>
+
+    <!-- 11. WINLOGIN (Full-Bleed 100vw x 100dvh Cover Fill) -->
+    <div id="win-login-screen">
+      <div class="login-castle-bg"></div>
+      <div class="login-card">
+        <div class="login-logo">
+          <h1>RAGNAROK OFFLINE</h1>
+          <p>Full-Bleed 100vw × 100dvh Cover Fill · Zero Black Band</p>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Account ID</div>
+          <input class="glass-input" value="onew" />
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Password</div>
+          <input class="glass-input" type="password" value="2541" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
+          <span>Server: <strong style="color:var(--ice-soft);">Localhost</strong></span>
+          <span class="badge ok">Online</span>
+        </div>
+        <button type="button" class="btn-fantasy primary" style="min-height:46px;font-size:14px;" data-show="emoticon">Log In to Midgard</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const panels = {
+      emoticon: document.getElementById("win-emoticon"),
+      guild: document.getElementById("win-guild"),
+      achievements: document.getElementById("win-achievements"),
+      chatroom: document.getElementById("win-chatroom"),
+      npc: document.getElementById("win-npc-dialogue"),
+      store: document.getElementById("win-store"),
+      trade: document.getElementById("win-trade"),
+      bank: document.getElementById("win-bank"),
+      mail: document.getElementById("win-mail"),
+      secondary: document.getElementById("win-secondary"),
+      login: document.getElementById("win-login-screen"),
+    };
+    const barBtns = document.querySelectorAll("#mockup-bar button[data-show]");
+
+    function showSurface(key) {
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle("open", k === key));
+      barBtns.forEach((b) => b.classList.toggle("active", b.dataset.show === key));
+      stage.classList.toggle("is-login", key === "login");
+      document.getElementById("btn-emote-reopen").classList.remove("show");
+    }
+
+    document.querySelectorAll("[data-show]").forEach((el) => {
+      el.addEventListener("click", () => showSurface(el.dataset.show));
+    });
+    document.querySelectorAll("[data-close]").forEach((el) => {
+      el.addEventListener("click", () => panels[el.dataset.close]?.classList.remove("open"));
+    });
+    document.getElementById("btn-safezones").addEventListener("click", (e) => {
+      e.currentTarget.classList.toggle("active");
+      stage.classList.toggle("show-safezones");
+    });
+
+    // 1. EMOTICON PICKER
+    const emotes = [
+      ["😊", "/lv"], ["❤️", "/kis"], ["😂", "/gg"], ["😭", "/sob"], ["😡", "/ag"],
+      ["😱", "/omg"], ["👍", "/no1"], ["💦", "/swt"], ["❓", "/?"], ["❗", "/!"],
+      ["🎵", "/ho"], ["💤", "/slp"], ["🔥", "/go"], ["👑", "/ok"], ["🍀", "/wah"],
+      ["🎁", "/thx"], ["🙏", "/sry"], ["😎", "/heh"], ["🤔", "/hmm"], ["💀", "/an"]
+    ];
+    let emotePinned = false;
+    const emoteGrid = document.getElementById("emote-grid");
+    const emoteToast = document.getElementById("emote-toast");
+    const pinBtn = document.getElementById("btn-emote-pin");
+    const reopenBtn = document.getElementById("btn-emote-reopen");
+    let toastTimer = null;
+
+    emoteGrid.innerHTML = emotes.map(([ico, cmd]) =>
+      `<button type="button" class="emote-tile" data-cmd="${cmd}" data-ico="${ico}"><span class="em-ico">${ico}</span><span class="em-cmd">${cmd}</span></button>`
+    ).join("");
+
+    emoteGrid.addEventListener("click", (e) => {
+      const tile = e.target.closest(".emote-tile");
+      if (!tile) return;
+      emoteToast.textContent = `${tile.dataset.cmd} ${tile.dataset.ico}`;
+      emoteToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => emoteToast.classList.remove("show"), 1800);
+      if (!emotePinned) {
+        panels.emoticon.classList.remove("open");
+        reopenBtn.classList.add("show");
+      }
+    });
+    pinBtn.addEventListener("click", () => {
+      emotePinned = !emotePinned;
+      pinBtn.classList.toggle("on", emotePinned);
+      pinBtn.textContent = emotePinned ? "📌 Pinned" : "📌 Auto-Close";
+    });
+    reopenBtn.addEventListener("click", () => showSurface("emoticon"));
+
+    // 2. GUILD
+    const guildViews = {
+      info: `
+        <div class="info-grid">
+          <div class="info-stat"><div class="lbl">Guild Master</div><div class="val">👑 Leonard</div></div>
+          <div class="info-stat"><div class="lbl">Castle</div><div class="val">Kriemhild (Prontera)</div></div>
+          <div class="info-stat"><div class="lbl">Members</div><div class="val">18 / 36 Online (7)</div></div>
+          <div class="info-stat"><div class="lbl">Guild EXP</div><div class="val">14,820,400 (74%)</div></div>
+        </div>
+        <div class="card-row"><span>Allied Guilds: <strong style="color:var(--ok);">Avalon, Dawnbreak</strong></span><span class="badge ok">WoE Active</span></div>`,
+      members: `
+        <div class="card-row selected"><div><strong>👑 Leonard</strong><div style="font-size:11px;color:var(--muted);">Guillotine Cross · Lv.99 · Master</div></div><span class="badge ok">Online</span></div>
+        <div class="card-row"><div><strong>Aria_HP</strong><div style="font-size:11px;color:var(--muted);">Arch Bishop · Lv.99 · Vice Master</div></div><span class="badge ok">Online</span></div>
+        <div class="card-row"><div><strong>Kaito_RK</strong><div style="font-size:11px;color:var(--muted);">Rune Knight · Lv.98 · Vanguard</div></div><span class="badge ok">Online</span></div>
+        <div class="card-row"><div><strong>Mina_Sorc</strong><div style="font-size:11px;color:var(--muted);">Sorcerer · Lv.95 · Member</div></div><span class="badge">Offline</span></div>`,
+      positions: `
+        <div class="card-row"><span>0 · Guild Master</span><span class="badge gold">Invite ✓ · Punish ✓ · Tax 10%</span></div>
+        <div class="card-row"><span>1 · Vice Master</span><span class="badge">Invite ✓ · Punish ✓ · Tax 10%</span></div>
+        <div class="card-row"><span>2 · Vanguard</span><span class="badge">Invite ✓ · Punish ✕ · Tax 5%</span></div>
+        <div class="card-row"><span>3 · Member</span><span class="badge">Invite ✕ · Punish ✕ · Tax 0%</span></div>`,
+      skills: `
+        <div class="card-row"><div><strong>Official Guild Approval</strong><div style="font-size:11px;color:var(--muted);">Lv.1 / 1 · Enables WoE participation</div></div><span class="badge ok">Maxed</span></div>
+        <div class="card-row"><div><strong>Kafra Contract</strong><div style="font-size:11px;color:var(--muted);">Lv.1 / 1 · Hire Kafra inside castle</div></div><span class="badge ok">Maxed</span></div>
+        <div class="card-row"><div><strong>Urgent Call</strong><div style="font-size:11px;color:var(--muted);">Lv.0 / 1 · Summon all guildmates</div></div><button type="button" class="btn-fantasy primary" style="min-height:32px;">Level Up</button></div>`,
+      expulsion: `
+        <div class="card-row"><div><strong>ShadowRogue</strong><div style="font-size:11px;color:var(--muted);">Reason: Inactive 30+ days</div></div><span style="font-size:11px;color:var(--muted);">2026-12-01</span></div>`,
+      notice: `
+        <input class="glass-input" value="WoE Tonight at 20:00 Server Time!" />
+        <textarea class="glass-textarea">Meet at Prontera south gate 15 minutes before WoE starts. Bring Blue Potions and Yggdrasil Seeds.</textarea>
+        <div style="display:flex;justify-content:flex-end;"><button type="button" class="btn-fantasy primary">Save Notice</button></div>`
+    };
+    const guildBody = document.getElementById("guild-body");
+    guildBody.innerHTML = guildViews.info;
+    document.getElementById("guild-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-tab");
+      if (!btn) return;
+      document.querySelectorAll("#guild-tabs .seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      guildBody.innerHTML = guildViews[btn.dataset.gtab];
+    });
+
+    // 3. ACHIEVEMENTS
+    const achData = [
+      { cat: "character", title: "Base Level 99", desc: "Reach Base Level 99 on any character.", pts: 50, cur: 99, max: 99, reward: "Title: Transcendent", claimed: false },
+      { cat: "adventure", title: "Midgard Traveler", desc: "Visit 25 distinct towns and fields.", pts: 30, cur: 25, max: 25, reward: "Old Card Album", claimed: true },
+      { cat: "battle", title: "MVP Hunter", desc: "Defeat 10 MVP Boss monsters.", pts: 100, cur: 7, max: 10, reward: "5x Bloody Branch", claimed: false },
+      { cat: "quest", title: "Kafra VIP", desc: "Use Kafra Storage 50 times.", pts: 20, cur: 34, max: 50, reward: "10x Kafra Card", claimed: false },
+    ];
+    function renderAch(cat = "all") {
+      const list = achData.filter((a) => cat === "all" || a.cat === cat);
+      document.getElementById("ach-body").innerHTML = list.map((a, idx) => {
+        const done = a.cur >= a.max;
+        const pct = Math.min(100, Math.round((a.cur / a.max) * 100));
+        return `<div class="card-row" style="align-items:stretch;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${a.title} <span class="badge gold">+${a.pts} pts</span></strong>
+            ${done
+              ? `<button type="button" class="btn-fantasy ${a.claimed ? "" : "primary"}" data-claim="${idx}" style="min-height:32px;">${a.claimed ? "Claimed ✓" : "Claim Reward"}</button>`
+              : `<span class="badge">${a.cur} / ${a.max}</span>`}
+          </div>
+          <div style="font-size:12px;color:var(--muted);">${a.desc} · Reward: <strong style="color:var(--ice-soft);">${a.reward}</strong></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+    renderAch();
+    document.getElementById("ach-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-tab");
+      if (!btn) return;
+      document.querySelectorAll("#ach-tabs .seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAch(btn.dataset.acat);
+    });
+    document.getElementById("ach-body").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-claim]");
+      if (!btn) return;
+      btn.textContent = "Claimed ✓";
+      btn.classList.remove("primary");
+    });
+
+    // 4. CHAT ROOM
+    let crActive = false;
+    const crCreateView = document.getElementById("chatroom-create-view");
+    const crActiveView = document.getElementById("chatroom-active-view");
+    const crSwitchBtn = document.getElementById("btn-chatroom-switch");
+    function setChatRoomView(active) {
+      crActive = active;
+      crCreateView.style.display = active ? "none" : "flex";
+      crActiveView.style.display = active ? "grid" : "none";
+      crSwitchBtn.textContent = active ? "Back to Create" : "View Active Room";
+    }
+    crSwitchBtn.addEventListener("click", () => setChatRoomView(!crActive));
+    document.getElementById("btn-cr-create").addEventListener("click", () => {
+      document.getElementById("cr-active-title").textContent = document.getElementById("cr-title-input").value || "Chat Room";
+      setChatRoomView(true);
+    });
+    document.getElementById("btn-cr-lock").addEventListener("click", (e) => {
+      const pass = document.getElementById("cr-pass-input");
+      const locked = pass.style.display === "none";
+      pass.style.display = locked ? "block" : "none";
+      e.currentTarget.textContent = locked ? "🔒 Password" : "🔓 Public";
+    });
+    document.getElementById("btn-cr-send").addEventListener("click", () => {
+      const inp = document.getElementById("cr-msg-input");
+      if (!inp.value.trim()) return;
+      document.getElementById("cr-log").insertAdjacentHTML("beforeend", `<div><strong style="color:var(--gold);">[Leonard]:</strong> ${inp.value}</div>`);
+      inp.value = "";
+    });
+
+    // 5. NPC DIALOGUE
+    let npcMenuMode = false;
+    const npcBoxView = document.getElementById("npc-box-view");
+    const npcMenuView = document.getElementById("npc-menu-view");
+    const npcBadge = document.getElementById("npc-mode-badge");
+    const npcToggleBtn = document.getElementById("btn-npc-toggle-mode");
+    function setNpcMode(isMenu) {
+      npcMenuMode = isMenu;
+      npcBoxView.style.display = isMenu ? "none" : "block";
+      npcMenuView.style.display = isMenu ? "block" : "none";
+      npcBadge.textContent = isMenu ? "NpcMenu" : "NpcBox";
+      npcToggleBtn.textContent = isMenu ? "Switch to NpcBox" : "Switch to NpcMenu";
+    }
+    npcToggleBtn.addEventListener("click", () => setNpcMode(!npcMenuMode));
+    document.getElementById("npc-card-tap").addEventListener("click", () => setNpcMode(true));
+    document.getElementById("btn-npc-next").addEventListener("click", () => setNpcMode(true));
+
+    // 6. NPC STORE
+    const storeItems = [
+      { id: 1, name: "Red Potion", price: 50, icon: "🧪", qty: 10 },
+      { id: 2, name: "White Potion", price: 1200, icon: "🥛", qty: 5 },
+      { id: 3, name: "Fly Wing", price: 60, icon: "🕊️", qty: 0 },
+      { id: 4, name: "Butterfly Wing", price: 300, icon: "🦋", qty: 2 },
+    ];
+    let storeZeny = 2450000;
+    function renderStore() {
+      document.getElementById("store-list").innerHTML = storeItems.map((it) => `
+        <div class="card-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:20px;">${it.icon}</span>
+            <div><strong>${it.name}</strong><div style="font-size:11px;color:var(--gold);">${it.price.toLocaleString()} z</div></div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-st="${it.id}" data-d="-1">−</button>
+            <input class="step-val" value="${it.qty}" readonly />
+            <button type="button" class="step-btn" data-st="${it.id}" data-d="1">+</button>
+            <button type="button" class="quick-chip" data-stmax="${it.id}">Max</button>
+          </div>
+        </div>
+      `).join("");
+      const cart = storeItems.filter((i) => i.qty > 0);
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById("store-cart").innerHTML = cart.length
+        ? cart.map((i) => `<div style="display:flex;justify-content:space-between;"><span>${i.name} ×${i.qty}</span><span>${(i.qty * i.price).toLocaleString()} z</span></div>`).join("")
+        : `<span style="color:var(--muted);">No items selected.</span>`;
+      document.getElementById("store-total").textContent = `${total.toLocaleString()} z`;
+      document.getElementById("store-zeny").textContent = `${storeZeny.toLocaleString()} z`;
+    }
+    renderStore();
+    document.getElementById("store-list").addEventListener("click", (e) => {
+      const step = e.target.closest("[data-st]");
+      const max = e.target.closest("[data-stmax]");
+      if (step) {
+        const it = storeItems.find((i) => i.id === Number(step.dataset.st));
+        it.qty = Math.max(0, Math.min(99, it.qty + Number(step.dataset.d)));
+        renderStore();
+      } else if (max) {
+        const it = storeItems.find((i) => i.id === Number(max.dataset.stmax));
+        it.qty = 99;
+        renderStore();
+      }
+    });
+    document.getElementById("btn-store-clear").addEventListener("click", () => { storeItems.forEach((i) => i.qty = 0); renderStore(); });
+    document.getElementById("btn-store-confirm").addEventListener("click", () => {
+      const total = storeItems.reduce((s, i) => s + i.qty * i.price, 0);
+      if (total > 0 && total <= storeZeny) {
+        storeZeny -= total;
+        storeItems.forEach((i) => i.qty = 0);
+        renderStore();
+      }
+    });
+
+    // 7. TRADE
+    const tradeInput = document.getElementById("trade-zeny-input");
+    document.getElementById("trade-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest("button");
+      if (!chip) return;
+      let val = parseInt(tradeInput.value || "0", 10) || 0;
+      if (chip.dataset.add) val += parseInt(chip.dataset.add, 10);
+      if (chip.dataset.set !== undefined) val = parseInt(chip.dataset.set, 10);
+      tradeInput.value = Math.max(0, Math.min(2450000, val));
+    });
+    let tradeLocked = false;
+    document.getElementById("btn-trade-lock").addEventListener("click", (e) => {
+      tradeLocked = !tradeLocked;
+      e.currentTarget.textContent = tradeLocked ? "🔓 Unlock" : "🔒 Lock Offer";
+      document.getElementById("btn-trade-confirm").disabled = !tradeLocked;
+      const st = document.getElementById("trade-my-status");
+      st.textContent = tradeLocked ? "Locked ✓" : "Editing";
+      st.className = tradeLocked ? "badge ok" : "badge";
+    });
+
+    // 8. BANK
+    let charBal = 2450000, vaultBal = 15000000;
+    const bankInput = document.getElementById("bank-amount-input");
+    function syncBank() {
+      document.getElementById("bank-char-bal").textContent = `${charBal.toLocaleString()} z`;
+      document.getElementById("bank-vault-bal").textContent = `${vaultBal.toLocaleString()} z`;
+    }
+    document.getElementById("bank-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest("button");
+      if (!chip) return;
+      let val = parseInt(bankInput.value || "0", 10) || 0;
+      if (chip.dataset.add) val += parseInt(chip.dataset.add, 10);
+      if (chip.dataset.max) val = charBal;
+      if (chip.dataset.clear) val = 0;
+      bankInput.value = Math.max(0, val);
+    });
+    document.getElementById("btn-bank-deposit").addEventListener("click", () => {
+      const amt = Math.min(charBal, Math.max(0, parseInt(bankInput.value || "0", 10) || 0));
+      charBal -= amt; vaultBal += amt; syncBank();
+    });
+    document.getElementById("btn-bank-withdraw").addEventListener("click", () => {
+      const amt = Math.min(vaultBal, Math.max(0, parseInt(bankInput.value || "0", 10) || 0));
+      vaultBal -= amt; charBal += amt; syncBank();
+    });
+
+    // 9. MAIL (RODEX)
+    const mails = [
+      { id: 1, from: "Aria_HP", subj: "Glast Heim Loot Split", body: "Here is your share of the Elunium and Zeny from tonight's run!", zeny: 250000, item: "Elunium ×4", unread: true, claimed: false },
+      { id: 2, from: "System", subj: "Daily Attendance Bonus", body: "Thank you for logging in today. Claim your consumables below.", zeny: 0, item: "Battle Manual ×1", unread: false, claimed: true },
+    ];
+    let selectedMailId = 1, mailFilter = "all";
+    function renderMail() {
+      const filtered = mails.filter((m) => mailFilter === "all" || (mailFilter === "unread" && m.unread) || (mailFilter === "attach" && !m.claimed));
+      document.getElementById("mail-list").innerHTML = filtered.map((m) => `
+        <div class="card-row ${m.id === selectedMailId ? "selected" : ""}" data-mid="${m.id}" style="cursor:pointer;padding:9px 10px;">
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.unread ? "🔵 " : ""}${m.subj}</div>
+            <div style="font-size:11px;color:var(--muted);">From: ${m.from}</div>
+          </div>
+          ${!m.claimed ? `<span class="badge gold">🎁</span>` : ""}
+        </div>
+      `).join("");
+      const sel = mails.find((m) => m.id === selectedMailId) || mails[0];
+      document.getElementById("mail-reader").innerHTML = sel ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">${sel.subj}</strong>
+          <span style="font-size:11px;color:var(--muted);">From: ${sel.from}</span>
+        </div>
+        <div style="font-size:13px;line-height:1.5;color:var(--text);padding:10px 0;">${sel.body}</div>
+        <div class="card-row">
+          <div><div style="font-size:11px;color:var(--muted);">Attachments</div><div style="font-size:12px;font-weight:700;">${sel.item}${sel.zeny ? ` · ${sel.zeny.toLocaleString()} z` : ""}</div></div>
+          <button type="button" class="btn-fantasy ${sel.claimed ? "" : "primary"}" id="btn-claim-mail" style="min-height:34px;">${sel.claimed ? "Claimed ✓" : "Claim"}</button>
+        </div>
+        <div style="margin-top:auto;display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-fantasy" id="btn-mail-reply">↩ Reply</button>
+          <button type="button" class="btn-fantasy danger">🗑️ Delete</button>
+        </div>
+      ` : "";
+    }
+    renderMail();
+    document.getElementById("mail-list").addEventListener("click", (e) => {
+      const row = e.target.closest("[data-mid]");
+      if (!row) return;
+      selectedMailId = Number(row.dataset.mid);
+      const m = mails.find((x) => x.id === selectedMailId);
+      if (m) m.unread = false;
+      renderMail();
+    });
+    document.getElementById("mail-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mfilter]");
+      if (!btn) return;
+      mailFilter = btn.dataset.mfilter;
+      document.querySelectorAll("#mail-filters .quick-chip").forEach((b) => {
+        b.style.borderColor = b === btn ? "var(--ice)" : "";
+        b.style.color = b === btn ? "#fff" : "";
+      });
+      renderMail();
+    });
+    document.getElementById("mail-reader").addEventListener("click", (e) => {
+      if (e.target.id === "btn-claim-mail") {
+        const m = mails.find((x) => x.id === selectedMailId);
+        if (m) m.claimed = true;
+        renderMail();
+      } else if (e.target.id === "btn-mail-reply") {
+        document.getElementById("mail-inbox-view").style.display = "none";
+        document.getElementById("mail-compose-view").style.display = "flex";
+      }
+    });
+    document.getElementById("btn-mail-compose").addEventListener("click", () => {
+      document.getElementById("mail-inbox-view").style.display = "none";
+      document.getElementById("mail-compose-view").style.display = "flex";
+    });
+    document.getElementById("btn-mail-back").addEventListener("click", () => {
+      document.getElementById("mail-inbox-view").style.display = "grid";
+      document.getElementById("mail-compose-view").style.display = "none";
+    });
+    document.getElementById("btn-mail-send").addEventListener("click", () => {
+      document.getElementById("mail-inbox-view").style.display = "grid";
+      document.getElementById("mail-compose-view").style.display = "none";
+    });
+
+    // 10. SECONDARY GLASS DIALOGS
+    const secViews = {
+      shortcuts: `
+        <div style="font-size:12px;color:var(--muted);">Quick text &amp; command macros (Alt+M)</div>
+        <div class="card-row"><span><strong>1.</strong> /where</span><button type="button" class="btn-fantasy primary" style="min-height:32px;">Send</button></div>
+        <div class="card-row"><span><strong>2.</strong> Buffs up! Ready to pull!</span><button type="button" class="btn-fantasy primary" style="min-height:32px;">Send</button></div>
+        <div class="card-row"><span><strong>3.</strong> @autoloot 100</span><button type="button" class="btn-fantasy primary" style="min-height:32px;">Send</button></div>`,
+      vendingshop: `
+        <div class="card-row"><strong>Merchant_Pro: "Cheap Cards &amp; Pots"</strong><span class="badge gold">VendingShop</span></div>
+        <div class="card-row"><span>🃏 Poring Card · <strong style="color:var(--gold);">120,000 z</strong> (Stock: 2)</span><button type="button" class="btn-fantasy primary" style="min-height:34px;">Buy ×1</button></div>
+        <div class="card-row"><span>🧪 White Potion · <strong style="color:var(--gold);">950 z</strong> (Stock: 100)</span><button type="button" class="btn-fantasy primary" style="min-height:34px;">Buy ×10</button></div>`,
+      vending: `
+        <input class="glass-input" value="Leonard's Prontera Bargains" />
+        <div class="card-row"><span>💎 Elunium (Qty: 10)</span><input class="glass-input" style="width:130px;" value="45,000 z" /></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:auto;"><button type="button" class="btn-fantasy primary">Open Vending Shop</button></div>`,
+      buyingstore: `
+        <input class="glass-input" value="Buying Strawberry &amp; Empty Bottle" />
+        <div class="card-row"><span>🍓 Strawberry · Max Qty: 200</span><input class="glass-input" style="width:120px;" value="1,200 z" /></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:auto;"><button type="button" class="btn-fantasy primary">Open Buying Store</button></div>`,
+      cart: `
+        <div class="card-row"><span>Cart Weight: <strong>3,420 / 8,000</strong></span><span class="badge">14 / 100 Items</span></div>
+        <div class="slot-grid-5">
+          <div class="item-slot">🧪<span class="qty">80</span></div>
+          <div class="item-slot">💎<span class="qty">10</span></div>
+          <div class="item-slot">🍓<span class="qty">45</span></div>
+          <div class="item-slot">🏹<span class="qty">1</span></div>
+          <div class="item-slot">🛡️<span class="qty">1</span></div>
+        </div>`
+    };
+    const secBody = document.getElementById("sec-body");
+    secBody.innerHTML = secViews.shortcuts;
+    document.getElementById("sec-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-tab");
+      if (!btn) return;
+      document.querySelectorAll("#sec-tabs .seg-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      secBody.innerHTML = secViews[btn.dataset.sec];
+    });
+  </script>
+</body>
+</html>
