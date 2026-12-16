@@ -208,6 +208,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
         transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
       }
       .q-float:active { transform: scale(0.93); }
+      .q-float[hidden] { display: none; }
       .q-float-ico {
         width: clamp(30px, 3.6vw, 36px);
         height: clamp(30px, 3.6vw, 36px);
@@ -576,6 +577,12 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
           <span class="q-float-ico"><img src="${icons.shop}" alt="" /></span>
           <span class="q-float-lbl">Shop</span>
         </button>
+        <button class="q-float" id="moba-fullscreen-btn" aria-label="Fullscreen" aria-pressed="false" title="Toggle Fullscreen">
+          <span class="q-float-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </span>
+          <span class="q-float-lbl">Full</span>
+        </button>
         <button class="q-float" id="moba-menu-btn" aria-label="Menu">
           <span class="q-float-ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -743,6 +750,53 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
       iconComp?.host;
     target?.click?.();
   });
+
+  // Fullscreen toggle (for tablet/mobile/desktop browsers supporting Fullscreen API)
+  const fsBtn = shadow.querySelector("#moba-fullscreen-btn");
+  const FS_ENTER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
+  const FS_EXIT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`;
+  const rootEl = document.documentElement;
+  const getFullscreenEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const canFullscreen = Boolean(
+    (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true) &&
+      (rootEl?.requestFullscreen || rootEl?.webkitRequestFullscreen),
+  );
+
+  const syncFullscreenBtn = () => {
+    if (!fsBtn) return;
+    const active = Boolean(getFullscreenEl());
+    fsBtn.classList.toggle("active", active);
+    fsBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    fsBtn.setAttribute("aria-label", active ? "Exit Fullscreen" : "Fullscreen");
+    fsBtn.title = active ? "Exit Fullscreen" : "Toggle Fullscreen";
+    const ico = fsBtn.querySelector(".q-float-ico");
+    const lbl = fsBtn.querySelector(".q-float-lbl");
+    if (ico) ico.innerHTML = active ? FS_EXIT_SVG : FS_ENTER_SVG;
+    if (lbl) lbl.textContent = active ? "Exit" : "Full";
+  };
+
+  if (fsBtn) {
+    if (!canFullscreen) {
+      fsBtn.hidden = true;
+    } else {
+      syncFullscreenBtn();
+      listen(fsBtn, "click", async () => {
+        try {
+          if (getFullscreenEl()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) await exit.call(document);
+          } else {
+            const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+            if (req) await req.call(rootEl, { navigationUI: "hide" });
+          }
+        } catch {
+          // Ignore if browser/OS rejects fullscreen (e.g. missing user gesture or policy)
+        }
+      });
+      listen(document, "fullscreenchange", syncFullscreenBtn);
+      listen(document, "webkitfullscreenchange", syncFullscreenBtn);
+    }
+  }
 
   // Menu Drawer -> toggle 3-column tablet tile grid
   const menuDrawer = createMenuDrawer({
