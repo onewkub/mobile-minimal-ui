@@ -150,7 +150,7 @@ export const MENU_DRAWER_CSS = `
       linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96));
     border: 1.5px solid rgba(148, 197, 255, 0.34);
     box-shadow: 0 22px 55px rgba(4, 8, 18, 0.78), 0 0 24px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(224, 242, 254, 0.22);
-    backdrop-filter: blur(16px);
+    backdrop-filter: var(--moba-blur-lg, none);
     color: #f1f5f9;
     overflow: hidden;
   }

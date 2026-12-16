@@ -1,4 +1,6 @@
 // Full-screen RO Mobile / Landverse style Character Create HUD via api.screens.replace('charCreate')
+import { canUseFullscreen } from "./fullscreen.js";
+import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
 const STAT_KEYS = [
   { key: "str", label: "STR" },
@@ -113,7 +115,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 50%;
     background: rgba(15, 23, 42, 0.48);
     border: 1.5px solid rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -131,7 +133,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.24);
-    backdrop-filter: blur(8px);
+    backdrop-filter: var(--moba-blur-sm, none);
     display: inline-flex;
     align-items: center;
     font-size: 11.5px;
@@ -152,6 +154,9 @@ const CHAR_CREATE_CSS = `
     z-index: 10;
     pointer-events: none;
   }
+  .cc-topbar.has-pregame-fs {
+    right: calc(env(safe-area-inset-right, 0px) + clamp(74px, 8.2vw, 88px));
+  }
   .cc-top-left, .cc-top-right {
     display: flex;
     align-items: center;
@@ -164,7 +169,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.38);
     border: 1.5px solid rgba(255, 255, 255, 0.68);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -183,7 +188,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.2));
     border: 1px solid rgba(255, 255, 255, 0.24);
-    backdrop-filter: blur(8px);
+    backdrop-filter: var(--moba-blur-sm, none);
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -200,7 +205,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.44);
     border: 1px solid rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -257,7 +262,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 16px;
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.34));
     border: 1.5px solid rgba(255, 255, 255, 0.24);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     display: flex;
     align-items: center;
     gap: 11px;
@@ -338,7 +343,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.56), rgba(15, 23, 42, 0.34));
     border: 1px solid rgba(255, 255, 255, 0.26);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
@@ -555,7 +560,7 @@ const CHAR_CREATE_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.64), rgba(15, 23, 42, 0.44));
     border: 1.5px solid rgba(255, 255, 255, 0.34);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     display: flex;
     align-items: center;
     gap: 9px;
@@ -919,7 +924,7 @@ export function mountCharCreateScreen({ api, getAccountName }) {
       const host = document.createElement("div");
       host.className = "cc-root";
       host.innerHTML = `
-        <div class="cc-topbar">
+        <div class="cc-topbar${canUseFullscreen() ? " has-pregame-fs" : ""}">
           <div class="cc-top-left">
             <button type="button" class="cc-back-btn" aria-label="Back to Character Select">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1139,8 +1144,16 @@ export function mountCharCreateScreen({ api, getAccountName }) {
           state.view.exit();
         }
       };
+      const screenAbort = new AbortController();
+      const screenListen = (node, ev, fn, opts = {}) =>
+        node?.addEventListener(ev, fn, { ...opts, signal: screenAbort.signal });
+      attachOverlayPropagationGuard(view.root, screenListen);
+
       window.addEventListener("keydown", onKeyDown);
-      state.cleanupKey = () => window.removeEventListener("keydown", onKeyDown);
+      state.cleanupKey = () => {
+        screenAbort.abort();
+        window.removeEventListener("keydown", onKeyDown);
+      };
 
       renderView(view);
     },

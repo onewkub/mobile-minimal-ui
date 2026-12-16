@@ -45,75 +45,115 @@ import {
 import { buildRodexCss, attachRodexEnhancer } from "./win-rodex.js";
 import { buildTradeCss, attachTradeEnhancer, buildBankCss, attachBankEnhancer } from "./win-trade-bank.js";
 
-export function syncWindowPairing(components) {
-  const findVisible = (re) => {
-    for (const comp of components.values()) {
-      if (
-        re.test(comp?.name || "") &&
-        comp?.host?.isConnected &&
-        comp.host.getClientRects().length > 0 &&
-        getComputedStyle(comp.host).display !== "none" &&
-        (!/^WinStats/.test(comp?.name || "") || comp.root?.querySelector("#WinStats")?.style?.display !== "none") &&
-        (!/^QuestHelper/.test(comp?.name || "") || (comp.root?.querySelector("#QuestInfo")?.style?.display !== "none" && comp.root?.querySelector(".ui-component-root")?.style?.display !== "none"))
-      ) {
-        return comp;
-      }
-    }
-    return null;
-  };
+function setAttrIfChanged(el, attr, val) {
+  if (el && el.getAttribute(attr) !== val) {
+    el.setAttribute(attr, val);
+  }
+}
 
-  const equip = findVisible(/^Equipment/);
-  const inv = findVisible(/^Inventory/);
-  const storage = findVisible(/^Storage/);
-  const refine = findVisible(/^Refine/);
-  const stats = findVisible(/^WinStats/);
-  const itemInfo = findVisible(/^ItemInfo/);
-  const itemCompare = findVisible(/^ItemCompare/);
-  const quest = findVisible(/^Quest(?!Window|Helper)/);
-  const questHelper = findVisible(/^QuestHelper/);
+function removeAttrIfPresent(el, attr) {
+  if (el && el.hasAttribute(attr)) {
+    el.removeAttribute(attr);
+  }
+}
+
+function isPairingCompVisible(comp) {
+  const host = comp?.host;
+  if (!host?.isConnected) return false;
+  if (host.style?.display === "none" || host.hidden) return false;
+  const name = comp?.name || "";
+  if (/^WinStats/.test(name) && comp.root?.querySelector("#WinStats")?.style?.display === "none") {
+    return false;
+  }
+  if (
+    /^QuestHelper/.test(name) &&
+    (comp.root?.querySelector("#QuestInfo")?.style?.display === "none" ||
+      comp.root?.querySelector(".ui-component-root")?.style?.display === "none")
+  ) {
+    return false;
+  }
+  const st = getComputedStyle(host);
+  if (st.display === "none" || st.visibility === "hidden") return false;
+  return host.getClientRects().length > 0;
+}
+
+export function syncWindowPairing(components) {
+  let equip = null;
+  let inv = null;
+  let storage = null;
+  let refine = null;
+  let stats = null;
+  let itemInfo = null;
+  let itemCompare = null;
+  let quest = null;
+  let questHelper = null;
+
+  for (const comp of components.values()) {
+    const name = comp?.name || "";
+    if (!name) continue;
+    if (!equip && /^Equipment/.test(name)) {
+      if (isPairingCompVisible(comp)) equip = comp;
+    } else if (!inv && /^Inventory/.test(name)) {
+      if (isPairingCompVisible(comp)) inv = comp;
+    } else if (!storage && /^Storage/.test(name)) {
+      if (isPairingCompVisible(comp)) storage = comp;
+    } else if (!refine && /^Refine/.test(name)) {
+      if (isPairingCompVisible(comp)) refine = comp;
+    } else if (!stats && /^WinStats/.test(name)) {
+      if (isPairingCompVisible(comp)) stats = comp;
+    } else if (!itemInfo && /^ItemInfo/.test(name)) {
+      if (isPairingCompVisible(comp)) itemInfo = comp;
+    } else if (!itemCompare && /^ItemCompare/.test(name)) {
+      if (isPairingCompVisible(comp)) itemCompare = comp;
+    } else if (!quest && /^Quest(?!Window|Helper)/.test(name)) {
+      if (isPairingCompVisible(comp)) quest = comp;
+    } else if (!questHelper && /^QuestHelper/.test(name)) {
+      if (isPairingCompVisible(comp)) questHelper = comp;
+    }
+  }
 
   if (itemInfo?.host) {
-    itemInfo.host.setAttribute("data-moba-paired", itemCompare ? "pair" : "solo");
+    setAttrIfChanged(itemInfo.host, "data-moba-paired", itemCompare ? "pair" : "solo");
   }
   if (quest && questHelper) {
-    quest.host.setAttribute("data-moba-paired", "pair");
-    questHelper.host.setAttribute("data-moba-paired", "pair");
+    setAttrIfChanged(quest.host, "data-moba-paired", "pair");
+    setAttrIfChanged(questHelper.host, "data-moba-paired", "pair");
   } else {
-    if (quest?.host) quest.host.setAttribute("data-moba-paired", "solo");
-    if (questHelper?.host) questHelper.host.setAttribute("data-moba-paired", "solo");
+    if (quest?.host) setAttrIfChanged(quest.host, "data-moba-paired", "solo");
+    if (questHelper?.host) setAttrIfChanged(questHelper.host, "data-moba-paired", "solo");
   }
   if (inv?.host) {
-    if (refine) inv.host.setAttribute("data-moba-refine-open", "1");
-    else inv.host.removeAttribute("data-moba-refine-open");
+    if (refine) setAttrIfChanged(inv.host, "data-moba-refine-open", "1");
+    else removeAttrIfPresent(inv.host, "data-moba-refine-open");
   }
 
   if (refine && inv) {
-    refine.host.setAttribute("data-moba-paired", "pair");
-    inv.host.setAttribute("data-moba-paired", "pair");
-    if (equip?.host) equip.host.setAttribute("data-moba-paired", "solo");
-    if (storage?.host) storage.host.setAttribute("data-moba-paired", "solo");
-    if (stats?.host) stats.host.setAttribute("data-moba-paired", "solo");
+    setAttrIfChanged(refine.host, "data-moba-paired", "pair");
+    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
+    if (equip?.host) setAttrIfChanged(equip.host, "data-moba-paired", "solo");
+    if (storage?.host) setAttrIfChanged(storage.host, "data-moba-paired", "solo");
+    if (stats?.host) setAttrIfChanged(stats.host, "data-moba-paired", "solo");
   } else if (storage && inv) {
-    storage.host.setAttribute("data-moba-paired", "pair");
-    inv.host.setAttribute("data-moba-paired", "pair");
-    if (equip?.host) equip.host.setAttribute("data-moba-paired", "solo");
-    if (stats?.host) stats.host.setAttribute("data-moba-paired", "solo");
+    setAttrIfChanged(storage.host, "data-moba-paired", "pair");
+    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
+    if (equip?.host) setAttrIfChanged(equip.host, "data-moba-paired", "solo");
+    if (stats?.host) setAttrIfChanged(stats.host, "data-moba-paired", "solo");
   } else if (equip && stats && inv) {
-    equip.host.setAttribute("data-moba-paired", "stack-top");
-    stats.host.setAttribute("data-moba-paired", "stack-bot");
-    inv.host.setAttribute("data-moba-paired", "pair");
+    setAttrIfChanged(equip.host, "data-moba-paired", "stack-top");
+    setAttrIfChanged(stats.host, "data-moba-paired", "stack-bot");
+    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
   } else if (equip && inv) {
-    equip.host.setAttribute("data-moba-paired", "pair");
-    inv.host.setAttribute("data-moba-paired", "pair");
+    setAttrIfChanged(equip.host, "data-moba-paired", "pair");
+    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
   } else if (equip && stats) {
-    equip.host.setAttribute("data-moba-paired", "pair");
-    stats.host.setAttribute("data-moba-paired", "pair-right");
+    setAttrIfChanged(equip.host, "data-moba-paired", "pair");
+    setAttrIfChanged(stats.host, "data-moba-paired", "pair-right");
   } else {
-    if (equip?.host) equip.host.setAttribute("data-moba-paired", "solo");
-    if (inv?.host) inv.host.setAttribute("data-moba-paired", "solo");
-    if (storage?.host) storage.host.setAttribute("data-moba-paired", "solo");
-    if (refine?.host) refine.host.setAttribute("data-moba-paired", "solo");
-    if (stats?.host) stats.host.setAttribute("data-moba-paired", "solo");
+    if (equip?.host) setAttrIfChanged(equip.host, "data-moba-paired", "solo");
+    if (inv?.host) setAttrIfChanged(inv.host, "data-moba-paired", "solo");
+    if (storage?.host) setAttrIfChanged(storage.host, "data-moba-paired", "solo");
+    if (refine?.host) setAttrIfChanged(refine.host, "data-moba-paired", "solo");
+    if (stats?.host) setAttrIfChanged(stats.host, "data-moba-paired", "solo");
   }
 }
 
@@ -148,8 +188,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           align-items: center;
           justify-content: center;
           padding: 12px;
-          background: rgba(4, 8, 18, 0.58);
-          backdrop-filter: blur(4px);
+          background: rgba(4, 8, 18, 0.72);
+          backdrop-filter: var(--moba-blur-sm, none);
           font-family: system-ui, -apple-system, sans-serif;
         }
         .card-dialog {
@@ -347,9 +387,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           border-radius: 16px !important;
           overflow: hidden !important;
           border: 1.5px solid rgba(191, 219, 254, 0.38) !important;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.48)) !important;
+          background: linear-gradient(135deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76)) !important;
           box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42) !important;
-          backdrop-filter: blur(10px) !important;
+          backdrop-filter: var(--moba-blur-md, none) !important;
           transform: scale(clamp(0.86, min(calc(100vw / 1150), calc(100dvh / 660)), 1.12));
           transform-origin: top right;
         }
@@ -421,9 +461,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           pointer-events: none !important;
           border-radius: 12px !important;
           border: 1px solid rgba(191, 219, 254, 0.3) !important;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.68), rgba(15, 23, 42, 0.48)) !important;
+          background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(15, 23, 42, 0.76)) !important;
           box-shadow: 0 6px 18px rgba(8, 13, 24, 0.38) !important;
-          backdrop-filter: blur(10px) !important;
+          backdrop-filter: var(--moba-blur-md, none) !important;
         }
         :host([data-moba-quest-hud="1"]):has(.quest-window-ul:empty) {
           display: none !important;
@@ -497,9 +537,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         #MobileUI[id] #joystickBase {
           pointer-events: none !important;
           border: 1.5px solid rgba(191, 219, 254, 0.44) !important;
-          background: rgba(15, 23, 42, 0.46) !important;
+          background: rgba(15, 23, 42, 0.62) !important;
           box-shadow: 0 6px 20px rgba(8, 13, 24, 0.4), inset 0 0 14px rgba(147, 197, 253, 0.12) !important;
-          backdrop-filter: blur(10px) !important;
+          backdrop-filter: var(--moba-blur-md, none) !important;
         }
         #MobileUI[id] #joystickThumb {
           width: 48px !important;
@@ -1135,7 +1175,7 @@ export function patchMobileUiHost(api, icons, settingsHub) {
       border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
       border-radius: 16px !important;
       box-shadow: 0 18px 42px rgba(4, 8, 18, 0.72), inset 0 1px 0 rgba(224, 242, 254, 0.22) !important;
-      backdrop-filter: blur(14px) !important;
+      backdrop-filter: var(--moba-blur-md, none) !important;
     }
     .menu button {
       background: linear-gradient(180deg, rgba(56, 82, 128, 0.36), rgba(24, 36, 62, 0.6)) !important;

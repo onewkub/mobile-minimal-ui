@@ -1,4 +1,6 @@
 // Full-screen RO Mobile / Landverse style Character Select HUD via api.screens.replace('charSelect')
+import { canUseFullscreen } from "./fullscreen.js";
+import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
 const STAT_META = [
   {
@@ -103,7 +105,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.62);
     border: 1px solid rgba(226, 238, 255, 0.38);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     font-size: 13.5px;
     font-weight: 600;
     color: #e2e8f0;
@@ -124,6 +126,9 @@ const CHAR_SELECT_CSS = `
     z-index: 10;
     pointer-events: none;
   }
+  .cs-topbar.has-pregame-fs {
+    right: calc(env(safe-area-inset-right, 0px) + clamp(74px, 8.2vw, 88px));
+  }
   .cs-top-left, .cs-top-right {
     display: flex;
     align-items: center;
@@ -137,7 +142,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.38);
     border: 1.5px solid rgba(255, 255, 255, 0.68);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -156,7 +161,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.16));
     border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(8px);
+    backdrop-filter: var(--moba-blur-sm, none);
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -173,7 +178,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.44);
     border: 1px solid rgba(255, 255, 255, 0.32);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -191,7 +196,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 50%;
     background: rgba(15, 23, 42, 0.42);
     border: 1.5px solid rgba(255, 255, 255, 0.62);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -214,7 +219,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 14px;
     background: rgba(12, 18, 32, 0.94);
     border: 1.5px solid rgba(148, 197, 255, 0.38);
-    backdrop-filter: blur(14px);
+    backdrop-filter: var(--moba-blur-lg, none);
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
     display: flex;
     flex-direction: column;
@@ -388,7 +393,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.28));
     border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(8px);
+    backdrop-filter: var(--moba-blur-sm, none);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -420,7 +425,7 @@ const CHAR_SELECT_CSS = `
   /* Right Column: Choose Character 3-Column Grid */
   .cs-right {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + clamp(64px, 11dvh, 88px));
+    top: calc(env(safe-area-inset-top, 0px) + clamp(72px, 11.5dvh, 90px));
     right: calc(env(safe-area-inset-right, 0px) + clamp(14px, 2.4vw, 28px));
     bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(84px, 13dvh, 108px));
     display: flex;
@@ -456,9 +461,19 @@ const CHAR_SELECT_CSS = `
     position: relative;
     width: 100%;
     height: 100%;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    appearance: none;
+    -webkit-appearance: none;
     border-radius: 13px;
     overflow: hidden;
     cursor: pointer;
+    touch-action: pan-y;
     transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   }
   .cs-slot:active:not(.locked) { transform: scale(0.95); }
@@ -569,7 +584,7 @@ const CHAR_SELECT_CSS = `
   .cs-slot.locked {
     background: rgba(255, 255, 255, 0.14);
     border: 1.5px solid rgba(255, 255, 255, 0.42);
-    backdrop-filter: blur(6px);
+    backdrop-filter: var(--moba-blur-sm, none);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -596,7 +611,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 13px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.56), rgba(15, 23, 42, 0.34));
     border: 1px solid rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--moba-blur-md, none);
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -719,25 +734,65 @@ export function mountCharSelectScreen({ api, getAccountName }) {
     }
   }
 
+  const onTap = (el, handler) => {
+    let touchStart = null;
+    let lastTouchAt = -Infinity;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch" || !e.isPrimary) {
+        touchStart = null;
+        return;
+      }
+      touchStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (!touchStart || e.pointerId !== touchStart.id) return;
+      const dx = e.clientX - touchStart.x;
+      const dy = e.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.hypot(dx, dy) > 12) return;
+      const box = el.getBoundingClientRect();
+      if (
+        e.clientX < box.left ||
+        e.clientX > box.right ||
+        e.clientY < box.top ||
+        e.clientY > box.bottom
+      ) {
+        return;
+      }
+      lastTouchAt = e.timeStamp;
+      handler(e);
+    });
+    const clearTouch = (e) => {
+      if (touchStart && e.pointerId === touchStart.id) touchStart = null;
+    };
+    el.addEventListener("pointercancel", clearTouch);
+    el.addEventListener("click", (e) => {
+      if (e.detail !== 0 && e.timeStamp - lastTouchAt < 1000) return;
+      handler(e);
+    });
+  };
+
   function buildSlotCard(view, slot) {
     const unlocked = slot < view.maxSlots;
     const who = unlocked ? view.characters.find((c) => c.slot === slot) : null;
-    const btn = document.createElement("div");
 
     if (!unlocked) {
+      const btn = document.createElement("div");
       btn.className = "cs-slot locked";
       btn.setAttribute("aria-hidden", "true");
       btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7z"/></svg>`;
       return btn;
     }
 
+    const btn = document.createElement("button");
+    btn.type = "button";
+
     if (!who) {
       btn.className = `cs-slot empty${slot === view.index ? " selected" : ""}`;
       btn.dataset.slot = String(slot);
-      btn.setAttribute("role", "button");
       btn.setAttribute("aria-label", `Create character in slot ${slot + 1}`);
       btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
-      btn.addEventListener("click", () => {
+      onTap(btn, () => {
         if (!state?.view?.enabled) return;
         state.view.create(slot);
       });
@@ -746,7 +801,6 @@ export function mountCharSelectScreen({ api, getAccountName }) {
 
     btn.className = `cs-slot occupied${slot === view.index ? " selected" : ""}`;
     btn.dataset.slot = String(slot);
-    btn.setAttribute("role", "button");
     btn.setAttribute("aria-label", `${who.name} Lv.${who.level}`);
     btn.innerHTML = `
       <canvas width="88" height="94"></canvas>
@@ -774,7 +828,7 @@ export function mountCharSelectScreen({ api, getAccountName }) {
       }
     });
 
-    btn.addEventListener("click", () => {
+    onTap(btn, () => {
       state.menuOpen = false;
       state.el.manageMenu.hidden = true;
       state.view.select(slot);
@@ -944,7 +998,7 @@ export function mountCharSelectScreen({ api, getAccountName }) {
       view.root.innerHTML = `
         <style>${CHAR_SELECT_CSS}</style>
         <div class="cs-root" tabindex="-1">
-          <div class="cs-topbar">
+          <div class="cs-topbar${canUseFullscreen() ? " has-pregame-fs" : ""}">
             <div class="cs-top-left">
               <button class="cs-back-btn" type="button" aria-label="Back to login">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -1135,8 +1189,16 @@ export function mountCharSelectScreen({ api, getAccountName }) {
           state.view.select(next);
         }
       };
+      const screenAbort = new AbortController();
+      const screenListen = (node, ev, fn, opts = {}) =>
+        node?.addEventListener(ev, fn, { ...opts, signal: screenAbort.signal });
+      attachOverlayPropagationGuard(view.root, screenListen);
+
       window.addEventListener("keydown", onKey);
-      state.cleanupKey = () => window.removeEventListener("keydown", onKey);
+      state.cleanupKey = () => {
+        screenAbort.abort();
+        window.removeEventListener("keydown", onKey);
+      };
 
       renderView(view);
     },

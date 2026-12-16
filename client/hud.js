@@ -44,9 +44,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: clamp(206px, 24vw, 248px);
         padding: 9px 11px;
         border-radius: 16px;
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.74), rgba(15, 23, 42, 0.5));
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(12, 18, 34, 0.82));
         border: 1.5px solid rgba(191, 219, 254, 0.36);
-        backdrop-filter: blur(12px);
+        backdrop-filter: var(--moba-blur-md, none);
         box-shadow: 0 8px 24px rgba(8, 13, 24, 0.38);
         cursor: pointer;
         transition: border-color 0.15s ease, transform 0.1s ease;
@@ -167,20 +167,79 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         padding: 0 7px;
       }
 
-      .target-pill {
-        margin-top: 6px;
-        padding: 4px 8px;
-        border-radius: 8px;
-        background: rgba(127, 29, 29, 0.68);
-        border: 1px solid rgba(248, 113, 113, 0.52);
-        font-size: 10.5px;
-        font-weight: 600;
-        color: #fecaca;
+      /* TOP-CENTER: Target Frame */
+      .target-card {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: clamp(160px, 16vw, 210px);
+        padding: 7px 11px 8px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(30, 16, 24, 0.88), rgba(15, 23, 42, 0.84));
+        border: 1.5px solid rgba(248, 113, 113, 0.52);
+        backdrop-filter: var(--moba-blur-md, none);
+        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        pointer-events: none;
+      }
+      @media (max-width: 1250px) {
+        .target-card {
+          top: calc(env(safe-area-inset-top) + 72px);
+        }
+      }
+      .target-card[hidden] { display: none; }
+      .target-card.is-neutral {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(12, 18, 34, 0.82));
+        border-color: rgba(191, 219, 254, 0.36);
+      }
+      .target-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #fef2f2;
+        text-align: center;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
       }
-      .target-pill[hidden] { display: none; }
+      .target-card.is-neutral .target-name {
+        color: #f8fafc;
+      }
+      .target-hp-pill {
+        position: relative;
+        height: 15px;
+        border-radius: 999px;
+        background: rgba(12, 18, 30, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        overflow: hidden;
+      }
+      .target-hp-pill[hidden] { display: none; }
+      .fill-target-hp {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #dc2626, #f87171);
+        transition: width 0.14s linear;
+      }
+      .target-hp-text {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      }
 
       /* TOP-RIGHT: Floating Icons (Bag, Equip, Skills, Quest, Shop, Menu) beside Minimap */
       .top-right-bar {
@@ -214,9 +273,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: clamp(30px, 3.6vw, 36px);
         height: clamp(30px, 3.6vw, 36px);
         border-radius: 11px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.66), rgba(15, 23, 42, 0.42));
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76));
         border: 1.5px solid rgba(191, 219, 254, 0.34);
-        backdrop-filter: blur(10px);
+        backdrop-filter: var(--moba-blur-md, none);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -257,9 +316,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: min(320px, calc(100vw - 2 * var(--moba-edge-x) - 520px));
         min-width: 200px;
         border-radius: 16px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.78));
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.84), rgba(12, 18, 34, 0.9));
         border: 1px solid rgba(191, 219, 254, 0.28);
-        backdrop-filter: blur(10px);
+        backdrop-filter: var(--moba-blur-md, none);
         box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42);
         overflow: hidden;
         pointer-events: auto;
@@ -354,7 +413,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         background: radial-gradient(circle at 30% 25%, rgba(51, 65, 85, 0.78), rgba(15, 23, 42, 0.88));
         border: 1.5px solid rgba(191, 219, 254, 0.42);
         box-shadow: 0 6px 16px rgba(8, 13, 24, 0.42);
-        backdrop-filter: blur(10px);
+        backdrop-filter: var(--moba-blur-md, none);
         background-position: center;
         background-repeat: no-repeat;
         background-size: 100% 100%;
@@ -432,14 +491,14 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.52));
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.78));
         border: 1.5px solid rgba(191, 219, 254, 0.42);
         color: #e0f2fe;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        backdrop-filter: blur(10px);
+        backdrop-filter: var(--moba-blur-md, none);
         box-shadow: 0 4px 12px rgba(8, 13, 24, 0.35);
       }
       .row-btn:active { transform: scale(0.92); }
@@ -472,7 +531,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         color: #fff;
         font-size: 11.5px;
         font-weight: 700;
-        backdrop-filter: blur(6px);
+        backdrop-filter: var(--moba-blur-sm, none);
       }
       .cancel-zone[hidden] { display: none; }
       .cancel-zone.hot { transform: scale(1.1); background: rgba(239, 68, 68, 0.94); }
@@ -553,7 +612,14 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
             <div class="fill-jexp" id="moba-jexp-bar"></div>
             <div class="meter-text"><span>Job EXP</span><span id="moba-jexp-text">0.0%</span></div>
           </div>
-          <div class="target-pill" id="moba-target" hidden></div>
+        </div>
+      </div>
+
+      <div class="target-card" id="moba-target" hidden>
+        <div class="target-name" id="moba-target-name">Target</div>
+        <div class="target-hp-pill" id="moba-target-hp-wrap" hidden>
+          <div class="fill-target-hp" id="moba-target-hp-bar"></div>
+          <div class="target-hp-text" id="moba-target-hp-text">0 / 0</div>
         </div>
       </div>
 
@@ -660,6 +726,39 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
 
   let lastJobId = null;
 
+  // Cached DOM references for hot-path sync
+  const vitalsBtn = shadow.querySelector("#moba-vitals-btn");
+  const menuBtn = shadow.querySelector("#moba-menu-btn");
+  const nameEl = shadow.querySelector("#moba-name");
+  const lvEl = shadow.querySelector("#moba-lv");
+  const jobEl = shadow.querySelector("#moba-job");
+  const hpTextEl = shadow.querySelector("#moba-hp-text");
+  const spTextEl = shadow.querySelector("#moba-sp-text");
+  const hpBarEl = shadow.querySelector("#moba-hp-bar");
+  const spBarEl = shadow.querySelector("#moba-sp-bar");
+  const bexpTextEl = shadow.querySelector("#moba-bexp-text");
+  const jexpTextEl = shadow.querySelector("#moba-jexp-text");
+  const bexpBarEl = shadow.querySelector("#moba-bexp-bar");
+  const jexpBarEl = shadow.querySelector("#moba-jexp-bar");
+  const jobImgEl = shadow.querySelector("#moba-job-img");
+  const jobSvgEl = shadow.querySelector("#moba-job-svg");
+  const targetEl = shadow.querySelector("#moba-target");
+  const targetNameEl = shadow.querySelector("#moba-target-name");
+  const targetHpWrapEl = shadow.querySelector("#moba-target-hp-wrap");
+  const targetHpBarEl = shadow.querySelector("#moba-target-hp-bar");
+  const targetHpTextEl = shadow.querySelector("#moba-target-hp-text");
+  const chatLogEl = shadow.querySelector("#moba-chat-log");
+  const bottomChatEl = shadow.querySelector("#moba-bottom-chat");
+  const quickBtns = [...shadow.querySelectorAll("[data-win]")].map((el) => ({
+    el,
+    win: el.dataset.win,
+  }));
+  const slotBtns = [...shadow.querySelectorAll("[data-slot]")].map((el) => ({
+    el,
+    slotIdx: Number(el.dataset.slot),
+    lblEl: el.querySelector(".slot-lbl"),
+  }));
+
   function dispatchCanvasEvent(type, clientX, clientY) {
     const canvas = document.querySelector("canvas");
     if (!canvas) return;
@@ -695,14 +794,18 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
 
   const isWinOpen = (prefix) => {
     const re = new RegExp(`^${prefix}`);
-    return [...components.values()].some((comp) => {
-      if (!re.test(comp?.name || "") || !comp?.host?.isConnected) return false;
+    for (const comp of components.values()) {
+      if (!re.test(comp?.name || "") || !comp?.host?.isConnected) continue;
+      if (comp.host.style?.display === "none" || comp.host.hidden) continue;
+      if (/^WinStats/.test(comp?.name || "") && comp.root?.querySelector("#WinStats")?.style?.display === "none") {
+        continue;
+      }
       const st = getComputedStyle(comp.host);
-      if (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0) return false;
-      if (/^WinStats/.test(comp?.name || "") && comp.root?.querySelector("#WinStats")?.style?.display === "none") return false;
+      if (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0) continue;
       const r = comp.host.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    });
+      if (r.width > 0 && r.height > 0) return true;
+    }
+    return false;
   };
 
   bindTap(shadow.querySelector("#moba-atk"), () => api.actions.perform("attack"));
@@ -1222,126 +1325,204 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     }
   }
 
+  let lastShortcutRow = -1;
+  const lastSlotImages = new Array(9).fill(null);
+  const lastSlotTips = new Array(9).fill(null);
+
   function syncShortcuts() {
     const shortcuts = components.get("ShortCut");
     if (!shortcuts?.root) return;
-    for (const btn of shadow.querySelectorAll("[data-slot]")) {
-      const slotIdx = Number(btn.dataset.slot);
+    const rowChanged = activeRow !== lastShortcutRow;
+    lastShortcutRow = activeRow;
+    for (const { el: btn, slotIdx, lblEl } of slotBtns) {
       const index = activeRow * 9 + slotIdx;
       const slot = shortcuts.root.querySelector(`.container[data-index="${index}"]`);
       const image = slot?.querySelector(".img")?.style.backgroundImage || "";
+      const tip = image ? slot?.getAttribute("data-tooltip") || "" : "";
+      if (!rowChanged && image === lastSlotImages[slotIdx] && tip === lastSlotTips[slotIdx]) {
+        continue;
+      }
+      lastSlotImages[slotIdx] = image;
+      lastSlotTips[slotIdx] = tip;
       btn.classList.toggle("has-icon", Boolean(image));
       btn.style.backgroundImage = image
         ? `${image}, radial-gradient(circle at 30% 25%, rgba(51, 65, 85, 0.78), rgba(15, 23, 42, 0.88))`
         : "";
-      btn.querySelector(".slot-lbl").textContent = image ? "" : `F${slotIdx + 1}`;
+      if (lblEl) lblEl.textContent = image ? "" : `F${slotIdx + 1}`;
       btn.setAttribute(
         "aria-label",
-        image ? `Use ${slot.getAttribute("data-tooltip") || `slot ${slotIdx + 1}`}` : `Row ${activeRow + 1} Slot ${slotIdx + 1}`,
+        image ? `Use ${tip || `slot ${slotIdx + 1}`}` : `Row ${activeRow + 1} Slot ${slotIdx + 1}`,
       );
     }
   }
 
+  let lastChatExpanded = null;
+  let lastChatChildCount = -1;
+  let lastChatTailText = null;
+
   function syncChatPreview() {
     const chat = components.get("ChatBox");
-    const logEl = shadow.querySelector("#moba-chat-log");
-    const bottomChat = shadow.querySelector("#moba-bottom-chat");
-    if (!logEl || !bottomChat) return;
+    if (!chatLogEl || !bottomChatEl) return;
     const isExpanded = Boolean(chat?.host?.dataset?.roChatOpen);
-    bottomChat.style.display = isExpanded ? "none" : "";
+    if (isExpanded !== lastChatExpanded) {
+      lastChatExpanded = isExpanded;
+      bottomChatEl.style.display = isExpanded ? "none" : "";
+    }
     if (!chat?.root || isExpanded) return;
 
-    const lines = [...chat.root.querySelectorAll("#chatbox .content div, #chatbox .content p")].slice(-3);
+    const contentEl = chat.root.querySelector("#chatbox .content");
+    if (!contentEl) return;
+    const count = contentEl.childElementCount;
+    const tailText = contentEl.lastElementChild?.textContent || "";
+    if (count === lastChatChildCount && tailText === lastChatTailText) return;
+    lastChatChildCount = count;
+    lastChatTailText = tailText;
+
+    const lines = [...contentEl.querySelectorAll("div, p")].slice(-3);
     if (!lines.length) return;
     const html = lines
       .map((node) => `<div class="chat-line">${node.textContent || ""}</div>`)
       .join("");
-    if (logEl.dataset.lastHtml !== html) {
-      logEl.dataset.lastHtml = html;
-      logEl.innerHTML = html;
+    if (chatLogEl.dataset.lastHtml !== html) {
+      chatLogEl.dataset.lastHtml = html;
+      chatLogEl.innerHTML = html;
     }
   }
 
-  return function syncHud() {
-    patchMobileUiHost(api, icons, settingsHub);
-    syncWindowPairing(components);
-    const mobileHost = document.getElementById("ragnarok-mobile");
-    const mobileHud = mobileHost?.shadowRoot?.querySelector(".hud");
+  const syncWindowStates = () => {
+    if (hudEl.hidden) return;
+    for (const { el, win } of quickBtns) {
+      el.classList.toggle("active", isWinOpen(win));
+    }
+    vitalsBtn?.classList.toggle("active", isWinOpen("WinStats"));
+  };
+
+  let mobilePatched = false;
+  let mobileHudEl = null;
+  let basicCompCache = null;
+  let lastActiveCharRaw = null;
+  let lastActiveCharObj = null;
+  const prevHud = {
+    show: null,
+    menuOpen: null,
+    name: null,
+    lv: null,
+    job: null,
+    hpText: null,
+    spText: null,
+    hpWidth: null,
+    spWidth: null,
+    bexpText: null,
+    jexpText: null,
+    bexpWidth: null,
+    jexpWidth: null,
+    targetHidden: null,
+    targetName: null,
+    targetHpHidden: null,
+    targetHpWidth: null,
+    targetHpText: null,
+  };
+
+  const clampPct = (n) => Math.max(0, Math.min(100, n));
+  const parsePctText = (str) => {
+    if (!str) return null;
+    const pctMatch = str.match(/(\d+(?:\.\d+)?)\s*%/);
+    if (pctMatch) return clampPct(parseFloat(pctMatch[1]));
+    const ratioMatch = str.match(/([\d,]+)\s*\/\s*([\d,]+)/);
+    if (ratioMatch) {
+      const cur = Number(ratioMatch[1].replace(/,/g, ""));
+      const max = Number(ratioMatch[2].replace(/,/g, ""));
+      if (Number.isFinite(cur) && Number.isFinite(max) && max > 0) {
+        return clampPct((cur / max) * 100);
+      }
+    }
+    return null;
+  };
+  const readExpPercent = (root, barSelectors, valSelectors) => {
+    if (!root) return null;
+    for (const sel of valSelectors) {
+      const el = root.querySelector?.(sel);
+      if (!el) continue;
+      const parsed = parsePctText(el.textContent) ?? parsePctText(el.getAttribute?.("title"));
+      if (parsed !== null) return parsed;
+    }
+    for (const sel of barSelectors) {
+      const el = root.querySelector?.(sel);
+      if (!el) continue;
+      const prog = el.tagName === "PROGRESS" ? el : el.querySelector?.("progress");
+      if (prog && Number.isFinite(prog.value) && Number.isFinite(prog.max) && prog.max > 0) {
+        return clampPct((prog.value / prog.max) * 100);
+      }
+      const widthStr = el.style?.width || "";
+      if (widthStr.endsWith("%")) {
+        const n = parseFloat(widthStr);
+        if (Number.isFinite(n)) return clampPct(n);
+      }
+      const child = el.querySelector?.("div, span, .bar, .fill");
+      const childW = child?.style?.width || "";
+      if (childW.endsWith("%")) {
+        const n = parseFloat(childW);
+        if (Number.isFinite(n)) return clampPct(n);
+      }
+      const parsed = parsePctText(el.textContent) ?? parsePctText(el.getAttribute?.("title"));
+      if (parsed !== null) return parsed;
+    }
+    return null;
+  };
+
+  function syncHud() {
+    if (!mobilePatched) {
+      mobilePatched = patchMobileUiHost(api, icons, settingsHub);
+    }
+    if (!mobileHudEl?.isConnected) {
+      mobileHudEl = document.getElementById("ragnarok-mobile")?.shadowRoot?.querySelector(".hud") || null;
+    }
     const state = api.snapshot();
-    const show = Boolean(state.map && state.player && mobileHud && !mobileHud.hidden);
-    hudEl.hidden = !show;
-    onVisibilityChange?.(show);
+    const show = Boolean(state.map && state.player && mobileHudEl && !mobileHudEl.hidden);
+    if (show !== prevHud.show) {
+      prevHud.show = show;
+      hudEl.hidden = !show;
+      onVisibilityChange?.(show);
+      if (show) syncWindowStates();
+    }
     if (!show) {
-      menuDrawer.close();
+      if (menuDrawer.isOpen()) menuDrawer.close();
       return;
     }
     ensureTouchTargeting();
 
-    for (const qBtn of shadow.querySelectorAll("[data-win]")) {
-      qBtn.classList.toggle("active", isWinOpen(qBtn.dataset.win));
+    const menuOpen = menuDrawer.isOpen();
+    if (menuOpen !== prevHud.menuOpen) {
+      prevHud.menuOpen = menuOpen;
+      menuBtn?.classList.toggle("active", menuOpen);
     }
-    shadow.querySelector("#moba-vitals-btn")?.classList.toggle("active", isWinOpen("WinStats"));
-
-    shadow.querySelector("#moba-menu-btn")?.classList.toggle("active", menuDrawer.isOpen());
 
     const p = state.player;
     let cachedChar = null;
     try {
-      const raw = JSON.parse(sessionStorage.getItem("ro:moba:activeChar") || "null");
-      if (raw && (raw.id === p.characterId || (raw.name && raw.name === p.name))) {
-        cachedChar = raw;
+      const rawStr = sessionStorage.getItem("ro:moba:activeChar") || "null";
+      if (rawStr !== lastActiveCharRaw) {
+        lastActiveCharRaw = rawStr;
+        lastActiveCharObj = JSON.parse(rawStr);
+      }
+      if (
+        lastActiveCharObj &&
+        (lastActiveCharObj.id === p.characterId || (lastActiveCharObj.name && lastActiveCharObj.name === p.name))
+      ) {
+        cachedChar = lastActiveCharObj;
       }
     } catch {}
 
-    const readExpPercent = (root, barSelectors, valSelectors) => {
-      if (!root) return null;
-      const clampPct = (n) => Math.max(0, Math.min(100, n));
-      const parsePctText = (str) => {
-        if (!str) return null;
-        const pctMatch = str.match(/(\d+(?:\.\d+)?)\s*%/);
-        if (pctMatch) return clampPct(parseFloat(pctMatch[1]));
-        const ratioMatch = str.match(/([\d,]+)\s*\/\s*([\d,]+)/);
-        if (ratioMatch) {
-          const cur = Number(ratioMatch[1].replace(/,/g, ""));
-          const max = Number(ratioMatch[2].replace(/,/g, ""));
-          if (Number.isFinite(cur) && Number.isFinite(max) && max > 0) {
-            return clampPct((cur / max) * 100);
-          }
+    if (!basicCompCache?.host?.isConnected) {
+      basicCompCache = null;
+      for (const c of components.values()) {
+        if (/^BasicInfo/.test(c?.name || "")) {
+          basicCompCache = c;
+          break;
         }
-        return null;
-      };
-      for (const sel of valSelectors) {
-        const el = root.querySelector?.(sel);
-        if (!el) continue;
-        const parsed = parsePctText(el.textContent) ?? parsePctText(el.getAttribute?.("title"));
-        if (parsed !== null) return parsed;
       }
-      for (const sel of barSelectors) {
-        const el = root.querySelector?.(sel);
-        if (!el) continue;
-        const prog = el.tagName === "PROGRESS" ? el : el.querySelector?.("progress");
-        if (prog && Number.isFinite(prog.value) && Number.isFinite(prog.max) && prog.max > 0) {
-          return clampPct((prog.value / prog.max) * 100);
-        }
-        const widthStr = el.style?.width || "";
-        if (widthStr.endsWith("%")) {
-          const n = parseFloat(widthStr);
-          if (Number.isFinite(n)) return clampPct(n);
-        }
-        const child = el.querySelector?.("div, span, .bar, .fill");
-        const childW = child?.style?.width || "";
-        if (childW.endsWith("%")) {
-          const n = parseFloat(childW);
-          if (Number.isFinite(n)) return clampPct(n);
-        }
-        const parsed = parsePctText(el.textContent) ?? parsePctText(el.getAttribute?.("title"));
-        if (parsed !== null) return parsed;
-      }
-      return null;
-    };
-
-    const basicComp = [...components.values()].find((c) => /^BasicInfo/.test(c?.name || ""));
-    const basicRoot = basicComp?.root;
+    }
+    const basicRoot = basicCompCache?.root;
     const domLv = basicRoot?.querySelector?.(".blvl, .base_level, .lv_base")?.textContent?.match(/\d+/)?.[0];
     const domJobLv = basicRoot?.querySelector?.(".jlvl, .job_level, .lv_job")?.textContent?.match(/\d+/)?.[0];
     const domJob = basicRoot?.querySelector?.(".job, .job_name")?.textContent?.trim();
@@ -1354,45 +1535,86 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     const bExpPct = readExpPercent(basicRoot, [".bexp", ".base_exp", ".exp_base"], [".bexp_value", ".base_exp_value", ".bexp-text"]);
     const jExpPct = readExpPercent(basicRoot, [".jexp", ".job_exp", ".exp_job"], [".jexp_value", ".job_exp_value", ".jexp-text"]);
 
-    shadow.querySelector("#moba-name").textContent = p.name || "Player";
-    shadow.querySelector("#moba-lv").textContent = `Lv.${lvVal}`;
-    shadow.querySelector("#moba-job").textContent = Number.isFinite(jobLvVal) ? `${jobLabel} · J.Lv.${jobLvVal}` : jobLabel;
-    shadow.querySelector("#moba-hp-text").textContent = `${Math.max(0, p.hp)} / ${Math.max(0, p.maxHp)}`;
-    shadow.querySelector("#moba-sp-text").textContent = `${Math.max(0, p.sp)} / ${Math.max(0, p.maxSp)}`;
-    shadow.querySelector("#moba-hp-bar").style.width = `${Math.max(0, Math.min(100, (100 * p.hp) / Math.max(1, p.maxHp)))}%`;
-    shadow.querySelector("#moba-sp-bar").style.width = `${Math.max(0, Math.min(100, (100 * p.sp) / Math.max(1, p.maxSp)))}%`;
-    shadow.querySelector("#moba-bexp-text").textContent = bExpPct !== null ? `${bExpPct.toFixed(1)}%` : "0.0%";
-    shadow.querySelector("#moba-jexp-text").textContent = jExpPct !== null ? `${jExpPct.toFixed(1)}%` : "0.0%";
-    shadow.querySelector("#moba-bexp-bar").style.width = `${bExpPct ?? 0}%`;
-    shadow.querySelector("#moba-jexp-bar").style.width = `${jExpPct ?? 0}%`;
+    const nextName = p.name || "Player";
+    const nextLv = `Lv.${lvVal}`;
+    const nextJob = Number.isFinite(jobLvVal) ? `${jobLabel} · J.Lv.${jobLvVal}` : jobLabel;
+    const hpCur = Math.max(0, p.hp);
+    const hpMax = Math.max(0, p.maxHp);
+    const spCur = Math.max(0, p.sp);
+    const spMax = Math.max(0, p.maxSp);
+    const nextHpText = `${hpCur} / ${hpMax}`;
+    const nextSpText = `${spCur} / ${spMax}`;
+    const nextHpWidth = `${Math.max(0, Math.min(100, (100 * p.hp) / Math.max(1, p.maxHp)))}%`;
+    const nextSpWidth = `${Math.max(0, Math.min(100, (100 * p.sp) / Math.max(1, p.maxSp)))}%`;
+    const nextBexpText = bExpPct !== null ? `${bExpPct.toFixed(1)}%` : "0.0%";
+    const nextJexpText = jExpPct !== null ? `${jExpPct.toFixed(1)}%` : "0.0%";
+    const nextBexpWidth = `${bExpPct ?? 0}%`;
+    const nextJexpWidth = `${jExpPct ?? 0}%`;
+
+    if (nextName !== prevHud.name) { prevHud.name = nextName; nameEl.textContent = nextName; }
+    if (nextLv !== prevHud.lv) { prevHud.lv = nextLv; lvEl.textContent = nextLv; }
+    if (nextJob !== prevHud.job) { prevHud.job = nextJob; jobEl.textContent = nextJob; }
+    if (nextHpText !== prevHud.hpText) { prevHud.hpText = nextHpText; hpTextEl.textContent = nextHpText; }
+    if (nextSpText !== prevHud.spText) { prevHud.spText = nextSpText; spTextEl.textContent = nextSpText; }
+    if (nextHpWidth !== prevHud.hpWidth) { prevHud.hpWidth = nextHpWidth; hpBarEl.style.width = nextHpWidth; }
+    if (nextSpWidth !== prevHud.spWidth) { prevHud.spWidth = nextSpWidth; spBarEl.style.width = nextSpWidth; }
+    if (nextBexpText !== prevHud.bexpText) { prevHud.bexpText = nextBexpText; bexpTextEl.textContent = nextBexpText; }
+    if (nextJexpText !== prevHud.jexpText) { prevHud.jexpText = nextJexpText; jexpTextEl.textContent = nextJexpText; }
+    if (nextBexpWidth !== prevHud.bexpWidth) { prevHud.bexpWidth = nextBexpWidth; bexpBarEl.style.width = nextBexpWidth; }
+    if (nextJexpWidth !== prevHud.jexpWidth) { prevHud.jexpWidth = nextJexpWidth; jexpBarEl.style.width = nextJexpWidth; }
 
     if (jobId !== undefined && jobId !== lastJobId) {
       lastJobId = jobId;
-      const img = shadow.querySelector("#moba-job-img");
-      const svg = shadow.querySelector("#moba-job-svg");
-      if (img) img.hidden = true;
-      if (svg) svg.style.display = "";
+      if (jobImgEl) jobImgEl.hidden = true;
+      if (jobSvgEl) jobSvgEl.style.display = "";
       loadGameImage(`renewalparty/icon_jobs_${jobId}.bmp`).then((url) => {
-        if (url && img && jobId === lastJobId) {
-          img.src = url;
-          img.hidden = false;
-          if (svg) svg.style.display = "none";
+        if (url && jobImgEl && jobId === lastJobId) {
+          jobImgEl.src = url;
+          jobImgEl.hidden = false;
+          if (jobSvgEl) jobSvgEl.style.display = "none";
         }
       });
     }
 
-    const targetEl = shadow.querySelector("#moba-target");
-    if (state.target?.name) {
-      targetEl.hidden = false;
-      const hasHp = Number.isFinite(state.target.hp) && Number.isFinite(state.target.maxHp);
-      targetEl.textContent = hasHp
-        ? `Target: ${state.target.name} (${state.target.hp}/${state.target.maxHp})`
-        : `Target: ${state.target.name}`;
-    } else {
-      targetEl.hidden = true;
+    const targetHidden = !state.target?.name;
+    if (targetHidden !== prevHud.targetHidden) {
+      prevHud.targetHidden = targetHidden;
+      targetEl.hidden = targetHidden;
+    }
+    if (!targetHidden) {
+      const nextTargetName = state.target.name;
+      if (nextTargetName !== prevHud.targetName) {
+        prevHud.targetName = nextTargetName;
+        targetNameEl.textContent = nextTargetName;
+      }
+      const hasHp =
+        Number.isFinite(state.target.hp) &&
+        Number.isFinite(state.target.maxHp) &&
+        state.target.maxHp > 0;
+      const targetHpHidden = !hasHp;
+      if (targetHpHidden !== prevHud.targetHpHidden) {
+        prevHud.targetHpHidden = targetHpHidden;
+        targetHpWrapEl.hidden = targetHpHidden;
+        targetEl.classList.toggle("is-neutral", targetHpHidden);
+      }
+      if (hasHp) {
+        const nextTargetHpWidth = `${clampPct((state.target.hp / state.target.maxHp) * 100)}%`;
+        const nextTargetHpText = `${state.target.hp} / ${state.target.maxHp}`;
+        if (nextTargetHpWidth !== prevHud.targetHpWidth) {
+          prevHud.targetHpWidth = nextTargetHpWidth;
+          targetHpBarEl.style.width = nextTargetHpWidth;
+        }
+        if (nextTargetHpText !== prevHud.targetHpText) {
+          prevHud.targetHpText = nextTargetHpText;
+          targetHpTextEl.textContent = nextTargetHpText;
+        }
+      }
     }
 
     syncShortcuts();
     syncChatPreview();
-  };
+  }
+
+  syncHud.syncWindowStates = syncWindowStates;
+  return syncHud;
 }

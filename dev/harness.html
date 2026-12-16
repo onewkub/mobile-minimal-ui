@@ -18,7 +18,7 @@
     #dev-bar {
       position: fixed;
       left: 50%;
-      top: 10px;
+      top: 68px;
       transform: translateX(-50%);
       z-index: 99999;
       display: flex;
@@ -188,7 +188,9 @@
             btn?.classList.toggle("disabled");
             updateTelemetry(`target(${btn?.classList.contains("disabled") ? "off" : "on"})`);
           } else if (action === "attack") {
-            mockTarget = { name: "Poring", hp: 50, maxHp: 50 };
+            mockTarget = mockTarget?.name === "Poring" && mockTarget.hp > 15
+              ? { name: "Poring", hp: mockTarget.hp - 15, maxHp: 50 }
+              : { name: "Poring", hp: 50, maxHp: 50 };
             updateTelemetry("attack");
             api.emit("state", api.snapshot());
           } else if (action === "shortcut") {
