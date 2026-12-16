@@ -3,6 +3,7 @@ import { createWindowStyler, syncWindowPairing } from "./windows.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
+import { mountSettingsHub } from "./win-settings.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -127,7 +128,8 @@ export default function mobaMinimalUI(_params, api) {
     getAccountName: () => accountName,
   });
 
-  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components });
+  const settingsHub = mountSettingsHub({ api, listen, components });
+  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub });
 
   const offAppend = api.on(
     "ui:append",
@@ -151,6 +153,9 @@ export default function mobaMinimalUI(_params, api) {
   );
   const offRemove = api.on("ui:remove", (comp) => {
     if (comp?.name) components.delete(comp.name);
+    if (comp?.name === "Escape" && settingsHub.isOpen() && settingsHub.getActiveTab() === "system") {
+      settingsHub.close({ skipEscapeCancel: true });
+    }
     syncWindowPairing(components);
   });
   api.cleanup(() => {
@@ -158,7 +163,18 @@ export default function mobaMinimalUI(_params, api) {
     offRemove();
   });
 
-  const syncHud = mountMobaHud({ api, listen, components, icons: ICONS });
+  // Intercept standalone ui-scale window if opened by ui-scale mod
+  const uiScaleObs = new MutationObserver(() => {
+    const uiScaleWin = document.getElementById("ui-scale");
+    if (uiScaleWin && uiScaleWin.style.display !== "none") {
+      uiScaleWin.style.display = "none";
+      settingsHub.open("display");
+    }
+  });
+  uiScaleObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+  api.cleanup(() => uiScaleObs.disconnect());
+
+  const syncHud = mountMobaHud({ api, listen, components, icons: ICONS, settingsHub });
   const timer = setInterval(() => {
     syncHud();
     syncWindowPairing(components);

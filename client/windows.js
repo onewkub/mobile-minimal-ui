@@ -20,6 +20,7 @@ import { buildCashShopCss, attachCashShopEnhancer } from "./win-cashshop.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
 import { attachSkillTree } from "./win-skill-tree.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
+import { buildChatCss, CONTEXT_MENU_CSS, attachChatBoxEnhancer } from "./win-chat.js";
 
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
@@ -98,7 +99,7 @@ export function syncWindowPairing(components) {
   }
 }
 
-export function createWindowStyler({ api, listen, icons, components }) {
+export function createWindowStyler({ api, listen, icons, components, settingsHub }) {
   const styledRoots = new WeakSet();
   const darkSurfaceCss = buildDarkSurfaceCss(icons);
   const equipCss = buildEquipCss(icons);
@@ -492,329 +493,8 @@ export function createWindowStyler({ api, listen, icons, components }) {
     } else if (name === "ChatBox") {
       host?.setAttribute("data-moba-chat", "1");
       attachTouchScroll(root, listen);
-      for (const btn of root.querySelectorAll("button, .ro-mobile-button")) {
-        if (/^send$/i.test((btn.textContent || "").trim())) btn.setAttribute("data-moba-send", "1");
-      }
-      const whisperTargetInput = root.querySelector("#chatbox .input input.username, input.username");
-      if (whisperTargetInput && !whisperTargetInput.getAttribute("placeholder")) {
-        whisperTargetInput.setAttribute("placeholder", "Whisper");
-      }
-      const listBtn = root.querySelector("#chatbox .input .list");
-      if (listBtn && !listBtn.getAttribute("title")) listBtn.setAttribute("title", "Whisper History");
-      const filterBtn = root.querySelector("#chatbox .input .filter");
-      if (filterBtn && !filterBtn.getAttribute("title")) filterBtn.setAttribute("title", "Chat Filter");
-      const header = root.querySelector("#chatbox .header");
-      if (header && !header.querySelector('[data-moba-chat-close="1"]')) {
-        const closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.setAttribute("data-moba-chat-close", "1");
-        closeBtn.setAttribute("aria-label", "Close chat");
-        closeBtn.textContent = "×";
-        header.appendChild(closeBtn);
-        listen(closeBtn, "click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          window.dispatchEvent(new CustomEvent("moba:chat-close"));
-        });
-      }
-      css = `
-        :host([data-moba-chat="1"]:not([data-ro-chat-open]):not([data-moba-chat-sending])) { display: none !important; }
-        :host([data-moba-chat="1"][data-moba-chat-sending="1"]) {
-          display: flex !important;
-          opacity: 0 !important;
-          pointer-events: none !important;
-          position: fixed !important;
-          left: -9999px !important;
-        }
-        :host([data-moba-chat="1"][data-ro-chat-open]) {
-          display: flex !important;
-          flex-direction: column !important;
-          align-items: stretch !important;
-          gap: 6px !important;
-          position: fixed !important;
-          left: 50% !important;
-          transform: translateX(-50%) !important;
-          top: auto !important;
-          bottom: calc(var(--ro-keyboard-height, 0px) + env(safe-area-inset-bottom) + 14px) !important;
-          width: min(520px, calc(var(--ro-view-width, 100vw) - 24px)) !important;
-          max-height: 48vh !important;
-          z-index: 3200 !important;
-        }
-        :host([data-moba-chat="1"]) .ui-component-root {
-          display: flex !important;
-          flex-direction: column !important;
-          align-items: flex-end !important;
-          gap: 6px !important;
-          width: 100% !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox,
-        :host([data-moba-chat="1"]) #chatbox * {
-          box-sizing: border-box !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox {
-          position: static !important;
-          display: flex !important;
-          flex-direction: column !important;
-          align-items: stretch !important;
-          gap: 6px !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          height: auto !important;
-          max-height: 48vh !important;
-          background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(10, 14, 24, 0.96)) !important;
-          background-image: none !important;
-          border: 1.5px solid rgba(191, 219, 254, 0.36) !important;
-          border-radius: 16px !important;
-          backdrop-filter: blur(14px) !important;
-          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68) !important;
-          padding: 10px !important;
-          color: #f1f5f9 !important;
-          overflow: hidden !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .size,
-        :host([data-moba-chat="1"]) #chatbox > .event,
-        :host([data-moba-chat="1"]) #chatbox .header button:not([data-moba-chat-close="1"]) {
-          display: none !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .chat-function {
-          position: static !important;
-          flex: 0 0 auto !important;
-          display: flex !important;
-          flex-wrap: wrap !important;
-          align-items: center !important;
-          gap: 6px !important;
-          width: 100% !important;
-          height: auto !important;
-          padding: 0 2px !important;
-          margin: 0 !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .chat-function .cfunc {
-          position: static !important;
-          width: 24px !important;
-          height: 22px !important;
-          min-width: 24px !important;
-          border-radius: 6px !important;
-          border: 1px solid rgba(191, 219, 254, 0.25) !important;
-          background-color: rgba(255, 255, 255, 0.08) !important;
-          background-position: center !important;
-          background-repeat: no-repeat !important;
-          background-size: contain !important;
-          cursor: pointer !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .header {
-          position: static !important;
-          flex: 0 0 auto !important;
-          width: 100% !important;
-          height: auto !important;
-          min-height: 28px !important;
-          display: flex !important;
-          align-items: center !important;
-          justify-content: space-between !important;
-          gap: 8px !important;
-          background: transparent !important;
-          background-image: none !important;
-          border: none !important;
-          padding: 0 2px 4px !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .header .tabs,
-        :host([data-moba-chat="1"]) #chatbox .tabs {
-          position: static !important;
-          display: flex !important;
-          align-items: center !important;
-          gap: 6px !important;
-          background: transparent !important;
-          background-image: none !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .header .tab,
-        :host([data-moba-chat="1"]) #chatbox .tab {
-          position: static !important;
-          height: 24px !important;
-          padding: 0 10px !important;
-          border-radius: 999px !important;
-          background: rgba(255, 255, 255, 0.08) !important;
-          background-image: none !important;
-          border: 1px solid rgba(191, 219, 254, 0.25) !important;
-          color: #cbd5e1 !important;
-          font-size: 11px !important;
-          font-weight: 700 !important;
-          display: inline-flex !important;
-          align-items: center !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .header .tab.on,
-        :host([data-moba-chat="1"]) #chatbox .header .tab.active,
-        :host([data-moba-chat="1"]) #chatbox .tab.on,
-        :host([data-moba-chat="1"]) #chatbox .tab.active {
-          background: linear-gradient(180deg, rgba(96, 165, 250, 0.45), rgba(37, 99, 235, 0.6)) !important;
-          border-color: #93c5fd !important;
-          color: #ffffff !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .header button,
-        :host([data-moba-chat="1"]) #chatbox .header .btn {
-          width: 24px !important;
-          height: 24px !important;
-          min-width: 24px !important;
-          padding: 0 !important;
-          border-radius: 6px !important;
-          background: rgba(255, 255, 255, 0.1) !important;
-          border: 1px solid rgba(191, 219, 254, 0.24) !important;
-          color: #f8fafc !important;
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          cursor: pointer !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .header [data-moba-chat-close="1"] {
-          margin-left: auto !important;
-          background: rgba(255, 255, 255, 0.14) !important;
-          background-image: none !important;
-          border: 1px solid rgba(191, 219, 254, 0.35) !important;
-          color: #ffffff !important;
-          font-size: 16px !important;
-          font-weight: 700 !important;
-          line-height: 1 !important;
-          flex-shrink: 0 !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .contentwrapper {
-          position: static !important;
-          flex: 1 1 auto !important;
-          width: 100% !important;
-          height: auto !important;
-          min-height: 0 !important;
-          max-height: 24vh !important;
-          overflow-y: auto !important;
-          overflow-x: hidden !important;
-          touch-action: pan-y !important;
-          overscroll-behavior: contain !important;
-          -webkit-overflow-scrolling: touch !important;
-          background: rgba(6, 10, 18, 0.55) !important;
-          background-image: none !important;
-          border: 1px solid rgba(191, 219, 254, 0.18) !important;
-          border-radius: 10px !important;
-          padding: 8px 10px !important;
-          margin: 0 !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .content {
-          position: static !important;
-          width: 100% !important;
-          height: auto !important;
-          min-height: 0 !important;
-          max-height: none !important;
-          overflow: visible !important;
-          background: transparent !important;
-          background-image: none !important;
-          border: none !important;
-          padding: 0 !important;
-          margin: 0 !important;
-          color: #f1f5f9 !important;
-          word-break: break-word !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .input {
-          position: static !important;
-          flex: 0 0 auto !important;
-          width: 100% !important;
-          height: auto !important;
-          min-height: 38px !important;
-          background: transparent !important;
-          background-image: none !important;
-          display: flex !important;
-          flex-direction: row !important;
-          align-items: center !important;
-          gap: 6px !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .input input.username {
-          position: static !important;
-          flex: 0 0 92px !important;
-          width: 92px !important;
-          min-width: 76px !important;
-          max-width: 104px !important;
-          height: 38px !important;
-          min-height: 38px !important;
-          background: rgba(15, 23, 42, 0.72) !important;
-          background-image: none !important;
-          border: 1px solid rgba(191, 219, 254, 0.34) !important;
-          border-radius: 10px !important;
-          color: #f8fafc !important;
-          padding: 0 10px !important;
-          font-size: 13px !important;
-          outline: none !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .input .list,
-        :host([data-moba-chat="1"]) #chatbox .input .filter {
-          position: static !important;
-          flex: 0 0 auto !important;
-          width: 26px !important;
-          height: 28px !important;
-          min-width: 26px !important;
-          border-radius: 8px !important;
-          border: 1px solid rgba(191, 219, 254, 0.28) !important;
-          background-color: rgba(30, 41, 59, 0.85) !important;
-          background-position: center !important;
-          background-repeat: no-repeat !important;
-          cursor: pointer !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .input .wrapper,
-        :host([data-moba-chat="1"]) #chatbox .input .inputbox {
-          position: static !important;
-          flex: 1 1 auto !important;
-          min-width: 0 !important;
-          width: auto !important;
-          max-width: 100% !important;
-          height: auto !important;
-          background: transparent !important;
-          background-image: none !important;
-          display: flex !important;
-          align-items: center !important;
-        }
-        :host([data-moba-chat="1"]) #chatbox .input .message.input-chatbox,
-        :host([data-moba-chat="1"]) .input-chatbox {
-          position: static !important;
-          flex: 1 1 auto !important;
-          width: auto !important;
-          max-width: 100% !important;
-          min-width: 0 !important;
-          height: 38px !important;
-          min-height: 38px !important;
-          line-height: 36px !important;
-          background: rgba(15, 23, 42, 0.72) !important;
-          background-image: none !important;
-          border: 1px solid rgba(191, 219, 254, 0.34) !important;
-          border-radius: 10px !important;
-          color: #f8fafc !important;
-          padding: 0 12px !important;
-          font-size: 13.5px !important;
-          outline: none !important;
-          overflow-x: auto !important;
-          white-space: nowrap !important;
-          cursor: text !important;
-          user-select: text !important;
-          -webkit-user-select: text !important;
-          pointer-events: auto !important;
-        }
-        :host([data-moba-chat="1"]) .ro-mobile-button {
-          flex: 0 0 auto !important;
-          white-space: nowrap !important;
-          background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)) !important;
-          border: 1px solid rgba(191, 219, 254, 0.38) !important;
-          border-radius: 999px !important;
-          color: #f8fafc !important;
-          height: 34px !important;
-          padding: 0 14px !important;
-          font-size: 12px !important;
-          font-weight: 700 !important;
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          gap: 5px !important;
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
-        }
-        :host([data-moba-chat="1"]) [data-moba-send="1"]::before {
-          content: "";
-          width: 16px;
-          height: 16px;
-          flex-shrink: 0;
-          background: url("${icons.send}") center / contain no-repeat;
-        }
-      `;
+      attachChatBoxEnhancer({ root, host, listen, components });
+      css = buildChatCss(icons);
     } else if (/^CashShopIcon/i.test(name)) {
       css = `
         :host {
@@ -824,11 +504,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
       `;
     } else if (name === "ContextMenu") {
       host?.setAttribute("data-moba-ctx", "1");
-      css = `
-        :host([data-moba-ctx="1"]) {
-          z-index: 5300 !important;
-        }
-      `;
+      css = CONTEXT_MENU_CSS;
     } else if (WIN_RE.test(name) || root.querySelector("#win_popup")) {
       host?.setAttribute("data-moba-win", "1");
       const isLogin = /^WinLogin/i.test(name);
@@ -1051,21 +727,16 @@ export function createWindowStyler({ api, listen, icons, components }) {
       }
 
       if (name === "Escape") {
-        const labelEscapeButtons = () => {
-          for (const btn of root.querySelectorAll("#Escape .container button, #Escape .container ui-button")) {
-            if (!btn.textContent.trim()) {
-              const txt = btn.getAttribute("title") || btn.getAttribute("aria-label") || btn.getAttribute("data-tooltip") || "UI Scale";
-              btn.textContent = txt;
-              btn.style.backgroundImage = "none";
-            }
+        const openSystemHubIfVisible = () => {
+          if (comp.host && comp.host.style.display !== "none") {
+            settingsHub?.open("system");
           }
         };
-        labelEscapeButtons();
-        const container = root.querySelector("#Escape .container");
-        if (container) {
-          const obs = new MutationObserver(labelEscapeButtons);
-          obs.observe(container, { childList: true, subtree: true });
-          api.cleanup(() => obs.disconnect());
+        openSystemHubIfVisible();
+        if (comp.host) {
+          const escObs = new MutationObserver(openSystemHubIfVisible);
+          escObs.observe(comp.host, { attributes: true, attributeFilter: ["style"] });
+          api.cleanup(() => escObs.disconnect());
         }
       }
 
@@ -1087,7 +758,21 @@ export function createWindowStyler({ api, listen, icons, components }) {
         }
       ` : "";
       const partyFriendsCss = isPartyFriends ? buildPartyFriendsCss(icons) : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : "";
+      const escapeCss = name === "Escape" ? `
+        :host([data-moba-win="1"]) {
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          width: 0 !important;
+          height: 0 !important;
+          overflow: hidden !important;
+          pointer-events: none !important;
+        }
+        :host([data-moba-win="1"]) #Escape {
+          display: none !important;
+        }
+      ` : "";
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -1220,7 +905,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
   };
 }
 
-export function patchMobileUiHost(api, icons) {
+export function patchMobileUiHost(api, icons, settingsHub) {
   const controlsHost = document.getElementById("ragnarok-controls");
   const controlsSr = controlsHost?.shadowRoot;
   if (controlsSr && !controlsSr.querySelector("style[data-moba-minimal]")) {
@@ -1243,6 +928,28 @@ export function patchMobileUiHost(api, icons) {
     `;
     controlsSr.appendChild(cStyle);
     api.cleanup(() => cStyle.remove());
+
+    const cOpenBtn = controlsSr.querySelector("#open");
+    if (cOpenBtn && settingsHub) {
+      const onControlsOpen = (e) => {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        settingsHub.open("controls");
+      };
+      cOpenBtn.addEventListener("click", onControlsOpen, { capture: true });
+      api.cleanup(() => cOpenBtn.removeEventListener("click", onControlsOpen, { capture: true }));
+    }
+    const cDialog = controlsSr.querySelector("dialog");
+    if (cDialog && settingsHub) {
+      const cObs = new MutationObserver(() => {
+        if (cDialog.open) {
+          cDialog.close();
+          settingsHub.open("controls");
+        }
+      });
+      cObs.observe(cDialog, { attributes: true, attributeFilter: ["open"] });
+      api.cleanup(() => cObs.disconnect());
+    }
   }
 
   const mobileHost = document.getElementById("ragnarok-mobile");
@@ -1257,7 +964,8 @@ export function patchMobileUiHost(api, icons) {
     btn.addEventListener("click", () => {
       menu.hidden = true;
       sr.querySelector("#menuButton")?.setAttribute("aria-expanded", "false");
-      controlsSr.querySelector("#open")?.click();
+      if (settingsHub) settingsHub.open("controls");
+      else controlsSr.querySelector("#open")?.click();
     });
     const closeBtn = menu.querySelector('[data-menu="Close"]');
     if (closeBtn) menu.insertBefore(btn, closeBtn);
@@ -1266,10 +974,39 @@ export function patchMobileUiHost(api, icons) {
   }
 
   if (sr.querySelector("style[data-moba-minimal]")) return true;
+  if (settingsHub) {
+    const interceptDisplay = (e) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (menu) menu.hidden = true;
+      sr.querySelector("#menuButton")?.setAttribute("aria-expanded", "false");
+      settingsHub.open("display");
+    };
+    const displayMenuBtn = menu?.querySelector('[data-menu="Display"]');
+    const displayBtn = sr.querySelector("#displayButton");
+    displayMenuBtn?.addEventListener("click", interceptDisplay, { capture: true });
+    displayBtn?.addEventListener("click", interceptDisplay, { capture: true });
+    api.cleanup(() => {
+      displayMenuBtn?.removeEventListener("click", interceptDisplay, { capture: true });
+      displayBtn?.removeEventListener("click", interceptDisplay, { capture: true });
+    });
+
+    const mDialog = sr.querySelector("dialog");
+    if (mDialog) {
+      const mObs = new MutationObserver(() => {
+        if (mDialog.open) {
+          mDialog.close();
+          settingsHub.open("display");
+        }
+      });
+      mObs.observe(mDialog, { attributes: true, attributeFilter: ["open"] });
+      api.cleanup(() => mObs.disconnect());
+    }
+  }
   const style = document.createElement("style");
   style.dataset.mobaMinimal = "true";
   style.textContent = `
-    .vitals, #target, .skills, .actions, #menuButton { display: none !important; }
+    .vitals, #target, .skills, .actions, #menuButton, .menu { display: none !important; }
     .menu {
       top: calc(env(safe-area-inset-top) + 64px) !important;
       right: calc(env(safe-area-inset-right) + 150px) !important;
