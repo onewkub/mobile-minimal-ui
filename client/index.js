@@ -6,6 +6,7 @@ import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
 import { mountSettingsHub } from "./win-settings.js";
 import { registerSettingsTabs } from "./win-settings-tabs.js";
+import { mountPreGameFullscreenButton } from "./fullscreen.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -203,7 +204,17 @@ export default function mobaMinimalUI(_params, api) {
     uiScaleStyleObs?.disconnect();
   });
 
-  const syncHud = mountMobaHud({ api, listen, components, icons: ICONS, settingsHub });
+  const preGameFs = mountPreGameFullscreenButton({ listen });
+  api.cleanup(() => preGameFs.destroy());
+
+  const syncHud = mountMobaHud({
+    api,
+    listen,
+    components,
+    icons: ICONS,
+    settingsHub,
+    onVisibilityChange: (hudVisible) => preGameFs.setSuppressed(hudVisible),
+  });
   const timer = setInterval(() => {
     syncHud();
     syncWindowPairing(components);

@@ -1,7 +1,8 @@
 import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost, syncWindowPairing } from "./windows.js";
 import { createMenuDrawer } from "./win-menu.js";
+import { bindFullscreenButton } from "./fullscreen.js";
 
-export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
+export function mountMobaHud({ api, listen, components, icons, settingsHub, onVisibilityChange }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
   const imageCache = new Map();
   const loadGameImage = (path) => {
@@ -752,51 +753,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
   });
 
   // Fullscreen toggle (for tablet/mobile/desktop browsers supporting Fullscreen API)
-  const fsBtn = shadow.querySelector("#moba-fullscreen-btn");
-  const FS_ENTER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
-  const FS_EXIT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`;
-  const rootEl = document.documentElement;
-  const getFullscreenEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-  const canFullscreen = Boolean(
-    (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true) &&
-      (rootEl?.requestFullscreen || rootEl?.webkitRequestFullscreen),
-  );
-
-  const syncFullscreenBtn = () => {
-    if (!fsBtn) return;
-    const active = Boolean(getFullscreenEl());
-    fsBtn.classList.toggle("active", active);
-    fsBtn.setAttribute("aria-pressed", active ? "true" : "false");
-    fsBtn.setAttribute("aria-label", active ? "Exit Fullscreen" : "Fullscreen");
-    fsBtn.title = active ? "Exit Fullscreen" : "Toggle Fullscreen";
-    const ico = fsBtn.querySelector(".q-float-ico");
-    const lbl = fsBtn.querySelector(".q-float-lbl");
-    if (ico) ico.innerHTML = active ? FS_EXIT_SVG : FS_ENTER_SVG;
-    if (lbl) lbl.textContent = active ? "Exit" : "Full";
-  };
-
-  if (fsBtn) {
-    if (!canFullscreen) {
-      fsBtn.hidden = true;
-    } else {
-      syncFullscreenBtn();
-      listen(fsBtn, "click", async () => {
-        try {
-          if (getFullscreenEl()) {
-            const exit = document.exitFullscreen || document.webkitExitFullscreen;
-            if (exit) await exit.call(document);
-          } else {
-            const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
-            if (req) await req.call(rootEl, { navigationUI: "hide" });
-          }
-        } catch {
-          // Ignore if browser/OS rejects fullscreen (e.g. missing user gesture or policy)
-        }
-      });
-      listen(document, "fullscreenchange", syncFullscreenBtn);
-      listen(document, "webkitfullscreenchange", syncFullscreenBtn);
-    }
-  }
+  bindFullscreenButton(shadow.querySelector("#moba-fullscreen-btn"), listen);
 
   // Menu Drawer -> toggle 3-column tablet tile grid
   const menuDrawer = createMenuDrawer({
@@ -1313,6 +1270,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
     const state = api.snapshot();
     const show = Boolean(state.map && state.player && mobileHud && !mobileHud.hidden);
     hudEl.hidden = !show;
+    onVisibilityChange?.(show);
     if (!show) {
       menuDrawer.close();
       return;
