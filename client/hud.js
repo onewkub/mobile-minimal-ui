@@ -1,7 +1,7 @@
 import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost, syncWindowPairing } from "./windows.js";
 import { createMenuDrawer } from "./win-menu.js";
 
-export function mountMobaHud({ api, listen, components, icons }) {
+export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
   const imageCache = new Map();
   const loadGameImage = (path) => {
@@ -1252,7 +1252,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
   }
 
   return function syncHud() {
-    patchMobileUiHost(api, icons);
+    patchMobileUiHost(api, icons, settingsHub);
     syncWindowPairing(components);
     const mobileHost = document.getElementById("ragnarok-mobile");
     const mobileHud = mobileHost?.shadowRoot?.querySelector(".hud");

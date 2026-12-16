@@ -64,6 +64,9 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="Escape" class="off">Escape</button>
+    <button type="button" id="dev-open-display">Display</button>
+    <button type="button" id="dev-open-controls">Controls</button>
     <button type="button" data-toggle="ChatBox" class="off">Chat</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
@@ -101,8 +104,20 @@
       api.emit("state", api.snapshot());
     });
 
+    let mockScaleGlobal = 1;
+    const mockScaleWindows = new Map([["BasicInfo", 1], ["ChatBox", 1], ["ShortCut", 1]]);
     const api = {
       version: 1,
+      ui: {
+        scale: {
+          supported: () => true,
+          windows: () => ["BasicInfo", "ChatBox", "ShortCut", "Inventory", "Equipment"],
+          getGlobal: () => mockScaleGlobal,
+          setGlobal: (v) => { mockScaleGlobal = v; updateTelemetry(`scaleGlobal(${v})`); return v; },
+          get: (n) => mockScaleWindows.get(n) ?? 1,
+          set: (n, v) => { mockScaleWindows.set(n, v); updateTelemetry(`scale(${n}, ${v})`); return v; },
+        },
+      },
       on(event, fn, opts) {
         if (!listeners.has(event)) listeners.set(event, new Set());
         listeners.get(event).add(fn);
@@ -169,6 +184,8 @@
             api.emit("state", api.snapshot());
           } else if (action === "shortcut") {
             updateTelemetry(`shortcut(${args?.index})`);
+          } else if (action === "menu") {
+            toggleWindow("Escape");
           } else {
             updateTelemetry(action);
           }
@@ -176,12 +193,56 @@
       },
     };
 
-    // 0. Mock #ragnarok-mobile host & MobileUI Movement Joystick
+    // 0. Mock #ragnarok-mobile host & MobileUI Movement Joystick + Display dialog + #ragnarok-controls
     const mobileHost = document.createElement("div");
     mobileHost.id = "ragnarok-mobile";
     const mobileSr = mobileHost.attachShadow({ mode: "open" });
-    mobileSr.innerHTML = `<div class="hud"></div><div class="menu" hidden></div>`;
+    mobileSr.innerHTML = `
+      <div class="hud"></div>
+      <div class="menu" hidden>
+        <button data-menu="Display">Display</button>
+        <button data-menu="Game options">Game options</button>
+        <button data-menu="Close">Close</button>
+      </div>
+      <button id="displayButton">Display</button>
+      <dialog>
+        <select id="layoutMode"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select>
+        <input id="uiScale" type="range" min="0.85" max="1.25" step="0.05" value="1" />
+        <output id="scaleValue">100%</output>
+        <button id="reload">Reload</button>
+        <button id="done">Done</button>
+      </dialog>
+    `;
     document.body.appendChild(mobileHost);
+
+    const controlsHost = document.createElement("div");
+    controlsHost.id = "ragnarok-controls";
+    const controlsSr = controlsHost.attachShadow({ mode: "open" });
+    controlsSr.innerHTML = `
+      <button id="open">Controls</button>
+      <dialog>
+        <input id="enabled" type="checkbox" checked />
+        <input id="arrows" type="checkbox" checked />
+        <input id="rotate" type="checkbox" checked />
+        <input id="attack" type="checkbox" checked />
+        <div class="bindings">
+          <button data-direction="up">up: KeyW</button>
+          <button data-direction="left">left: KeyA</button>
+          <button data-direction="down">down: KeyS</button>
+          <button data-direction="right">right: KeyD</button>
+        </div>
+        <select id="policy"><option value="movement">movement</option><option value="shortcuts">shortcuts</option></select>
+        <button id="reset">Reset</button>
+        <button id="close">Done</button>
+      </dialog>
+    `;
+    document.body.appendChild(controlsHost);
+    document.getElementById("dev-open-display")?.addEventListener("click", () => {
+      mobileSr.querySelector("#displayButton")?.click();
+    });
+    document.getElementById("dev-open-controls")?.addEventListener("click", () => {
+      controlsSr.querySelector("#open")?.click();
+    });
 
     const mobileUiComp = createShadowComp("MobileUI", `
       <style>
@@ -943,15 +1004,23 @@
     partyComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("PartyFriends", false));
 
     const escapeComp = createShadowComp("Escape", `
-      <div id="Escape" style="width:320px;padding:14px;color:#e0f2fe;">
-        <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
-          <span>Game Options</span><button class="cancel" type="button">✕</button>
+      <div id="Escape">
+        <div class="container">
+          <button class="resurection" style="display:none">Resurrect</button>
+          <button class="savepoint" style="display:none">Save Point</button>
+          <button class="charselect">Character Selection</button>
+          <button class="graphics">Graphics</button>
+          <button class="sound">Sound</button>
+          <button class="hotkey">Shortcuts</button>
+          <button class="exit">Log Out</button>
+          <button class="cancel">Return to Game</button>
         </div>
-        <div style="font-size:13px;color:#94a3b8;">Settings / Escape Mock</div>
       </div>
     `);
-    escapeComp.host.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1400;display:none;";
+    escapeComp.host.style.display = "none";
     escapeComp.root.querySelector(".cancel")?.addEventListener("click", () => toggleWindow("Escape", false));
+    escapeComp.root.querySelector(".charselect")?.addEventListener("click", () => updateTelemetry("escape:charselect"));
+    escapeComp.root.querySelector(".exit")?.addEventListener("click", () => updateTelemetry("escape:logout"));
 
     // 8. ChatBox & ContextMenu
     let mockChatChannel = "All";
