@@ -582,7 +582,6 @@ export function buildNpcStoreCss(icons) {
       grid-template-columns: minmax(0, 1fr) 290px !important;
     }
 
-    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > div,
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .InputWindow,
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .OutputWindow {
       position: relative !important;
