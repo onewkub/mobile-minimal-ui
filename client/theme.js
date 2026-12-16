@@ -1,7 +1,7 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -40,6 +40,9 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   else if (/^VendingShop$/i.test(safeName)) splitKey = "vendingshop";
   else if (/^Vending$/i.test(safeName)) splitKey = "vending";
   else if (/^CartItems$/i.test(safeName)) splitKey = "cartitems";
+  else if (/^Rodex$/i.test(safeName)) splitKey = "rodex";
+  else if (/^(ReadRodex|WriteRodex)$/i.test(safeName)) splitKey = "rodex-sub";
+  else if (/^RodexIcon$/i.test(safeName)) splitKey = "rodex-icon";
 
   return {
     isThemed,
@@ -100,7 +103,10 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #ShortCuts,
     :host([data-moba-win="1"]) #vendingshop,
     :host([data-moba-win="1"]) #vending > div,
-    :host([data-moba-win="1"]) #cartitems {
+    :host([data-moba-win="1"]) #cartitems,
+    :host([data-moba-win="1"]) #Rodex,
+    :host([data-moba-win="1"]) #ReadRodex,
+    :host([data-moba-win="1"]) #WriteRodex {
       background:
         radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
         linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
