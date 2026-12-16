@@ -107,9 +107,9 @@ export function mountPreGameFullscreenButton({ listen }) {
         width: clamp(32px, 3.8vw, 38px);
         height: clamp(32px, 3.8vw, 38px);
         border-radius: 11px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.48));
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76));
         border: 1.5px solid rgba(191, 219, 254, 0.36);
-        backdrop-filter: blur(10px);
+        backdrop-filter: var(--moba-blur-md, none);
         display: flex;
         align-items: center;
         justify-content: center;

@@ -76,7 +76,7 @@ export const CONTEXT_MENU_CSS = `
     border-radius: 12px !important;
     padding: 6px !important;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72) !important;
-    backdrop-filter: blur(14px) !important;
+    backdrop-filter: var(--moba-blur-md, none) !important;
     color: #e2e8f0 !important;
   }
   :host([data-moba-ctx="1"]) #ContextMenu .menu div,
@@ -152,7 +152,7 @@ export function buildChatCss(icons) {
       background-image: none !important;
       border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
       border-radius: 16px !important;
-      backdrop-filter: blur(16px) !important;
+      backdrop-filter: var(--moba-blur-lg, none) !important;
       box-shadow:
         0 22px 55px rgba(4, 8, 18, 0.78),
         0 0 24px rgba(56, 189, 248, 0.12),
@@ -423,7 +423,7 @@ export function buildChatCss(icons) {
       gap: 4px !important;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72) !important;
       min-width: 140px !important;
-      backdrop-filter: blur(14px) !important;
+      backdrop-filter: var(--moba-blur-md, none) !important;
     }
     :host([data-moba-chat="1"]) #chatbox .moba-channel-popover.open {
       display: flex !important;

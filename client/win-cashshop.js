@@ -697,7 +697,7 @@ export function buildCashShopCss(icons) {
       inset: 0;
       z-index: 50;
       background: rgba(4, 8, 18, 0.72);
-      backdrop-filter: blur(4px);
+      backdrop-filter: var(--moba-blur-sm, none);
       display: none;
       align-items: center;
       justify-content: center;

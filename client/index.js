@@ -1,5 +1,5 @@
 import { ICONS } from "./icons.js";
-import { buildWinLoginBackgroundCss } from "./theme.js";
+import { applyGlassBlurPref, buildWinLoginBackgroundCss } from "./theme.js";
 import { createWindowStyler, syncWindowPairing } from "./windows.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
@@ -24,6 +24,7 @@ function isMobileLayout() {
 
 export default function mobaMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
+  applyGlassBlurPref();
 
   const abort = new AbortController();
   const listen = (node, ev, fn, opts = {}) =>
@@ -141,6 +142,45 @@ export default function mobaMinimalUI(_params, api) {
   const settingsTabs = registerSettingsTabs({ api, settingsHub, listen, components });
   const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
 
+  const PAIRED_OR_QUICK_RE =
+    /^(Equipment|Inventory|Storage|Refine|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape)/i;
+  const hostObservers = new Map();
+  let windowSyncRaf = 0;
+  let syncHud = null;
+
+  const runWindowSync = () => {
+    windowSyncRaf = 0;
+    syncWindowPairing(components);
+    syncHud?.syncWindowStates?.();
+  };
+
+  const scheduleWindowSync = () => {
+    if (windowSyncRaf) return;
+    windowSyncRaf = requestAnimationFrame(runWindowSync);
+  };
+  api.cleanup(() => {
+    if (windowSyncRaf) cancelAnimationFrame(windowSyncRaf);
+    for (const obs of hostObservers.values()) obs.disconnect();
+    hostObservers.clear();
+  });
+
+  const observeComponentVisibility = (comp) => {
+    if (!comp?.name || !comp?.host || !PAIRED_OR_QUICK_RE.test(comp.name)) return;
+    hostObservers.get(comp.name)?.disconnect();
+    const obs = new MutationObserver(scheduleWindowSync);
+    obs.observe(comp.host, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    if (/^WinStats/.test(comp.name)) {
+      const inner = comp.root?.querySelector("#WinStats");
+      if (inner) obs.observe(inner, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    } else if (/^QuestHelper/.test(comp.name)) {
+      const info = comp.root?.querySelector("#QuestInfo");
+      const rootEl = comp.root?.querySelector(".ui-component-root");
+      if (info) obs.observe(info, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      if (rootEl) obs.observe(rootEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    }
+    hostObservers.set(comp.name, obs);
+  };
+
   const offAppend = api.on(
     "ui:append",
     (comp) => {
@@ -157,16 +197,21 @@ export default function mobaMinimalUI(_params, api) {
         listen(userInput, "change", syncUser, { passive: true });
       }
       styleComponent(comp);
-      syncWindowPairing(components);
+      observeComponentVisibility(comp);
+      scheduleWindowSync();
     },
     { replay: true },
   );
   const offRemove = api.on("ui:remove", (comp) => {
-    if (comp?.name) components.delete(comp.name);
+    if (comp?.name) {
+      components.delete(comp.name);
+      hostObservers.get(comp.name)?.disconnect();
+      hostObservers.delete(comp.name);
+    }
     if (comp?.name === "Escape" && settingsHub.isOpen() && settingsHub.getActiveTab() === "system") {
       settingsHub.close({ skipEscapeCancel: true });
     }
-    syncWindowPairing(components);
+    scheduleWindowSync();
   });
   api.cleanup(() => {
     offAppend();
@@ -207,7 +252,7 @@ export default function mobaMinimalUI(_params, api) {
   const preGameFs = mountPreGameFullscreenButton({ listen });
   api.cleanup(() => preGameFs.destroy());
 
-  const syncHud = mountMobaHud({
+  syncHud = mountMobaHud({
     api,
     listen,
     components,
@@ -215,10 +260,8 @@ export default function mobaMinimalUI(_params, api) {
     settingsHub,
     onVisibilityChange: (hudVisible) => preGameFs.setSuppressed(hudVisible),
   });
-  const timer = setInterval(() => {
-    syncHud();
-    syncWindowPairing(components);
-  }, 180);
+  const timer = setInterval(syncHud, 180);
   api.cleanup(() => clearInterval(timer));
   syncHud();
+  scheduleWindowSync();
 }

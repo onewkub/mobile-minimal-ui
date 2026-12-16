@@ -3,6 +3,7 @@
 // for Graphics, Audio, and Shortcuts (Ticket #15).
 
 import { escapeHtml } from "./win-helpers.js";
+import { GLASS_BLUR_STORAGE_KEY, readGlassBlurPref, applyGlassBlurPref } from "./theme.js";
 
 export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
@@ -127,8 +128,8 @@ const HUB_CSS = `
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 8, 18, 0.58);
-    backdrop-filter: blur(4px);
+    background: rgba(4, 8, 18, 0.72);
+    backdrop-filter: var(--moba-blur-sm, none);
     pointer-events: auto;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     color: #f1f5f9;
@@ -156,7 +157,7 @@ const HUB_CSS = `
       0 24px 64px rgba(4, 8, 18, 0.85),
       0 0 28px rgba(56, 189, 248, 0.14),
       inset 0 1px 0 rgba(224, 242, 254, 0.25);
-    backdrop-filter: blur(18px);
+    backdrop-filter: var(--moba-blur-lg, none);
   }
   .hub-header {
     display: flex;
@@ -768,6 +769,7 @@ export function mountSettingsHub({ api, listen, components }) {
   const renderDisplay = () => {
     const layout = readLayoutState();
     const uiScale = readScaleState();
+    const glassBlur = readGlassBlurPref();
     const needsReload = layout.mode !== initialLayoutMode;
 
     displayPane.innerHTML = `
@@ -795,6 +797,16 @@ export function mountSettingsHub({ api, listen, components }) {
         <div class="range-wrap">
           <input type="range" min="0.85" max="1.25" step="0.05" value="${layout.scale}" data-control-scale="1" aria-label="Control size" />
           <span class="range-val" data-control-scale-val="1">${Math.round(layout.scale * 100)}%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">Glass Blur (High GPU)</div>
+          <div class="s-desc">Frosted blur behind HUD &amp; windows (off recommended for tablet battery &amp; heat)</div>
+        </div>
+        <div class="seg-group" role="group" aria-label="Glass blur">
+          <button type="button" class="seg-btn${!glassBlur ? " active" : ""}" data-glass-blur="0">Off</button>
+          <button type="button" class="seg-btn${glassBlur ? " active" : ""}" data-glass-blur="1">On</button>
         </div>
       </div>
 
@@ -826,6 +838,16 @@ export function mountSettingsHub({ api, listen, components }) {
     const modeBtn = e.target.closest("[data-layout-mode]");
     if (modeBtn) {
       writeLayoutMode(modeBtn.dataset.layoutMode);
+      renderDisplay();
+      return;
+    }
+    const blurBtn = e.target.closest("[data-glass-blur]");
+    if (blurBtn) {
+      const enabled = blurBtn.dataset.glassBlur === "1";
+      try {
+        localStorage.setItem(GLASS_BLUR_STORAGE_KEY, enabled ? "1" : "0");
+      } catch {}
+      applyGlassBlurPref(enabled);
       renderDisplay();
       return;
     }

@@ -1,5 +1,29 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
+export const GLASS_BLUR_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:glass-blur";
+
+export function readGlassBlurPref() {
+  try {
+    return localStorage.getItem(GLASS_BLUR_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function applyGlassBlurPref(enabled = readGlassBlurPref()) {
+  const rootStyle = document?.documentElement?.style;
+  if (!rootStyle) return;
+  if (enabled) {
+    rootStyle.setProperty("--moba-blur-sm", "blur(6px)");
+    rootStyle.setProperty("--moba-blur-md", "blur(10px)");
+    rootStyle.setProperty("--moba-blur-lg", "blur(16px)");
+  } else {
+    rootStyle.setProperty("--moba-blur-sm", "none");
+    rootStyle.setProperty("--moba-blur-md", "none");
+    rootStyle.setProperty("--moba-blur-lg", "none");
+  }
+}
+
 export const WIN_RE =
   /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon|Trade|Bank|Guild(?:Companion)?|Achievement|ChatRoom(?:Create)?)/i;
 
@@ -129,7 +153,7 @@ export function buildDarkSurfaceCss(icons) {
       border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
       border-radius: 16px !important;
       color: #f1f5f9 !important;
-      backdrop-filter: blur(16px) !important;
+      backdrop-filter: var(--moba-blur-lg, none) !important;
       box-shadow:
         inset 0 1px 0 rgba(224, 242, 254, 0.25),
         inset 0 0 0 1px rgba(15, 23, 42, 0.7) !important;
