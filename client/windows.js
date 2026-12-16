@@ -97,7 +97,7 @@ export function syncWindowPairing(components) {
   }
 }
 
-export function createWindowStyler({ api, listen, icons, components }) {
+export function createWindowStyler({ api, listen, icons, components, settingsHub }) {
   const styledRoots = new WeakSet();
   const darkSurfaceCss = buildDarkSurfaceCss(icons);
   const equipCss = buildEquipCss(icons);
@@ -1045,21 +1045,16 @@ export function createWindowStyler({ api, listen, icons, components }) {
       }
 
       if (name === "Escape") {
-        const labelEscapeButtons = () => {
-          for (const btn of root.querySelectorAll("#Escape .container button, #Escape .container ui-button")) {
-            if (!btn.textContent.trim()) {
-              const txt = btn.getAttribute("title") || btn.getAttribute("aria-label") || btn.getAttribute("data-tooltip") || "UI Scale";
-              btn.textContent = txt;
-              btn.style.backgroundImage = "none";
-            }
+        const openSystemHubIfVisible = () => {
+          if (comp.host && comp.host.style.display !== "none") {
+            settingsHub?.open("system");
           }
         };
-        labelEscapeButtons();
-        const container = root.querySelector("#Escape .container");
-        if (container) {
-          const obs = new MutationObserver(labelEscapeButtons);
-          obs.observe(container, { childList: true, subtree: true });
-          api.cleanup(() => obs.disconnect());
+        openSystemHubIfVisible();
+        if (comp.host) {
+          const escObs = new MutationObserver(openSystemHubIfVisible);
+          escObs.observe(comp.host, { attributes: true, attributeFilter: ["style"] });
+          api.cleanup(() => escObs.disconnect());
         }
       }
 
@@ -1080,7 +1075,21 @@ export function createWindowStyler({ api, listen, icons, components }) {
           background-position: 10px center, 0 0 !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isItemInfo ? itemInfoCss : "";
+      const escapeCss = name === "Escape" ? `
+        :host([data-moba-win="1"]) {
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          width: 0 !important;
+          height: 0 !important;
+          overflow: hidden !important;
+          pointer-events: none !important;
+        }
+        :host([data-moba-win="1"]) #Escape {
+          display: none !important;
+        }
+      ` : "";
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isItemInfo ? itemInfoCss : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -1214,7 +1223,7 @@ export function createWindowStyler({ api, listen, icons, components }) {
   };
 }
 
-export function patchMobileUiHost(api, icons) {
+export function patchMobileUiHost(api, icons, settingsHub) {
   const controlsHost = document.getElementById("ragnarok-controls");
   const controlsSr = controlsHost?.shadowRoot;
   if (controlsSr && !controlsSr.querySelector("style[data-moba-minimal]")) {
@@ -1237,6 +1246,28 @@ export function patchMobileUiHost(api, icons) {
     `;
     controlsSr.appendChild(cStyle);
     api.cleanup(() => cStyle.remove());
+
+    const cOpenBtn = controlsSr.querySelector("#open");
+    if (cOpenBtn && settingsHub) {
+      const onControlsOpen = (e) => {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        settingsHub.open("controls");
+      };
+      cOpenBtn.addEventListener("click", onControlsOpen, { capture: true });
+      api.cleanup(() => cOpenBtn.removeEventListener("click", onControlsOpen, { capture: true }));
+    }
+    const cDialog = controlsSr.querySelector("dialog");
+    if (cDialog && settingsHub) {
+      const cObs = new MutationObserver(() => {
+        if (cDialog.open) {
+          cDialog.close();
+          settingsHub.open("controls");
+        }
+      });
+      cObs.observe(cDialog, { attributes: true, attributeFilter: ["open"] });
+      api.cleanup(() => cObs.disconnect());
+    }
   }
 
   const mobileHost = document.getElementById("ragnarok-mobile");
@@ -1251,7 +1282,8 @@ export function patchMobileUiHost(api, icons) {
     btn.addEventListener("click", () => {
       menu.hidden = true;
       sr.querySelector("#menuButton")?.setAttribute("aria-expanded", "false");
-      controlsSr.querySelector("#open")?.click();
+      if (settingsHub) settingsHub.open("controls");
+      else controlsSr.querySelector("#open")?.click();
     });
     const closeBtn = menu.querySelector('[data-menu="Close"]');
     if (closeBtn) menu.insertBefore(btn, closeBtn);
@@ -1260,6 +1292,35 @@ export function patchMobileUiHost(api, icons) {
   }
 
   if (sr.querySelector("style[data-moba-minimal]")) return true;
+  if (settingsHub) {
+    const interceptDisplay = (e) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (menu) menu.hidden = true;
+      sr.querySelector("#menuButton")?.setAttribute("aria-expanded", "false");
+      settingsHub.open("display");
+    };
+    const displayMenuBtn = menu?.querySelector('[data-menu="Display"]');
+    const displayBtn = sr.querySelector("#displayButton");
+    displayMenuBtn?.addEventListener("click", interceptDisplay, { capture: true });
+    displayBtn?.addEventListener("click", interceptDisplay, { capture: true });
+    api.cleanup(() => {
+      displayMenuBtn?.removeEventListener("click", interceptDisplay, { capture: true });
+      displayBtn?.removeEventListener("click", interceptDisplay, { capture: true });
+    });
+
+    const mDialog = sr.querySelector("dialog");
+    if (mDialog) {
+      const mObs = new MutationObserver(() => {
+        if (mDialog.open) {
+          mDialog.close();
+          settingsHub.open("display");
+        }
+      });
+      mObs.observe(mDialog, { attributes: true, attributeFilter: ["open"] });
+      api.cleanup(() => mObs.disconnect());
+    }
+  }
   const style = document.createElement("style");
   style.dataset.mobaMinimal = "true";
   style.textContent = `
