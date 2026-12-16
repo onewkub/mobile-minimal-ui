@@ -1263,7 +1263,7 @@ export function patchMobileUiHost(api, icons) {
   const style = document.createElement("style");
   style.dataset.mobaMinimal = "true";
   style.textContent = `
-    .vitals, #target, .skills, .actions, #menuButton { display: none !important; }
+    .vitals, #target, .skills, .actions, #menuButton, .menu { display: none !important; }
     .menu {
       top: calc(env(safe-area-inset-top) + 64px) !important;
       right: calc(env(safe-area-inset-right) + 150px) !important;
