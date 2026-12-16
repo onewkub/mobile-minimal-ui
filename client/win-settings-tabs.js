@@ -1,6 +1,8 @@
 // Graphics, Audio, and Shortcuts tabs for the Unified Tablet Settings Hub (Ticket #15)
 // Bridges native roBrowser GraphicsOption, SoundOption, and ShortCutOption components.
 
+import { escapeHtml } from "./win-helpers.js";
+
 export const DEFAULT_GRAPHICS_STATE = Object.freeze({
   details: 100,
   fpslimit: "-1",
@@ -62,14 +64,6 @@ const AUDIO_CONTROL_MAP = Object.freeze({
   sfx: { sel: ".sound", type: "number" },
   sfxEnabled: { sel: ".sound_state", type: "boolean" },
 });
-
-function escapeHtml(text) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 function readControlMap(root, controlMap, defaults) {
   const out = { ...defaults };
@@ -218,7 +212,7 @@ const TABS_EXTRA_CSS = `
   }
 `;
 
-export function registerSettingsTabs({ settingsHub, listen, components }) {
+export function registerSettingsTabs({ api, settingsHub, listen, components }) {
   if (!settingsHub?.registerTab || !settingsHub?.shadowRoot) return null;
 
   const sr = settingsHub.shadowRoot;
@@ -230,6 +224,7 @@ export function registerSettingsTabs({ settingsHub, listen, components }) {
   }
 
   let internalTrigger = false;
+  let pendingEscapePoll = null;
   let shortcutSubTab = "skill";
   let listeningButton = null;
   let graphicsNote = "";
@@ -239,8 +234,10 @@ export function registerSettingsTabs({ settingsHub, listen, components }) {
   const ensureNativeComponent = (compName, escapeBtnSelector) => {
     const existing = components?.get(compName);
     if (existing?.root) return existing;
-    const escBtn = components?.get("Escape")?.root?.querySelector(escapeBtnSelector);
-    if (escBtn) {
+
+    const clickEscapeBtn = () => {
+      const escBtn = components?.get("Escape")?.root?.querySelector(escapeBtnSelector);
+      if (!escBtn) return false;
       internalTrigger = true;
       try {
         escBtn.click();
@@ -249,6 +246,25 @@ export function registerSettingsTabs({ settingsHub, listen, components }) {
           internalTrigger = false;
         });
       }
+      return true;
+    };
+
+    if (clickEscapeBtn()) {
+      return components?.get(compName) || null;
+    }
+
+    if (api?.actions?.perform && !pendingEscapePoll) {
+      internalTrigger = true;
+      api.actions.perform("menu");
+      let attempts = 0;
+      pendingEscapePoll = setInterval(() => {
+        attempts += 1;
+        if (clickEscapeBtn() || attempts > 20) {
+          clearInterval(pendingEscapePoll);
+          pendingEscapePoll = null;
+          if (attempts > 20) internalTrigger = false;
+        }
+      }, 30);
     }
     return components?.get(compName) || null;
   };
@@ -555,7 +571,6 @@ export function registerSettingsTabs({ settingsHub, listen, components }) {
   });
 
   settingsHub.registerTab("shortcuts", {
-    isCapturing: () => Boolean(listeningButton),
     render(pane) {
       shortcutsPane = pane;
       listen(pane, "click", (e) => {

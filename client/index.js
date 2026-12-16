@@ -130,7 +130,7 @@ export default function mobaMinimalUI(_params, api) {
   });
 
   const settingsHub = mountSettingsHub({ api, listen, components });
-  const settingsTabs = registerSettingsTabs({ settingsHub, listen, components });
+  const settingsTabs = registerSettingsTabs({ api, settingsHub, listen, components });
   const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
 
   const offAppend = api.on(

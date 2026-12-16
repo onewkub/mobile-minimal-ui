@@ -174,6 +174,11 @@ export function buildPartyFriendsCss(icons) {
       border-color: #38bdf8;
     }
 
+    :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-add-input {
+      padding: 0 12px;
+      background-image: none;
+    }
+
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-search-clear {
       min-height: 36px;
       padding: 0 12px;
@@ -527,7 +532,7 @@ export function buildPartyFriendsCss(icons) {
   `;
 }
 
-export function attachPartyFriendsEnhancer(root, api, listen) {
+export function attachPartyFriendsEnhancer(root, api, listen, components) {
   const pfEl = root.querySelector("#PartyFriends");
   if (!pfEl || pfEl.dataset.mobaPfInit === "1") return;
   pfEl.dataset.mobaPfInit = "1";
@@ -565,6 +570,20 @@ export function attachPartyFriendsEnhancer(root, api, listen) {
   const searchInput = searchWrap.querySelector(".moba-pf-search-input");
   const searchClear = searchWrap.querySelector(".moba-pf-search-clear");
 
+  // 3b. Inline Add Friend Prompt
+  const addWrap = document.createElement("div");
+  addWrap.className = "moba-pf-search-wrap moba-pf-add-wrap";
+  addWrap.innerHTML = `
+    <input type="text" class="moba-pf-search-input moba-pf-add-input" placeholder="Character name to add..." aria-label="Friend character name" />
+    <button type="button" class="moba-pf-btn primary moba-pf-add-send">Send</button>
+    <button type="button" class="moba-pf-search-clear moba-pf-add-cancel">Cancel</button>
+  `;
+  searchWrap.insertAdjacentElement("afterend", addWrap);
+
+  const addInput = addWrap.querySelector(".moba-pf-add-input");
+  const addSend = addWrap.querySelector(".moba-pf-add-send");
+  const addCancel = addWrap.querySelector(".moba-pf-add-cancel");
+
   // 4. Inline Selected-Row Action Sheet
   const actionSheet = document.createElement("div");
   actionSheet.className = "moba-pf-actions";
@@ -582,6 +601,7 @@ export function attachPartyFriendsEnhancer(root, api, listen) {
   footerBar.className = "moba-pf-footer";
   footerBar.innerHTML = `
     <button type="button" class="moba-pf-btn" data-foot="search">Search</button>
+    <button type="button" class="moba-pf-btn primary" data-foot="addfriend">Add Friend</button>
     <button type="button" class="moba-pf-btn" data-foot="options">Settings</button>
     <button type="button" class="moba-pf-btn primary" data-foot="create">Create Party</button>
     <button type="button" class="moba-pf-btn primary" data-foot="invite">Invite</button>
@@ -598,6 +618,7 @@ export function attachPartyFriendsEnhancer(root, api, listen) {
   const actRemove = actionSheet.querySelector('[data-act="remove"]');
 
   const footSearch = footerBar.querySelector('[data-foot="search"]');
+  const footAddFriend = footerBar.querySelector('[data-foot="addfriend"]');
   const footOptions = footerBar.querySelector('[data-foot="options"]');
   const footCreate = footerBar.querySelector('[data-foot="create"]');
   const footInvite = footerBar.querySelector('[data-foot="invite"]');
@@ -725,6 +746,11 @@ export function attachPartyFriendsEnhancer(root, api, listen) {
       }
 
       // Footer buttons
+      if (inPartyTab && addWrap.classList.contains("show")) {
+        addWrap.classList.remove("show");
+        footAddFriend.classList.remove("active");
+      }
+      footAddFriend.style.display = !inPartyTab ? "" : "none";
       footOptions.textContent = inPartyTab ? "Party Settings" : "Friend Setup";
       footCreate.style.display = inPartyTab && isElementVisible(navCreate) ? "" : "none";
       footInvite.style.display = inPartyTab && isElementVisible(navAdd) ? "" : "none";
@@ -755,12 +781,85 @@ export function attachPartyFriendsEnhancer(root, api, listen) {
     const show = !searchWrap.classList.contains("show");
     searchWrap.classList.toggle("show", show);
     footSearch.classList.toggle("active", show);
-    if (show) searchInput.focus();
-    else {
+    if (show) {
+      addWrap.classList.remove("show");
+      footAddFriend.classList.remove("active");
+      searchInput.focus();
+    } else {
       searchQuery = "";
       searchInput.value = "";
       syncAll();
     }
+  });
+
+  // Add Friend toggle & inline submit (/addfriend <name> or native .navigation .friend.add)
+  const submitAddFriend = () => {
+    const targetName = (addInput.value || "").trim();
+    if (!targetName) return;
+    const chat = components?.get?.("ChatBox");
+    const boxInput = chat?.root?.querySelector(".message.input-chatbox, .input-chatbox");
+    if (chat?.host && boxInput) {
+      const wasOpen = Boolean(chat.host.dataset.roChatOpen);
+      if (!wasOpen) chat.host.dataset.mobaChatSending = "1";
+      const whisperTargetInput = chat.root.querySelector("#chatbox .input input.username, input.username");
+      if (whisperTargetInput && whisperTargetInput.value) whisperTargetInput.value = "";
+      boxInput.focus();
+      boxInput.textContent = `/addfriend ${targetName}`;
+      boxInput.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      const evOpts = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+      boxInput.dispatchEvent(new KeyboardEvent("keydown", evOpts));
+      boxInput.dispatchEvent(new KeyboardEvent("keyup", evOpts));
+      if (!wasOpen) {
+        setTimeout(() => {
+          delete chat.host.dataset.mobaChatSending;
+          boxInput.blur();
+        }, 40);
+      }
+    }
+    window.dispatchEvent(new CustomEvent("moba:add-friend", { detail: { name: targetName } }));
+    addInput.value = "";
+    addWrap.classList.remove("show");
+    footAddFriend.classList.remove("active");
+  };
+
+  listen(footAddFriend, "click", () => {
+    const navFriendAdd = pfEl.querySelector(".navigation .friend.add");
+    if (navFriendAdd && navFriendAdd.style.display !== "none") {
+      dispatchNativeMouseDown(navFriendAdd);
+      return;
+    }
+    const show = !addWrap.classList.contains("show");
+    addWrap.classList.toggle("show", show);
+    footAddFriend.classList.toggle("active", show);
+    if (show) {
+      if (searchWrap.classList.contains("show")) {
+        searchWrap.classList.remove("show");
+        footSearch.classList.remove("active");
+        searchQuery = "";
+        searchInput.value = "";
+        syncAll();
+      }
+      addInput.focus();
+    } else {
+      addInput.value = "";
+    }
+  });
+  listen(addSend, "click", submitAddFriend);
+  listen(addInput, "keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitAddFriend();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      addInput.value = "";
+      addWrap.classList.remove("show");
+      footAddFriend.classList.remove("active");
+    }
+  });
+  listen(addCancel, "click", () => {
+    addInput.value = "";
+    addWrap.classList.remove("show");
+    footAddFriend.classList.remove("active");
   });
 
   listen(searchInput, "input", () => {

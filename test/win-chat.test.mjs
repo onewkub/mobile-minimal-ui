@@ -7,6 +7,7 @@ import {
   classifyChatMessage,
   matchesChatFilter,
   matchChannelOptionText,
+  isContextMenuSuppressed,
 } from "../client/win-chat.js";
 
 test("CHAT_FILTER_TABS and CHAT_SEND_CHANNELS match Ticket #18 spec", () => {
@@ -48,4 +49,8 @@ test("matchChannelOptionText maps native ContextMenu labels to canonical channel
   assert.equal(matchChannelOptionText("Send to Guild"), "Guild");
   assert.equal(matchChannelOptionText("Clan"), "Clan");
   assert.equal(matchChannelOptionText("Unknown option"), null);
+});
+
+test("isContextMenuSuppressed defaults to false", () => {
+  assert.equal(isContextMenuSuppressed(), false);
 });

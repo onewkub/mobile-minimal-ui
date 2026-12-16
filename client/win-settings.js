@@ -2,6 +2,8 @@
 // Consolidates Escape (System), Display & Scale, Controls, and pluggable slots
 // for Graphics, Audio, and Shortcuts (Ticket #15).
 
+import { escapeHtml } from "./win-helpers.js";
+
 export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
   { id: "graphics", label: "Graphics" },
@@ -115,15 +117,6 @@ function writeJsonPref(key, value) {
   } catch {
     return false;
   }
-}
-
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"]/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-  }[c]));
 }
 
 const HUB_CSS = `
@@ -262,15 +255,6 @@ const HUB_CSS = `
     border-color: rgba(56, 189, 248, 0.48);
     color: #ffffff;
     box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.2);
-  }
-  .rail-badge {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.16);
-    color: #94a3b8;
   }
   .settings-content {
     padding: 18px 22px;

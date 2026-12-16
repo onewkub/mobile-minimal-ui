@@ -3,6 +3,11 @@
 export const CHAT_FILTER_TABS = ["All", "Party", "Guild", "Battle", "Whisper"];
 export const CHAT_SEND_CHANNELS = ["All", "Party", "Guild", "Clan"];
 
+let suppressContextMenu = false;
+export function isContextMenuSuppressed() {
+  return suppressContextMenu;
+}
+
 /**
  * Classify a chat log node into a canonical channel key.
  */
@@ -123,7 +128,7 @@ export function buildChatCss(icons) {
       width: 100% !important;
       height: 100% !important;
     }
-    :host([data-moba-chat="1"]) .ui-component-root > .ro-mobile-button:not([data-moba-send="1"]) {
+    :host([data-moba-chat="1"]) .ro-mobile-button {
       display: none !important;
     }
     :host([data-moba-chat="1"]) #chatbox,
@@ -450,7 +455,7 @@ export function buildChatCss(icons) {
   `;
 }
 
-function submitChatInput(boxInput, root) {
+function submitChatInput(boxInput) {
   if (!boxInput) return;
   const text = (boxInput.value ?? boxInput.textContent ?? "").trim();
   if (!text) return;
@@ -481,7 +486,7 @@ function submitChatInput(boxInput, root) {
  * Enhance the native ChatBox component with the frosted drawer header,
  * channel filter tabs, inline To: <Channel> popover, and touch composer.
  */
-export function attachChatBoxEnhancer({ root, host, listen, components }) {
+export function attachChatBoxEnhancer({ root, host, api, listen, components }) {
   const chatbox = root?.querySelector("#chatbox");
   if (!chatbox || chatbox.dataset.mobaChatEnhanced === "1") return;
   chatbox.dataset.mobaChatEnhanced = "1";
@@ -555,9 +560,7 @@ export function attachChatBoxEnhancer({ root, host, listen, components }) {
   if (typeof MutationObserver === "function") {
     const observer = new MutationObserver(() => applyFilter());
     observer.observe(bodyEl, { childList: true, subtree: true });
-    // Disconnect when host is removed / aborted
-    const wrapperCleanup = () => observer.disconnect();
-    window.addEventListener("beforeunload", wrapperCleanup, { once: true });
+    api?.cleanup?.(() => observer.disconnect());
   }
   applyFilter();
 
@@ -600,15 +603,8 @@ export function attachChatBoxEnhancer({ root, host, listen, components }) {
   inputBar.prepend(popover);
   inputBar.prepend(channelPill);
 
-  // Ensure a Send button exists inside .input
-  let sendBtn = null;
-  for (const btn of root.querySelectorAll("button, .ro-mobile-button")) {
-    if (/^send$/i.test((btn.textContent || "").trim())) {
-      btn.setAttribute("data-moba-send", "1");
-      sendBtn = btn;
-      break;
-    }
-  }
+  // Always render/keep the touch Send button inside #chatbox .input
+  let sendBtn = inputBar.querySelector('[data-moba-send="1"]');
   if (!sendBtn) {
     sendBtn = document.createElement("button");
     sendBtn.type = "button";
@@ -619,7 +615,7 @@ export function attachChatBoxEnhancer({ root, host, listen, components }) {
   }
   listen(sendBtn, "click", (e) => {
     e.preventDefault();
-    submitChatInput(msgInput, root);
+    submitChatInput(msgInput);
   });
 
   const setPopoverOpen = (open) => {
@@ -630,11 +626,15 @@ export function attachChatBoxEnhancer({ root, host, listen, components }) {
   const syncNativeChannel = (channel) => {
     const nativeFilterBtn = inputBar.querySelector(".filter");
     if (!nativeFilterBtn) return;
-    const ctxComp = components?.get?.("ContextMenu");
-    const ctxHost = ctxComp?.host;
-    if (ctxHost) ctxHost.setAttribute("data-moba-ctx-hidden", "1");
+    suppressContextMenu = true;
+    const prevCtxHost = components?.get?.("ContextMenu")?.host;
+    if (prevCtxHost) prevCtxHost.setAttribute("data-moba-ctx-hidden", "1");
+    let mountedCtxHost = prevCtxHost;
     try {
       nativeFilterBtn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      const ctxComp = components?.get?.("ContextMenu");
+      mountedCtxHost = ctxComp?.host || prevCtxHost;
+      if (mountedCtxHost) mountedCtxHost.setAttribute("data-moba-ctx-hidden", "1");
       const menuRoot = ctxComp?.root || document.querySelector("#ContextMenu")?.getRootNode?.();
       if (menuRoot) {
         const items = menuRoot.querySelectorAll("#ContextMenu .menu > div, #ContextMenu .menu button, .menu > *");
@@ -646,9 +646,10 @@ export function attachChatBoxEnhancer({ root, host, listen, components }) {
         }
       }
     } finally {
-      if (ctxHost) {
-        setTimeout(() => ctxHost.removeAttribute("data-moba-ctx-hidden"), 0);
-      }
+      setTimeout(() => {
+        suppressContextMenu = false;
+        mountedCtxHost?.removeAttribute("data-moba-ctx-hidden");
+      }, 0);
     }
   };
 

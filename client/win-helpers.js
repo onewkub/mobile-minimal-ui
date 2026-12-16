@@ -404,3 +404,12 @@ export function enhanceQuickSlotToolbar(root, listen) {
   }
   return toolbar;
 }
+
+export function escapeHtml(text) {
+  return String(text ?? "").replace(/[&<>"]/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+  }[c]));
+}

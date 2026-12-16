@@ -170,3 +170,76 @@ test("extractShortcutGroups parses ShortCutOption tables into Skill, UI, and Gam
     { label: "Flag 1", button: "Flag1", keyText: "N/A", changed: false },
   ]);
 });
+
+test("registerSettingsTabs triggers api.actions.perform('menu') when Escape is not yet mounted", async () => {
+  const { registerSettingsTabs } = await import("../client/win-settings-tabs.js");
+  const { escapeHtml } = await import("../client/win-helpers.js");
+  assert.equal(escapeHtml('<a "test"> &'), "&lt;a &quot;test&quot;&gt; &amp;");
+
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  globalThis.window = {};
+  globalThis.document = {
+    createElement: () => ({
+      setAttribute() {},
+      textContent: "",
+    }),
+  };
+
+  try {
+    const components = new Map();
+    const actionsPerformed = [];
+    let gfxClicked = false;
+    const api = {
+      actions: {
+        perform(action) {
+          actionsPerformed.push(action);
+          if (action === "menu") {
+            components.set("Escape", {
+              root: {
+                querySelector(sel) {
+                  if (sel === ".graphics") {
+                    return { click() { gfxClicked = true; } };
+                  }
+                  return null;
+                },
+              },
+            });
+          }
+        },
+      },
+    };
+    const tabs = new Map();
+    const paneStub = { innerHTML: "", querySelector: () => null };
+    const settingsHub = {
+      shadowRoot: {
+        querySelector: () => null,
+        appendChild() {},
+      },
+      registerTab(id, hooks) {
+        tabs.set(id, hooks);
+        hooks.render?.(paneStub);
+      },
+      isOpen: () => true,
+      getActiveTab: () => "graphics",
+    };
+
+    const controller = registerSettingsTabs({
+      api,
+      settingsHub,
+      listen: () => {},
+      components,
+    });
+
+    tabs.get("graphics").onSync();
+    assert.deepEqual(actionsPerformed, ["menu"]);
+    assert.equal(controller.isInternalTrigger(), true);
+
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(gfxClicked, true);
+    assert.equal(controller.isInternalTrigger(), false);
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+  }
+});
