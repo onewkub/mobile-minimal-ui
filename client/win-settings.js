@@ -1105,7 +1105,13 @@ export function mountSettingsHub({ api, listen, components }) {
     }
   };
 
-  sr.querySelector(".hub-close").addEventListener("click", () => close());
+  for (const evName of ["pointerdown", "mousedown", "touchstart", "click"]) {
+    listen(host, evName, (e) => e.stopPropagation());
+  }
+  sr.querySelector(".hub-close").addEventListener("click", (e) => {
+    e.stopPropagation();
+    close();
+  });
   host.addEventListener("click", (e) => {
     if (e.composedPath()[0] === host) close();
   });
