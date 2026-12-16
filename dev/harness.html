@@ -70,6 +70,7 @@
     <button type="button" id="dev-open-display">Display</button>
     <button type="button" id="dev-open-controls">Controls</button>
     <button type="button" data-toggle="ChatBox" class="off">Chat</button>
+    <button type="button" data-toggle="Emoticons" class="off">Emoticons</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -1406,6 +1407,58 @@
       const btn = document.querySelector('[data-toggle="ChatBox"]');
       if (btn) btn.classList.add("off");
     });
+
+    // 11. Emoticons (Alt+L)
+    const emoteComp = createShadowComp("Emoticons", `
+      <div id="Emoticons" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left">
+            <button class="base"></button>
+            <span class="text">Emoticons (Alt+L)</span>
+          </div>
+          <div class="right">
+            <button class="base close"></button>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="content"></div>
+        <div class="navigation">
+          <button class="prev disabled">Prev</button>
+          <span class="current">1</span> / <span class="total">1</span>
+          <button class="next disabled">Next</button>
+        </div>
+      </div>
+    `);
+    const emoteContent = emoteComp.root.querySelector(".content");
+    const mockEmotes = ["😊", "❤️", "😂", "😭", "😡", "😱", "👍", "💦", "❓", "❗", "🎵", "💤", "🔥", "👑", "🍀"];
+    mockEmotes.forEach((ico, idx) => {
+      const cv = document.createElement("canvas");
+      cv.width = 40;
+      cv.height = 40;
+      cv.dataset.index = String(idx);
+      cv.title = `/emote${idx}`;
+      const ctx = cv.getContext("2d");
+      if (ctx) {
+        ctx.font = "24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ico, 20, 21);
+      }
+      emoteContent.appendChild(cv);
+    });
+    emoteContent.addEventListener("dblclick", (e) => {
+      const cv = e.target.closest("canvas");
+      if (!cv) return;
+      updateTelemetry(`emote(${cv.title})`);
+    });
+    emoteComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("Emoticons", false));
+    window.addEventListener("keydown", (e) => {
+      if (e.altKey && (e.key === "l" || e.key === "L" || e.code === "KeyL")) {
+        const isShown = emoteComp.host.style.display !== "none";
+        toggleWindow("Emoticons", !isShown);
+      }
+    });
+    toggleWindow("Emoticons", false);
 
     // Load the real mod!
     const { default: mobaMinimalUI } = await import("../client/index.js");
