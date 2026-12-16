@@ -1,6 +1,7 @@
 import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost, syncWindowPairing } from "./windows.js";
+import { createMenuDrawer } from "./win-menu.js";
 
-export function mountMobaHud({ api, listen, components, icons }) {
+export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
   const imageCache = new Map();
   const loadGameImage = (path) => {
@@ -743,10 +744,16 @@ export function mountMobaHud({ api, listen, components, icons }) {
     target?.click?.();
   });
 
-  // Menu Hamburger -> toggle mobile-ui's #menuButton
+  // Menu Drawer -> toggle 3-column tablet tile grid
+  const menuDrawer = createMenuDrawer({
+    api,
+    components,
+    menuBtn: shadow.querySelector("#moba-menu-btn"),
+    listen,
+    onChatOpen: () => syncChatPreview(),
+  });
   bindTap(shadow.querySelector("#moba-menu-btn"), () => {
-    const mobileHost = document.getElementById("ragnarok-mobile");
-    mobileHost?.shadowRoot?.querySelector("#menuButton")?.click();
+    menuDrawer.toggle();
   });
 
   // Bottom-center Chat Log tap -> toggle full ChatBox
@@ -1245,14 +1252,17 @@ export function mountMobaHud({ api, listen, components, icons }) {
   }
 
   return function syncHud() {
-    patchMobileUiHost(api, icons);
+    patchMobileUiHost(api, icons, settingsHub);
     syncWindowPairing(components);
     const mobileHost = document.getElementById("ragnarok-mobile");
     const mobileHud = mobileHost?.shadowRoot?.querySelector(".hud");
     const state = api.snapshot();
     const show = Boolean(state.map && state.player && mobileHud && !mobileHud.hidden);
     hudEl.hidden = !show;
-    if (!show) return;
+    if (!show) {
+      menuDrawer.close();
+      return;
+    }
     ensureTouchTargeting();
 
     for (const qBtn of shadow.querySelectorAll("[data-win]")) {
@@ -1260,8 +1270,7 @@ export function mountMobaHud({ api, listen, components, icons }) {
     }
     shadow.querySelector("#moba-vitals-btn")?.classList.toggle("active", isWinOpen("WinStats"));
 
-    const menuOpen = Boolean(mobileHost?.shadowRoot?.querySelector(".menu") && !mobileHost.shadowRoot.querySelector(".menu").hidden);
-    shadow.querySelector("#moba-menu-btn")?.classList.toggle("active", menuOpen);
+    shadow.querySelector("#moba-menu-btn")?.classList.toggle("active", menuDrawer.isOpen());
 
     const p = state.player;
     let cachedChar = null;
