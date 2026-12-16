@@ -466,11 +466,21 @@ export function buildNpcStoreCss(icons) {
       overflow: hidden !important;
     }
 
+    :host([data-moba-win="1"][data-moba-split="npcstore"]) .ui-component-root {
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+    }
+
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore {
       position: relative !important;
       inset: auto !important;
       width: 100% !important;
       height: 100% !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
       margin: 0 !important;
       padding: 0 !important;
       display: flex !important;
@@ -564,11 +574,12 @@ export function buildNpcStoreCss(icons) {
       color: #ffffff;
     }
 
-    :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-store-body {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 290px;
+    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > .moba-store-body {
+      flex: 1 1 0% !important;
+      min-height: 280px !important;
+      width: 100% !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 290px !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > div {
