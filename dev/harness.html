@@ -64,6 +64,7 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="PartyFriends" class="off">Party/Friends</button>
     <button type="button" data-toggle="Escape" class="off">Escape</button>
     <button type="button" id="dev-open-display">Display</button>
     <button type="button" id="dev-open-controls">Controls</button>
@@ -980,7 +981,145 @@
       if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
     });
 
-    // 9. WorldMap, PartyFriends, Escape (Tier 1 Menu Drawer targets)
+    // 8. PartyFriends (PartyFriendsV1 mock with native mousedown bindings)
+    const pfComp = createShadowComp("PartyFriends", `
+      <div id="PartyFriends" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left">
+            <button class="base"></button>
+            <span class="friend">Friends (<span class="friendcount">3</span>)</span>
+            <span class="party" style="display:none;">Party <span class="partyname">(Midgard)</span></span>
+          </div>
+          <div class="right">
+            <button class="base close" type="button"></button>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="content">
+          <div class="friend">
+            <div class="node online" data-aid="101"><span class="name">Aria_HP</span></div>
+            <div class="node online" data-aid="102"><span class="name">Kaito_RK</span></div>
+            <div class="node" data-aid="103"><span class="name">Mina_Sorc</span></div>
+          </div>
+          <div class="party info-v2" style="display:none;">
+            <div class="node leader online" data-aid="200">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 99</span><span class="name">Leonard</span><span class="map">(prontera)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">14200/15000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+            <div class="node online" data-aid="101">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 99</span><span class="name">Aria_HP</span><span class="map">(prontera)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">8800/10000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+            <div class="node online" data-aid="102">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 98</span><span class="name">Kaito_RK</span><span class="map">(gl_knt01)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">4200/18000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="navigation">
+          <button class="friend mail" type="button"></button>
+          <button class="friend privatemessage" type="button"></button>
+          <button class="friend remove" type="button"></button>
+          <button class="info" type="button"></button>
+          <button class="party create" type="button" style="display:none;"></button>
+          <button class="party add" type="button" style="display:none;"></button>
+          <button class="party leave" type="button" style="display:none;"></button>
+          <button class="party sort" type="button" style="display:none;"></button>
+        </div>
+        <div class="footer">
+          <div class="friend">
+            <button class="switchtab on" type="button">Friends</button>
+            <button class="switchtab off" type="button">Party</button>
+          </div>
+          <div class="party" style="display:none;">
+            <button class="switchtab off" type="button">Friends</button>
+            <button class="switchtab on" type="button">Party</button>
+            <div class="member-count-container">
+              <div class="footer-label">Cap</div>
+              <span class="count-box"><span class="inner-count">3/12</span></span>
+            </div>
+          </div>
+          <button class="resize" type="button"></button>
+        </div>
+      </div>
+    `);
+    pfComp.host.style.display = "none";
+
+    // Draw mock party HP bars onto canvas.life
+    pfComp.root.querySelectorAll(".content .party .node").forEach((node) => {
+      const canvas = node.querySelector("canvas.life");
+      const hpTxt = node.querySelector(".hp")?.textContent || "";
+      const [cur, max] = hpTxt.split("/").map(Number);
+      if (canvas && max > 0) {
+        const ctx = canvas.getContext("2d");
+        const ratio = cur / max;
+        ctx.fillStyle = ratio <= 0.25 ? "#ef1010" : "#32cd32";
+        ctx.fillRect(0, 0, Math.floor(ratio * 75), 5);
+      }
+    });
+
+    // Native PartyFriends mousedown bindings
+    let mockPfFriendTab = true;
+    const syncMockPfTab = () => {
+      pfComp.root.querySelectorAll(".friend").forEach((el) => {
+        el.style.display = mockPfFriendTab ? "" : "none";
+      });
+      pfComp.root.querySelectorAll(".party").forEach((el) => {
+        el.style.display = mockPfFriendTab ? "none" : "";
+      });
+      if (!mockPfFriendTab) {
+        const createBtn = pfComp.root.querySelector(".navigation .party.create");
+        if (createBtn) createBtn.style.display = "none";
+      }
+      pfComp.root.querySelectorAll(".node").forEach((n) => n.classList.remove("selection"));
+    };
+    pfComp.root.querySelectorAll(".switchtab.off").forEach((btn) => {
+      btn.addEventListener("mousedown", () => {
+        mockPfFriendTab = !mockPfFriendTab;
+        syncMockPfTab();
+        statusEl.textContent = `PartyFriends tab: ${mockPfFriendTab ? "Friends" : "Party"}`;
+      });
+    });
+    pfComp.root.querySelector(".content")?.addEventListener("mousedown", (e) => {
+      const node = e.target?.closest?.(".node");
+      if (!node) return;
+      pfComp.root.querySelectorAll(".node").forEach((n) => n.classList.remove("selection"));
+      node.classList.add("selection");
+      statusEl.textContent = `Selected: ${node.querySelector(".name")?.textContent || ""}`;
+    });
+    pfComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("PartyFriends", false));
+    pfComp.root.querySelector(".navigation .privatemessage")?.addEventListener("mousedown", () => {
+      const sel = pfComp.root.querySelector(".node.selection .name")?.textContent || "";
+      statusEl.textContent = `Whisper -> ${sel}`;
+    });
+    pfComp.root.querySelector(".navigation .party.add")?.addEventListener("mousedown", () => {
+      statusEl.textContent = "Opened Party Invitation";
+    });
+    pfComp.root.querySelector(".navigation .remove")?.addEventListener("mousedown", () => {
+      const sel = pfComp.root.querySelector(".node.selection");
+      if (sel) {
+        const name = sel.querySelector(".name")?.textContent || "";
+        sel.remove();
+        statusEl.textContent = `Removed ${name}`;
+      }
+    });
+    pfComp.root.querySelector(".navigation .info")?.addEventListener("mousedown", () => {
+      statusEl.textContent = `Opened ${mockPfFriendTab ? "Friend Setup" : "Party Settings"}`;
+    });
+    pfComp.root.querySelector(".navigation .party.leave")?.addEventListener("mousedown", () => {
+      statusEl.textContent = "Left Party";
+    });
+
+    // 9. WorldMap, Escape (Tier 1 Menu Drawer targets)
     const worldMapComp = createShadowComp("WorldMap", `
       <div id="WorldMap" style="width:420px;height:280px;padding:14px;color:#e0f2fe;background:rgba(15,23,42,0.92);border:1px solid rgba(148,197,255,0.35);border-radius:12px;">
         <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
@@ -991,17 +1130,6 @@
     `);
     worldMapComp.host.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1300;display:none;";
     worldMapComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("WorldMap", false));
-
-    const partyComp = createShadowComp("PartyFriends", `
-      <div id="PartyFriends" style="width:360px;height:260px;padding:14px;color:#e0f2fe;">
-        <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
-          <span class="title">Party &amp; Friends</span><button class="close" type="button">✕</button>
-        </div>
-        <div class="content" style="font-size:13px;color:#94a3b8;">Party &amp; Friends Mock</div>
-      </div>
-    `);
-    partyComp.host.style.display = "none";
-    partyComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("PartyFriends", false));
 
     const escapeComp = createShadowComp("Escape", `
       <div id="Escape">
