@@ -142,6 +142,12 @@
                 ? "SkillListV2"
                 : args.name;
             toggleWindow(target, args.open);
+            updateTelemetry(`window(${target})`);
+            return components.has(target);
+          } else if (action === "menu") {
+            toggleWindow("Escape", true);
+            updateTelemetry("menu");
+            return true;
           } else if (action === "shortcut:assign" && typeof args?.slot === "number") {
             const sc = components.get("ShortCut");
             const slotImg = sc?.root?.querySelector(`.container[data-index="${args.slot}"] .img`);
@@ -912,6 +918,40 @@
       const itemEl = e.target?.closest?.("#panel-items .item[data-index]");
       if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
     });
+
+    // 9. WorldMap, PartyFriends, Escape (Tier 1 Menu Drawer targets)
+    const worldMapComp = createShadowComp("WorldMap", `
+      <div id="WorldMap" style="width:420px;height:280px;padding:14px;color:#e0f2fe;background:rgba(15,23,42,0.92);border:1px solid rgba(148,197,255,0.35);border-radius:12px;">
+        <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span>World Map</span><button class="close" type="button">✕</button>
+        </div>
+        <div style="font-size:13px;color:#94a3b8;">Midgard World Map Mock</div>
+      </div>
+    `);
+    worldMapComp.host.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1300;display:none;";
+    worldMapComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("WorldMap", false));
+
+    const partyComp = createShadowComp("PartyFriends", `
+      <div id="PartyFriends" style="width:360px;height:260px;padding:14px;color:#e0f2fe;">
+        <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span class="title">Party &amp; Friends</span><button class="close" type="button">✕</button>
+        </div>
+        <div class="content" style="font-size:13px;color:#94a3b8;">Party &amp; Friends Mock</div>
+      </div>
+    `);
+    partyComp.host.style.display = "none";
+    partyComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("PartyFriends", false));
+
+    const escapeComp = createShadowComp("Escape", `
+      <div id="Escape" style="width:320px;padding:14px;color:#e0f2fe;">
+        <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <span>Game Options</span><button class="cancel" type="button">✕</button>
+        </div>
+        <div style="font-size:13px;color:#94a3b8;">Settings / Escape Mock</div>
+      </div>
+    `);
+    escapeComp.host.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1400;display:none;";
+    escapeComp.root.querySelector(".cancel")?.addEventListener("click", () => toggleWindow("Escape", false));
 
     // 8. ChatBox & ContextMenu
     let mockChatChannel = "All";
