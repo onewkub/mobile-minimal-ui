@@ -3,10 +3,13 @@ import {
   MODAL_RE,
   COLOR_FIX_RE,
   HOLD_INFO_RE,
+  classifyWindow,
   buildDarkSurfaceCss,
+  buildSecondaryDialogsCss,
 } from "./theme.js";
 import {
   attachTouchScroll,
+  attachOverlayPropagationGuard,
   attachCheckboxStyler,
   attachColorFixer,
   attachLongPressInfo,
@@ -103,6 +106,7 @@ export function syncWindowPairing(components) {
 export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs }) {
   const styledRoots = new WeakSet();
   const darkSurfaceCss = buildDarkSurfaceCss(icons);
+  const secondaryDialogsCss = buildSecondaryDialogsCss();
   const equipCss = buildEquipCss(icons);
   const invCss = buildInvCss(icons);
   const cashShopCss = buildCashShopCss(icons);
@@ -494,6 +498,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
     } else if (name === "ChatBox") {
       host?.setAttribute("data-moba-chat", "1");
       attachTouchScroll(root, listen);
+      attachOverlayPropagationGuard(root, listen);
       attachChatBoxEnhancer({ root, host, api, listen, components });
       css = buildChatCss(icons);
     } else if (/^CashShopIcon/i.test(name)) {
@@ -511,11 +516,19 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       css = CONTEXT_MENU_CSS;
     } else if (WIN_RE.test(name) || root.querySelector("#win_popup")) {
       host?.setAttribute("data-moba-win", "1");
-      const isLogin = /^WinLogin/i.test(name);
-      const isAuth = /^CharSelect|^CharCreate/i.test(name);
-      const isCenteredCard = /^CharCreate|^NpcStore|^NpcBox|^NpcMenu/i.test(name);
-      const isModalPopup = MODAL_RE.test(name) || Boolean(root.querySelector("#win_popup"));
+      const classified = classifyWindow(name, {
+        hasWinPopup: Boolean(root.querySelector("#win_popup")),
+      });
+      const {
+        isLogin,
+        isAuth,
+        isSecondaryDialog,
+        isCenteredCard,
+        isModalPopup,
+        splitKey,
+      } = classified;
       if (isModalPopup) host?.setAttribute("data-moba-modal", "1");
+      if (splitKey) host?.setAttribute("data-moba-split", splitKey);
 
       const isEquip = /^Equipment/.test(name);
       const isInv = /^Inventory/.test(name);
@@ -529,18 +542,10 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isPartyFriends = /^PartyFriends/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       const isWorldMap = /^WorldMap/i.test(name);
-      if (isEquip) host?.setAttribute("data-moba-split", "equip");
-      if (isInv) host?.setAttribute("data-moba-split", "inv");
-      if (isStorage) host?.setAttribute("data-moba-split", "storage");
       if (isCashShop) {
-        host?.setAttribute("data-moba-split", "cashshop");
         host?.setAttribute("data-moba-paired", "solo");
         attachCashShopEnhancer(root, api, listen, comp);
       }
-      if (isRefine) host?.setAttribute("data-moba-split", "refine");
-      if (isQuest) host?.setAttribute("data-moba-split", "quest");
-      if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
-      if (isPartyFriends) host?.setAttribute("data-moba-split", "partyfriends");
       if (isStats) {
         const statsClose = root.querySelector(".titlebar .close");
         if (statsClose && !statsClose.dataset.mobaCloseBound) {
@@ -684,6 +689,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (/^ItemCompare/i.test(name)) host?.setAttribute("data-moba-split", "itemcompare");
 
       attachTouchScroll(root, listen);
+      attachOverlayPropagationGuard(root, listen);
       if (!isWorldMap) attachCheckboxStyler(root, api, listen);
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
@@ -797,7 +803,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : (isSecondaryDialog || /^NpcStore/i.test(name)) ? secondaryDialogsCss : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -862,9 +868,29 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           padding: clamp(18px, 3vmin, 26px) !important;
           border-radius: clamp(16px, 2vmin, 22px) !important;
           box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          gap: clamp(10px, 1.5vmin, 14px) !important;
+        }
+        :host([data-moba-win="1"]) #WinLogin ui-image {
+          display: none !important;
         }
         :host([data-moba-win="1"]) #WinLogin .win_login {
+          position: relative !important;
+          inset: auto !important;
+          width: 100% !important;
+          height: auto !important;
+          display: flex !important;
+          flex-direction: column !important;
           gap: clamp(10px, 1.5vmin, 14px) !important;
+        }
+        :host([data-moba-win="1"]) #WinLogin input.user,
+        :host([data-moba-win="1"]) #WinLogin input.pass,
+        :host([data-moba-win="1"]) #WinLogin .btn {
+          position: static !important;
+          inset: auto !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
         }
         :host([data-moba-win="1"]) .ro-mobile-title {
           font-size: clamp(21px, 2.8vmin, 26px) !important;
