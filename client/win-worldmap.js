@@ -657,7 +657,10 @@ export function attachWorldMapEnhancer(root, api, listen) {
       }
       worldmapEl.style.setProperty("--moba-map-zoom", String(fitScale * zoom));
     }
-    btnReset.textContent = formatZoomLabel(zoom);
+    const nextLabel = formatZoomLabel(zoom);
+    if (btnReset.textContent !== nextLabel) {
+      btnReset.textContent = nextLabel;
+    }
   };
 
   requestAnimationFrame(() => applyZoom(1));
@@ -695,17 +698,25 @@ export function attachWorldMapEnhancer(root, api, listen) {
     { capture: true },
   );
 
+  let syncing = false;
+  const obs = new MutationObserver(() => syncMapState());
   const syncMapState = () => {
-    syncToggleStates();
-    applyZoom(zoom);
-    const worldmapEl = getWorldmapEl();
-    if (worldmapEl && (!selectedSection || !selectedSection.isConnected)) {
-      const initial = worldmapEl.querySelector(".section.currentmap") || worldmapEl.querySelector(".section");
-      if (initial) selectSection(initial);
+    if (syncing) return;
+    syncing = true;
+    try {
+      syncToggleStates();
+      applyZoom(zoom);
+      const worldmapEl = getWorldmapEl();
+      if (worldmapEl && (!selectedSection || !selectedSection.isConnected)) {
+        const initial = worldmapEl.querySelector(".section.currentmap") || worldmapEl.querySelector(".section");
+        if (initial) selectSection(initial);
+      }
+    } finally {
+      syncing = false;
+      obs.takeRecords();
     }
   };
 
-  const obs = new MutationObserver(() => syncMapState());
   obs.observe(mapEl, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
   api?.cleanup?.(() => obs.disconnect());
 
