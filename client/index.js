@@ -1,4 +1,5 @@
 import { ICONS } from "./icons.js";
+import { buildWinLoginBackgroundCss } from "./theme.js";
 import { createWindowStyler, syncWindowPairing } from "./windows.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
@@ -92,6 +93,12 @@ export default function mobaMinimalUI(_params, api) {
   `;
   document.head.appendChild(cutinStyle);
   api.cleanup(() => cutinStyle.remove());
+
+  const bgStyle = document.createElement("style");
+  bgStyle.dataset.mobaBg = "true";
+  bgStyle.textContent = buildWinLoginBackgroundCss();
+  document.head.appendChild(bgStyle);
+  api.cleanup(() => bgStyle.remove());
 
   const syncPointerCursor = (e) => {
     if (!document.body) return;

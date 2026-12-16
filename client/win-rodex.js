@@ -1,0 +1,963 @@
+const MAIL_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E")`;
+const SEARCH_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")`;
+
+export const RODEX_FILTER_TABS = [
+  { id: "all", label: "All" },
+  { id: "unread", label: "Unread" },
+  { id: "attach", label: "Attachments" },
+];
+
+export const RODEX_QUICK_ZENY = [10_000, 100_000, 1_000_000];
+
+export function filterRodexMails(mails, filterId = "all", query = "") {
+  if (!Array.isArray(mails)) return [];
+  const q = String(query || "").trim().toLowerCase();
+  return mails.filter((mail) => {
+    if (!mail) return false;
+    if (filterId === "unread" && !mail.unread) return false;
+    if (filterId === "attach") {
+      const att = summarizeRodexAttachments(mail);
+      if (!att.canClaim) return false;
+    }
+    if (q) {
+      const hay = `${mail.title || ""} ${mail.sender || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+export function summarizeRodexAttachments(mail) {
+  if (!mail) {
+    return { hasItems: false, hasZeny: false, zenyAmount: 0, itemCount: 0, canClaim: false, label: "No attachments" };
+  }
+  const items = Array.isArray(mail.items) ? mail.items : [];
+  const itemCount = items.length;
+  const hasItems = Boolean(mail.hasItems || itemCount > 0);
+  const zenyAmount = Math.max(0, Math.floor(Number(mail.zeny) || 0));
+  const hasZeny = Boolean(mail.hasZeny || zenyAmount > 0);
+  const claimed = Boolean(mail.claimed);
+  const canClaim = !claimed && (hasItems || hasZeny);
+  const parts = [];
+  if (hasItems) parts.push(itemCount > 0 ? `${itemCount} item${itemCount > 1 ? "s" : ""}` : "Items");
+  if (hasZeny) parts.push(zenyAmount > 0 ? `${zenyAmount.toLocaleString()} z` : "Zeny");
+  return {
+    hasItems,
+    hasZeny,
+    zenyAmount,
+    itemCount,
+    canClaim,
+    label: parts.length ? parts.join(" · ") : "No attachments",
+  };
+}
+
+export function clampRodexZeny(value, maxZeny = Number.MAX_SAFE_INTEGER) {
+  const cleaned = typeof value === "string" ? value.replace(/[^0-9.-]/g, "") : value;
+  const num = Number(cleaned);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const floored = Math.floor(num);
+  if (Number.isFinite(maxZeny) && maxZeny >= 0) {
+    return Math.min(floored, Math.floor(maxZeny));
+  }
+  return floored;
+}
+
+export function validateRodexCompose({ recipient, subject, zeny = 0, maxZeny = Number.MAX_SAFE_INTEGER } = {}) {
+  const errors = [];
+  if (!String(recipient || "").trim()) errors.push("Recipient is required");
+  if (!String(subject || "").trim()) errors.push("Subject is required");
+  const parsedZeny = Number(zeny) || 0;
+  if (parsedZeny < 0) errors.push("Zeny cannot be negative");
+  else if (Number.isFinite(maxZeny) && parsedZeny > maxZeny) errors.push("Insufficient Zeny");
+  return { valid: errors.length === 0, errors };
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function formatQuickZenyLabel(amount) {
+  if (amount >= 1_000_000) return `+${amount / 1_000_000}M`;
+  if (amount >= 1_000) return `+${amount / 1_000}k`;
+  return `+${amount}`;
+}
+
+export function buildRodexCss(icons) {
+  return `
+    :host([data-moba-win="1"][data-moba-split="rodex"]) {
+      left: 50% !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(760px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
+      height: min(520px, calc(var(--ro-view-height, 100dvh) - 108px)) !important;
+      max-width: none !important;
+      max-height: none !important;
+      z-index: 4250 !important;
+      border-radius: 16px !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .ui-component-root,
+    :host([data-moba-win="1"][data-moba-split="rodex"]) #Rodex {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      border-radius: 16px !important;
+      background-image: none !important;
+    }
+
+    /* Keep native #Rodex .body hidden off-flow once enhanced, while keeping DOM nodes clickable */
+    :host([data-moba-win="1"][data-moba-split="rodex"]) #Rodex.moba-rodex-enhanced > .body {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-header {
+      flex-shrink: 0;
+      height: 46px;
+      padding: 0 14px 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: rgba(24, 38, 64, 0.88);
+      background-image: ${MAIL_SVG}, linear-gradient(90deg, rgba(30, 48, 82, 0.8), rgba(19, 30, 52, 0.88));
+      background-repeat: no-repeat, no-repeat;
+      background-size: 18px 18px, 100% 100%;
+      background-position: 14px center, 0 0;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.2);
+      box-sizing: border-box;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e0f2fe;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn.primary {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.32));
+      border-color: rgba(125, 211, 252, 0.72);
+      color: #ffffff;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn.danger {
+      background: rgba(127, 29, 29, 0.55);
+      border-color: rgba(248, 113, 113, 0.48);
+      color: #fecaca;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-close {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 197, 255, 0.32);
+      background-color: rgba(255, 255, 255, 0.1);
+      background-image: ${icons?.close ? `url("${icons.close}")` : "none"};
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 14px 14px;
+      cursor: pointer;
+      color: #e2e8f0;
+      font-size: ${icons?.close ? "0" : "14px"};
+    }
+
+    /* Two-pane Inbox + Reader */
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 265px minmax(0, 1fr);
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-left {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 10px;
+      gap: 8px;
+      border-right: 1px solid rgba(148, 197, 255, 0.16);
+      background: rgba(8, 13, 25, 0.42);
+      box-sizing: border-box;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-filters {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-chip {
+      flex: 1;
+      min-height: 32px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      background: rgba(19, 30, 52, 0.65);
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-chip.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-search {
+      width: 100%;
+      min-height: 34px;
+      padding: 0 10px 0 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      background-color: rgba(15, 23, 42, 0.85);
+      background-image: ${SEARCH_SVG};
+      background-repeat: no-repeat;
+      background-size: 14px 14px;
+      background-position: 10px center;
+      color: #f1f5f9;
+      font-size: 12px;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 197, 255, 0.14);
+      background: rgba(15, 23, 42, 0.62);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      box-sizing: border-box;
+      color: #f1f5f9;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row.selected {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(125, 211, 252, 0.68);
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row-subj {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fcd34d;
+      flex-shrink: 0;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-left-footer {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-left-footer .moba-rodex-btn {
+      flex: 1;
+      min-height: 32px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+
+    /* Right Reader Pane */
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-right {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 14px 16px;
+      gap: 12px;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.14);
+      padding-bottom: 10px;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-subj {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-from {
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-body {
+      flex: 1;
+      min-height: 80px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-attach-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      background: rgba(30, 41, 59, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot-amt {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fcd34d;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* Compose View */
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-compose {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 10px;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-compose.open {
+      display: flex;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-split.hidden {
+      display: none;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-compose-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-input,
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 197, 255, 0.24);
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-textarea {
+      flex: 1;
+      min-height: 110px;
+      resize: none;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-zeny-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-error {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fca5a5;
+      min-height: 16px;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 13px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* Responsive fallback for smaller / portrait screens */
+    @media (max-width: 720px) {
+      :host([data-moba-win="1"][data-moba-split="rodex"]) {
+        width: calc(var(--ro-view-width, 100vw) - 16px) !important;
+        height: calc(var(--ro-view-height, 100dvh) - 64px) !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-split {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(170px, 42%) 1fr;
+      }
+      :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-left {
+        border-right: none;
+        border-bottom: 1px solid rgba(148, 197, 255, 0.16);
+      }
+      :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-compose-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Embedded ReadRodex / WriteRodex hosts hidden when unified Rodex modal is open */
+    :host([data-moba-win="1"][data-moba-split="rodex-sub"][data-moba-rodex-embedded="1"]) {
+      position: fixed !important;
+      left: -9999px !important;
+      top: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex-icon"]) {
+      top: calc(var(--ro-view-top, 0px) + 14px) !important;
+      right: 220px !important;
+      z-index: 4100 !important;
+    }
+  `;
+}
+
+function readNativeMails(root) {
+  const rows = [...root.querySelectorAll("#Rodex .mail-list .mail-item")];
+  return rows.map((li) => {
+    const titleEl = li.querySelector(".mail-text .title .text[id^='mail_']");
+    const senderEl = li.querySelector(".mail-text .sender .text[id^='sender_']");
+    const id = (titleEl?.id || "").replace(/^mail_/, "");
+    const rawTitle = titleEl?.textContent?.trim() || "(No Subject)";
+    const rawSender = senderEl?.getAttribute("sender") || senderEl?.textContent?.trim() || "Unknown";
+    const imgBg = li.querySelector(".mail-image")?.getAttribute("data-background") || "";
+    const contentBg = li.querySelector(".mail-content")?.getAttribute("data-background") || "";
+    const expire = li.querySelector(".expire-days")?.textContent?.trim() || "";
+    const unread = imgBg.includes("received") && !imgBg.includes("read");
+    const hasItems = contentBg.includes("icon_item") || contentBg.includes("zeny_n_item");
+    const hasZeny = contentBg.includes("icon_zeny") || contentBg.includes("zeny_n_item");
+    return {
+      id,
+      title: rawTitle,
+      sender: rawSender,
+      unread,
+      hasItems,
+      hasZeny,
+      claimed: !hasItems && !hasZeny,
+      expire,
+      titleEl,
+      senderEl,
+    };
+  });
+}
+
+function readNativeReaderState(readComp) {
+  const rr = readComp?.root;
+  if (!rr) return null;
+  const host = readComp.host;
+  if (!host || host.style.display === "none") return null;
+  const sender = rr.querySelector("#ReadRodex .sender .name")?.textContent?.trim() || "";
+  const subject = rr.querySelector("#ReadRodex .title .title-text")?.textContent?.trim() || "";
+  const body = rr.querySelector("#ReadRodex .content .content-text")?.textContent || "";
+  const zenyRaw = rr.querySelector("#ReadRodex .zeny .value")?.textContent || "0";
+  const zeny = clampRodexZeny(zenyRaw);
+  const items = [...rr.querySelectorAll("#ReadRodex .items .item-list .item")].map((el) => ({
+    amount: el.querySelector(".amount")?.textContent?.trim() || "1",
+    bg: el.querySelector(".icon")?.style?.backgroundImage || "",
+  }));
+  return {
+    sender,
+    subject,
+    body,
+    zeny,
+    items,
+    claimed: items.length === 0 && zeny === 0,
+    getContentBtn: rr.querySelector("#ReadRodex .items .get-content"),
+    getZenyBtn: rr.querySelector("#ReadRodex .zeny .get-zeny"),
+    replyBtn: rr.querySelector("#ReadRodex .footer .reply"),
+    deleteBtn: rr.querySelector("#ReadRodex .footer .delete"),
+  };
+}
+
+export function attachRodexEnhancer(root, api, listen, components) {
+  const rodexEl = root.querySelector("#Rodex");
+  if (!rodexEl || root.querySelector(".moba-rodex-shell")) return;
+
+  for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchmove", "touchend", "touchcancel", "click"]) {
+    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
+  }
+
+  rodexEl.classList.add("moba-rodex-enhanced");
+
+  const shell = document.createElement("div");
+  shell.className = "moba-rodex-shell";
+  shell.innerHTML = `
+    <div class="moba-rodex-header">
+      <div class="moba-rodex-title">Mail (RODEX)</div>
+      <div class="moba-rodex-header-actions">
+        <button type="button" class="moba-rodex-btn" data-action="refresh">Refresh</button>
+        <button type="button" class="moba-rodex-btn primary" data-action="compose">Compose</button>
+        <button type="button" class="moba-rodex-close" data-action="close" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="moba-rodex-split">
+      <div class="moba-rodex-left">
+        <div class="moba-rodex-filters">
+          ${RODEX_FILTER_TABS.map((t, i) => `<button type="button" class="moba-rodex-chip${i === 0 ? " active" : ""}" data-filter="${t.id}">${t.label}</button>`).join("")}
+        </div>
+        <input type="text" class="moba-rodex-search" placeholder="Search sender or subject..." />
+        <div class="moba-rodex-list"></div>
+        <div class="moba-rodex-left-footer">
+          <button type="button" class="moba-rodex-btn" data-action="prev">Prev</button>
+          <button type="button" class="moba-rodex-btn" data-action="next">Next</button>
+          <button type="button" class="moba-rodex-btn" data-action="claim-all">Claim All</button>
+        </div>
+      </div>
+      <div class="moba-rodex-right">
+        <div class="moba-rodex-empty">Select a mail to read its message and attachments.</div>
+      </div>
+    </div>
+    <div class="moba-rodex-compose">
+      <div class="moba-rodex-compose-row">
+        <input type="text" class="moba-rodex-input" data-field="recipient" placeholder="Recipient (e.g. Aria_HP)" />
+        <button type="button" class="moba-rodex-btn" data-action="verify">Verify</button>
+        <input type="text" class="moba-rodex-input" data-field="subject" placeholder="Subject" />
+      </div>
+      <textarea class="moba-rodex-textarea" data-field="body" placeholder="Write your message..."></textarea>
+      <div class="moba-rodex-attach-card">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+          <div style="font-size:12px;font-weight:700;color:#e0f2fe;">Attach Zeny</div>
+          <div class="moba-rodex-zeny-bar">
+            <input type="text" inputmode="numeric" class="moba-rodex-input" data-field="zeny" value="0" style="width:130px;" />
+            ${RODEX_QUICK_ZENY.map((amt) => `<button type="button" class="moba-rodex-chip" data-add-zeny="${amt}" style="flex:0 0 auto;">${formatQuickZenyLabel(amt)}</button>`).join("")}
+            <button type="button" class="moba-rodex-chip" data-clear-zeny="1" style="flex:0 0 auto;">Clear</button>
+          </div>
+        </div>
+        <div class="moba-rodex-slots" data-compose-items></div>
+      </div>
+      <div class="moba-rodex-error" data-compose-error></div>
+      <div class="moba-rodex-reader-actions">
+        <button type="button" class="moba-rodex-btn" data-action="back">Back to Inbox</button>
+        <button type="button" class="moba-rodex-btn primary" data-action="send">Send Mail</button>
+      </div>
+    </div>
+  `;
+  rodexEl.appendChild(shell);
+
+  let activeFilter = "all";
+  let searchQuery = "";
+  let selectedMailId = "";
+  let composeOpen = false;
+  let isSyncing = false;
+
+  const splitEl = shell.querySelector(".moba-rodex-split");
+  const composeEl = shell.querySelector(".moba-rodex-compose");
+  const listEl = shell.querySelector(".moba-rodex-list");
+  const rightEl = shell.querySelector(".moba-rodex-right");
+  const searchInput = shell.querySelector(".moba-rodex-search");
+  const recipientInput = shell.querySelector('[data-field="recipient"]');
+  const subjectInput = shell.querySelector('[data-field="subject"]');
+  const bodyInput = shell.querySelector('[data-field="body"]');
+  const zenyInput = shell.querySelector('[data-field="zeny"]');
+  const errorEl = shell.querySelector("[data-compose-error]");
+  const composeItemsEl = shell.querySelector("[data-compose-items]");
+
+  const setMode = (isCompose) => {
+    composeOpen = Boolean(isCompose);
+    splitEl.classList.toggle("hidden", composeOpen);
+    composeEl.classList.toggle("open", composeOpen);
+    errorEl.textContent = "";
+  };
+
+  const syncEmbeddedHosts = () => {
+    const rodexComp = components?.get("Rodex");
+    const rodexVisible = Boolean(rodexComp?.host?.isConnected && rodexComp.host.style.display !== "none");
+    for (const subName of ["ReadRodex", "WriteRodex"]) {
+      const subComp = components?.get(subName);
+      if (!subComp?.host) continue;
+      if (rodexVisible) subComp.host.setAttribute("data-moba-rodex-embedded", "1");
+      else subComp.host.removeAttribute("data-moba-rodex-embedded");
+    }
+  };
+
+  const renderReader = () => {
+    const readComp = components?.get("ReadRodex");
+    const state = readNativeReaderState(readComp);
+    if (!state) {
+      rightEl.innerHTML = `<div class="moba-rodex-empty">Select a mail to read its message and attachments.</div>`;
+      return;
+    }
+    const att = summarizeRodexAttachments(state);
+    const itemSlotsHtml = state.items.length
+      ? state.items.map((it) => `<div class="moba-rodex-slot" style="${it.bg ? `background-image:${it.bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">${it.bg ? "" : "Item"}<span class="moba-rodex-slot-amt">×${escapeHtml(it.amount)}</span></div>`).join("")
+      : "";
+    const zenyBadge = state.zeny > 0 ? `<div class="moba-rodex-slot" style="width:auto;padding:0 10px;color:#fcd34d;">${state.zeny.toLocaleString()} z</div>` : "";
+    rightEl.innerHTML = `
+      <div class="moba-rodex-reader-head">
+        <div class="moba-rodex-reader-subj">${escapeHtml(state.subject || "(No Subject)")}</div>
+        <div class="moba-rodex-reader-from">From: ${escapeHtml(state.sender || "Unknown")}</div>
+      </div>
+      <div class="moba-rodex-reader-body">${escapeHtml(state.body)}</div>
+      <div class="moba-rodex-attach-card">
+        <div>
+          <div style="font-size:11px;color:#94a3b8;">Attachments</div>
+          <div style="font-size:12px;font-weight:700;color:#e0f2fe;">${escapeHtml(att.label)}</div>
+        </div>
+        <div class="moba-rodex-slots">${itemSlotsHtml}${zenyBadge}</div>
+        <button type="button" class="moba-rodex-btn ${att.canClaim ? "primary" : ""}" data-reader-action="claim" ${att.canClaim ? "" : "disabled"}>${att.canClaim ? "Claim" : "Claimed"}</button>
+      </div>
+      <div class="moba-rodex-reader-actions">
+        <button type="button" class="moba-rodex-btn" data-reader-action="reply">Reply</button>
+        <button type="button" class="moba-rodex-btn danger" data-reader-action="delete">Delete</button>
+      </div>
+    `;
+  };
+
+  const renderList = () => {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const mails = readNativeMails(root);
+      const filtered = filterRodexMails(mails, activeFilter, searchQuery);
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="moba-rodex-empty">No mail matches this filter.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map((m) => `
+          <button type="button" class="moba-rodex-row${m.id === selectedMailId ? " selected" : ""}" data-mail-id="${escapeHtml(m.id)}">
+            <div class="moba-rodex-row-main">
+              <div class="moba-rodex-row-subj">
+                ${m.unread ? `<span class="moba-rodex-unread-dot"></span>` : ""}
+                <span>${escapeHtml(m.title)}</span>
+              </div>
+              <div class="moba-rodex-row-meta">From: ${escapeHtml(m.sender)}${m.expire ? ` · ${escapeHtml(m.expire)}` : ""}</div>
+            </div>
+            ${!m.claimed ? `<span class="moba-rodex-badge">${m.hasItems && m.hasZeny ? "Item+Z" : m.hasItems ? "Item" : "Zeny"}</span>` : ""}
+          </button>
+        `).join("");
+      }
+      syncEmbeddedHosts();
+      renderReader();
+    } finally {
+      isSyncing = false;
+    }
+  };
+
+  const syncComposeFromNative = () => {
+    const wr = components?.get("WriteRodex")?.root;
+    if (!wr) return;
+    const nativeName = wr.querySelector("#WriteRodex input.name");
+    const nativeTitle = wr.querySelector("#WriteRodex input.title-text");
+    const nativeBody = wr.querySelector("#WriteRodex textarea.content-text");
+    const nativeZeny = wr.querySelector("#WriteRodex input.value");
+    if (nativeName && nativeName.value && !recipientInput.value) recipientInput.value = nativeName.value;
+    if (nativeTitle && nativeTitle.value && !subjectInput.value) subjectInput.value = nativeTitle.value;
+    if (nativeBody && nativeBody.value && !bodyInput.value) bodyInput.value = nativeBody.value;
+    if (nativeZeny && nativeZeny.value && zenyInput.value === "0") zenyInput.value = nativeZeny.value;
+    const items = [...wr.querySelectorAll("#WriteRodex .items .item-list .item")];
+    composeItemsEl.innerHTML = items.length
+      ? items.map((el) => `<div class="moba-rodex-slot">${el.querySelector(".amount")?.textContent || "1"}</div>`).join("")
+      : `<div class="moba-rodex-slot" style="font-size:11px;color:#94a3b8;">0 items</div>`;
+  };
+
+  const pushComposeToNative = () => {
+    const wr = components?.get("WriteRodex")?.root;
+    if (!wr) return;
+    const nativeName = wr.querySelector("#WriteRodex input.name");
+    const nativeTitle = wr.querySelector("#WriteRodex input.title-text");
+    const nativeBody = wr.querySelector("#WriteRodex textarea.content-text");
+    const nativeZeny = wr.querySelector("#WriteRodex input.value");
+    if (nativeName) nativeName.value = recipientInput.value;
+    if (nativeTitle) nativeTitle.value = subjectInput.value;
+    if (nativeBody) nativeBody.value = bodyInput.value;
+    if (nativeZeny) nativeZeny.value = String(clampRodexZeny(zenyInput.value));
+  };
+
+  // Event bindings
+  listen(shell, "click", (e) => {
+    const filterBtn = e.target.closest("[data-filter]");
+    if (filterBtn) {
+      activeFilter = filterBtn.dataset.filter || "all";
+      shell.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === filterBtn));
+      renderList();
+      return;
+    }
+
+    const rowBtn = e.target.closest("[data-mail-id]");
+    if (rowBtn) {
+      selectedMailId = rowBtn.dataset.mailId || "";
+      const nativeTitleEl = root.querySelector(`#Rodex #mail_${CSS.escape(selectedMailId)}`);
+      nativeTitleEl?.click();
+      renderList();
+      return;
+    }
+
+    const addZenyBtn = e.target.closest("[data-add-zeny]");
+    if (addZenyBtn) {
+      const add = Number(addZenyBtn.dataset.addZeny) || 0;
+      zenyInput.value = String(clampRodexZeny(zenyInput.value) + add);
+      pushComposeToNative();
+      return;
+    }
+
+    if (e.target.closest("[data-clear-zeny]")) {
+      zenyInput.value = "0";
+      pushComposeToNative();
+      return;
+    }
+
+    const readerAct = e.target.closest("[data-reader-action]")?.dataset?.readerAction;
+    if (readerAct) {
+      const state = readNativeReaderState(components?.get("ReadRodex"));
+      if (!state) return;
+      if (readerAct === "claim") {
+        state.getContentBtn?.click();
+        state.getZenyBtn?.click();
+      } else if (readerAct === "reply") {
+        state.replyBtn?.click();
+        recipientInput.value = state.sender;
+        subjectInput.value = state.subject.startsWith("Re:") ? state.subject : `Re: ${state.subject}`;
+        setMode(true);
+        syncComposeFromNative();
+      } else if (readerAct === "delete") {
+        state.deleteBtn?.click();
+      }
+      return;
+    }
+
+    const action = e.target.closest("[data-action]")?.dataset?.action;
+    if (!action) return;
+    if (action === "close") {
+      root.querySelector("#Rodex .titlebar .close")?.click();
+    } else if (action === "refresh") {
+      root.querySelector("#Rodex .iconbar .refresh")?.click();
+    } else if (action === "compose") {
+      root.querySelector("#Rodex .iconbar .write")?.click();
+      recipientInput.value = "";
+      subjectInput.value = "";
+      bodyInput.value = "";
+      zenyInput.value = "0";
+      setMode(true);
+      syncComposeFromNative();
+    } else if (action === "prev") {
+      root.querySelector("#Rodex .footer .previous-page")?.click();
+    } else if (action === "next") {
+      root.querySelector("#Rodex .footer .next-page")?.click();
+    } else if (action === "claim-all") {
+      root.querySelector("#Rodex .footer .retrieve-all")?.click();
+    } else if (action === "verify") {
+      pushComposeToNative();
+      components?.get("WriteRodex")?.root?.querySelector("#WriteRodex .validate-name")?.click();
+    } else if (action === "back") {
+      components?.get("WriteRodex")?.root?.querySelector("#WriteRodex .titlebar .close")?.click();
+      setMode(false);
+    } else if (action === "send") {
+      const wr = components?.get("WriteRodex")?.root;
+      const charZenyRaw = wr?.querySelector("#WriteRodex .zeny .character-zeny")?.textContent;
+      const maxZeny = charZenyRaw ? clampRodexZeny(charZenyRaw) : Number.MAX_SAFE_INTEGER;
+      const check = validateRodexCompose({
+        recipient: recipientInput.value,
+        subject: subjectInput.value,
+        zeny: clampRodexZeny(zenyInput.value),
+        maxZeny,
+      });
+      if (!check.valid) {
+        errorEl.textContent = check.errors[0];
+        return;
+      }
+      errorEl.textContent = "";
+      pushComposeToNative();
+      wr?.querySelector("#WriteRodex .footer .send")?.click();
+      setMode(false);
+    }
+  });
+
+  listen(searchInput, "input", () => {
+    searchQuery = searchInput.value || "";
+    renderList();
+  });
+
+  const nativeMailList = root.querySelector("#Rodex .mail-list");
+  if (nativeMailList) {
+    const mailObs = new MutationObserver(() => {
+      mailObs.takeRecords();
+      renderList();
+    });
+    mailObs.observe(nativeMailList, { childList: true, subtree: true });
+    api?.cleanup?.(() => mailObs.disconnect());
+  }
+
+  const offSubAppend = api?.on?.("ui:append", (comp) => {
+    if (comp?.name === "ReadRodex" && comp.root) {
+      syncEmbeddedHosts();
+      renderReader();
+      const rrEl = comp.root.querySelector("#ReadRodex");
+      if (rrEl) {
+        const rrObs = new MutationObserver(() => {
+          rrObs.takeRecords();
+          renderReader();
+        });
+        rrObs.observe(rrEl, { childList: true, subtree: true, characterData: true });
+        api?.cleanup?.(() => rrObs.disconnect());
+      }
+    } else if (comp?.name === "WriteRodex" && comp.root) {
+      syncEmbeddedHosts();
+      syncComposeFromNative();
+    }
+  });
+  if (typeof offSubAppend === "function") api?.cleanup?.(offSubAppend);
+
+  renderList();
+}

@@ -3,10 +3,13 @@ import {
   MODAL_RE,
   COLOR_FIX_RE,
   HOLD_INFO_RE,
+  classifyWindow,
   buildDarkSurfaceCss,
+  buildSecondaryDialogsCss,
 } from "./theme.js";
 import {
   attachTouchScroll,
+  attachOverlayPropagationGuard,
   attachCheckboxStyler,
   attachColorFixer,
   attachLongPressInfo,
@@ -22,6 +25,7 @@ import { attachSkillTree } from "./win-skill-tree.js";
 import { WIN_STATS_CSS, attachWinStatsLayout } from "./win-stats.js";
 import { WORLD_MAP_CSS, attachWorldMapEnhancer } from "./win-worldmap.js";
 import { buildChatCss, CONTEXT_MENU_CSS, attachChatBoxEnhancer, isContextMenuSuppressed } from "./win-chat.js";
+import { buildEmoticonsCss, attachEmoticonsEnhancer } from "./win-emoticons.js";
 
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
@@ -30,6 +34,16 @@ import { buildPartyFriendsCss, attachPartyFriendsEnhancer } from "./win-party-fr
 import { buildGuildCss, attachGuildEnhancer } from "./win-guild.js";
 import { buildAchievementCss, attachAchievementEnhancer } from "./win-achievement.js";
 import { buildChatRoomCss, attachChatRoomCreateEnhancer, attachChatRoomEnhancer } from "./win-chatroom.js";
+import {
+  buildNpcBoxCss,
+  buildNpcMenuCss,
+  buildNpcStoreCss,
+  attachNpcBoxEnhancer,
+  attachNpcMenuEnhancer,
+  attachNpcStoreEnhancer,
+} from "./win-npc.js";
+import { buildRodexCss, attachRodexEnhancer } from "./win-rodex.js";
+import { buildTradeCss, attachTradeEnhancer, buildBankCss, attachBankEnhancer } from "./win-trade-bank.js";
 
 export function syncWindowPairing(components) {
   const findVisible = (re) => {
@@ -106,6 +120,7 @@ export function syncWindowPairing(components) {
 export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs }) {
   const styledRoots = new WeakSet();
   const darkSurfaceCss = buildDarkSurfaceCss(icons);
+  const secondaryDialogsCss = buildSecondaryDialogsCss();
   const equipCss = buildEquipCss(icons);
   const invCss = buildInvCss(icons);
   const cashShopCss = buildCashShopCss(icons);
@@ -497,8 +512,14 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
     } else if (name === "ChatBox") {
       host?.setAttribute("data-moba-chat", "1");
       attachTouchScroll(root, listen);
+      attachOverlayPropagationGuard(root, listen);
       attachChatBoxEnhancer({ root, host, api, listen, components });
       css = buildChatCss(icons);
+    } else if (/^Emoticons$/i.test(name)) {
+      host?.setAttribute("data-moba-emoticons", "1");
+      attachTouchScroll(root, listen);
+      attachEmoticonsEnhancer({ root, host, api, listen });
+      css = buildEmoticonsCss();
     } else if (/^CashShopIcon/i.test(name)) {
       css = `
         :host {
@@ -514,11 +535,19 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       css = CONTEXT_MENU_CSS;
     } else if (WIN_RE.test(name) || root.querySelector("#win_popup")) {
       host?.setAttribute("data-moba-win", "1");
-      const isLogin = /^WinLogin/i.test(name);
-      const isAuth = /^CharSelect|^CharCreate/i.test(name);
-      const isCenteredCard = /^CharCreate|^NpcStore|^NpcBox|^NpcMenu/i.test(name);
-      const isModalPopup = MODAL_RE.test(name) || Boolean(root.querySelector("#win_popup"));
+      const classified = classifyWindow(name, {
+        hasWinPopup: Boolean(root.querySelector("#win_popup")),
+      });
+      const {
+        isLogin,
+        isAuth,
+        isSecondaryDialog,
+        isCenteredCard,
+        isModalPopup,
+        splitKey,
+      } = classified;
       if (isModalPopup) host?.setAttribute("data-moba-modal", "1");
+      if (splitKey) host?.setAttribute("data-moba-split", splitKey);
 
       const isEquip = /^Equipment/.test(name);
       const isInv = /^Inventory/.test(name);
@@ -534,13 +563,20 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isAchievement = /^Achievement$/i.test(name);
       const isChatRoomCreate = /^ChatRoomCreate$/i.test(name);
       const isChatRoom = /^ChatRoom$/i.test(name);
+      const isRodex = /^Rodex$/i.test(name);
+      const isRodexSub = /^(ReadRodex|WriteRodex)$/i.test(name);
+      const isRodexIcon = /^RodexIcon$/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       const isWorldMap = /^WorldMap/i.test(name);
+      const isTrade = /^Trade$/i.test(name);
+      const isBank = /^Bank$/i.test(name);
+      const isNpcBox = /^NpcBox/i.test(name);
+      const isNpcMenu = /^NpcMenu/i.test(name);
+      const isNpcStore = /^NpcStore/i.test(name);
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
       if (isInv) host?.setAttribute("data-moba-split", "inv");
       if (isStorage) host?.setAttribute("data-moba-split", "storage");
       if (isCashShop) {
-        host?.setAttribute("data-moba-split", "cashshop");
         host?.setAttribute("data-moba-paired", "solo");
         attachCashShopEnhancer(root, api, listen, comp);
       }
@@ -552,6 +588,14 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isAchievement) host?.setAttribute("data-moba-split", "achievement");
       if (isChatRoomCreate) host?.setAttribute("data-moba-split", "chatroom-create");
       if (isChatRoom) host?.setAttribute("data-moba-split", "chatroom");
+      if (isTrade) host?.setAttribute("data-moba-split", "trade");
+      if (isBank) host?.setAttribute("data-moba-split", "bank");
+      if (isNpcBox) host?.setAttribute("data-moba-split", "npcbox");
+      if (isNpcMenu) host?.setAttribute("data-moba-split", "npcmenu");
+      if (isNpcStore) host?.setAttribute("data-moba-split", "npcstore");
+      if (isRodex) host?.setAttribute("data-moba-split", "rodex");
+      if (isRodexSub) host?.setAttribute("data-moba-split", "rodex-sub");
+      if (isRodexIcon) host?.setAttribute("data-moba-split", "rodex-icon");
       if (isStats) {
         const statsClose = root.querySelector(".titlebar .close");
         if (statsClose && !statsClose.dataset.mobaCloseBound) {
@@ -695,6 +739,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (/^ItemCompare/i.test(name)) host?.setAttribute("data-moba-split", "itemcompare");
 
       attachTouchScroll(root, listen);
+      attachOverlayPropagationGuard(root, listen);
       if (!isWorldMap) attachCheckboxStyler(root, api, listen);
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
@@ -757,6 +802,29 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isChatRoom) {
         attachChatRoomEnhancer(root, api, listen);
       }
+      if (isTrade) {
+        attachTradeEnhancer(root, api, listen);
+      }
+      if (isBank) {
+        attachBankEnhancer(root, api, listen);
+      }
+      if (isNpcBox) {
+        attachNpcBoxEnhancer(root, api, listen);
+      }
+      if (isNpcMenu) {
+        attachNpcMenuEnhancer(root, api, listen);
+      }
+      if (isNpcStore) {
+        attachNpcStoreEnhancer(root, api, listen, components);
+      }
+      if (isRodex) {
+        attachRodexEnhancer(root, api, listen, components);
+      }
+      if (isRodexSub) {
+        for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchmove", "touchend", "touchcancel", "click"]) {
+          listen(root, ev, (e) => e.stopPropagation(), { passive: true });
+        }
+      }
 
       if (name === "Escape") {
         const openSystemHubIfVisible = () => {
@@ -805,6 +873,12 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const guildCss = isGuild ? buildGuildCss(icons) : "";
       const achievementCss = isAchievement ? buildAchievementCss(icons) : "";
       const chatRoomCss = (isChatRoomCreate || isChatRoom) ? buildChatRoomCss(icons) : "";
+      const tradeCss = isTrade ? buildTradeCss(icons) : "";
+      const bankCss = isBank ? buildBankCss() : "";
+      const npcBoxCss = isNpcBox ? buildNpcBoxCss(icons) : "";
+      const npcMenuCss = isNpcMenu ? buildNpcMenuCss(icons) : "";
+      const npcStoreCss = isNpcStore ? buildNpcStoreCss(icons) : "";
+      const rodexCss = (isRodex || isRodexSub || isRodexIcon) ? buildRodexCss(icons) : "";
       const escapeCss = (name === "Escape" || hubTabForOption) ? `
         :host([data-moba-win="1"]) {
           background: transparent !important;
@@ -823,7 +897,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isGuild ? guildCss : isAchievement ? achievementCss : (isChatRoomCreate || isChatRoom) ? chatRoomCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isGuild ? guildCss : isAchievement ? achievementCss : (isChatRoomCreate || isChatRoom) ? chatRoomCss : isTrade ? tradeCss : isBank ? bankCss : isNpcBox ? npcBoxCss : isNpcMenu ? npcMenuCss : isNpcStore ? npcStoreCss : (isRodex || isRodexSub || isRodexIcon) ? rodexCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : isSecondaryDialog ? secondaryDialogsCss : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
@@ -835,34 +909,11 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           z-index: 5200 !important;
         }
       ` : "";
-      const posCss = (isAuth || /^NpcStore|^NpcBox|^NpcMenu/i.test(name)) ? `
+      const posCss = isAuth ? `
         :host([data-moba-win="1"]) {
-          ${isAuth ? "top: calc(var(--ro-view-top, 0px) + 20px) !important; max-height: calc(var(--ro-view-height, 100dvh) - 40px) !important;" : ""}
-          ${/^NpcBox|^NpcMenu/i.test(name) ? "width: min(680px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
-          ${/^NpcStore/i.test(name) ? "width: min(760px, calc(var(--ro-view-width, 100vw) - 24px)) !important;" : ""}
+          top: calc(var(--ro-view-top, 0px) + 20px) !important;
+          max-height: calc(var(--ro-view-height, 100dvh) - 40px) !important;
           ${isCenteredCard ? "left: 50% !important; transform: translateX(-50%) !important;" : ""}
-        }
-        :host([data-moba-win="1"]) #NpcStore .content {
-          max-height: 32dvh !important;
-          height: clamp(140px, 26dvh, 260px) !important;
-          overflow-y: auto !important;
-          overflow-x: hidden !important;
-        }
-        :host([data-moba-win="1"]):has(#NpcMenu),
-        :host([data-moba-win="1"]):has(#NpcBox) {
-          overflow: hidden !important;
-        }
-        :host([data-moba-win="1"]) #NpcMenu .content {
-          overflow: visible !important;
-          height: auto !important;
-          max-height: none !important;
-        }
-        :host([data-moba-win="1"]) :is(#NpcMenu .middle, #NpcBox .content, #NpcStore .content, #VendingShop .content, #PartyFriends .content, #SkillDescription .content) {
-          overflow-y: auto !important;
-          overflow-x: hidden !important;
-        }
-        :host([data-moba-win="1"]) :is(#NpcMenu .middle, #NpcStore .content):has(.ro-custom-scrollbar) {
-          padding-right: 4px !important;
         }
       ` : "";
       const loginCss = isLogin ? `
@@ -888,9 +939,29 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           padding: clamp(18px, 3vmin, 26px) !important;
           border-radius: clamp(16px, 2vmin, 22px) !important;
           box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          gap: clamp(10px, 1.5vmin, 14px) !important;
+        }
+        :host([data-moba-win="1"]) #WinLogin ui-image {
+          display: none !important;
         }
         :host([data-moba-win="1"]) #WinLogin .win_login {
+          position: relative !important;
+          inset: auto !important;
+          width: 100% !important;
+          height: auto !important;
+          display: flex !important;
+          flex-direction: column !important;
           gap: clamp(10px, 1.5vmin, 14px) !important;
+        }
+        :host([data-moba-win="1"]) #WinLogin input.user,
+        :host([data-moba-win="1"]) #WinLogin input.pass,
+        :host([data-moba-win="1"]) #WinLogin .btn {
+          position: static !important;
+          inset: auto !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
         }
         :host([data-moba-win="1"]) .ro-mobile-title {
           font-size: clamp(21px, 2.8vmin, 26px) !important;
