@@ -98,7 +98,7 @@ export function syncWindowPairing(components) {
   }
 }
 
-export function createWindowStyler({ api, listen, icons, components, settingsHub }) {
+export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs }) {
   const styledRoots = new WeakSet();
   const darkSurfaceCss = buildDarkSurfaceCss(icons);
   const equipCss = buildEquipCss(icons);
@@ -734,6 +734,18 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         }
       }
 
+      const hubTabForOption =
+        name === "GraphicsOption" ? "graphics" :
+        name === "SoundOption" ? "audio" :
+        name === "ShortCutOption" ? "shortcuts" : null;
+      if (hubTabForOption) {
+        if (!settingsTabs?.isInternalTrigger?.()) {
+          settingsHub?.open(hubTabForOption);
+        } else if (settingsHub?.isOpen?.() && settingsHub?.getActiveTab?.() === hubTabForOption) {
+          settingsHub.sync();
+        }
+      }
+
       const winIcon =
         /^Inventory|^Storage/.test(name) ? icons.bag :
         /^Equipment|^Refine/.test(name) ? icons.equip :
@@ -751,7 +763,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           background-position: 10px center, 0 0 !important;
         }
       ` : "";
-      const escapeCss = name === "Escape" ? `
+      const escapeCss = (name === "Escape" || hubTabForOption) ? `
         :host([data-moba-win="1"]) {
           background: transparent !important;
           border: none !important;
@@ -760,8 +772,12 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           height: 0 !important;
           overflow: hidden !important;
           pointer-events: none !important;
+          opacity: 0 !important;
         }
-        :host([data-moba-win="1"]) #Escape {
+        :host([data-moba-win="1"]) #Escape,
+        :host([data-moba-win="1"]) #GraphicsOption,
+        :host([data-moba-win="1"]) #SoundOption,
+        :host([data-moba-win="1"]) #ShortCutOption {
           display: none !important;
         }
       ` : "";
