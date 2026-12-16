@@ -437,11 +437,6 @@ export function attachGuildEnhancer(root, api, listen) {
   if (!root || root.dataset?.mobaGuildBound === "1") return;
   if (root.dataset) root.dataset.mobaGuildBound = "1";
 
-  // Block pointer/touch/click bleed-through to ground walk canvas
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
-  }
-
   const guildRoot = root.querySelector("#Guild");
   if (!guildRoot) return;
 
@@ -457,6 +452,7 @@ export function attachGuildEnhancer(root, api, listen) {
   const nameVal = guildRoot.querySelector(".content.info .name .value");
   const lvlVal = guildRoot.querySelector(".content.info .level .value");
   let syncing = false;
+  let obs = null;
   const syncTitle = () => {
     if (syncing || !titleEl) return;
     syncing = true;
@@ -464,13 +460,13 @@ export function attachGuildEnhancer(root, api, listen) {
       const next = formatGuildTitle(nameVal?.textContent, lvlVal?.textContent);
       if (titleEl.textContent !== next) titleEl.textContent = next;
     } finally {
+      obs?.takeRecords();
       syncing = false;
     }
   };
   syncTitle();
 
-  const obs = new MutationObserver(() => {
-    obs.takeRecords();
+  obs = new MutationObserver(() => {
     syncTitle();
   });
   if (nameVal) obs.observe(nameVal, { childList: true, characterData: true, subtree: true });

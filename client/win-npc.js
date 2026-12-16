@@ -1,3 +1,5 @@
+import { isElVisible } from "./win-helpers.js";
+
 export const MAX_STORE_QTY = 9999;
 
 const INTERACTIVE_DIALOGUE_SELECTOR =
@@ -92,18 +94,6 @@ export function resolveNpcDialogueTapAction({ targetIsInteractive, hasNext, hasC
   if (hasNext) return "next";
   if (hasClose) return "close";
   return "ignore";
-}
-
-function isElVisible(el) {
-  if (!el) return false;
-  return el.style.display !== "none" && getComputedStyle(el).display !== "none";
-}
-
-function stopBleedThrough(root, listen) {
-  if (!root || !listen) return;
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation());
-  }
 }
 
 export function buildNpcBoxCss(icons) {
@@ -555,13 +545,17 @@ export function buildNpcStoreCss(icons) {
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-store-tab {
       flex: 1;
       min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 10px;
       border: 1px solid rgba(148, 197, 255, 0.22);
       background: rgba(19, 30, 52, 0.55);
       color: #94a3b8;
       font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
+      pointer-events: none;
+      user-select: none;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-store-tab.active {
@@ -808,8 +802,6 @@ export function attachNpcBoxEnhancer(root, api, listen) {
   const btns = npcBox?.querySelector(".btns");
   if (!npcBox || !border || !content || !btns) return;
 
-  stopBleedThrough(root, listen);
-
   if (!border.querySelector(".moba-npc-header")) {
     const header = document.createElement("div");
     header.className = "moba-npc-header";
@@ -872,8 +864,6 @@ export function attachNpcMenuEnhancer(root, _api, listen) {
   const content = npcMenu?.querySelector(".content");
   if (!npcMenu || !container || !middle || !content) return;
 
-  stopBleedThrough(root, listen);
-
   if (!container.querySelector(".moba-npc-header")) {
     const header = document.createElement("div");
     header.className = "moba-npc-header";
@@ -909,8 +899,6 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
   const outputContent = outputWin?.querySelector(".content");
   if (!npcStore || !inputWin || !outputWin || !inputContent || !outputContent) return;
 
-  stopBleedThrough(root, listen);
-
   const detectModeTokens = () => {
     const tokens = [];
     for (const cls of ["WinBuyingStore", "WinVendingStore", "WinCash", "WinSell", "WinBuy"]) {
@@ -942,8 +930,8 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
     tabsEl = document.createElement("div");
     tabsEl.className = "moba-store-tabs";
     tabsEl.innerHTML = `
-      <button type="button" class="moba-store-tab active" data-tab="buy">Buy Items</button>
-      <button type="button" class="moba-store-tab" data-tab="sell">Sell Inventory</button>
+      <span class="moba-store-tab active" data-tab="buy">Buy Mode</span>
+      <span class="moba-store-tab" data-tab="sell">Sell Mode</span>
     `;
     npcStore.insertBefore(tabsEl, header.nextSibling);
   }

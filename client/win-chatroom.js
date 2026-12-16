@@ -399,10 +399,6 @@ export function attachChatRoomCreateEnhancer(root, _api, listen) {
   if (!root || root.dataset?.mobaCrCreateBound === "1") return;
   if (root.dataset) root.dataset.mobaCrCreateBound = "1";
 
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
-  }
-
   const okBtn = root.querySelector(".footer .btn.ok");
   if (okBtn && !okBtn.textContent.trim()) okBtn.textContent = "Create Chat Room";
   const cancelBtn = root.querySelector(".footer .btn.cancel");
@@ -467,10 +463,6 @@ export function attachChatRoomCreateEnhancer(root, _api, listen) {
 export function attachChatRoomEnhancer(root, _api, listen) {
   if (!root || root.dataset?.mobaCrBound === "1") return;
   if (root.dataset) root.dataset.mobaCrBound = "1";
-
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
-  }
 
   const sendRow = root.querySelector(".send");
   const sendInput = root.querySelector("input.sendmsg");

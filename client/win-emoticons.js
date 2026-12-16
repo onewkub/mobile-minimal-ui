@@ -1,4 +1,5 @@
 // Emoticon Picker (Alt+L) top-right safe-zone floating popover
+import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
 /**
  * Pure state machine for the Emoticon Picker pin/auto-close behavior.
@@ -242,7 +243,7 @@ export function buildEmoticonsCss() {
  * Enhance native Emoticons (Alt+L) into a top-right safe-zone floating popover
  * with 44x44px+ tap-to-send tiles, pin/auto-close toggle, and canvas propagation blocking.
  */
-export function attachEmoticonsEnhancer({ root, host, listen }) {
+export function attachEmoticonsEnhancer({ root, host, api, listen }) {
   const emoticonsEl = root?.querySelector("#Emoticons");
   if (!emoticonsEl || emoticonsEl.dataset.mobaEmoticonsEnhanced === "1") return;
   emoticonsEl.dataset.mobaEmoticonsEnhanced = "1";
@@ -250,9 +251,7 @@ export function attachEmoticonsEnhancer({ root, host, listen }) {
   const state = createEmoticonPickerState();
 
   // Block pointer/mouse/touch/click propagation at the shadow root boundary so taps never reach ground walk canvas
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation());
-  }
+  attachOverlayPropagationGuard(root, listen);
 
   const rightBar = emoticonsEl.querySelector(".titlebar .right");
   const closeBtn = emoticonsEl.querySelector(".titlebar .close");
@@ -300,8 +299,20 @@ export function attachEmoticonsEnhancer({ root, host, listen }) {
       e.stopPropagation();
       canvas.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
       const { shouldClose } = state.onEmoticonSelected();
-      if (shouldClose && host) {
-        host.style.display = "none";
+      if (shouldClose) {
+        const titleClose = root.querySelector(".titlebar .close") || closeBtn;
+        if (titleClose) {
+          titleClose.click();
+        } else {
+          api?.actions?.perform?.("window", { name: "Emoticons", open: false });
+        }
+        const stillVisible =
+          host &&
+          host.style.display !== "none" &&
+          (typeof getComputedStyle !== "function" || getComputedStyle(host).display !== "none");
+        if (stillVisible) {
+          host.style.display = "none";
+        }
       }
     });
   }

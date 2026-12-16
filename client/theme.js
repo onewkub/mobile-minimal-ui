@@ -33,6 +33,15 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   else if (/^Quest(?!Window|Helper)/i.test(safeName)) splitKey = "quest";
   else if (/^QuestHelper/i.test(safeName)) splitKey = "questinfo";
   else if (/^PartyFriends/i.test(safeName)) splitKey = "partyfriends";
+  else if (/^Guild(?:Companion)?$/i.test(safeName)) splitKey = "guild";
+  else if (/^Achievement$/i.test(safeName)) splitKey = "achievement";
+  else if (/^ChatRoomCreate$/i.test(safeName)) splitKey = "chatroom-create";
+  else if (/^ChatRoom$/i.test(safeName)) splitKey = "chatroom";
+  else if (/^Trade$/i.test(safeName)) splitKey = "trade";
+  else if (/^Bank$/i.test(safeName)) splitKey = "bank";
+  else if (/^NpcBox/i.test(safeName)) splitKey = "npcbox";
+  else if (/^NpcMenu/i.test(safeName)) splitKey = "npcmenu";
+  else if (/^NpcStore/i.test(safeName)) splitKey = "npcstore";
   else if (/^ItemInfo/i.test(safeName)) splitKey = "iteminfo";
   else if (/^ItemCompare/i.test(safeName)) splitKey = "itemcompare";
   else if (/^WorldMap/i.test(safeName)) splitKey = "worldmap";

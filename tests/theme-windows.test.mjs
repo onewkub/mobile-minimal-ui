@@ -63,6 +63,22 @@ test("classifyWindow classifies WinLogin and secondary dialogs with expected fla
   const popup = classifyWindow("CustomDialog", { hasWinPopup: true });
   assert.equal(popup.isThemed, true);
   assert.equal(popup.isModalPopup, true);
+
+  const tier2Splits = [
+    ["Guild", "guild"],
+    ["GuildCompanion", "guild"],
+    ["Achievement", "achievement"],
+    ["ChatRoomCreate", "chatroom-create"],
+    ["ChatRoom", "chatroom"],
+    ["Trade", "trade"],
+    ["Bank", "bank"],
+    ["NpcBox", "npcbox"],
+    ["NpcMenu", "npcmenu"],
+    ["NpcStore", "npcstore"],
+  ];
+  for (const [winName, expectedKey] of tier2Splits) {
+    assert.equal(classifyWindow(winName).splitKey, expectedKey, `Expected splitKey=${expectedKey} for ${winName}`);
+  }
 });
 
 test("buildWinLoginBackgroundCss enforces full-bleed 100vw x 100dvh cover fill without black band", () => {

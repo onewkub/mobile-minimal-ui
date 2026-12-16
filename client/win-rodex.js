@@ -1,3 +1,5 @@
+import { escapeHtml } from "./win-helpers.js";
+
 const MAIL_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E")`;
 const SEARCH_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")`;
 
@@ -70,14 +72,6 @@ export function validateRodexCompose({ recipient, subject, zeny = 0, maxZeny = N
   if (parsedZeny < 0) errors.push("Zeny cannot be negative");
   else if (Number.isFinite(maxZeny) && parsedZeny > maxZeny) errors.push("Insufficient Zeny");
   return { valid: errors.length === 0, errors };
-}
-
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function formatQuickZenyLabel(amount) {
@@ -457,6 +451,28 @@ export function buildRodexCss(icons) {
       text-shadow: 0 1px 2px #000;
     }
 
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot-remove {
+      min-height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: rgba(127, 29, 29, 0.72);
+      color: #fecaca;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-actions {
       display: flex;
       justify-content: flex-end;
@@ -636,10 +652,6 @@ export function attachRodexEnhancer(root, api, listen, components) {
   const rodexEl = root.querySelector("#Rodex");
   if (!rodexEl || root.querySelector(".moba-rodex-shell")) return;
 
-  for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchmove", "touchend", "touchcancel", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
-  }
-
   rodexEl.classList.add("moba-rodex-enhanced");
 
   const shell = document.createElement("div");
@@ -733,37 +745,44 @@ export function attachRodexEnhancer(root, api, listen, components) {
     }
   };
 
+  let rrObs = null;
+  let wrObs = null;
+
   const renderReader = () => {
-    const readComp = components?.get("ReadRodex");
-    const state = readNativeReaderState(readComp);
-    if (!state) {
-      rightEl.innerHTML = `<div class="moba-rodex-empty">Select a mail to read its message and attachments.</div>`;
-      return;
-    }
-    const att = summarizeRodexAttachments(state);
-    const itemSlotsHtml = state.items.length
-      ? state.items.map((it) => `<div class="moba-rodex-slot" style="${it.bg ? `background-image:${it.bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">${it.bg ? "" : "Item"}<span class="moba-rodex-slot-amt">×${escapeHtml(it.amount)}</span></div>`).join("")
-      : "";
-    const zenyBadge = state.zeny > 0 ? `<div class="moba-rodex-slot" style="width:auto;padding:0 10px;color:#fcd34d;">${state.zeny.toLocaleString()} z</div>` : "";
-    rightEl.innerHTML = `
-      <div class="moba-rodex-reader-head">
-        <div class="moba-rodex-reader-subj">${escapeHtml(state.subject || "(No Subject)")}</div>
-        <div class="moba-rodex-reader-from">From: ${escapeHtml(state.sender || "Unknown")}</div>
-      </div>
-      <div class="moba-rodex-reader-body">${escapeHtml(state.body)}</div>
-      <div class="moba-rodex-attach-card">
-        <div>
-          <div style="font-size:11px;color:#94a3b8;">Attachments</div>
-          <div style="font-size:12px;font-weight:700;color:#e0f2fe;">${escapeHtml(att.label)}</div>
+    try {
+      const readComp = components?.get("ReadRodex");
+      const state = readNativeReaderState(readComp);
+      if (!state) {
+        rightEl.innerHTML = `<div class="moba-rodex-empty">Select a mail to read its message and attachments.</div>`;
+        return;
+      }
+      const att = summarizeRodexAttachments(state);
+      const itemSlotsHtml = state.items.length
+        ? state.items.map((it) => `<div class="moba-rodex-slot" style="${it.bg ? `background-image:${it.bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">${it.bg ? "" : "Item"}<span class="moba-rodex-slot-amt">×${escapeHtml(it.amount)}</span></div>`).join("")
+        : "";
+      const zenyBadge = state.zeny > 0 ? `<div class="moba-rodex-slot" style="width:auto;padding:0 10px;color:#fcd34d;">${state.zeny.toLocaleString()} z</div>` : "";
+      rightEl.innerHTML = `
+        <div class="moba-rodex-reader-head">
+          <div class="moba-rodex-reader-subj">${escapeHtml(state.subject || "(No Subject)")}</div>
+          <div class="moba-rodex-reader-from">From: ${escapeHtml(state.sender || "Unknown")}</div>
         </div>
-        <div class="moba-rodex-slots">${itemSlotsHtml}${zenyBadge}</div>
-        <button type="button" class="moba-rodex-btn ${att.canClaim ? "primary" : ""}" data-reader-action="claim" ${att.canClaim ? "" : "disabled"}>${att.canClaim ? "Claim" : "Claimed"}</button>
-      </div>
-      <div class="moba-rodex-reader-actions">
-        <button type="button" class="moba-rodex-btn" data-reader-action="reply">Reply</button>
-        <button type="button" class="moba-rodex-btn danger" data-reader-action="delete">Delete</button>
-      </div>
-    `;
+        <div class="moba-rodex-reader-body">${escapeHtml(state.body)}</div>
+        <div class="moba-rodex-attach-card">
+          <div>
+            <div style="font-size:11px;color:#94a3b8;">Attachments</div>
+            <div style="font-size:12px;font-weight:700;color:#e0f2fe;">${escapeHtml(att.label)}</div>
+          </div>
+          <div class="moba-rodex-slots">${itemSlotsHtml}${zenyBadge}</div>
+          <button type="button" class="moba-rodex-btn ${att.canClaim ? "primary" : ""}" data-reader-action="claim" ${att.canClaim ? "" : "disabled"}>${att.canClaim ? "Claim" : "Claimed"}</button>
+        </div>
+        <div class="moba-rodex-reader-actions">
+          <button type="button" class="moba-rodex-btn" data-reader-action="reply">Reply</button>
+          <button type="button" class="moba-rodex-btn danger" data-reader-action="delete">Delete</button>
+        </div>
+      `;
+    } finally {
+      rrObs?.takeRecords();
+    }
   };
 
   const renderList = () => {
@@ -796,20 +815,38 @@ export function attachRodexEnhancer(root, api, listen, components) {
   };
 
   const syncComposeFromNative = () => {
-    const wr = components?.get("WriteRodex")?.root;
-    if (!wr) return;
-    const nativeName = wr.querySelector("#WriteRodex input.name");
-    const nativeTitle = wr.querySelector("#WriteRodex input.title-text");
-    const nativeBody = wr.querySelector("#WriteRodex textarea.content-text");
-    const nativeZeny = wr.querySelector("#WriteRodex input.value");
-    if (nativeName && nativeName.value && !recipientInput.value) recipientInput.value = nativeName.value;
-    if (nativeTitle && nativeTitle.value && !subjectInput.value) subjectInput.value = nativeTitle.value;
-    if (nativeBody && nativeBody.value && !bodyInput.value) bodyInput.value = nativeBody.value;
-    if (nativeZeny && nativeZeny.value && zenyInput.value === "0") zenyInput.value = nativeZeny.value;
-    const items = [...wr.querySelectorAll("#WriteRodex .items .item-list .item")];
-    composeItemsEl.innerHTML = items.length
-      ? items.map((el) => `<div class="moba-rodex-slot">${el.querySelector(".amount")?.textContent || "1"}</div>`).join("")
-      : `<div class="moba-rodex-slot" style="font-size:11px;color:#94a3b8;">0 items</div>`;
+    try {
+      const wr = components?.get("WriteRodex")?.root;
+      if (!wr) return;
+      const nativeName = wr.querySelector("#WriteRodex input.name");
+      const nativeTitle = wr.querySelector("#WriteRodex input.title-text");
+      const nativeBody = wr.querySelector("#WriteRodex textarea.content-text");
+      const nativeZeny = wr.querySelector("#WriteRodex input.value");
+      if (nativeName && nativeName.value && !recipientInput.value) recipientInput.value = nativeName.value;
+      if (nativeTitle && nativeTitle.value && !subjectInput.value) subjectInput.value = nativeTitle.value;
+      if (nativeBody && nativeBody.value && !bodyInput.value) bodyInput.value = nativeBody.value;
+      if (nativeZeny && nativeZeny.value && zenyInput.value === "0") zenyInput.value = nativeZeny.value;
+      const items = [...wr.querySelectorAll("#WriteRodex .items .item-list .item")];
+      const slotsHtml = items
+        .map((el, idx) => {
+          const bg = el.querySelector(".icon")?.style.backgroundImage || el.style.backgroundImage || "";
+          const amt = el.querySelector(".amount")?.textContent?.trim() || "1";
+          const label = el.querySelector(".name")?.textContent?.trim() || el.getAttribute("title") || "Item";
+          return `
+            <div class="moba-rodex-slot-wrap" data-compose-slot="${idx}">
+              <div class="moba-rodex-slot" style="${bg ? `background-image:${bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">
+                ${bg ? "" : escapeHtml(label)}
+                <span class="moba-rodex-slot-amt">×${escapeHtml(amt)}</span>
+              </div>
+              <button type="button" class="moba-rodex-slot-remove" data-remove-compose-item="${idx}" aria-label="Remove item">Remove</button>
+            </div>
+          `;
+        })
+        .join("");
+      composeItemsEl.innerHTML = `${slotsHtml}<button type="button" class="moba-rodex-btn" data-action="attach-item">+ Attach Item (Inventory)</button>`;
+    } finally {
+      wrObs?.takeRecords();
+    }
   };
 
   const pushComposeToNative = () => {
@@ -858,6 +895,20 @@ export function attachRodexEnhancer(root, api, listen, components) {
       return;
     }
 
+    const removeItemBtn = e.target.closest("[data-remove-compose-item]");
+    if (removeItemBtn) {
+      const idx = Number(removeItemBtn.dataset.removeComposeItem);
+      const wr = components?.get("WriteRodex")?.root;
+      const nativeItems = [...(wr?.querySelectorAll("#WriteRodex .items .item-list .item") || [])];
+      const target = Number.isInteger(idx) ? nativeItems[idx] : null;
+      if (target) {
+        target.click();
+        target.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
+        syncComposeFromNative();
+      }
+      return;
+    }
+
     const readerAct = e.target.closest("[data-reader-action]")?.dataset?.readerAction;
     if (readerAct) {
       const state = readNativeReaderState(components?.get("ReadRodex"));
@@ -897,6 +948,8 @@ export function attachRodexEnhancer(root, api, listen, components) {
       root.querySelector("#Rodex .footer .next-page")?.click();
     } else if (action === "claim-all") {
       root.querySelector("#Rodex .footer .retrieve-all")?.click();
+    } else if (action === "attach-item") {
+      api?.actions?.perform?.("window", { name: "Inventory", open: true });
     } else if (action === "verify") {
       pushComposeToNative();
       components?.get("WriteRodex")?.root?.querySelector("#WriteRodex .validate-name")?.click();
@@ -945,17 +998,30 @@ export function attachRodexEnhancer(root, api, listen, components) {
       renderReader();
       const rrEl = comp.root.querySelector("#ReadRodex");
       if (rrEl) {
-        const rrObs = new MutationObserver(() => {
-          rrObs.takeRecords();
+        rrObs?.disconnect();
+        rrObs = new MutationObserver(() => {
           renderReader();
         });
         rrObs.observe(rrEl, { childList: true, subtree: true, characterData: true });
-        api?.cleanup?.(() => rrObs.disconnect());
       }
     } else if (comp?.name === "WriteRodex" && comp.root) {
       syncEmbeddedHosts();
       syncComposeFromNative();
+      const wrItemsEl = comp.root.querySelector("#WriteRodex .items .item-list") || comp.root.querySelector("#WriteRodex .items");
+      if (wrItemsEl) {
+        wrObs?.disconnect();
+        wrObs = new MutationObserver(() => {
+          syncComposeFromNative();
+        });
+        wrObs.observe(wrItemsEl, { childList: true, subtree: true, characterData: true });
+      }
     }
+  });
+  api?.cleanup?.(() => {
+    rrObs?.disconnect();
+    rrObs = null;
+    wrObs?.disconnect();
+    wrObs = null;
   });
   if (typeof offSubAppend === "function") api?.cleanup?.(offSubAppend);
 

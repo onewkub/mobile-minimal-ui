@@ -5,11 +5,16 @@ const guardedRoots = new WeakSet();
 export function attachOverlayPropagationGuard(root, listen) {
   if (!root || guardedRoots.has(root)) return;
   guardedRoots.add(root);
-  // Stop pointer/mouse/click events in bubble phase on the ShadowRoot so internal
+  // Stop pointer/mouse/touch/click events in bubble phase on the ShadowRoot so internal
   // controls still work while taps on dialog chrome never reach the ground walk canvas.
-  for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "click"]) {
+  for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "click"]) {
     listen(root, ev, (e) => e.stopPropagation(), { passive: true });
   }
+}
+
+export function isElVisible(el) {
+  if (!el) return false;
+  return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 }
 
 function findScrollableContainer(startNode, root) {

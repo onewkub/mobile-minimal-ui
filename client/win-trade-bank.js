@@ -1,4 +1,5 @@
-// Touch-friendly Trade (Deal) & Bank (Kafra Zeny Vault) tablet modals
+// Touch-friendly Trade (Deal) & Bank (Zeny Vault) tablet modals
+import { isElVisible } from "./win-helpers.js";
 
 const MAX_RO_ZENY = 2_147_483_647;
 
@@ -60,19 +61,6 @@ export function parseBankBalanceText(text) {
   return parseZenyAmount(String(text || ""));
 }
 
-function attachModalPropagationBlock(root, listen) {
-  if (!root || root.dataset?.mobaTradeBankProp === "1") return;
-  if (root.dataset) root.dataset.mobaTradeBankProp = "1";
-  for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation());
-  }
-}
-
-function isDisplayed(el) {
-  if (!el) return false;
-  return el.style.display !== "none" && getComputedStyle(el).display !== "none";
-}
-
 function getCharacterZeny(api, inputEl) {
   const fromAttr = Number.parseInt(inputEl?.dataset?.maxZeny || "", 10);
   if (Number.isFinite(fromAttr) && fromAttr >= 0) return fromAttr;
@@ -81,7 +69,7 @@ function getCharacterZeny(api, inputEl) {
   return MAX_RO_ZENY;
 }
 
-function createChipRow(onChipClick) {
+function createChipRow(onChipClick, listen) {
   const row = document.createElement("div");
   row.className = "moba-zeny-chips";
   for (const chip of ZENY_QUICK_CHIPS) {
@@ -90,7 +78,7 @@ function createChipRow(onChipClick) {
     btn.className = chip.kind === "clear" ? "moba-zeny-chip clear" : "moba-zeny-chip";
     btn.dataset.chip = chip.id;
     btn.textContent = chip.label;
-    btn.addEventListener("click", (e) => {
+    listen(btn, "click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       onChipClick(chip);
@@ -466,8 +454,6 @@ export function attachTradeEnhancer(root, api, listen) {
   if (!tradeEl || !contentEl || !titlebarEl) return;
   if (root.dataset) root.dataset.mobaTradeEnhanced = "1";
 
-  attachModalPropagationBlock(root, listen);
-
   // Titlebar makeover
   const nativeTitleSpan = titlebarEl.querySelector(".title");
   const titleWrap = document.createElement("div");
@@ -530,7 +516,7 @@ export function attachTradeEnhancer(root, api, listen) {
     zenyInput.value = String(next);
     zenyInput.dispatchEvent(new Event("input", { bubbles: true }));
     zenyInput.dispatchEvent(new Event("change", { bubbles: true }));
-  });
+  }, listen);
 
   const actionRow = document.createElement("div");
   actionRow.className = "moba-trade-actions";
@@ -548,13 +534,13 @@ export function attachTradeEnhancer(root, api, listen) {
     e.preventDefault();
     e.stopPropagation();
     const okBtn = contentEl.querySelector(".btn.ok.enabled");
-    if (okBtn && isDisplayed(okBtn)) okBtn.click();
+    if (okBtn && isElVisible(okBtn)) okBtn.click();
   });
   listen(confirmBtn, "click", (e) => {
     e.preventDefault();
     e.stopPropagation();
     const trBtn = contentEl.querySelector(".btn.trade.enabled");
-    if (trBtn && isDisplayed(trBtn)) trBtn.click();
+    if (trBtn && isElVisible(trBtn)) trBtn.click();
   });
 
   const recvZenyEl = contentEl.querySelector(".zeny.recv");
@@ -589,10 +575,10 @@ export function attachTradeEnhancer(root, api, listen) {
       const myLocked = Boolean(
         boxSend?.classList.contains("disabled") ||
           zenyInput?.disabled ||
-          (okEnabled && !isDisplayed(okEnabled)),
+          (okEnabled && !isElVisible(okEnabled)),
       );
       const recvLocked = Boolean(boxRecv?.classList.contains("disabled"));
-      const canTrade = Boolean(tradeEnabled && isDisplayed(tradeEnabled));
+      const canTrade = Boolean(tradeEnabled && isElVisible(tradeEnabled));
 
       myBadge.textContent = myLocked ? "Locked ✓" : "Editing";
       myBadge.classList.toggle("locked", myLocked);
@@ -853,10 +839,8 @@ export function attachBankEnhancer(root, _api, listen) {
   if (!bankEl || !titlebarEl || !upperEl || !midEl) return;
   if (root.dataset) root.dataset.mobaBankEnhanced = "1";
 
-  attachModalPropagationBlock(root, listen);
-
   const titleSpan = document.createElement("div");
-  titleSpan.innerHTML = `<span class="moba-bank-title">Kafra Bank</span><span class="moba-bank-subtitle">Zeny Vault</span>`;
+  titleSpan.innerHTML = `<span class="moba-bank-title">Bank</span><span class="moba-bank-subtitle">Zeny Vault</span>`;
   titlebarEl.insertBefore(titleSpan, titlebarEl.firstChild);
 
   const onHandCurrency = upperEl.querySelector(".onhand.currency");
@@ -910,7 +894,7 @@ export function attachBankEnhancer(root, _api, listen) {
     depoInput.value = String(next);
     depoInput.dispatchEvent(new Event("input", { bubbles: true }));
     depoInput.dispatchEvent(new Event("change", { bubbles: true }));
-  });
+  }, listen);
 
   const depositBtn = midEl.querySelector("button.deposit");
   const withdrawBtn = midEl.querySelector("button.withdraw");

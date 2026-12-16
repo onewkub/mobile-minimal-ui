@@ -501,11 +501,6 @@ export function attachAchievementEnhancer(root, _api, listen) {
   if (!root || root.dataset?.mobaAchievementBound === "1") return;
   if (root.dataset) root.dataset.mobaAchievementBound = "1";
 
-  // Block pointer/touch/click bleed-through to ground walk canvas
-  for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
-    listen(root, ev, (e) => e.stopPropagation(), { passive: true });
-  }
-
   const claimBtn = root.querySelector(".js-d-claim");
   if (claimBtn && !claimBtn.textContent.trim()) {
     claimBtn.textContent = "Claim Reward";
