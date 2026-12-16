@@ -1116,6 +1116,9 @@ export function mountSettingsHub({ api, listen, components }) {
     if (!skipEscapeCancel && isEscapeVisible()) {
       getEscapeComp()?.root?.querySelector(".cancel")?.click();
     }
+    for (const hook of tabHooks.values()) {
+      hook.onClose?.();
+    }
   };
 
   sr.querySelector(".hub-close").addEventListener("click", () => close());

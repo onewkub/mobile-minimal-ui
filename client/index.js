@@ -4,6 +4,7 @@ import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
 import { mountSettingsHub } from "./win-settings.js";
+import { registerSettingsTabs } from "./win-settings-tabs.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -129,7 +130,8 @@ export default function mobaMinimalUI(_params, api) {
   });
 
   const settingsHub = mountSettingsHub({ api, listen, components });
-  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub });
+  const settingsTabs = registerSettingsTabs({ settingsHub, listen, components });
+  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
 
   const offAppend = api.on(
     "ui:append",

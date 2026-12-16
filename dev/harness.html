@@ -1150,6 +1150,108 @@
     escapeComp.root.querySelector(".charselect")?.addEventListener("click", () => updateTelemetry("escape:charselect"));
     escapeComp.root.querySelector(".exit")?.addEventListener("click", () => updateTelemetry("escape:logout"));
 
+    const toggleMockOptionComp = (name, html, initFn) => {
+      const existing = components.get(name);
+      if (existing) {
+        existing.host.remove();
+        components.delete(name);
+        api.emit("ui:remove", existing);
+        return;
+      }
+      const comp = createShadowComp(name, html);
+      initFn?.(comp);
+      comp.root.querySelector(".close")?.addEventListener("click", () => {
+        comp.host.remove();
+        components.delete(name);
+        api.emit("ui:remove", comp);
+      });
+      api.emit("ui:append", comp);
+    };
+
+    escapeComp.root.querySelector(".graphics")?.addEventListener("click", () => {
+      toggleMockOptionComp("GraphicsOption", `
+        <div id="GraphicsOption">
+          <div class="titlebar"><span class="text">Graphics Settings</span><button class="close">x</button></div>
+          <input class="details" type="range" value="100" min="25" max="100" step="5" />
+          <select class="fpslimit"><option value="-1">Match display</option><option value="30">30</option><option value="60" selected>60</option><option value="90">90</option><option value="120">120</option></select>
+          <input class="fps" type="checkbox" />
+          <input class="cursor-option" type="checkbox" />
+          <input class="footprintmine" type="checkbox" />
+          <input class="pixel-perfect" type="checkbox" checked />
+          <input class="bloom" type="checkbox" checked />
+          <input class="bloom-intensity" type="range" value="0.5" min="0.1" max="3.0" step="0.05" />
+          <select class="smoothlight"><option value="1" selected>Smooth</option><option value="2">Smooth (gamma)</option><option value="0">Original</option></select>
+          <input class="blur" type="checkbox" />
+          <input class="casEnabled" type="checkbox" />
+          <input class="fxaaEnabled" type="checkbox" checked />
+          <input class="vibranceEnabled" type="checkbox" />
+          <input class="cartoonEnabled" type="checkbox" />
+          <input class="performanceMode" type="checkbox" />
+          <input class="view-area" type="range" value="14" min="4" max="20" step="1" />
+          <select class="occluderFade"><option value="off">Off</option><option value="dither">Dither</option><option value="alpha" selected>Alpha</option></select>
+          <input class="occluderFadeOpacity" type="range" value="0.25" min="0" max="0.8" step="0.05" />
+          <button class="reset-button">Reset</button>
+        </div>
+      `, (comp) => {
+        comp.root.querySelector(".reset-button")?.addEventListener("click", () => {
+          comp.root.querySelector(".details").value = "100";
+          comp.root.querySelector(".pixel-perfect").checked = false;
+          comp.root.querySelector(".bloom").checked = false;
+          comp.root.querySelector(".performanceMode").checked = false;
+          comp.root.querySelector(".occluderFade").value = "off";
+          updateTelemetry("graphics:reset");
+        });
+      });
+    });
+
+    escapeComp.root.querySelector(".sound")?.addEventListener("click", () => {
+      toggleMockOptionComp("SoundOption", `
+        <div id="SoundOption">
+          <div class="titlebar"><span class="text">Sound Settings</span><button class="close">x</button></div>
+          <input class="bgm" type="range" value="65" min="0" max="100" step="1" />
+          <input class="bgm_state" type="checkbox" checked />
+          <input class="sound" type="range" value="80" min="0" max="100" step="1" />
+          <input class="sound_state" type="checkbox" checked />
+        </div>
+      `);
+    });
+
+    escapeComp.root.querySelector(".hotkey")?.addEventListener("click", () => {
+      toggleMockOptionComp("ShortCutOption", `
+        <div id="ShortCutOption">
+          <div class="titlebar"><span class="text">Shortcut key setting window</span><button class="close">x</button></div>
+          <div class="content t_skillbar">
+            <table><tbody>
+              <tr><td>Skill bar 1-1</td><td data-button="F1_1" class="customize">F1</td><td>Skill bar 2-1</td><td data-button="F2_1" class="customize">1</td></tr>
+              <tr><td>Skill bar 1-2</td><td data-button="F1_2" class="customize">F2</td><td>Skill bar 2-2</td><td data-button="F2_2" class="customize">2</td></tr>
+              <tr><td>Skill bar 1-3</td><td data-button="F1_3" class="customize">F3</td><td>Skill bar 2-3</td><td data-button="F2_3" class="customize">3</td></tr>
+              <tr><td>Skill bar 1-4</td><td data-button="F1_4" class="customize">F4</td><td>Skill bar 2-4</td><td data-button="F2_4" class="customize">4</td></tr>
+            </tbody></table>
+          </div>
+          <div class="content t_ui">
+            <table><tbody>
+              <tr><td>Basic Info</td><td data-button="BasicInfo" class="customize">ALT + V</td><td>Character Info</td><td data-button="Equipment" class="customize">ALT + Q</td></tr>
+              <tr><td>Skill List</td><td data-button="SkillList" class="customize">ALT + S</td><td>Item Window</td><td data-button="Inventory" class="customize">ALT + E</td></tr>
+              <tr><td>World Map</td><td data-button="WorldMap" class="customize">CTRL + &#96;</td><td>Party Window</td><td data-button="Party" class="customize">ALT + Z</td></tr>
+            </tbody></table>
+          </div>
+          <div class="content t_macro">
+            <table><tbody>
+              <tr><td>Macro 1</td><td data-button="Macro1" class="customize">ALT + 1</td><td>Flag 1</td><td data-button="Flag1" class="customize">N/A</td></tr>
+              <tr><td>Macro 2</td><td data-button="Macro2" class="customize">ALT + 2</td><td>Flag 2</td><td data-button="Flag2" class="customize">N/A</td></tr>
+            </tbody></table>
+          </div>
+          <button class="button reset">Reset</button>
+          <button class="button ok">OK</button>
+          <button class="button cancel">Cancel</button>
+        </div>
+      `, (comp) => {
+        comp.root.querySelector(".button.ok")?.addEventListener("click", () => updateTelemetry("shortcuts:apply"));
+        comp.root.querySelector(".button.reset")?.addEventListener("click", () => updateTelemetry("shortcuts:reset"));
+        comp.root.querySelector(".button.cancel")?.addEventListener("click", () => updateTelemetry("shortcuts:cancel"));
+      });
+    });
+
     // 8. ChatBox & ContextMenu
     let mockChatChannel = "All";
     const ctxMenuComp = createShadowComp("ContextMenu", `
