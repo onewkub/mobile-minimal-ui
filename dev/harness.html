@@ -66,6 +66,10 @@
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
     <button type="button" data-toggle="WorldMap" class="off">Map</button>
     <button type="button" data-toggle="PartyFriends" class="off">Party/Friends</button>
+    <button type="button" data-toggle="Guild" class="off">Guild</button>
+    <button type="button" data-toggle="Achievement" class="off">Achieve</button>
+    <button type="button" data-toggle="ChatRoomCreate" class="off">RoomNew</button>
+    <button type="button" data-toggle="ChatRoom" class="off">ChatRoom</button>
     <button type="button" data-toggle="Escape" class="off">Escape</button>
     <button type="button" id="dev-open-display">Display</button>
     <button type="button" id="dev-open-controls">Controls</button>
@@ -1119,6 +1123,189 @@
     pfComp.root.querySelector(".navigation .party.leave")?.addEventListener("mousedown", () => {
       statusEl.textContent = "Left Party";
     });
+
+    // 8b. Guild (Alt+G)
+    const guildComp = createShadowComp("Guild", `
+      <div id="Guild" class="ui-component-root">
+        <div class="titlebar">
+          <div class="right"><button class="base close"></button></div>
+          <div class="clear"></div>
+        </div>
+        <div class="tabs">
+          <button data-flag="0" class="info active">Guild Info</button>
+          <button data-flag="1" class="members">Members</button>
+          <button data-flag="2" class="positions">Position</button>
+          <button data-flag="3" class="skills">Guild Skill</button>
+          <button data-flag="4" class="history">Expel History</button>
+          <button data-flag="6" class="notice">Guild Notice</button>
+        </div>
+        <div class="panel">
+          <div class="content info">
+            <div class="name">Guild Name : <span class="value">Valhalla</span></div>
+            <div class="level">Guild lvl : <span class="value">24</span></div>
+            <div class="master">Guild Master : <span class="value">Leonard</span></div>
+            <div class="members">Guildsmen : <span class="numMember">18</span> / <span class="maxMember">36</span> (<span class="online">7</span>)</div>
+            <div class="avglevel">Avg.lvl : <span class="value">97</span></div>
+            <div class="territory">Territory : <span class="value">Kriemhild</span></div>
+            <div class="exp">EXP : <span class="value">14,820,400</span></div>
+            <div class="tax">Tax Point : <span class="value">10%</span></div>
+          </div>
+          <div class="content members" style="display:none;">
+            <table><thead><tr><th>Name</th><th>Position</th><th>Job</th><th>Level</th></tr></thead>
+            <tbody>
+              <tr class="MemberView selected"><td class="name"><span class="value">Leonard</span></td><td class="position">Guild Master</td><td class="job">Guillotine Cross</td><td class="level">99</td></tr>
+              <tr class="MemberView"><td class="name"><span class="value">Aria_HP</span></td><td class="position">Vice Master</td><td class="job">Arch Bishop</td><td class="level">99</td></tr>
+            </tbody></table>
+          </div>
+          <div class="content positions" style="display:none;">
+            <table><thead><tr><th>Rank</th><th>Position Title</th><th>Tax</th></tr></thead>
+            <tbody><tr class="PositionView"><td class="id">0</td><td class="title"><input type="text" value="Guild Master" /></td><td class="tax"><input type="text" value="10" /> %</td></tr></tbody></table>
+          </div>
+          <div class="content skills" style="display:none;">
+            <div class="skill_list"><div><span>Official Guild Approval (Lv.1/1)</span><span>Maxed</span></div><div><span>Urgent Call (Lv.0/1)</span><button class="btn levelup">Level Up</button></div></div>
+          </div>
+          <div class="content history" style="display:none;">
+            <table><thead><tr><th>Name</th><th>Reason</th></tr></thead><tbody><tr class="ExpelView"><td class="name">ShadowRogue</td><td class="reason">Inactive 30+ days</td></tr></tbody></table>
+          </div>
+          <div class="content notice" style="display:none;">
+            <div class="subjectTitle">Title</div>
+            <input type="text" class="subject" value="WoE Tonight at 20:00 Server Time!" />
+            <div class="noticeTitle">Contents</div>
+            <textarea class="notice">Meet at Prontera south gate 15 minutes before WoE starts.</textarea>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="text skpoints">Skill Points: <span class="skpoints_count">3</span></div>
+          <ui-button class="btn_ok">Save</ui-button>
+        </div>
+      </div>
+    `);
+    guildComp.root.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        guildComp.root.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const flag = btn.dataset.flag;
+        const map = { "0": "info", "1": "members", "2": "positions", "3": "skills", "4": "history", "6": "notice" };
+        guildComp.root.querySelectorAll(".panel > .content").forEach((c) => {
+          c.style.display = c.classList.contains(map[flag]) ? "" : "none";
+        });
+      });
+    });
+    guildComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("Guild", false));
+    toggleWindow("Guild", false);
+
+    // 8c. Achievement (Alt+K) - No #Achievement wrapper ID!
+    const achComp = createShadowComp("Achievement", `
+      <div class="ui-component-root">
+        <div class="titlebar">
+          <span class="title">Achievement Challenges</span>
+          <button class="btn-right close"></button>
+        </div>
+        <div class="header">
+          <div class="rank-badge js-rank">8</div>
+          <div class="overall-points js-points">1420</div>
+          <div class="rank-progress js-rank-progress">
+            <div class="progress-text js-rank-progress-text">420/600</div>
+            <div class="bar-bg"><div class="bar-fill js-rank-progress-fill" style="width: 70%"></div></div>
+          </div>
+          <div class="filter-group js-filters">
+            <div class="radio-container" data-filter="complete">Complete</div>
+            <div class="radio-container" data-filter="incomplete">Incomplete</div>
+          </div>
+        </div>
+        <div class="sidebar js-sidebar">
+          <div class="major-tab active" data-major="0">Overview</div>
+          <div class="major-tab" data-major="1">Character</div>
+          <div class="major-tab" data-major="2">Adventure</div>
+          <div class="major-tab" data-major="3">Battle</div>
+        </div>
+        <div class="pane-overview js-pane-overview" style="display:none;">
+          <div class="js-overview-container">
+            <div class="category-gauge category-total"><div class="name">Total Progress</div><div class="progress-text">42/120</div><div class="bar-bg"><div class="bar-fill" style="width:35%"></div></div></div>
+            <div class="category-gauge category-general"><div class="name">General</div><div class="progress-text">15/30</div><div class="bar-bg"><div class="bar-fill" style="width:50%"></div></div></div>
+            <div class="category-gauge category-battle"><div class="name">Battle</div><div class="progress-text">12/40</div><div class="bar-bg"><div class="bar-fill" style="width:30%"></div></div></div>
+          </div>
+        </div>
+        <div class="pane-listd js-pane-listd">
+          <div class="ach-list-container js-list-container">
+            <div class="ach-list js-list">
+              <div class="ach-item selected"><div class="title">Base Level 99</div><div class="desc">Reach Base Level 99 on any character.</div><div class="reward-pts">+50 pts</div></div>
+              <div class="ach-item"><div class="title">MVP Hunter</div><div class="desc">Defeat 10 MVP Boss monsters (7/10).</div><div class="reward-pts">+100 pts</div></div>
+            </div>
+          </div>
+          <div class="detail-view js-detail">
+            <div class="d-title js-d-title">Base Level 99</div>
+            <div class="d-desc js-d-desc">Reach Base Level 99 on any character.</div>
+            <div class="d-goals js-d-goals">Goal: Base Level 99 (99 / 99)</div>
+            <div class="d-reward js-d-rewards">Reward: Title: Transcendent</div>
+            <button class="d-claim-btn js-d-claim">Claim Reward</button>
+          </div>
+        </div>
+      </div>
+    `);
+    achComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("Achievement", false));
+    toggleWindow("Achievement", false);
+
+    // 8d. ChatRoomCreate & ChatRoom (Alt+C)
+    const crCreateComp = createShadowComp("ChatRoomCreate", `
+      <div id="ChatRoomCreate" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left"><span class="text">Make a Room</span></div>
+          <div class="right"><button class="base close"></button></div>
+          <div class="clear"></div>
+        </div>
+        <div class="panel">
+          <form class="setup">
+            <table class="container">
+              <tr><td class="head">Title :</td><td colspan="3"><input class="title" type="text" name="title" value="Prontera MVP Party" /></td></tr>
+              <tr><td class="head">Limit :</td><td><select name="limit" class="limit"><option value="20">20</option><option value="12">12</option><option value="8">8</option><option value="4">4</option><option value="2">2</option></select></td><td class="head">Type :</td><td><select name="type" class="type"><option value="1">Chat Room</option></select></td></tr>
+              <tr><td class="head">Restrict :</td><td class="mode" colspan="3"><span><input type="radio" name="public" value="1" checked /><span>Pub.</span></span><span><input type="radio" name="public" value="0" /><span>Priv.</span></span><input class="password" type="password" name="password" placeholder="Password..." /></td></tr>
+            </table>
+          </form>
+        </div>
+        <div class="footer">
+          <button class="btn ok"></button>
+          <button class="btn cancel"></button>
+        </div>
+      </div>
+    `);
+    crCreateComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("ChatRoomCreate", false));
+    crCreateComp.root.querySelector(".footer .cancel")?.addEventListener("click", () => toggleWindow("ChatRoomCreate", false));
+    crCreateComp.root.querySelector(".footer .ok")?.addEventListener("click", () => {
+      toggleWindow("ChatRoomCreate", false);
+      toggleWindow("ChatRoom", true);
+    });
+    toggleWindow("ChatRoomCreate", false);
+
+    const crComp = createShadowComp("ChatRoom", `
+      <div id="ChatRoom" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left"><span class="title">Prontera MVP Party</span> (<span class="count">3/12</span>)</div>
+          <div class="right"><button class="base close"></button></div>
+          <div class="clear"></div>
+        </div>
+        <div class="panel">
+          <div class="content resize">
+            <div class="messages resize">
+              <div><strong>[Leonard]:</strong> Need 1 Arch Bishop for ET!</div>
+              <div><strong>[Aria_HP]:</strong> On my way to Prontera!</div>
+            </div>
+            <div class="members resize">
+              <div><strong>Leonard</strong></div>
+              <div>Aria_HP</div>
+              <div>Kaito_RK</div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div class="send">
+            <input type="text" name="message" class="sendmsg" placeholder="Send message to room..." />
+            <button class="extend"></button>
+          </div>
+        </div>
+      </div>
+    `);
+    crComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("ChatRoom", false));
+    toggleWindow("ChatRoom", false);
 
     // 9. WorldMap (starts hidden)
     const worldMapComp = createShadowComp(

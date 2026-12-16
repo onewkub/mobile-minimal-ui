@@ -1,7 +1,7 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap|Guild(?:Companion)?|Achievement|ChatRoom(?:Create)?)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -55,6 +55,10 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #ItemCompare,
     :host([data-moba-win="1"]) .ItemCompare,
     :host([data-moba-win="1"]) #PartyFriends,
+    :host([data-moba-win="1"]) #Guild,
+    :host([data-moba-win="1"]) #GuildCompanion,
+    :host([data-moba-win="1"]) #ChatRoomCreate,
+    :host([data-moba-win="1"]) #ChatRoom,
     :host([data-moba-win="1"]) #Refine,
     :host([data-moba-win="1"]) #WorldMap {
       background:
