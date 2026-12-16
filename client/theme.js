@@ -892,7 +892,18 @@ export function buildSecondaryDialogsCss() {
       border: none !important;
       border-radius: 0 !important;
     }
+    :host([data-moba-win="1"]) #ShortCuts,
+    :host([data-moba-win="1"]) #ShortCuts .panel {
+      display: flex !important;
+      flex-direction: column !important;
+      position: relative !important;
+      inset: auto !important;
+      height: auto !important;
+      gap: 10px !important;
+    }
     :host([data-moba-win="1"]) #ShortCuts .macro {
+      position: relative !important;
+      inset: auto !important;
       display: grid !important;
       grid-template-columns: auto minmax(0, 1fr) !important;
       align-items: center !important;
@@ -937,6 +948,14 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"]) #vendingshop .footer,
     :host([data-moba-win="1"]) #vending .footer,
     :host([data-moba-win="1"]) #cartitems .footer {
+      position: relative !important;
+      inset: auto !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
