@@ -3,6 +3,8 @@ import { createWindowStyler, syncWindowPairing } from "./windows.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
+import { mountSettingsHub } from "./win-settings.js";
+import { registerSettingsTabs } from "./win-settings-tabs.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -127,7 +129,9 @@ export default function mobaMinimalUI(_params, api) {
     getAccountName: () => accountName,
   });
 
-  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components });
+  const settingsHub = mountSettingsHub({ api, listen, components });
+  const settingsTabs = registerSettingsTabs({ api, settingsHub, listen, components });
+  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
 
   const offAppend = api.on(
     "ui:append",
@@ -151,6 +155,9 @@ export default function mobaMinimalUI(_params, api) {
   );
   const offRemove = api.on("ui:remove", (comp) => {
     if (comp?.name) components.delete(comp.name);
+    if (comp?.name === "Escape" && settingsHub.isOpen() && settingsHub.getActiveTab() === "system") {
+      settingsHub.close({ skipEscapeCancel: true });
+    }
     syncWindowPairing(components);
   });
   api.cleanup(() => {
@@ -158,7 +165,38 @@ export default function mobaMinimalUI(_params, api) {
     offRemove();
   });
 
-  const syncHud = mountMobaHud({ api, listen, components, icons: ICONS });
+  // Intercept standalone ui-scale window if opened by ui-scale mod
+  let observedUiScaleWin = null;
+  let uiScaleStyleObs = null;
+  const syncUiScaleIntercept = () => {
+    const uiScaleWin = document.getElementById("ui-scale");
+    if (uiScaleWin && uiScaleWin !== observedUiScaleWin) {
+      observedUiScaleWin = uiScaleWin;
+      uiScaleStyleObs?.disconnect();
+      uiScaleStyleObs = new MutationObserver(() => {
+        if (uiScaleWin.style.display !== "none") {
+          uiScaleWin.style.display = "none";
+          settingsHub.open("display");
+        }
+      });
+      uiScaleStyleObs.observe(uiScaleWin, { attributes: true, attributeFilter: ["style"] });
+    }
+    if (uiScaleWin && uiScaleWin.style.display !== "none") {
+      uiScaleWin.style.display = "none";
+      settingsHub.open("display");
+    }
+  };
+  const uiScaleObs = new MutationObserver(syncUiScaleIntercept);
+  if (document.body) {
+    uiScaleObs.observe(document.body, { childList: true });
+    syncUiScaleIntercept();
+  }
+  api.cleanup(() => {
+    uiScaleObs.disconnect();
+    uiScaleStyleObs?.disconnect();
+  });
+
+  const syncHud = mountMobaHud({ api, listen, components, icons: ICONS, settingsHub });
   const timer = setInterval(() => {
     syncHud();
     syncWindowPairing(components);

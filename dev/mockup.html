@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>moba-minimal-ui — Tier 1 Tablet UX/UI Mockups</title>
+  <style>
+    :root {
+      --glass-bg: linear-gradient(165deg, rgba(16, 25, 44, 0.92) 0%, rgba(9, 14, 27, 0.95) 100%);
+      --glass-card: rgba(19, 30, 52, 0.72);
+      --glass-card-hover: rgba(30, 48, 82, 0.85);
+      --border-frost: rgba(148, 197, 255, 0.28);
+      --border-strong: rgba(125, 211, 252, 0.55);
+      --ice: #38bdf8;
+      --ice-soft: #bae6fd;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --ok: #4ade80;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-win: 0 24px 60px rgba(3, 7, 18, 0.82), 0 0 28px rgba(56, 189, 248, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 28% 30%, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at 74% 68%, rgba(251, 191, 36, 0.08), transparent 40%),
+        linear-gradient(135deg, #1b2436 0%, #111827 55%, #090e1a 100%);
+      user-select: none;
+    }
+
+    /* Simulated Prontera cobblestone grid backdrop */
+    .world-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(255,255,255,0.03) 0%, transparent 55%),
+        linear-gradient(rgba(148, 197, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 197, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Mockup Switcher Bar (top-center) */
+    #mockup-bar {
+      position: fixed; left: 50%; top: 10px; transform: translateX(-50%);
+      z-index: 9000; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 10px; border-radius: 14px;
+      background: rgba(7, 11, 22, 0.92);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+    }
+    #mockup-bar .tag {
+      font-weight: 700; color: var(--gold); letter-spacing: 0.04em;
+      text-transform: uppercase; font-size: 11px; padding: 0 6px 0 2px;
+    }
+    #mockup-bar button {
+      border: 1px solid rgba(148, 197, 255, 0.24);
+      background: rgba(30, 41, 59, 0.7); color: var(--ice-soft);
+      border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    #mockup-bar button.active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.32), rgba(14, 116, 144, 0.42));
+      border-color: var(--ice); color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Simulated Tablet HUD */
+    .hud-vitals {
+      position: fixed; left: 16px; top: 14px; z-index: 10; width: 224px;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(11, 18, 34, 0.84); border: 1px solid var(--border-frost);
+      backdrop-filter: blur(10px);
+    }
+    .hud-vitals-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .hud-vitals-name { font-weight: 700; font-size: 13px; }
+    .hud-vitals-lv { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.18); color: var(--ice-soft); font-weight: 700; }
+    .bar-row { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 5px; overflow: hidden; }
+    .bar-fill.hp { width: 92%; height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .bar-fill.sp { width: 84%; height: 100%; background: linear-gradient(90deg, #2563eb, #38bdf8); }
+
+    .hud-top-right {
+      position: fixed; right: 136px; top: 14px; z-index: 30;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .hud-icon-btn {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(11, 18, 34, 0.84); border: 1px solid var(--border-frost);
+      color: var(--text); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px;
+      font-size: 10px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .hud-icon-btn.active { border-color: var(--ice); background: rgba(20, 42, 74, 0.92); color: var(--ice-soft); }
+    .hud-icon-btn span.ico { font-size: 16px; line-height: 1; }
+
+    .hud-minimap {
+      position: fixed; right: 16px; top: 14px; z-index: 10;
+      width: 108px; height: 108px; border-radius: 14px;
+      background: radial-gradient(circle, rgba(45, 65, 95, 0.55), rgba(11, 18, 34, 0.9));
+      border: 1px solid var(--border-frost);
+      display: flex; align-items: flex-end; justify-content: center; padding: 6px;
+      font-size: 10px; color: var(--muted);
+    }
+
+    .hud-joystick {
+      position: fixed; left: 42px; bottom: 38px; z-index: 10;
+      width: 96px; height: 96px; border-radius: 50%;
+      border: 1px solid rgba(148, 197, 255, 0.25); background: rgba(15, 23, 42, 0.35);
+      display: flex; align-items: center; justify-content: center; opacity: 0.65;
+    }
+    .hud-joystick::after {
+      content: ""; width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(148, 197, 255, 0.35); border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .hud-chat-pill {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10;
+      width: 310px; padding: 8px 12px; border-radius: 12px;
+      background: rgba(11, 18, 34, 0.84); border: 1px solid var(--border-frost);
+      font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer;
+    }
+
+    .hud-action-cluster {
+      position: fixed; right: 24px; bottom: 26px; z-index: 10;
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.5));
+      border: 2px solid rgba(186, 230, 253, 0.65);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      opacity: 0.8;
+    }
+
+    /* Shared Frosted Window Shell */
+    .win-layer {
+      position: fixed; inset: 0; z-index: 100; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      padding: 64px 24px 24px;
+    }
+    .win-panel {
+      display: none; pointer-events: auto;
+      background: var(--glass-bg);
+      border: 1px solid var(--border-frost);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-win);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .win-panel.open { display: flex; }
+
+    .win-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.14);
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .win-title { font-size: 16px; font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; }
+    .win-subtitle { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .close-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border-frost); background: rgba(30, 41, 59, 0.75);
+      color: var(--text); font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .close-btn:hover { border-color: var(--ice); color: var(--ice-soft); }
+
+    /* ============================================================
+       1. MENU DRAWER (Top-Right Popover Tile Grid)
+       ============================================================ */
+    #win-menu {
+      position: fixed; right: 136px; top: 68px; width: 344px;
+      z-index: 120;
+    }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      padding: 14px;
+    }
+    .menu-tile {
+      min-height: 76px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.18);
+      color: var(--text); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 6px; cursor: pointer; transition: 0.15s ease;
+    }
+    .menu-tile:hover, .menu-tile:active {
+      background: var(--glass-card-hover); border-color: var(--ice);
+      transform: translateY(-1px);
+    }
+    .menu-tile .t-ico { font-size: 22px; line-height: 1; }
+    .menu-tile .t-lbl { font-size: 12px; font-weight: 600; text-align: center; }
+    .menu-tile.highlight {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.14), rgba(19, 30, 52, 0.8));
+    }
+
+    /* ============================================================
+       2. SETTINGS HUB (Unified Tabbed Modal)
+       ============================================================ */
+    #win-settings {
+      width: min(860px, 94vw); height: min(560px, 80vh);
+    }
+    .settings-body {
+      flex: 1; display: grid; grid-template-columns: 210px 1fr; min-height: 0;
+    }
+    .settings-rail {
+      border-right: 1px solid rgba(148, 197, 255, 0.14);
+      padding: 12px; display: flex; flex-direction: column; gap: 6px;
+      background: rgba(8, 13, 25, 0.45);
+    }
+    .rail-tab {
+      min-height: 46px; padding: 0 14px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .rail-tab.active {
+      background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+    .settings-content {
+      padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    .setting-section-title {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--ice-soft); font-weight: 700; margin-top: 4px;
+    }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      min-height: 52px; padding: 10px 14px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.14);
+    }
+    .setting-row .s-label { font-size: 14px; font-weight: 600; }
+    .setting-row .s-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .toggle-pill {
+      width: 50px; height: 28px; border-radius: 999px; border: 1px solid var(--border-frost);
+      background: rgba(15, 23, 42, 0.8); position: relative; cursor: pointer; flex-shrink: 0;
+    }
+    .toggle-pill::after {
+      content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--muted); transition: 0.15s ease;
+    }
+    .toggle-pill.on { background: rgba(56, 189, 248, 0.35); border-color: var(--ice); }
+    .toggle-pill.on::after { left: 25px; background: #fff; }
+
+    .range-wrap { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+    .range-wrap input[type="range"] { flex: 1; accent-color: var(--ice); height: 6px; }
+    .range-val { font-size: 12px; font-weight: 700; color: var(--ice-soft); min-width: 38px; text-align: right; }
+
+    .btn-fantasy {
+      min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-frost); background: rgba(30, 48, 82, 0.72);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-fantasy.primary {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.55));
+      border-color: var(--ice);
+    }
+    .btn-fantasy.danger {
+      background: var(--danger-bg); border-color: rgba(248, 113, 113, 0.5); color: #fecaca;
+    }
+    .sys-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .confirm-box {
+      display: none; padding: 12px 14px; border-radius: var(--radius-md);
+      background: rgba(127, 29, 29, 0.32); border: 1px solid rgba(248, 113, 113, 0.45);
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .confirm-box.show { display: flex; }
+
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    /* ============================================================
+       3. WORLD MAP (Framed Modal + Docked Region Inspector)
+       ============================================================ */
+    #win-worldmap {
+      width: min(980px, 95vw); height: min(600px, 82vh);
+    }
+    .map-toolbar {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .pill-toggle {
+      min-height: 36px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border-frost); background: var(--glass-card);
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pill-toggle.on { border-color: var(--gold); background: var(--gold-soft); color: #fde68a; }
+    .map-body {
+      flex: 1; display: grid; grid-template-columns: 1fr 270px; min-height: 0;
+    }
+    .map-canvas-area {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 42% 45%, rgba(120, 90, 45, 0.34), transparent 55%),
+        radial-gradient(circle at 72% 30%, rgba(56, 189, 248, 0.14), transparent 45%),
+        linear-gradient(155deg, #1b2838 0%, #16202e 45%, #0e1624 100%);
+      border-right: 1px solid rgba(148, 197, 255, 0.14);
+    }
+    .map-grid-lines {
+      position: absolute; inset: 0; opacity: 0.25;
+      background-image: linear-gradient(rgba(251, 191, 36, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(251, 191, 36, 0.2) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 7px 11px; border-radius: 999px;
+      background: rgba(11, 18, 34, 0.88); border: 1px solid var(--border-frost);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .map-pin.selected { border-color: var(--gold); background: rgba(45, 34, 12, 0.92); color: #fde68a; }
+    .map-pin .mob-badge {
+      display: none; font-size: 10px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(239, 68, 68, 0.28); color: #fecaca;
+    }
+    .map-canvas-area.show-mobs .map-pin .mob-badge { display: inline-block; }
+
+    .map-zoom-controls {
+      position: absolute; left: 14px; bottom: 14px; display: flex; gap: 6px;
+    }
+    .map-inspector {
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      background: rgba(9, 14, 27, 0.6); overflow-y: auto;
+    }
+    .map-preview-thumb {
+      height: 120px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-frost);
+      background: radial-gradient(circle at 50% 40%, rgba(56,189,248,0.22), rgba(15,23,42,0.95));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .mob-chip {
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.14);
+      font-size: 12px; display: flex; justify-content: space-between;
+    }
+
+    /* ============================================================
+       4. PARTY & FRIENDS (Segmented Tabs + 48px Touch Rows)
+       ============================================================ */
+    #win-social {
+      width: min(580px, 92vw); height: min(520px, 78vh);
+    }
+    .seg-tabs {
+      display: flex; gap: 6px; padding: 10px 16px;
+      background: rgba(8, 13, 25, 0.4); border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+    }
+    .seg-tab {
+      flex: 1; min-height: 40px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; background: rgba(19, 30, 52, 0.5);
+      color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .seg-tab.active {
+      background: rgba(56, 189, 248, 0.2); border-color: var(--ice); color: #fff;
+    }
+    .social-list {
+      flex: 1; padding: 12px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    }
+    .member-row {
+      min-height: 54px; padding: 10px 12px; border-radius: var(--radius-md);
+      background: var(--glass-card); border: 1px solid rgba(148, 197, 255, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer;
+    }
+    .member-row.selected { border-color: var(--ice); background: var(--glass-card-hover); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .dot.off { background: #64748b; }
+    .member-meta { flex: 1; min-width: 0; }
+    .member-name { font-size: 14px; font-weight: 700; }
+    .member-sub { font-size: 12px; color: var(--muted); }
+    .party-hp { width: 92px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .party-hp > div { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .social-action-sheet {
+      display: none; padding: 10px 16px; gap: 8px; flex-wrap: wrap;
+      background: rgba(15, 25, 45, 0.9); border-top: 1px solid rgba(148, 197, 255, 0.16);
+    }
+    .social-action-sheet.show { display: flex; }
+    .social-footer {
+      padding: 12px 16px; border-top: 1px solid rgba(148, 197, 255, 0.14);
+      display: flex; gap: 10px; justify-content: flex-end; background: rgba(8, 13, 25, 0.5);
+    }
+
+    /* ============================================================
+       5. EXPANDED CHAT (Bottom-Center Frosted Drawer)
+       ============================================================ */
+    #win-chat {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+      width: min(600px, 92vw); height: min(350px, 44vh); z-index: 120;
+    }
+    .chat-tabs {
+      display: flex; gap: 6px; padding: 8px 14px;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      background: rgba(8, 13, 25, 0.45);
+    }
+    .chat-tab {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chat-tab.active { background: rgba(56, 189, 248, 0.2); border-color: var(--ice); color: #fff; }
+    .chat-log {
+      flex: 1; padding: 10px 14px; overflow-y: auto; font-size: 13px; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .chat-msg.sys { color: #fde68a; }
+    .chat-msg.party { color: #93c5fd; }
+    .chat-msg.guild { color: #86efac; }
+    .chat-composer {
+      padding: 10px 12px; border-top: 1px solid rgba(148, 197, 255, 0.14);
+      display: flex; gap: 8px; align-items: center; background: rgba(8, 13, 25, 0.6);
+      position: relative;
+    }
+    .channel-pill {
+      min-height: 40px; padding: 0 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-frost); background: var(--glass-card);
+      color: var(--ice-soft); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .channel-popover {
+      display: none; position: absolute; left: 12px; bottom: 56px;
+      background: rgba(11, 18, 34, 0.96); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 6px; flex-direction: column; gap: 4px;
+      box-shadow: var(--shadow-win); min-width: 140px;
+    }
+    .channel-popover.show { display: flex; }
+    .channel-opt {
+      min-height: 36px; padding: 0 10px; border-radius: 8px; border: none;
+      background: transparent; color: var(--text); text-align: left; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .channel-opt:hover { background: rgba(56, 189, 248, 0.2); }
+    .chat-input {
+      flex: 1; min-height: 40px; padding: 0 12px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 197, 255, 0.22); background: rgba(15, 23, 42, 0.85);
+      color: #fff; font-size: 13px; outline: none;
+    }
+    .chat-input.whisper { max-width: 120px; }
+  </style>
+</head>
+<body>
+  <div class="world-bg"></div>
+
+  <!-- Mockup Switcher -->
+  <div id="mockup-bar">
+    <span class="tag">Tier 1 Mockup</span>
+    <button type="button" data-show="menu" class="active">1. Menu Drawer</button>
+    <button type="button" data-show="settings">2. Settings Hub</button>
+    <button type="button" data-show="worldmap">3. World Map</button>
+    <button type="button" data-show="social">4. Party &amp; Friends</button>
+    <button type="button" data-show="chat">5. Expanded Chat</button>
+  </div>
+
+  <!-- Simulated Tablet HUD -->
+  <div class="hud-vitals">
+    <div class="hud-vitals-top">
+      <span class="hud-vitals-name">Leonard</span>
+      <span class="hud-vitals-lv">Lv.99</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);">Guillotine Cross · J.Lv 1</div>
+    <div class="bar-row"><div class="bar-fill hp"></div></div>
+    <div class="bar-row"><div class="bar-fill sp"></div></div>
+  </div>
+
+  <div class="hud-top-right">
+    <div class="hud-icon-btn"><span class="ico">🎒</span>Bag</div>
+    <div class="hud-icon-btn"><span class="ico">🛡️</span>Equip</div>
+    <div class="hud-icon-btn"><span class="ico">✨</span>Skills</div>
+    <div class="hud-icon-btn"><span class="ico">📜</span>Quest</div>
+    <div class="hud-icon-btn"><span class="ico">💎</span>Shop</div>
+    <div class="hud-icon-btn active" id="hud-menu-trigger"><span class="ico">☰</span>Menu</div>
+  </div>
+
+  <div class="hud-minimap">Prontera 151,162</div>
+  <div class="hud-joystick"></div>
+  <div class="hud-chat-pill" id="hud-chat-trigger">
+    <span>Online 5 minutes reward: +1,000 Cash Points</span>
+    <span style="color:var(--ice-soft);font-weight:700;">Chat</span>
+  </div>
+  <div class="hud-action-cluster">⚔️</div>
+
+  <!-- 1. MENU DRAWER -->
+  <div id="win-menu" class="win-panel open">
+    <div class="win-header" style="padding:10px 14px;">
+      <span class="win-title" style="font-size:14px;">Menu</span>
+      <button type="button" class="close-btn" style="width:30px;height:30px;font-size:14px;" data-close="menu">✕</button>
+    </div>
+    <div class="menu-grid">
+      <button type="button" class="menu-tile"><span class="t-ico">📊</span><span class="t-lbl">Stats</span></button>
+      <button type="button" class="menu-tile" data-show="worldmap"><span class="t-ico">🗺️</span><span class="t-lbl">World Map</span></button>
+      <button type="button" class="menu-tile" data-show="social"><span class="t-ico">👥</span><span class="t-lbl">Party &amp; Friends</span></button>
+      <button type="button" class="menu-tile"><span class="t-ico">🏰</span><span class="t-lbl">Guild</span></button>
+      <button type="button" class="menu-tile" data-show="chat"><span class="t-ico">💬</span><span class="t-lbl">Chat</span></button>
+      <button type="button" class="menu-tile"><span class="t-ico">😊</span><span class="t-lbl">Emoticons</span></button>
+      <button type="button" class="menu-tile"><span class="t-ico">🏆</span><span class="t-lbl">Achievements</span></button>
+      <button type="button" class="menu-tile"><span class="t-ico">🗨️</span><span class="t-lbl">Chat Room</span></button>
+      <button type="button" class="menu-tile"><span class="t-ico">🎯</span><span class="t-lbl">Target</span></button>
+      <button type="button" class="menu-tile highlight" data-show="settings" data-tab="system" style="grid-column: span 3; min-height: 52px; flex-direction: row;">
+        <span class="t-ico">⚙️</span><span class="t-lbl">Settings Hub (Graphics, Audio, Controls, Exit)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Centered Window Layer for Modal Mockups -->
+  <div class="win-layer">
+
+    <!-- 2. UNIFIED SETTINGS HUB -->
+    <div id="win-settings" class="win-panel">
+      <div class="win-header">
+        <div>
+          <div class="win-title">⚙️ Settings Hub</div>
+          <div class="win-subtitle">Unified Game Options, Graphics, Audio, Scale &amp; Controls</div>
+        </div>
+        <button type="button" class="close-btn" data-close="settings">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-rail">
+          <button type="button" class="rail-tab active" data-stab="system">🚪 System</button>
+          <button type="button" class="rail-tab" data-stab="graphics">🎨 Graphics</button>
+          <button type="button" class="rail-tab" data-stab="audio">🔊 Audio</button>
+          <button type="button" class="rail-tab" data-stab="display">📐 Display &amp; Scale</button>
+          <button type="button" class="rail-tab" data-stab="controls">🕹️ Controls</button>
+          <button type="button" class="rail-tab" data-stab="shortcuts">⌨️ Shortcuts</button>
+        </div>
+        <div class="settings-content">
+          <!-- System -->
+          <div class="tab-pane active" data-spane="system">
+            <div class="setting-section-title">Session</div>
+            <div class="sys-actions">
+              <button type="button" class="btn-fantasy primary" data-close="settings">Return to Game</button>
+              <button type="button" class="btn-fantasy">Character Selection</button>
+            </div>
+            <div class="setting-section-title" style="margin-top:12px;">Account</div>
+            <div class="setting-row">
+              <div>
+                <div class="s-label">Log Out</div>
+                <div class="s-desc">Disconnect and return to the login screen</div>
+              </div>
+              <button type="button" class="btn-fantasy danger" id="btn-logout-ask">Log Out</button>
+            </div>
+            <div class="confirm-box" id="logout-confirm">
+              <span style="font-size:13px;font-weight:600;">Confirm log out to login screen?</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn-fantasy" id="btn-logout-cancel">Cancel</button>
+                <button type="button" class="btn-fantasy danger">Yes, Log Out</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphics -->
+          <div class="tab-pane" data-spane="graphics">
+            <div class="setting-section-title">Rendering</div>
+            <div class="setting-row">
+              <div><div class="s-label">Pixel Perfect Sprites</div><div class="s-desc">Crisp nearest-neighbor character rendering</div></div>
+              <button type="button" class="toggle-pill on"></button>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">Bloom &amp; Lighting</div><div class="s-desc">Ambient glow and map lightmaps</div></div>
+              <button type="button" class="toggle-pill on"></button>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">Performance Mode</div><div class="s-desc">Reduce post-processing on battery</div></div>
+              <button type="button" class="toggle-pill"></button>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">See-through Occluders</div><div class="s-desc">Fade walls/trees blocking your character</div></div>
+              <button type="button" class="toggle-pill on"></button>
+            </div>
+          </div>
+
+          <!-- Audio -->
+          <div class="tab-pane" data-spane="audio">
+            <div class="setting-section-title">Volume</div>
+            <div class="setting-row">
+              <div><div class="s-label">Background Music (BGM)</div></div>
+              <div class="range-wrap"><input type="range" min="0" max="100" value="65" /><span class="range-val">65%</span></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">Sound Effects (SFX)</div></div>
+              <div class="range-wrap"><input type="range" min="0" max="100" value="80" /><span class="range-val">80%</span></div>
+            </div>
+          </div>
+
+          <!-- Display & Scale -->
+          <div class="tab-pane" data-spane="display">
+            <div class="setting-section-title">Tablet Layout &amp; Scale</div>
+            <div class="setting-row">
+              <div><div class="s-label">Mobile / Tablet Layout</div><div class="s-desc">Enable touch HUD &amp; MOBA overlay</div></div>
+              <button type="button" class="toggle-pill on"></button>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">HUD Control Size</div></div>
+              <div class="range-wrap"><input type="range" min="75" max="135" value="100" /><span class="range-val">100%</span></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">All Windows UI Scale</div></div>
+              <div class="range-wrap"><input type="range" min="80" max="140" value="105" /><span class="range-val">105%</span></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">Chat &amp; Hotbar Scale</div></div>
+              <div class="range-wrap"><input type="range" min="80" max="140" value="100" /><span class="range-val">100%</span></div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="tab-pane" data-spane="controls">
+            <div class="setting-section-title">Touch &amp; Movement</div>
+            <div class="setting-row">
+              <div><div class="s-label">Floating Movement Joystick</div><div class="s-desc">Center joystick under left thumb on touch</div></div>
+              <button type="button" class="toggle-pill on"></button>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">Camera Drag Mode</div><div class="s-desc">Swipe empty terrain to rotate camera</div></div>
+              <button type="button" class="toggle-pill on"></button>
+            </div>
+            <div class="setting-row">
+              <div><div class="s-label">Keyboard Movement</div><div class="s-desc">WASD fallback for external keyboards</div></div>
+              <div style="display:flex;gap:6px;"><span class="btn-fantasy" style="min-height:32px;padding:6px 10px;">W</span><span class="btn-fantasy" style="min-height:32px;padding:6px 10px;">A</span><span class="btn-fantasy" style="min-height:32px;padding:6px 10px;">S</span><span class="btn-fantasy" style="min-height:32px;padding:6px 10px;">D</span></div>
+            </div>
+          </div>
+
+          <!-- Shortcuts -->
+          <div class="tab-pane" data-spane="shortcuts">
+            <div class="setting-section-title">Keyboard Shortcuts (External Keyboard)</div>
+            <div class="setting-row">
+              <div class="s-label">Inventory / Equipment</div>
+              <span class="btn-fantasy" style="min-height:32px;padding:6px 12px;">Alt + E / Alt + Q</span>
+            </div>
+            <div class="setting-row">
+              <div class="s-label">Skill Tree / Party &amp; Friends</div>
+              <span class="btn-fantasy" style="min-height:32px;padding:6px 12px;">Alt + S / Alt + Z</span>
+            </div>
+            <div class="setting-row">
+              <div class="s-label">World Map / Guild</div>
+              <span class="btn-fantasy" style="min-height:32px;padding:6px 12px;">Ctrl + ` / Alt + G</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. WORLD MAP -->
+    <div id="win-worldmap" class="win-panel">
+      <div class="win-header">
+        <div class="win-title">🗺️ World Map <span class="win-subtitle">Rune-Midgarts</span></div>
+        <div class="map-toolbar">
+          <button type="button" class="pill-toggle on" id="toggle-mobs">👾 Show Mobs</button>
+          <button type="button" class="close-btn" data-close="worldmap">✕</button>
+        </div>
+      </div>
+      <div class="map-body">
+        <div class="map-canvas-area show-mobs" id="map-canvas">
+          <div class="map-grid-lines"></div>
+          <button type="button" class="map-pin selected" style="left:60%;top:58%;" data-region="prontera">
+            📍 Prontera <span class="mob-badge">Lv.1–15</span>
+          </button>
+          <button type="button" class="map-pin" style="left:30%;top:50%;" data-region="glast">
+            ☠️ Glast Heim <span class="mob-badge">Lv.85–115</span>
+          </button>
+          <button type="button" class="map-pin" style="left:82%;top:30%;" data-region="odin">
+            ⛩️ Odin's Temple <span class="mob-badge">Lv.95–120</span>
+          </button>
+          <button type="button" class="map-pin" style="left:45%;top:72%;" data-region="pyramid">
+            🔺 Morocc Pyramid <span class="mob-badge">Lv.35–65</span>
+          </button>
+          <div class="map-zoom-controls">
+            <button type="button" class="btn-fantasy" style="min-height:36px;padding:0 12px;">−</button>
+            <button type="button" class="btn-fantasy" style="min-height:36px;padding:0 12px;">100%</button>
+            <button type="button" class="btn-fantasy" style="min-height:36px;padding:0 12px;">+</button>
+          </div>
+        </div>
+        <div class="map-inspector">
+          <div class="map-preview-thumb">
+            <strong id="insp-name" style="font-size:15px;">Prontera Capital</strong>
+            <span id="insp-id" style="font-size:12px;color:var(--ice-soft);">prontera</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);" id="insp-desc">Capital city of Rune-Midgarts. Safe zone with Kafra, Refine Master, and Guild Hall.</div>
+          <div class="setting-section-title">Monster Spawns</div>
+          <div id="insp-mobs" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="mob-chip"><span>Poring (Safe / Field)</span><span style="color:var(--ok);">Lv.1</span></div>
+            <div class="mob-chip"><span>Lunatic</span><span style="color:var(--ok);">Lv.3</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PARTY & FRIENDS -->
+    <div id="win-social" class="win-panel">
+      <div class="win-header">
+        <div class="win-title">👥 Party &amp; Friends</div>
+        <button type="button" class="close-btn" data-close="social">✕</button>
+      </div>
+      <div class="seg-tabs">
+        <button type="button" class="seg-tab active" data-soctab="friends">Friends (3 / 127)</button>
+        <button type="button" class="seg-tab" data-soctab="party">Party (4 / 12)</button>
+      </div>
+      <div class="social-list" id="social-friends">
+        <div class="member-row selected">
+          <span class="dot"></span>
+          <div class="member-meta"><div class="member-name">Aria_HP</div><div class="member-sub">Arch Bishop · Lv.99 · Prontera</div></div>
+          <span style="font-size:12px;color:var(--ice-soft);">Online</span>
+        </div>
+        <div class="member-row">
+          <span class="dot"></span>
+          <div class="member-meta"><div class="member-name">Kaito_RK</div><div class="member-sub">Rune Knight · Lv.98 · Glast Heim</div></div>
+          <span style="font-size:12px;color:var(--ice-soft);">Online</span>
+        </div>
+        <div class="member-row">
+          <span class="dot off"></span>
+          <div class="member-meta"><div class="member-name">Mina_Sorc</div><div class="member-sub">Sorcerer · Lv.95 · Offline</div></div>
+          <span style="font-size:12px;color:var(--muted);">2h ago</span>
+        </div>
+      </div>
+      <div class="social-list" id="social-party" style="display:none;">
+        <div class="member-row selected">
+          <span class="dot"></span>
+          <div class="member-meta"><div class="member-name">👑 Leonard (You)</div><div class="member-sub">Guillotine Cross · prontera</div></div>
+          <div class="party-hp"><div style="width:94%;"></div></div>
+        </div>
+        <div class="member-row">
+          <span class="dot"></span>
+          <div class="member-meta"><div class="member-name">Aria_HP</div><div class="member-sub">Arch Bishop · prontera</div></div>
+          <div class="party-hp"><div style="width:88%;"></div></div>
+        </div>
+        <div class="member-row">
+          <span class="dot"></span>
+          <div class="member-meta"><div class="member-name">Kaito_RK</div><div class="member-sub">Rune Knight · gl_knt01</div></div>
+          <div class="party-hp"><div style="width:52%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div></div>
+        </div>
+      </div>
+      <div class="social-action-sheet show" id="social-actions">
+        <button type="button" class="btn-fantasy" style="min-height:36px;padding:0 12px;">💬 Whisper</button>
+        <button type="button" class="btn-fantasy" style="min-height:36px;padding:0 12px;">➕ Invite to Party</button>
+        <button type="button" class="btn-fantasy danger" style="min-height:36px;padding:0 12px;">🗑️ Remove</button>
+      </div>
+      <div class="social-footer">
+        <button type="button" class="btn-fantasy">🔍 Search</button>
+        <button type="button" class="btn-fantasy primary">+ Add Friend</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 5. EXPANDED CHAT DRAWER -->
+  <div id="win-chat" class="win-panel">
+    <div class="win-header" style="padding:10px 14px;">
+      <div class="win-title" style="font-size:14px;">💬 Expanded Chat</div>
+      <button type="button" class="close-btn" style="width:30px;height:30px;font-size:14px;" data-close="chat">✕</button>
+    </div>
+    <div class="chat-tabs">
+      <button type="button" class="chat-tab active">All</button>
+      <button type="button" class="chat-tab">Party</button>
+      <button type="button" class="chat-tab">Guild</button>
+      <button type="button" class="chat-tab">Battle</button>
+      <button type="button" class="chat-tab">Whisper</button>
+    </div>
+    <div class="chat-log">
+      <div class="chat-msg sys">[System] Online 5 minutes reward: +1,000 Cash Points (Total: 7,343)</div>
+      <div class="chat-msg party">[Party] Aria_HP: Ready for Glast Heim? Buffs up!</div>
+      <div class="chat-msg guild">[Guild] GuildMaster: WoE prep starts at 20:00</div>
+      <div class="chat-msg">[Public] Leonard: Testing tablet chat drawer layout!</div>
+    </div>
+    <div class="chat-composer">
+      <button type="button" class="channel-pill" id="btn-channel">To: All ▾</button>
+      <div class="channel-popover" id="channel-pop">
+        <button type="button" class="channel-opt">To: All</button>
+        <button type="button" class="channel-opt">To: Party</button>
+        <button type="button" class="channel-opt">To: Guild</button>
+        <button type="button" class="channel-opt">To: Clan</button>
+      </div>
+      <input class="chat-input whisper" type="text" placeholder="Whisper..." />
+      <input class="chat-input" type="text" placeholder="Type a message..." />
+      <button type="button" class="btn-fantasy primary" style="min-height:40px;">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const panels = {
+      menu: document.getElementById("win-menu"),
+      settings: document.getElementById("win-settings"),
+      worldmap: document.getElementById("win-worldmap"),
+      social: document.getElementById("win-social"),
+      chat: document.getElementById("win-chat"),
+    };
+    const barBtns = document.querySelectorAll("#mockup-bar button[data-show]");
+
+    function showMockup(key) {
+      Object.entries(panels).forEach(([k, el]) => el.classList.toggle("open", k === key));
+      barBtns.forEach((b) => b.classList.toggle("active", b.dataset.show === key));
+      document.getElementById("hud-menu-trigger").classList.toggle("active", key === "menu");
+    }
+
+    document.querySelectorAll("[data-show]").forEach((el) => {
+      el.addEventListener("click", () => showMockup(el.dataset.show));
+    });
+    document.querySelectorAll("[data-close]").forEach((el) => {
+      el.addEventListener("click", () => panels[el.dataset.close]?.classList.remove("open"));
+    });
+    document.getElementById("hud-menu-trigger").addEventListener("click", () => showMockup("menu"));
+    document.getElementById("hud-chat-trigger").addEventListener("click", () => showMockup("chat"));
+
+    // Settings tabs + toggles + logout confirm
+    document.querySelectorAll(".rail-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".rail-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelector(`.tab-pane[data-spane="${btn.dataset.stab}"]`)?.classList.add("active");
+      });
+    });
+    document.querySelectorAll(".toggle-pill").forEach((t) => {
+      t.addEventListener("click", () => t.classList.toggle("on"));
+    });
+    document.querySelectorAll(".range-wrap input").forEach((r) => {
+      r.addEventListener("input", () => {
+        r.nextElementSibling.textContent = `${r.value}%`;
+      });
+    });
+    document.getElementById("btn-logout-ask").addEventListener("click", () => {
+      document.getElementById("logout-confirm").classList.add("show");
+    });
+    document.getElementById("btn-logout-cancel").addEventListener("click", () => {
+      document.getElementById("logout-confirm").classList.remove("show");
+    });
+
+    // World Map region inspector
+    const regions = {
+      prontera: {
+        name: "Prontera Capital", id: "prontera",
+        desc: "Capital city of Rune-Midgarts. Safe zone with Kafra, Refine Master, and Guild Hall.",
+        mobs: [["Poring (Field)", "Lv.1"], ["Lunatic", "Lv.3"]]
+      },
+      glast: {
+        name: "Glast Heim", id: "glast_01",
+        desc: "Fallen fortress overrun by undead knights and dark priests.",
+        mobs: [["Raydric", "Lv.88"], ["Abysmal Knight", "Lv.106"]]
+      },
+      odin: {
+        name: "Odin's Temple South Area", id: "odin_tem02",
+        desc: "Ancient island sanctuary guarded by Valkyrie servants.",
+        mobs: [["Skogul", "Lv.102"], ["Frus", "Lv.104"]]
+      },
+      pyramid: {
+        name: "Morocc Pyramid", id: "moc_pryd01",
+        desc: "Desert tomb filled with mummies, Isis, and Osiris.",
+        mobs: [["Mummy", "Lv.48"], ["Isis", "Lv.56"]]
+      }
+    };
+    document.getElementById("toggle-mobs").addEventListener("click", (e) => {
+      e.currentTarget.classList.toggle("on");
+      document.getElementById("map-canvas").classList.toggle("show-mobs");
+    });
+    document.querySelectorAll(".map-pin").forEach((pin) => {
+      pin.addEventListener("click", () => {
+        document.querySelectorAll(".map-pin").forEach((p) => p.classList.remove("selected"));
+        pin.classList.add("selected");
+        const r = regions[pin.dataset.region];
+        if (!r) return;
+        document.getElementById("insp-name").textContent = r.name;
+        document.getElementById("insp-id").textContent = r.id;
+        document.getElementById("insp-desc").textContent = r.desc;
+        document.getElementById("insp-mobs").innerHTML = r.mobs
+          .map(([n, lv]) => `<div class="mob-chip"><span>${n}</span><span style="color:#fde68a;">${lv}</span></div>`)
+          .join("");
+      });
+    });
+
+    // Social tabs
+    document.querySelectorAll(".seg-tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".seg-tab").forEach((b) => b.classList.remove("active"));
+        t.classList.add("active");
+        const isParty = t.dataset.soctab === "party";
+        document.getElementById("social-friends").style.display = isParty ? "none" : "flex";
+        document.getElementById("social-party").style.display = isParty ? "flex" : "none";
+      });
+    });
+
+    // Chat channel selector
+    const chBtn = document.getElementById("btn-channel");
+    const chPop = document.getElementById("channel-pop");
+    chBtn.addEventListener("click", () => chPop.classList.toggle("show"));
+    document.querySelectorAll(".channel-opt").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        chBtn.textContent = `${opt.textContent} ▾`;
+        chPop.classList.remove("show");
+      });
+    });
+    document.querySelectorAll(".chat-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".chat-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

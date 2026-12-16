@@ -64,6 +64,12 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="WorldMap" class="off">Map</button>
+    <button type="button" data-toggle="PartyFriends" class="off">Party/Friends</button>
+    <button type="button" data-toggle="Escape" class="off">Escape</button>
+    <button type="button" id="dev-open-display">Display</button>
+    <button type="button" id="dev-open-controls">Controls</button>
+    <button type="button" data-toggle="ChatBox" class="off">Chat</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -100,8 +106,20 @@
       api.emit("state", api.snapshot());
     });
 
+    let mockScaleGlobal = 1;
+    const mockScaleWindows = new Map([["BasicInfo", 1], ["ChatBox", 1], ["ShortCut", 1]]);
     const api = {
       version: 1,
+      ui: {
+        scale: {
+          supported: () => true,
+          windows: () => ["BasicInfo", "ChatBox", "ShortCut", "Inventory", "Equipment"],
+          getGlobal: () => mockScaleGlobal,
+          setGlobal: (v) => { mockScaleGlobal = v; updateTelemetry(`scaleGlobal(${v})`); return v; },
+          get: (n) => mockScaleWindows.get(n) ?? 1,
+          set: (n, v) => { mockScaleWindows.set(n, v); updateTelemetry(`scale(${n}, ${v})`); return v; },
+        },
+      },
       on(event, fn, opts) {
         if (!listeners.has(event)) listeners.set(event, new Set());
         listeners.get(event).add(fn);
@@ -141,6 +159,12 @@
                 ? "SkillListV2"
                 : args.name;
             toggleWindow(target, args.open);
+            updateTelemetry(`window(${target})`);
+            return components.has(target);
+          } else if (action === "menu") {
+            toggleWindow("Escape", true);
+            updateTelemetry("menu");
+            return true;
           } else if (action === "shortcut:assign" && typeof args?.slot === "number") {
             const sc = components.get("ShortCut");
             const slotImg = sc?.root?.querySelector(`.container[data-index="${args.slot}"] .img`);
@@ -162,6 +186,8 @@
             api.emit("state", api.snapshot());
           } else if (action === "shortcut") {
             updateTelemetry(`shortcut(${args?.index})`);
+          } else if (action === "menu") {
+            toggleWindow("Escape");
           } else {
             updateTelemetry(action);
           }
@@ -169,12 +195,56 @@
       },
     };
 
-    // 0. Mock #ragnarok-mobile host & MobileUI Movement Joystick
+    // 0. Mock #ragnarok-mobile host & MobileUI Movement Joystick + Display dialog + #ragnarok-controls
     const mobileHost = document.createElement("div");
     mobileHost.id = "ragnarok-mobile";
     const mobileSr = mobileHost.attachShadow({ mode: "open" });
-    mobileSr.innerHTML = `<div class="hud"></div><div class="menu" hidden></div>`;
+    mobileSr.innerHTML = `
+      <div class="hud"></div>
+      <div class="menu" hidden>
+        <button data-menu="Display">Display</button>
+        <button data-menu="Game options">Game options</button>
+        <button data-menu="Close">Close</button>
+      </div>
+      <button id="displayButton">Display</button>
+      <dialog>
+        <select id="layoutMode"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select>
+        <input id="uiScale" type="range" min="0.85" max="1.25" step="0.05" value="1" />
+        <output id="scaleValue">100%</output>
+        <button id="reload">Reload</button>
+        <button id="done">Done</button>
+      </dialog>
+    `;
     document.body.appendChild(mobileHost);
+
+    const controlsHost = document.createElement("div");
+    controlsHost.id = "ragnarok-controls";
+    const controlsSr = controlsHost.attachShadow({ mode: "open" });
+    controlsSr.innerHTML = `
+      <button id="open">Controls</button>
+      <dialog>
+        <input id="enabled" type="checkbox" checked />
+        <input id="arrows" type="checkbox" checked />
+        <input id="rotate" type="checkbox" checked />
+        <input id="attack" type="checkbox" checked />
+        <div class="bindings">
+          <button data-direction="up">up: KeyW</button>
+          <button data-direction="left">left: KeyA</button>
+          <button data-direction="down">down: KeyS</button>
+          <button data-direction="right">right: KeyD</button>
+        </div>
+        <select id="policy"><option value="movement">movement</option><option value="shortcuts">shortcuts</option></select>
+        <button id="reset">Reset</button>
+        <button id="close">Done</button>
+      </dialog>
+    `;
+    document.body.appendChild(controlsHost);
+    document.getElementById("dev-open-display")?.addEventListener("click", () => {
+      mobileSr.querySelector("#displayButton")?.click();
+    });
+    document.getElementById("dev-open-controls")?.addEventListener("click", () => {
+      controlsSr.querySelector("#open")?.click();
+    });
 
     const mobileUiComp = createShadowComp("MobileUI", `
       <style>
@@ -362,6 +432,15 @@
     function toggleWindow(name, forceOpen) {
       const comp = components.get(name);
       if (!comp) return;
+      if (name === "ChatBox") {
+        const isOpen = Boolean(comp.host.dataset.roChatOpen);
+        const open = forceOpen !== undefined ? forceOpen : !isOpen;
+        if (open) comp.host.dataset.roChatOpen = "true";
+        else delete comp.host.dataset.roChatOpen;
+        const btn = document.querySelector(`[data-toggle="${name}"]`);
+        if (btn) btn.classList.toggle("off", !open);
+        return;
+      }
       const isHidden = comp.host.style.display === "none";
       const open = forceOpen !== undefined ? forceOpen : isHidden;
       comp.host.style.display = open ? "" : "none";
@@ -901,6 +980,431 @@
       e.preventDefault();
       const itemEl = e.target?.closest?.("#panel-items .item[data-index]");
       if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
+    });
+
+    // 8. PartyFriends (PartyFriendsV1 mock with native mousedown bindings)
+    const pfComp = createShadowComp("PartyFriends", `
+      <div id="PartyFriends" class="ui-component-root">
+        <div class="titlebar">
+          <div class="left">
+            <button class="base"></button>
+            <span class="friend">Friends (<span class="friendcount">3</span>)</span>
+            <span class="party" style="display:none;">Party <span class="partyname">(Midgard)</span></span>
+          </div>
+          <div class="right">
+            <button class="base close" type="button"></button>
+          </div>
+          <div class="clear"></div>
+        </div>
+        <div class="content">
+          <div class="friend">
+            <div class="node online" data-aid="101"><span class="name">Aria_HP</span></div>
+            <div class="node online" data-aid="102"><span class="name">Kaito_RK</span></div>
+            <div class="node" data-aid="103"><span class="name">Mina_Sorc</span></div>
+          </div>
+          <div class="party info-v2" style="display:none;">
+            <div class="node leader online" data-aid="200">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 99</span><span class="name">Leonard</span><span class="map">(prontera)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">14200/15000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+            <div class="node online" data-aid="101">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 99</span><span class="name">Aria_HP</span><span class="map">(prontera)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">8800/10000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+            <div class="node online" data-aid="102">
+              <div class="job-icon-container"><div class="job-icon"></div><div class="crown"></div></div>
+              <div class="info-container">
+                <div class="row1"><span class="level">Lv. 98</span><span class="name">Kaito_RK</span><span class="map">(gl_knt01)</span></div>
+                <div class="row2"><div class="hp-bar-container" style="visibility:visible"><canvas class="life" width="75" height="5"></canvas></div><span class="hp" style="visibility:visible">4200/18000</span><div class="status-icon"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="navigation">
+          <button class="friend mail" type="button"></button>
+          <button class="friend privatemessage" type="button"></button>
+          <button class="friend remove" type="button"></button>
+          <button class="info" type="button"></button>
+          <button class="party create" type="button" style="display:none;"></button>
+          <button class="party add" type="button" style="display:none;"></button>
+          <button class="party leave" type="button" style="display:none;"></button>
+          <button class="party sort" type="button" style="display:none;"></button>
+        </div>
+        <div class="footer">
+          <div class="friend">
+            <button class="switchtab on" type="button">Friends</button>
+            <button class="switchtab off" type="button">Party</button>
+          </div>
+          <div class="party" style="display:none;">
+            <button class="switchtab off" type="button">Friends</button>
+            <button class="switchtab on" type="button">Party</button>
+            <div class="member-count-container">
+              <div class="footer-label">Cap</div>
+              <span class="count-box"><span class="inner-count">3/12</span></span>
+            </div>
+          </div>
+          <button class="resize" type="button"></button>
+        </div>
+      </div>
+    `);
+    pfComp.host.style.display = "none";
+
+    // Draw mock party HP bars onto canvas.life
+    pfComp.root.querySelectorAll(".content .party .node").forEach((node) => {
+      const canvas = node.querySelector("canvas.life");
+      const hpTxt = node.querySelector(".hp")?.textContent || "";
+      const [cur, max] = hpTxt.split("/").map(Number);
+      if (canvas && max > 0) {
+        const ctx = canvas.getContext("2d");
+        const ratio = cur / max;
+        ctx.fillStyle = ratio <= 0.25 ? "#ef1010" : "#32cd32";
+        ctx.fillRect(0, 0, Math.floor(ratio * 75), 5);
+      }
+    });
+
+    // Native PartyFriends mousedown bindings
+    let mockPfFriendTab = true;
+    const syncMockPfTab = () => {
+      pfComp.root.querySelectorAll(".friend").forEach((el) => {
+        el.style.display = mockPfFriendTab ? "" : "none";
+      });
+      pfComp.root.querySelectorAll(".party").forEach((el) => {
+        el.style.display = mockPfFriendTab ? "none" : "";
+      });
+      if (!mockPfFriendTab) {
+        const createBtn = pfComp.root.querySelector(".navigation .party.create");
+        if (createBtn) createBtn.style.display = "none";
+      }
+      pfComp.root.querySelectorAll(".node").forEach((n) => n.classList.remove("selection"));
+    };
+    pfComp.root.querySelectorAll(".switchtab.off").forEach((btn) => {
+      btn.addEventListener("mousedown", () => {
+        mockPfFriendTab = !mockPfFriendTab;
+        syncMockPfTab();
+        statusEl.textContent = `PartyFriends tab: ${mockPfFriendTab ? "Friends" : "Party"}`;
+      });
+    });
+    pfComp.root.querySelector(".content")?.addEventListener("mousedown", (e) => {
+      const node = e.target?.closest?.(".node");
+      if (!node) return;
+      pfComp.root.querySelectorAll(".node").forEach((n) => n.classList.remove("selection"));
+      node.classList.add("selection");
+      statusEl.textContent = `Selected: ${node.querySelector(".name")?.textContent || ""}`;
+    });
+    pfComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("PartyFriends", false));
+    pfComp.root.querySelector(".navigation .privatemessage")?.addEventListener("mousedown", () => {
+      const sel = pfComp.root.querySelector(".node.selection .name")?.textContent || "";
+      statusEl.textContent = `Whisper -> ${sel}`;
+    });
+    pfComp.root.querySelector(".navigation .party.add")?.addEventListener("mousedown", () => {
+      statusEl.textContent = "Opened Party Invitation";
+    });
+    pfComp.root.querySelector(".navigation .remove")?.addEventListener("mousedown", () => {
+      const sel = pfComp.root.querySelector(".node.selection");
+      if (sel) {
+        const name = sel.querySelector(".name")?.textContent || "";
+        sel.remove();
+        statusEl.textContent = `Removed ${name}`;
+      }
+    });
+    pfComp.root.querySelector(".navigation .info")?.addEventListener("mousedown", () => {
+      statusEl.textContent = `Opened ${mockPfFriendTab ? "Friend Setup" : "Party Settings"}`;
+    });
+    pfComp.root.querySelector(".navigation .party.leave")?.addEventListener("mousedown", () => {
+      statusEl.textContent = "Left Party";
+    });
+
+    // 9. WorldMap (starts hidden)
+    const worldMapComp = createShadowComp(
+      "WorldMap",
+      `
+        <style>
+          #WorldMap { width: 640px; height: 480px; position: relative; }
+          #WorldMap .worldmap { width: 640px; height: 420px; position: relative; background: radial-gradient(circle at 45% 45%, rgba(56,189,248,0.16), rgba(15,23,42,0.9)); }
+          #WorldMap .section {
+            position: absolute; padding: 6px 10px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 197, 255, 0.35);
+            color: #f8fafc; font-size: 12px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+          }
+          #WorldMap .section .level-range-text {
+            font-size: 10px; padding: 1px 6px; border-radius: 999px;
+            background: rgba(239, 68, 68, 0.28); color: #fecaca;
+          }
+          #WorldMap .section.currentmap { border-color: #38bdf8; }
+          #WorldMap .section.is-dungeon { border-color: #f87171; }
+        </style>
+        <div id="WorldMap">
+          <div class="border">
+            <div class="titlebar">
+              <select id="WorldMaps">
+                <option value="midgard" selected>Rune-Midgarts</option>
+                <option value="schwarzwald">Schwaltzvalt</option>
+                <option value="arunafeltz">Arunafeltz</option>
+              </select>
+              <button type="button" class="showlvl">Show Mobs</button>
+              <button type="button" class="togglemaps">All Maps</button>
+              <button type="button" class="close">Close</button>
+            </div>
+            <div class="map">
+              <div class="content">
+                <div class="worldmap show-lvls">
+                  <div class="section currentmap" id="prontera" data-displayname="Prontera Capital" data-mobs="Poring (Lv.1), Lunatic (Lv.3)" style="left:58%;top:54%;">
+                    <span class="displayname">Prontera</span>
+                    <span class="level-range-text">Lv.1–15</span>
+                  </div>
+                  <div class="section is-dungeon" id="glast_01" data-displayname="Glast Heim" data-mobs="Raydric (Lv.85), Abysmal Knight (Lv.115)" style="left:22%;top:44%;">
+                    <span class="displayname">Glast Heim</span>
+                    <span class="level-range-text">Lv.85–115</span>
+                  </div>
+                  <div class="section is-dungeon" id="odin_tem01" data-displayname="Odin's Temple" data-mobs="Skeggiold (Lv.95), Valkyrie (Lv.120)" style="left:74%;top:22%;">
+                    <span class="displayname">Odin's Temple</span>
+                    <span class="level-range-text">Lv.95–120</span>
+                  </div>
+                  <div class="section is-dungeon" id="moc_pryd01" data-displayname="Morocc Pyramid" data-mobs="Mummy (Lv.45), Osiris (Lv.65)" style="left:40%;top:72%;">
+                    <span class="displayname">Morocc Pyramid</span>
+                    <span class="level-range-text">Lv.35–65</span>
+                  </div>
+                </div>
+              </div>
+              <div id="map-tooltip">
+                <div class="tooltip-img"></div>
+                <div class="tooltip-mapname"></div>
+                <div class="tooltip-mapid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+    );
+    worldMapComp.host.style.display = "none";
+    worldMapComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("WorldMap", false));
+    worldMapComp.root.querySelector("button.showlvl")?.addEventListener("click", () => {
+      worldMapComp.root.querySelector(".worldmap")?.classList.toggle("show-lvls");
+    });
+    worldMapComp.root.querySelector("button.togglemaps")?.addEventListener("click", () => {
+      worldMapComp.root.querySelectorAll(".worldmap .section").forEach((s) => s.classList.toggle("allmapvisible"));
+    });
+    worldMapComp.root.querySelector(".worldmap")?.addEventListener("mouseover", (e) => {
+      const sec = e.target?.closest?.(".section");
+      if (!sec) return;
+      const tip = worldMapComp.root.querySelector("#map-tooltip");
+      if (!tip) return;
+      tip.querySelector(".tooltip-mapname").textContent = sec.dataset.displayname || sec.id;
+      tip.querySelector(".tooltip-mapid").textContent = sec.id;
+    });
+
+    const escapeComp = createShadowComp("Escape", `
+      <div id="Escape">
+        <div class="container">
+          <button class="resurection" style="display:none">Resurrect</button>
+          <button class="savepoint" style="display:none">Save Point</button>
+          <button class="charselect">Character Selection</button>
+          <button class="graphics">Graphics</button>
+          <button class="sound">Sound</button>
+          <button class="hotkey">Shortcuts</button>
+          <button class="exit">Log Out</button>
+          <button class="cancel">Return to Game</button>
+        </div>
+      </div>
+    `);
+    escapeComp.host.style.display = "none";
+    escapeComp.root.querySelector(".cancel")?.addEventListener("click", () => toggleWindow("Escape", false));
+    escapeComp.root.querySelector(".charselect")?.addEventListener("click", () => updateTelemetry("escape:charselect"));
+    escapeComp.root.querySelector(".exit")?.addEventListener("click", () => updateTelemetry("escape:logout"));
+
+    const toggleMockOptionComp = (name, html, initFn) => {
+      const existing = components.get(name);
+      if (existing) {
+        existing.host.remove();
+        components.delete(name);
+        api.emit("ui:remove", existing);
+        return;
+      }
+      const comp = createShadowComp(name, html);
+      initFn?.(comp);
+      comp.root.querySelector(".close")?.addEventListener("click", () => {
+        comp.host.remove();
+        components.delete(name);
+        api.emit("ui:remove", comp);
+      });
+      api.emit("ui:append", comp);
+    };
+
+    escapeComp.root.querySelector(".graphics")?.addEventListener("click", () => {
+      toggleMockOptionComp("GraphicsOption", `
+        <div id="GraphicsOption">
+          <div class="titlebar"><span class="text">Graphics Settings</span><button class="close">x</button></div>
+          <input class="details" type="range" value="100" min="25" max="100" step="5" />
+          <select class="fpslimit"><option value="-1">Match display</option><option value="30">30</option><option value="60" selected>60</option><option value="90">90</option><option value="120">120</option></select>
+          <input class="fps" type="checkbox" />
+          <input class="cursor-option" type="checkbox" />
+          <input class="footprintmine" type="checkbox" />
+          <input class="pixel-perfect" type="checkbox" checked />
+          <input class="bloom" type="checkbox" checked />
+          <input class="bloom-intensity" type="range" value="0.5" min="0.1" max="3.0" step="0.05" />
+          <select class="smoothlight"><option value="1" selected>Smooth</option><option value="2">Smooth (gamma)</option><option value="0">Original</option></select>
+          <input class="blur" type="checkbox" />
+          <input class="casEnabled" type="checkbox" />
+          <input class="fxaaEnabled" type="checkbox" checked />
+          <input class="vibranceEnabled" type="checkbox" />
+          <input class="cartoonEnabled" type="checkbox" />
+          <input class="performanceMode" type="checkbox" />
+          <input class="view-area" type="range" value="14" min="4" max="20" step="1" />
+          <select class="occluderFade"><option value="off">Off</option><option value="dither">Dither</option><option value="alpha" selected>Alpha</option></select>
+          <input class="occluderFadeOpacity" type="range" value="0.25" min="0" max="0.8" step="0.05" />
+          <button class="reset-button">Reset</button>
+        </div>
+      `, (comp) => {
+        comp.root.querySelector(".reset-button")?.addEventListener("click", () => {
+          comp.root.querySelector(".details").value = "100";
+          comp.root.querySelector(".pixel-perfect").checked = false;
+          comp.root.querySelector(".bloom").checked = false;
+          comp.root.querySelector(".performanceMode").checked = false;
+          comp.root.querySelector(".occluderFade").value = "off";
+          updateTelemetry("graphics:reset");
+        });
+      });
+    });
+
+    escapeComp.root.querySelector(".sound")?.addEventListener("click", () => {
+      toggleMockOptionComp("SoundOption", `
+        <div id="SoundOption">
+          <div class="titlebar"><span class="text">Sound Settings</span><button class="close">x</button></div>
+          <input class="bgm" type="range" value="65" min="0" max="100" step="1" />
+          <input class="bgm_state" type="checkbox" checked />
+          <input class="sound" type="range" value="80" min="0" max="100" step="1" />
+          <input class="sound_state" type="checkbox" checked />
+        </div>
+      `);
+    });
+
+    escapeComp.root.querySelector(".hotkey")?.addEventListener("click", () => {
+      toggleMockOptionComp("ShortCutOption", `
+        <div id="ShortCutOption">
+          <div class="titlebar"><span class="text">Shortcut key setting window</span><button class="close">x</button></div>
+          <div class="content t_skillbar">
+            <table><tbody>
+              <tr><td>Skill bar 1-1</td><td data-button="F1_1" class="customize">F1</td><td>Skill bar 2-1</td><td data-button="F2_1" class="customize">1</td></tr>
+              <tr><td>Skill bar 1-2</td><td data-button="F1_2" class="customize">F2</td><td>Skill bar 2-2</td><td data-button="F2_2" class="customize">2</td></tr>
+              <tr><td>Skill bar 1-3</td><td data-button="F1_3" class="customize">F3</td><td>Skill bar 2-3</td><td data-button="F2_3" class="customize">3</td></tr>
+              <tr><td>Skill bar 1-4</td><td data-button="F1_4" class="customize">F4</td><td>Skill bar 2-4</td><td data-button="F2_4" class="customize">4</td></tr>
+            </tbody></table>
+          </div>
+          <div class="content t_ui">
+            <table><tbody>
+              <tr><td>Basic Info</td><td data-button="BasicInfo" class="customize">ALT + V</td><td>Character Info</td><td data-button="Equipment" class="customize">ALT + Q</td></tr>
+              <tr><td>Skill List</td><td data-button="SkillList" class="customize">ALT + S</td><td>Item Window</td><td data-button="Inventory" class="customize">ALT + E</td></tr>
+              <tr><td>World Map</td><td data-button="WorldMap" class="customize">CTRL + &#96;</td><td>Party Window</td><td data-button="Party" class="customize">ALT + Z</td></tr>
+            </tbody></table>
+          </div>
+          <div class="content t_macro">
+            <table><tbody>
+              <tr><td>Macro 1</td><td data-button="Macro1" class="customize">ALT + 1</td><td>Flag 1</td><td data-button="Flag1" class="customize">N/A</td></tr>
+              <tr><td>Macro 2</td><td data-button="Macro2" class="customize">ALT + 2</td><td>Flag 2</td><td data-button="Flag2" class="customize">N/A</td></tr>
+            </tbody></table>
+          </div>
+          <button class="button reset">Reset</button>
+          <button class="button ok">OK</button>
+          <button class="button cancel">Cancel</button>
+        </div>
+      `, (comp) => {
+        comp.root.querySelector(".button.ok")?.addEventListener("click", () => updateTelemetry("shortcuts:apply"));
+        comp.root.querySelector(".button.reset")?.addEventListener("click", () => updateTelemetry("shortcuts:reset"));
+        comp.root.querySelector(".button.cancel")?.addEventListener("click", () => updateTelemetry("shortcuts:cancel"));
+      });
+    });
+
+    // 10. ChatBox & ContextMenu
+    let mockChatChannel = "All";
+    const ctxMenuComp = createShadowComp("ContextMenu", `
+      <div id="ContextMenu" class="ui-component-root">
+        <div class="menu">
+          <div data-chan="All">Send to All</div>
+          <div data-chan="Party">Send to Party</div>
+          <div data-chan="Guild">Send to Guild</div>
+          <div data-chan="Clan">Send to Clan</div>
+        </div>
+      </div>
+    `);
+    ctxMenuComp.host.style.display = "none";
+    ctxMenuComp.root.addEventListener("click", (e) => {
+      const item = e.target?.closest?.("[data-chan]");
+      if (!item) return;
+      mockChatChannel = item.dataset.chan;
+      ctxMenuComp.host.style.display = "none";
+      updateTelemetry(`chatChannel(${mockChatChannel})`);
+    });
+
+    const chatComp = createShadowComp("ChatBox", `
+      <div class="ui-component-root">
+        <div id="chatbox">
+          <table class="header">
+            <tr><td class="opttab"><div class="options"><div class="tab"><div class="on"></div><input type="text" value="All" /></div></div></td></tr>
+          </table>
+          <div class="chat-function"><button class="cfunc" type="button"></button></div>
+          <div class="body">
+            <div class="contentwrapper">
+              <div class="content">
+                <div style="color:#fde68a;">[System] Online 5 minutes reward: +1,000 Cash Points (Total: 7,343)</div>
+                <div style="color:#93c5fd;">[Party] Aria_HP: Ready for Glast Heim? Buffs up!</div>
+                <div style="color:#86efac;">[Guild] GuildMaster: WoE prep starts at 20:00</div>
+                <div style="color:#cbd5e1;">[Battle] You dealt 1,240 damage to Poring.</div>
+                <div style="color:#f9a8d4;">From Aria_HP: meet me at Prontera south gate!</div>
+                <div style="color:#f8fafc;">[Public] Leonard: Testing tablet chat drawer layout!</div>
+              </div>
+            </div>
+          </div>
+          <div class="input">
+            <input class="username" type="text" />
+            <button class="list" type="button"></button>
+            <div class="wrapper"><div class="message input-chatbox" contenteditable="true"></div></div>
+            <button class="filter" type="button"></button>
+          </div>
+        </div>
+        <button type="button" class="ro-mobile-button">Close chat</button>
+      </div>
+    `);
+    chatComp.root.querySelector(".input .filter")?.addEventListener("click", () => {
+      ctxMenuComp.host.style.display = "";
+    });
+    chatComp.root.querySelector(".input-chatbox")?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.keyCode !== 13) return;
+      e.preventDefault();
+      const inputEl = e.currentTarget;
+      const text = (inputEl.textContent || "").trim();
+      if (!text) return;
+      const targetUser = (chatComp.root.querySelector("input.username")?.value || "").trim();
+      const line = document.createElement("div");
+      if (targetUser) {
+        line.style.color = "#f9a8d4";
+        line.textContent = `To ${targetUser}: ${text}`;
+      } else if (mockChatChannel === "Party") {
+        line.style.color = "#93c5fd";
+        line.textContent = `[Party] Leonard: ${text}`;
+      } else if (mockChatChannel === "Guild") {
+        line.style.color = "#86efac";
+        line.textContent = `[Guild] Leonard: ${text}`;
+      } else if (mockChatChannel === "Clan") {
+        line.style.color = "#fde68a";
+        line.textContent = `[Clan] Leonard: ${text}`;
+      } else {
+        line.style.color = "#f8fafc";
+        line.textContent = `[Public] Leonard: ${text}`;
+      }
+      chatComp.root.querySelector("#chatbox .content")?.appendChild(line);
+      inputEl.textContent = "";
+      updateTelemetry(`chatSend(${targetUser || mockChatChannel})`);
+    });
+    window.addEventListener("moba:chat-close", () => {
+      const btn = document.querySelector('[data-toggle="ChatBox"]');
+      if (btn) btn.classList.add("off");
     });
 
     // Load the real mod!
