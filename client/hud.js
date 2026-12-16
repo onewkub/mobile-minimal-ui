@@ -1,7 +1,8 @@
 import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost, syncWindowPairing } from "./windows.js";
 import { createMenuDrawer } from "./win-menu.js";
+import { bindFullscreenButton } from "./fullscreen.js";
 
-export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
+export function mountMobaHud({ api, listen, components, icons, settingsHub, onVisibilityChange }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
   const imageCache = new Map();
   const loadGameImage = (path) => {
@@ -208,6 +209,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
         transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
       }
       .q-float:active { transform: scale(0.93); }
+      .q-float[hidden] { display: none; }
       .q-float-ico {
         width: clamp(30px, 3.6vw, 36px);
         height: clamp(30px, 3.6vw, 36px);
@@ -576,6 +578,12 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
           <span class="q-float-ico"><img src="${icons.shop}" alt="" /></span>
           <span class="q-float-lbl">Shop</span>
         </button>
+        <button class="q-float" id="moba-fullscreen-btn" aria-label="Fullscreen" aria-pressed="false" title="Toggle Fullscreen">
+          <span class="q-float-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </span>
+          <span class="q-float-lbl">Full</span>
+        </button>
         <button class="q-float" id="moba-menu-btn" aria-label="Menu">
           <span class="q-float-ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -743,6 +751,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
       iconComp?.host;
     target?.click?.();
   });
+
+  // Fullscreen toggle (for tablet/mobile/desktop browsers supporting Fullscreen API)
+  bindFullscreenButton(shadow.querySelector("#moba-fullscreen-btn"), listen);
 
   // Menu Drawer -> toggle 3-column tablet tile grid
   const menuDrawer = createMenuDrawer({
@@ -1259,6 +1270,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub }) {
     const state = api.snapshot();
     const show = Boolean(state.map && state.player && mobileHud && !mobileHud.hidden);
     hudEl.hidden = !show;
+    onVisibilityChange?.(show);
     if (!show) {
       menuDrawer.close();
       return;
