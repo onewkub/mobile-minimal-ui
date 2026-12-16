@@ -27,6 +27,7 @@ export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
 import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
 import { buildPartyFriendsCss, attachPartyFriendsEnhancer } from "./win-party-friends.js";
+import { buildRodexCss, attachRodexEnhancer } from "./win-rodex.js";
 
 export function syncWindowPairing(components) {
   const findVisible = (re) => {
@@ -527,6 +528,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isQuest = /^Quest(?!Window|Helper)/i.test(name);
       const isQuestHelper = /^QuestHelper/i.test(name);
       const isPartyFriends = /^PartyFriends/i.test(name);
+      const isRodex = /^Rodex$/i.test(name);
+      const isRodexSub = /^(ReadRodex|WriteRodex)$/i.test(name);
+      const isRodexIcon = /^RodexIcon$/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       const isWorldMap = /^WorldMap/i.test(name);
       if (isEquip) host?.setAttribute("data-moba-split", "equip");
@@ -541,6 +545,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isQuest) host?.setAttribute("data-moba-split", "quest");
       if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
       if (isPartyFriends) host?.setAttribute("data-moba-split", "partyfriends");
+      if (isRodex) host?.setAttribute("data-moba-split", "rodex");
+      if (isRodexSub) host?.setAttribute("data-moba-split", "rodex-sub");
+      if (isRodexIcon) host?.setAttribute("data-moba-split", "rodex-icon");
       if (isStats) {
         const statsClose = root.querySelector(".titlebar .close");
         if (statsClose && !statsClose.dataset.mobaCloseBound) {
@@ -734,6 +741,14 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isPartyFriends) {
         attachPartyFriendsEnhancer(root, api, listen, components);
       }
+      if (isRodex) {
+        attachRodexEnhancer(root, api, listen, components);
+      }
+      if (isRodexSub) {
+        for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchmove", "touchend", "touchcancel", "click"]) {
+          listen(root, ev, (e) => e.stopPropagation(), { passive: true });
+        }
+      }
 
       if (name === "Escape") {
         const openSystemHubIfVisible = () => {
@@ -779,6 +794,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         }
       ` : "";
       const partyFriendsCss = isPartyFriends ? buildPartyFriendsCss(icons) : "";
+      const rodexCss = (isRodex || isRodexSub || isRodexIcon) ? buildRodexCss(icons) : "";
       const escapeCss = (name === "Escape" || hubTabForOption) ? `
         :host([data-moba-win="1"]) {
           background: transparent !important;
@@ -797,7 +813,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : (isRodex || isRodexSub || isRodexIcon) ? rodexCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
