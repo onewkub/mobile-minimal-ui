@@ -1,7 +1,7 @@
 // Dark Fantasy Glass base theme for native roBrowser windows
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap|Trade|Bank)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon|Trade|Bank)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -10,7 +10,50 @@ export const COLOR_FIX_RE =
   /^(NpcBox|NpcMenu|Quest(?!Window)|QuestHelper|SkillDescription|ItemInfo|ItemCompare)/i;
 
 export const HOLD_INFO_RE =
-  /^(Inventory|Equipment|Storage|NpcStore|VendingShop|SkillList|CashShop)/i;
+  /^(Inventory|Equipment|Storage|NpcStore|VendingShop|Vending|CartItems|SkillList|CashShop)/i;
+
+export function classifyWindow(name, { hasWinPopup = false } = {}) {
+  const safeName = String(name || "");
+  const isThemed = WIN_RE.test(safeName) || Boolean(hasWinPopup);
+  const isLogin = /^WinLogin/i.test(safeName);
+  const isAuth = /^CharSelect|^CharCreate/i.test(safeName);
+  const isSecondaryDialog = /^(ShortCuts|VendingShop|Vending|CartItems)$/i.test(safeName);
+  const isCenteredCard =
+    /^CharCreate|^NpcStore|^NpcBox|^NpcMenu/i.test(safeName) || isSecondaryDialog;
+  const isModalPopup = MODAL_RE.test(safeName) || Boolean(hasWinPopup);
+
+  let splitKey = null;
+  if (/^Equipment/.test(safeName)) splitKey = "equip";
+  else if (/^Inventory/.test(safeName)) splitKey = "inv";
+  else if (/^Storage/.test(safeName)) splitKey = "storage";
+  else if (/^CashShop$/i.test(safeName)) splitKey = "cashshop";
+  else if (/^Refine/.test(safeName)) splitKey = "refine";
+  else if (/^SkillList/.test(safeName)) splitKey = "skill";
+  else if (/^WinStats/.test(safeName)) splitKey = "stats";
+  else if (/^Quest(?!Window|Helper)/i.test(safeName)) splitKey = "quest";
+  else if (/^QuestHelper/i.test(safeName)) splitKey = "questinfo";
+  else if (/^PartyFriends/i.test(safeName)) splitKey = "partyfriends";
+  else if (/^ItemInfo/i.test(safeName)) splitKey = "iteminfo";
+  else if (/^ItemCompare/i.test(safeName)) splitKey = "itemcompare";
+  else if (/^WorldMap/i.test(safeName)) splitKey = "worldmap";
+  else if (/^ShortCuts$/i.test(safeName)) splitKey = "shortcuts";
+  else if (/^VendingShop$/i.test(safeName)) splitKey = "vendingshop";
+  else if (/^Vending$/i.test(safeName)) splitKey = "vending";
+  else if (/^CartItems$/i.test(safeName)) splitKey = "cartitems";
+  else if (/^Rodex$/i.test(safeName)) splitKey = "rodex";
+  else if (/^(ReadRodex|WriteRodex)$/i.test(safeName)) splitKey = "rodex-sub";
+  else if (/^RodexIcon$/i.test(safeName)) splitKey = "rodex-icon";
+
+  return {
+    isThemed,
+    isLogin,
+    isAuth,
+    isSecondaryDialog,
+    isCenteredCard,
+    isModalPopup,
+    splitKey,
+  };
+}
 
 export function buildDarkSurfaceCss(icons) {
   return `
@@ -57,6 +100,13 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #PartyFriends,
     :host([data-moba-win="1"]) #Refine,
     :host([data-moba-win="1"]) #WorldMap,
+    :host([data-moba-win="1"]) #ShortCuts,
+    :host([data-moba-win="1"]) #vendingshop,
+    :host([data-moba-win="1"]) #vending > div,
+    :host([data-moba-win="1"]) #cartitems,
+    :host([data-moba-win="1"]) #Rodex,
+    :host([data-moba-win="1"]) #ReadRodex,
+    :host([data-moba-win="1"]) #WriteRodex,
     :host([data-moba-win="1"]) #Trade,
     :host([data-moba-win="1"]) #Bank {
       background:
@@ -128,7 +178,8 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #NpcStore .selectall {
       color: #f8fafc !important;
     }
-    :host([data-moba-win="1"]) #NpcStore {
+    :host([data-moba-win="1"]) #NpcStore,
+    :host([data-moba-win="1"]) #vending {
       background: transparent !important;
       border: none !important;
     }
@@ -698,6 +749,218 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #NpcMenu:empty,
     :host([data-moba-win="1"]) #SkillDescription:empty {
       display: none !important;
+    }
+  `;
+}
+
+export function buildWinLoginBackgroundCss() {
+  return `
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+    .ro-background {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      min-width: 100vw !important;
+      min-height: 100dvh !important;
+      background-position: center center !important;
+      background-repeat: no-repeat !important;
+      background-size: cover !important;
+    }
+    .ro-background[data-ro-tiled="true"] {
+      display: flex !important;
+      flex-wrap: wrap !important;
+    }
+    .ro-background[data-ro-tiled="true"] > div {
+      width: 25% !important;
+      height: 33.334% !important;
+      float: none !important;
+      background-size: 100% 100% !important;
+    }
+  `;
+}
+
+export function buildSecondaryDialogsCss() {
+  return `
+    :host([data-moba-win="1"][data-moba-split="shortcuts"]),
+    :host([data-moba-win="1"][data-moba-split="vendingshop"]),
+    :host([data-moba-win="1"][data-moba-split="vending"]),
+    :host([data-moba-win="1"][data-moba-split="cartitems"]) {
+      position: fixed !important;
+      left: 50% !important;
+      top: calc(var(--ro-view-top, 0px) + clamp(60px, 10dvh, 92px)) !important;
+      transform: translateX(-50%) !important;
+      height: auto !important;
+      max-height: calc(var(--ro-view-height, 100dvh) - clamp(160px, 24dvh, 210px)) !important;
+      z-index: 4800 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="shortcuts"]) {
+      width: min(560px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="vendingshop"]),
+    :host([data-moba-win="1"][data-moba-split="cartitems"]) {
+      width: min(540px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="vending"]) {
+      width: min(760px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts,
+    :host([data-moba-win="1"]) #vendingshop,
+    :host([data-moba-win="1"]) #vending,
+    :host([data-moba-win="1"]) #cartitems {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"]) #vending {
+      gap: 10px !important;
+      overflow: visible !important;
+    }
+    @media (min-width: 720px) {
+      :host([data-moba-win="1"]) #vending {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        align-items: start !important;
+      }
+    }
+    :host([data-moba-win="1"]) #vending > div {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .titlebar,
+    :host([data-moba-win="1"]) #vendingshop .titlebar,
+    :host([data-moba-win="1"]) #vending .titlebar,
+    :host([data-moba-win="1"]) #cartitems .titlebar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 6px 12px !important;
+      border-radius: 14px 14px 0 0 !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .titlebar .left,
+    :host([data-moba-win="1"]) #vendingshop .titlebar .left,
+    :host([data-moba-win="1"]) #cartitems .titlebar .left {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .titlebar .base:not(.close),
+    :host([data-moba-win="1"]) #cartitems .titlebar .base:not(.close):not(.mini),
+    :host([data-moba-win="1"]) #ShortCuts .titlebar .clear,
+    :host([data-moba-win="1"]) #vendingshop .titlebar .clear,
+    :host([data-moba-win="1"]) #cartitems .titlebar .clear,
+    :host([data-moba-win="1"]) #vending ui-image {
+      display: none !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .panel,
+    :host([data-moba-win="1"]) #vendingshop .panel,
+    :host([data-moba-win="1"]) #vending .container,
+    :host([data-moba-win="1"]) #cartitems .panel {
+      width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 10px 12px !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .macro {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) !important;
+      align-items: center !important;
+      gap: 8px 10px !important;
+      max-height: clamp(180px, 42dvh, 320px) !important;
+      overflow-y: auto !important;
+      padding-right: 4px !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .macro br {
+      display: none !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .macro label {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: #cbd5e1 !important;
+      white-space: nowrap !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .macro input.macro_,
+    :host([data-moba-win="1"]) #vending input.shopname,
+    :host([data-moba-win="1"]) #vending input.limitZeny {
+      width: 100% !important;
+      min-height: 40px !important;
+      padding: 8px 12px !important;
+      font-size: 14px !important;
+      box-sizing: border-box !important;
+    }
+    :host([data-moba-win="1"]) #vendingshop table,
+    :host([data-moba-win="1"]) #cartitems table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    :host([data-moba-win="1"]) #vendingshop .content,
+    :host([data-moba-win="1"]) #vending .content,
+    :host([data-moba-win="1"]) #cartitems .content {
+      max-height: clamp(160px, 34dvh, 280px) !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .footer,
+    :host([data-moba-win="1"]) #vendingshop .footer,
+    :host([data-moba-win="1"]) #vending .footer,
+    :host([data-moba-win="1"]) #cartitems .footer {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 8px 12px !important;
+      padding: 8px 12px !important;
+      min-height: 46px !important;
+    }
+    :host([data-moba-win="1"]) #cartitems .footer .cnt,
+    :host([data-moba-win="1"]) #cartitems .footer .wt,
+    :host([data-moba-win="1"]) #vending .footer.WinBuy {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: #e2e8f0 !important;
+      margin-right: auto !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts button,
+    :host([data-moba-win="1"]) #vendingshop .footer .btn,
+    :host([data-moba-win="1"]) #vending .footer .btn,
+    :host([data-moba-win="1"]) #vending ui-button,
+    :host([data-moba-win="1"]) #cartitems .footer button {
+      min-height: clamp(36px, 5dvh, 44px) !important;
+      min-width: 72px !important;
+      padding: 8px 14px !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      border-radius: 10px !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"]) #NpcStore.WinBuyingStore .titlebar,
+    :host([data-moba-win="1"]) #vending .WinBuy .titlebar,
+    :host([data-moba-win="1"]) #vending .footer.WinBuy {
+      border-color: rgba(251, 191, 36, 0.36) !important;
+    }
+    :host([data-moba-win="1"]) #NpcStore.WinBuyingStore .WinBuyingStore,
+    :host([data-moba-win="1"]) #vending .WinBuy {
+      color: #fde68a !important;
     }
   `;
 }
