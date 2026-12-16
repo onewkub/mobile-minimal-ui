@@ -64,6 +64,7 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="ChatBox" class="off">Chat</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -368,6 +369,15 @@
     function toggleWindow(name, forceOpen) {
       const comp = components.get(name);
       if (!comp) return;
+      if (name === "ChatBox") {
+        const isOpen = Boolean(comp.host.dataset.roChatOpen);
+        const open = forceOpen !== undefined ? forceOpen : !isOpen;
+        if (open) comp.host.dataset.roChatOpen = "true";
+        else delete comp.host.dataset.roChatOpen;
+        const btn = document.querySelector(`[data-toggle="${name}"]`);
+        if (btn) btn.classList.toggle("off", !open);
+        return;
+      }
       const isHidden = comp.host.style.display === "none";
       const open = forceOpen !== undefined ? forceOpen : isHidden;
       comp.host.style.display = open ? "" : "none";
@@ -909,7 +919,7 @@
       if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
     });
 
-    // 9. WorldMap, PartyFriends, ChatBox, Escape (Tier 1 Menu Drawer targets)
+    // 9. WorldMap, PartyFriends, Escape (Tier 1 Menu Drawer targets)
     const worldMapComp = createShadowComp("WorldMap", `
       <div id="WorldMap" style="width:420px;height:280px;padding:14px;color:#e0f2fe;background:rgba(15,23,42,0.92);border:1px solid rgba(148,197,255,0.35);border-radius:12px;">
         <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
@@ -932,14 +942,6 @@
     partyComp.host.style.display = "none";
     partyComp.root.querySelector(".close")?.addEventListener("click", () => toggleWindow("PartyFriends", false));
 
-    const chatComp = createShadowComp("ChatBox", `
-      <div id="chatbox" style="width:480px;height:220px;padding:12px;color:#e0f2fe;background:rgba(15,23,42,0.92);border:1px solid rgba(148,197,255,0.35);border-radius:12px;">
-        <div class="body"><div class="contentwrapper"><div class="content"><div>[System] Welcome to Ragnarok Offline</div></div></div></div>
-        <div class="input" style="margin-top:8px;"><div contenteditable="true" class="message input-chatbox" style="padding:6px;border:1px solid rgba(148,197,255,0.3);border-radius:6px;"></div></div>
-      </div>
-    `);
-    chatComp.host.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:1150;display:none;";
-
     const escapeComp = createShadowComp("Escape", `
       <div id="Escape" style="width:320px;padding:14px;color:#e0f2fe;">
         <div class="titlebar" style="display:flex;justify-content:space-between;margin-bottom:10px;">
@@ -950,6 +952,92 @@
     `);
     escapeComp.host.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1400;display:none;";
     escapeComp.root.querySelector(".cancel")?.addEventListener("click", () => toggleWindow("Escape", false));
+
+    // 8. ChatBox & ContextMenu
+    let mockChatChannel = "All";
+    const ctxMenuComp = createShadowComp("ContextMenu", `
+      <div id="ContextMenu" class="ui-component-root">
+        <div class="menu">
+          <div data-chan="All">Send to All</div>
+          <div data-chan="Party">Send to Party</div>
+          <div data-chan="Guild">Send to Guild</div>
+          <div data-chan="Clan">Send to Clan</div>
+        </div>
+      </div>
+    `);
+    ctxMenuComp.host.style.display = "none";
+    ctxMenuComp.root.addEventListener("click", (e) => {
+      const item = e.target?.closest?.("[data-chan]");
+      if (!item) return;
+      mockChatChannel = item.dataset.chan;
+      ctxMenuComp.host.style.display = "none";
+      updateTelemetry(`chatChannel(${mockChatChannel})`);
+    });
+
+    const chatComp = createShadowComp("ChatBox", `
+      <div class="ui-component-root">
+        <div id="chatbox">
+          <table class="header">
+            <tr><td class="opttab"><div class="options"><div class="tab"><div class="on"></div><input type="text" value="All" /></div></div></td></tr>
+          </table>
+          <div class="chat-function"><button class="cfunc" type="button"></button></div>
+          <div class="body">
+            <div class="contentwrapper">
+              <div class="content">
+                <div style="color:#fde68a;">[System] Online 5 minutes reward: +1,000 Cash Points (Total: 7,343)</div>
+                <div style="color:#93c5fd;">[Party] Aria_HP: Ready for Glast Heim? Buffs up!</div>
+                <div style="color:#86efac;">[Guild] GuildMaster: WoE prep starts at 20:00</div>
+                <div style="color:#cbd5e1;">[Battle] You dealt 1,240 damage to Poring.</div>
+                <div style="color:#f9a8d4;">From Aria_HP: meet me at Prontera south gate!</div>
+                <div style="color:#f8fafc;">[Public] Leonard: Testing tablet chat drawer layout!</div>
+              </div>
+            </div>
+          </div>
+          <div class="input">
+            <input class="username" type="text" />
+            <button class="list" type="button"></button>
+            <div class="wrapper"><div class="message input-chatbox" contenteditable="true"></div></div>
+            <button class="filter" type="button"></button>
+          </div>
+        </div>
+        <button type="button" class="ro-mobile-button">Close chat</button>
+      </div>
+    `);
+    chatComp.root.querySelector(".input .filter")?.addEventListener("click", () => {
+      ctxMenuComp.host.style.display = "";
+    });
+    chatComp.root.querySelector(".input-chatbox")?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.keyCode !== 13) return;
+      e.preventDefault();
+      const inputEl = e.currentTarget;
+      const text = (inputEl.textContent || "").trim();
+      if (!text) return;
+      const targetUser = (chatComp.root.querySelector("input.username")?.value || "").trim();
+      const line = document.createElement("div");
+      if (targetUser) {
+        line.style.color = "#f9a8d4";
+        line.textContent = `To ${targetUser}: ${text}`;
+      } else if (mockChatChannel === "Party") {
+        line.style.color = "#93c5fd";
+        line.textContent = `[Party] Leonard: ${text}`;
+      } else if (mockChatChannel === "Guild") {
+        line.style.color = "#86efac";
+        line.textContent = `[Guild] Leonard: ${text}`;
+      } else if (mockChatChannel === "Clan") {
+        line.style.color = "#fde68a";
+        line.textContent = `[Clan] Leonard: ${text}`;
+      } else {
+        line.style.color = "#f8fafc";
+        line.textContent = `[Public] Leonard: ${text}`;
+      }
+      chatComp.root.querySelector("#chatbox .content")?.appendChild(line);
+      inputEl.textContent = "";
+      updateTelemetry(`chatSend(${targetUser || mockChatChannel})`);
+    });
+    window.addEventListener("moba:chat-close", () => {
+      const btn = document.querySelector('[data-toggle="ChatBox"]');
+      if (btn) btn.classList.add("off");
+    });
 
     // Load the real mod!
     const { default: mobaMinimalUI } = await import("../client/index.js");
