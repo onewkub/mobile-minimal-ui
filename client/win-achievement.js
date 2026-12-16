@@ -167,8 +167,13 @@ export function buildAchievementCss(icons) {
       display: flex !important;
       align-items: center !important;
       gap: 8px !important;
-      color: #cbd5e1 !important;
+      color: #e2e8f0 !important;
       font-size: 11px !important;
+      font-weight: 600 !important;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header :is(.rank-progress, .cat-progress) * {
+      color: #e2e8f0 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header .cat-progress[style*="display: none"],
@@ -226,7 +231,7 @@ export function buildAchievementCss(icons) {
       width: 100% !important;
       height: 100% !important;
       min-height: 0 !important;
-      padding: 10px 8px !important;
+      padding: 8px !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
       background: rgba(8, 13, 25, 0.42) !important;
@@ -234,16 +239,16 @@ export function buildAchievementCss(icons) {
       box-sizing: border-box !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 4px !important;
+      gap: 3px !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .sidebar .major-tab {
       position: relative !important;
       inset: auto !important;
       height: auto !important;
-      min-height: 38px !important;
-      line-height: 1.25 !important;
-      padding: 8px 10px !important;
+      min-height: 32px !important;
+      line-height: 1.2 !important;
+      padding: 6px 10px !important;
       border-radius: 10px !important;
       border: 1px solid transparent !important;
       background: rgba(19, 30, 52, 0.5) !important;

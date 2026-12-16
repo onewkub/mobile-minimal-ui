@@ -416,6 +416,20 @@ export function buildGuildCss(icons) {
       flex-wrap: wrap !important;
     }
 
+    :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button.btn_create {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+      border-color: rgba(125, 211, 252, 0.8) !important;
+      color: #ffffff !important;
+    }
+
+    :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button.btn_create::after {
+      content: "Create Guild";
+    }
+
+    :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button.btn_close::after {
+      content: "Close";
+    }
+
     @media (max-width: 760px), (max-height: 540px) {
       :host([data-moba-win="1"][data-moba-split="guild"]) {
         width: calc(var(--ro-view-width, 100vw) - 16px) !important;

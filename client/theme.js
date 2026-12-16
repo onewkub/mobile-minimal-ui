@@ -953,11 +953,21 @@ export function buildSecondaryDialogsCss() {
       color: #e2e8f0 !important;
       margin-right: auto !important;
     }
-    :host([data-moba-win="1"]) #ShortCuts button,
+    :host([data-moba-win="1"]) #ShortCuts .titlebar .base:not(.close) {
+      display: none !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .titlebar .close {
+      color: #f8fafc !important;
+    }
+    :host([data-moba-win="1"]) #ShortCuts .footer button,
+    :host([data-moba-win="1"]) #ShortCuts #emoticons_shortcuts,
     :host([data-moba-win="1"]) #vendingshop .footer .btn,
     :host([data-moba-win="1"]) #vending .footer .btn,
     :host([data-moba-win="1"]) #vending ui-button,
     :host([data-moba-win="1"]) #cartitems .footer button {
+      position: static !important;
+      inset: auto !important;
+      margin: 0 !important;
       min-height: clamp(36px, 5dvh, 44px) !important;
       min-width: 72px !important;
       padding: 8px 14px !important;
