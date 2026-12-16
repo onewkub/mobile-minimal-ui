@@ -823,11 +823,6 @@ export function attachPartyFriendsEnhancer(root, api, listen, components) {
   };
 
   listen(footAddFriend, "click", () => {
-    const navFriendAdd = pfEl.querySelector(".navigation .friend.add");
-    if (navFriendAdd && navFriendAdd.style.display !== "none") {
-      dispatchNativeMouseDown(navFriendAdd);
-      return;
-    }
     const show = !addWrap.classList.contains("show");
     addWrap.classList.toggle("show", show);
     footAddFriend.classList.toggle("active", show);

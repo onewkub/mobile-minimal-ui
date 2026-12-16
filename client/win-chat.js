@@ -527,18 +527,18 @@ export function attachChatBoxEnhancer({ root, host, api, listen, components }) {
   chatbox.prepend(headerEl);
 
   const applyFilter = () => {
-    const contentEl = chatbox.querySelector(".content");
-    if (!contentEl) return;
-    for (const child of contentEl.children) {
-      const msgChan = classifyChatMessage({
-        className: child.className,
-        text: child.textContent,
-        channel: child.dataset?.channel,
-      });
-      if (matchesChatFilter(msgChan, activeFilter)) {
-        delete child.dataset.mobaChatHidden;
-      } else {
-        child.dataset.mobaChatHidden = "1";
+    for (const contentEl of chatbox.querySelectorAll(".content")) {
+      for (const child of contentEl.children) {
+        const msgChan = classifyChatMessage({
+          className: child.className,
+          text: child.textContent,
+          channel: child.dataset?.channel,
+        });
+        if (matchesChatFilter(msgChan, activeFilter)) {
+          delete child.dataset.mobaChatHidden;
+        } else {
+          child.dataset.mobaChatHidden = "1";
+        }
       }
     }
   };

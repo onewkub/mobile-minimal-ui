@@ -100,7 +100,19 @@ export function triggerMenuTile(tile, { api, components, onChatOpen, dispatchAlt
   }
   if (tile.action === "window" || tile.action === "shortcut-window") {
     const handled = api?.actions?.perform?.("window", { name: tile.windowName, open: true });
-    if (handled) return true;
+    if (handled) {
+      if (tile.windowName === "PartyFriends" && tile.altKey && components) {
+        const pf = [...components.values()].find((c) => /^PartyFriends/.test(c?.name || ""));
+        const isShown = Boolean(pf?.host?.isConnected && pf.host.style.display !== "none");
+        if (!isShown) {
+          const basicComp = [...components.values()].find((c) => /^BasicInfo/.test(c?.name || ""));
+          const btn = tile.basicSelector ? basicComp?.root?.querySelector?.(tile.basicSelector) : null;
+          if (btn?.click) btn.click();
+          else dispatchAltKey(tile.altKey);
+        }
+      }
+      return true;
+    }
     const basicComp = [...(components?.values?.() || [])].find((c) => /^BasicInfo/.test(c?.name || ""));
     const btn = tile.basicSelector ? basicComp?.root?.querySelector?.(tile.basicSelector) : null;
     if (btn?.click) {
@@ -278,7 +290,12 @@ export function createMenuDrawer({ api, components, menuBtn, listen, onChatOpen 
   const toggle = () => setOpen(drawer.hidden);
   const isOpen = () => !drawer.hidden;
 
-  listen(drawer.querySelector(".menu-drawer-close"), "click", close);
+  listen(drawer, "pointerdown", (e) => e.stopPropagation());
+  listen(drawer, "mousedown", (e) => e.stopPropagation());
+  listen(drawer.querySelector(".menu-drawer-close"), "click", (e) => {
+    e.stopPropagation();
+    close();
+  });
 
   for (const btn of drawer.querySelectorAll(".menu-tile")) {
     listen(btn, "click", () => {

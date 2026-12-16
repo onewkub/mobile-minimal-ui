@@ -684,7 +684,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (/^ItemCompare/i.test(name)) host?.setAttribute("data-moba-split", "itemcompare");
 
       attachTouchScroll(root, listen);
-      attachCheckboxStyler(root, api, listen);
+      if (!isWorldMap) attachCheckboxStyler(root, api, listen);
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
 
