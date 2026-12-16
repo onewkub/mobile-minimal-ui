@@ -167,20 +167,79 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         padding: 0 7px;
       }
 
-      .target-pill {
-        margin-top: 6px;
-        padding: 4px 8px;
-        border-radius: 8px;
-        background: rgba(127, 29, 29, 0.68);
-        border: 1px solid rgba(248, 113, 113, 0.52);
-        font-size: 10.5px;
-        font-weight: 600;
-        color: #fecaca;
+      /* TOP-CENTER: Target Frame */
+      .target-card {
+        position: absolute;
+        top: calc(env(safe-area-inset-top) + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: clamp(160px, 16vw, 210px);
+        padding: 7px 11px 8px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(30, 16, 24, 0.88), rgba(15, 23, 42, 0.84));
+        border: 1.5px solid rgba(248, 113, 113, 0.52);
+        backdrop-filter: var(--moba-blur-md, none);
+        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        pointer-events: none;
+      }
+      @media (max-width: 1250px) {
+        .target-card {
+          top: calc(env(safe-area-inset-top) + 72px);
+        }
+      }
+      .target-card[hidden] { display: none; }
+      .target-card.is-neutral {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(12, 18, 34, 0.82));
+        border-color: rgba(191, 219, 254, 0.36);
+      }
+      .target-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #fef2f2;
+        text-align: center;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
       }
-      .target-pill[hidden] { display: none; }
+      .target-card.is-neutral .target-name {
+        color: #f8fafc;
+      }
+      .target-hp-pill {
+        position: relative;
+        height: 15px;
+        border-radius: 999px;
+        background: rgba(12, 18, 30, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        overflow: hidden;
+      }
+      .target-hp-pill[hidden] { display: none; }
+      .fill-target-hp {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #dc2626, #f87171);
+        transition: width 0.14s linear;
+      }
+      .target-hp-text {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      }
 
       /* TOP-RIGHT: Floating Icons (Bag, Equip, Skills, Quest, Shop, Menu) beside Minimap */
       .top-right-bar {
@@ -553,7 +612,14 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
             <div class="fill-jexp" id="moba-jexp-bar"></div>
             <div class="meter-text"><span>Job EXP</span><span id="moba-jexp-text">0.0%</span></div>
           </div>
-          <div class="target-pill" id="moba-target" hidden></div>
+        </div>
+      </div>
+
+      <div class="target-card" id="moba-target" hidden>
+        <div class="target-name" id="moba-target-name">Target</div>
+        <div class="target-hp-pill" id="moba-target-hp-wrap" hidden>
+          <div class="fill-target-hp" id="moba-target-hp-bar"></div>
+          <div class="target-hp-text" id="moba-target-hp-text">0 / 0</div>
         </div>
       </div>
 
@@ -677,6 +743,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   const jobImgEl = shadow.querySelector("#moba-job-img");
   const jobSvgEl = shadow.querySelector("#moba-job-svg");
   const targetEl = shadow.querySelector("#moba-target");
+  const targetNameEl = shadow.querySelector("#moba-target-name");
+  const targetHpWrapEl = shadow.querySelector("#moba-target-hp-wrap");
+  const targetHpBarEl = shadow.querySelector("#moba-target-hp-bar");
+  const targetHpTextEl = shadow.querySelector("#moba-target-hp-text");
   const chatLogEl = shadow.querySelector("#moba-chat-log");
   const bottomChatEl = shadow.querySelector("#moba-bottom-chat");
   const quickBtns = [...shadow.querySelectorAll("[data-win]")].map((el) => ({
@@ -1347,7 +1417,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     bexpWidth: null,
     jexpWidth: null,
     targetHidden: null,
-    targetText: null,
+    targetName: null,
+    targetHpHidden: null,
+    targetHpWidth: null,
+    targetHpText: null,
   };
 
   const clampPct = (n) => Math.max(0, Math.min(100, n));
@@ -1509,13 +1582,32 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       targetEl.hidden = targetHidden;
     }
     if (!targetHidden) {
-      const hasHp = Number.isFinite(state.target.hp) && Number.isFinite(state.target.maxHp);
-      const nextTargetText = hasHp
-        ? `Target: ${state.target.name} (${state.target.hp}/${state.target.maxHp})`
-        : `Target: ${state.target.name}`;
-      if (nextTargetText !== prevHud.targetText) {
-        prevHud.targetText = nextTargetText;
-        targetEl.textContent = nextTargetText;
+      const nextTargetName = state.target.name;
+      if (nextTargetName !== prevHud.targetName) {
+        prevHud.targetName = nextTargetName;
+        targetNameEl.textContent = nextTargetName;
+      }
+      const hasHp =
+        Number.isFinite(state.target.hp) &&
+        Number.isFinite(state.target.maxHp) &&
+        state.target.maxHp > 0;
+      const targetHpHidden = !hasHp;
+      if (targetHpHidden !== prevHud.targetHpHidden) {
+        prevHud.targetHpHidden = targetHpHidden;
+        targetHpWrapEl.hidden = targetHpHidden;
+        targetEl.classList.toggle("is-neutral", targetHpHidden);
+      }
+      if (hasHp) {
+        const nextTargetHpWidth = `${clampPct((state.target.hp / state.target.maxHp) * 100)}%`;
+        const nextTargetHpText = `${state.target.hp} / ${state.target.maxHp}`;
+        if (nextTargetHpWidth !== prevHud.targetHpWidth) {
+          prevHud.targetHpWidth = nextTargetHpWidth;
+          targetHpBarEl.style.width = nextTargetHpWidth;
+        }
+        if (nextTargetHpText !== prevHud.targetHpText) {
+          prevHud.targetHpText = nextTargetHpText;
+          targetHpTextEl.textContent = nextTargetHpText;
+        }
       }
     }
 
