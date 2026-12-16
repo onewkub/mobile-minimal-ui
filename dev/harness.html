@@ -66,6 +66,8 @@
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
     <button type="button" data-toggle="WorldMap" class="off">Map</button>
     <button type="button" data-toggle="PartyFriends" class="off">Party/Friends</button>
+    <button type="button" data-toggle="Trade" class="off">Trade</button>
+    <button type="button" data-toggle="Bank" class="off">Bank</button>
     <button type="button" data-toggle="Escape" class="off">Escape</button>
     <button type="button" id="dev-open-display">Display</button>
     <button type="button" id="dev-open-controls">Controls</button>
@@ -1408,7 +1410,106 @@
       if (btn) btn.classList.add("off");
     });
 
-    // 11. Emoticons (Alt+L)
+    // 13. Trade (Deal) mock
+    const tradeComp = createShadowComp(
+      "Trade",
+      `
+        <div id="Trade">
+          <div class="titlebar">
+            <ui-image src="basic_interface/titlebar_mid.bmp"></ui-image>
+            Trade : <span class="title">Aria_HP</span>
+          </div>
+          <div class="overlay"></div>
+          <div class="content">
+            <ui-image src="basic_interface/exchange_bg2.bmp"></ui-image>
+            <div class="box send">
+              <div class="item" data-index="0"><div class="icon">⚔️</div><div class="amount">1</div><div class="name">Katana</div></div>
+              <div class="item" data-index="1"><div class="icon">🧪</div><div class="amount">25</div><div class="name">Red Potion</div></div>
+            </div>
+            <div class="box recv disabled">
+              <div class="item" data-index="0"><div class="icon">🃏</div><div class="amount">1</div><div class="name">Poring Card</div></div>
+            </div>
+            <input type="text" class="zeny send" value="100000" data-max-zeny="2450000" />
+            <div class="zeny recv disabled">150,000</div>
+            <ui-button class="btn ok enabled"></ui-button>
+            <ui-button class="btn ok disabled" style="display:none;"></ui-button>
+            <ui-button class="btn trade enabled" style="display:none;"></ui-button>
+            <ui-button class="btn trade disabled"></ui-button>
+            <ui-button class="btn cancel"></ui-button>
+          </div>
+        </div>
+      `,
+    );
+    tradeComp.host.style.display = "none";
+    tradeComp.root.querySelector(".btn.ok.enabled")?.addEventListener("click", () => {
+      tradeComp.root.querySelector(".box.send")?.classList.add("disabled");
+      const z = tradeComp.root.querySelector(".zeny.send");
+      if (z) z.disabled = true;
+      tradeComp.root.querySelector(".btn.ok.enabled").style.display = "none";
+      tradeComp.root.querySelector(".btn.ok.disabled").style.display = "";
+      tradeComp.root.querySelector(".btn.trade.enabled").style.display = "";
+      tradeComp.root.querySelector(".btn.trade.disabled").style.display = "none";
+      statusEl.textContent = "Trade Offer Locked";
+    });
+    tradeComp.root.querySelector(".btn.trade.enabled")?.addEventListener("click", () => {
+      toggleWindow("Trade", false);
+      statusEl.textContent = "Trade Finalized";
+    });
+    tradeComp.root.querySelector(".btn.cancel")?.addEventListener("click", () => {
+      toggleWindow("Trade", false);
+      statusEl.textContent = "Trade Cancelled";
+    });
+
+    // 14. Bank mock
+    const bankComp = createShadowComp(
+      "Bank",
+      `
+        <div id="Bank">
+          <div class="titlebar">
+            <div class="left"><button class="base"></button><span class="text">Bank</span></div>
+            <div class="right"><button class="base close"></button></div>
+            <div class="clear"></div>
+          </div>
+          <div class="container">
+            <div class="uppercontainer">
+              <div class="inbanktitle"><span class="text">In Bank</span></div>
+              <div class="inbank currency">15,000,000z</div>
+              <div class="onhandtitle"><span class="text">On Hand</span></div>
+              <div class="onhand currency">2,450,000z</div>
+            </div>
+            <div class="midcontainer">
+              <input class="depo no-spinners" type="text" min="0" maxlength="10" value="100000" />
+              <button class="plus buttons"></button>
+              <button class="minus buttons"></button>
+              <button class="deposit buttons"><span class="name">Deposit</span></button>
+              <button class="withdraw buttons"><span class="name">Withdraw</span></button>
+              <div class="errorupdate"></div>
+            </div>
+            <div class="lowercontainer">
+              <button class="max buttons"></button>
+              <button class="tenmil buttons"></button>
+              <button class="onemil buttons"></button>
+              <button class="hundtsn buttons"></button>
+            </div>
+          </div>
+        </div>
+      `,
+    );
+    bankComp.host.style.display = "none";
+    bankComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("Bank", false));
+    bankComp.root.querySelector(".lowercontainer .max")?.addEventListener("click", () => {
+      const inp = bankComp.root.querySelector("input.depo");
+      if (inp) inp.value = "MAX";
+    });
+    bankComp.root.querySelector("button.deposit")?.addEventListener("click", () => {
+      statusEl.textContent = `Bank Deposit: ${bankComp.root.querySelector("input.depo")?.value || "0"}`;
+    });
+    bankComp.root.querySelector("button.withdraw")?.addEventListener("click", () => {
+      statusEl.textContent = `Bank Withdraw: ${bankComp.root.querySelector("input.depo")?.value || "0"}`;
+    });
+    toggleWindow("Emoticons", false);
+
+    // 13. Trade (Deal) mock
     const emoteComp = createShadowComp("Emoticons", `
       <div id="Emoticons" class="ui-component-root">
         <div class="titlebar">

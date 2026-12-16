@@ -40,6 +40,7 @@ import {
   attachNpcStoreEnhancer,
 } from "./win-npc.js";
 import { buildRodexCss, attachRodexEnhancer } from "./win-rodex.js";
+import { buildTradeCss, attachTradeEnhancer, buildBankCss, attachBankEnhancer } from "./win-trade-bank.js";
 
 export function syncWindowPairing(components) {
   const findVisible = (re) => {
@@ -560,6 +561,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const isRodexIcon = /^RodexIcon$/i.test(name);
       const isItemInfo = /^(ItemInfo|ItemCompare)/.test(name);
       const isWorldMap = /^WorldMap/i.test(name);
+      const isTrade = /^Trade$/i.test(name);
+      const isBank = /^Bank$/i.test(name);
       const isNpcBox = /^NpcBox/i.test(name);
       const isNpcMenu = /^NpcMenu/i.test(name);
       const isNpcStore = /^NpcStore/i.test(name);
@@ -574,6 +577,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isQuest) host?.setAttribute("data-moba-split", "quest");
       if (isQuestHelper) host?.setAttribute("data-moba-split", "questinfo");
       if (isPartyFriends) host?.setAttribute("data-moba-split", "partyfriends");
+      if (isTrade) host?.setAttribute("data-moba-split", "trade");
+      if (isBank) host?.setAttribute("data-moba-split", "bank");
       if (isNpcBox) host?.setAttribute("data-moba-split", "npcbox");
       if (isNpcMenu) host?.setAttribute("data-moba-split", "npcmenu");
       if (isNpcStore) host?.setAttribute("data-moba-split", "npcstore");
@@ -774,6 +779,12 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isPartyFriends) {
         attachPartyFriendsEnhancer(root, api, listen, components);
       }
+      if (isTrade) {
+        attachTradeEnhancer(root, api, listen);
+      }
+      if (isBank) {
+        attachBankEnhancer(root, api, listen);
+      }
       if (isNpcBox) {
         attachNpcBoxEnhancer(root, api, listen);
       }
@@ -836,6 +847,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         }
       ` : "";
       const partyFriendsCss = isPartyFriends ? buildPartyFriendsCss(icons) : "";
+      const tradeCss = isTrade ? buildTradeCss(icons) : "";
+      const bankCss = isBank ? buildBankCss() : "";
       const npcBoxCss = isNpcBox ? buildNpcBoxCss(icons) : "";
       const npcMenuCss = isNpcMenu ? buildNpcMenuCss(icons) : "";
       const npcStoreCss = isNpcStore ? buildNpcStoreCss(icons) : "";
@@ -858,7 +871,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           display: none !important;
         }
       ` : "";
-      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isNpcBox ? npcBoxCss : isNpcMenu ? npcMenuCss : isNpcStore ? npcStoreCss : (isRodex || isRodexSub || isRodexIcon) ? rodexCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : isSecondaryDialog ? secondaryDialogsCss : escapeCss;
+      const splitCss = isEquip ? equipCss : isInv ? invCss : isStorage ? STORAGE_CSS : isCashShop ? cashShopCss : isRefine ? REFINE_CSS : isSkill ? SKILL_TREE_CSS : isStats ? WIN_STATS_CSS : isQuest ? questCss : isQuestHelper ? questInfoCss : isPartyFriends ? partyFriendsCss : isTrade ? tradeCss : isBank ? bankCss : isNpcBox ? npcBoxCss : isNpcMenu ? npcMenuCss : isNpcStore ? npcStoreCss : (isRodex || isRodexSub || isRodexIcon) ? rodexCss : isItemInfo ? itemInfoCss : isWorldMap ? WORLD_MAP_CSS : isSecondaryDialog ? secondaryDialogsCss : escapeCss;
       const modalCss = isModalPopup ? `
         :host([data-moba-win="1"][data-moba-modal="1"]) {
           left: 50% !important;
