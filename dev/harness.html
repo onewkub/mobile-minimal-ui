@@ -64,6 +64,7 @@
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
     <button type="button" data-toggle="CashShop" class="off">Shop</button>
+    <button type="button" data-toggle="WorldMap" class="off">Map</button>
     <button type="button" id="dev-clear-target">Clear Target</button>
     <span id="dev-telemetry" style="color:#93c5fd;margin-left:4px;">Yaw: 0° | Target: none | Action: -</span>
     <span id="dev-status">Booting...</span>
@@ -901,6 +902,86 @@
       e.preventDefault();
       const itemEl = e.target?.closest?.("#panel-items .item[data-index]");
       if (itemEl) statusEl.textContent = `Opened ItemInfo for #${itemEl.dataset.index}`;
+    });
+
+    // Mock WorldMap (starts hidden)
+    const worldMapComp = createShadowComp(
+      "WorldMap",
+      `
+        <style>
+          #WorldMap { width: 640px; height: 480px; position: relative; }
+          #WorldMap .worldmap { width: 640px; height: 420px; position: relative; background: radial-gradient(circle at 45% 45%, rgba(56,189,248,0.16), rgba(15,23,42,0.9)); }
+          #WorldMap .section {
+            position: absolute; padding: 6px 10px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 197, 255, 0.35);
+            color: #f8fafc; font-size: 12px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+          }
+          #WorldMap .section .level-range-text {
+            font-size: 10px; padding: 1px 6px; border-radius: 999px;
+            background: rgba(239, 68, 68, 0.28); color: #fecaca;
+          }
+          #WorldMap .section.currentmap { border-color: #38bdf8; }
+          #WorldMap .section.is-dungeon { border-color: #f87171; }
+        </style>
+        <div id="WorldMap">
+          <div class="border">
+            <div class="titlebar">
+              <select id="WorldMaps">
+                <option value="midgard" selected>Rune-Midgarts</option>
+                <option value="schwarzwald">Schwaltzvalt</option>
+                <option value="arunafeltz">Arunafeltz</option>
+              </select>
+              <button type="button" class="showlvl">Show Mobs</button>
+              <button type="button" class="togglemaps">All Maps</button>
+              <button type="button" class="close">Close</button>
+            </div>
+            <div class="map">
+              <div class="content">
+                <div class="worldmap show-lvls">
+                  <div class="section currentmap" id="prontera" data-displayname="Prontera Capital" data-mobs="Poring (Lv.1), Lunatic (Lv.3)" style="left:58%;top:54%;">
+                    <span class="displayname">Prontera</span>
+                    <span class="level-range-text">Lv.1–15</span>
+                  </div>
+                  <div class="section is-dungeon" id="glast_01" data-displayname="Glast Heim" data-mobs="Raydric (Lv.85), Abysmal Knight (Lv.115)" style="left:22%;top:44%;">
+                    <span class="displayname">Glast Heim</span>
+                    <span class="level-range-text">Lv.85–115</span>
+                  </div>
+                  <div class="section is-dungeon" id="odin_tem01" data-displayname="Odin's Temple" data-mobs="Skeggiold (Lv.95), Valkyrie (Lv.120)" style="left:74%;top:22%;">
+                    <span class="displayname">Odin's Temple</span>
+                    <span class="level-range-text">Lv.95–120</span>
+                  </div>
+                  <div class="section is-dungeon" id="moc_pryd01" data-displayname="Morocc Pyramid" data-mobs="Mummy (Lv.45), Osiris (Lv.65)" style="left:40%;top:72%;">
+                    <span class="displayname">Morocc Pyramid</span>
+                    <span class="level-range-text">Lv.35–65</span>
+                  </div>
+                </div>
+              </div>
+              <div id="map-tooltip">
+                <div class="tooltip-img"></div>
+                <div class="tooltip-mapname"></div>
+                <div class="tooltip-mapid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+    );
+    worldMapComp.host.style.display = "none";
+    worldMapComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("WorldMap", false));
+    worldMapComp.root.querySelector("button.showlvl")?.addEventListener("click", () => {
+      worldMapComp.root.querySelector(".worldmap")?.classList.toggle("show-lvls");
+    });
+    worldMapComp.root.querySelector("button.togglemaps")?.addEventListener("click", () => {
+      worldMapComp.root.querySelectorAll(".worldmap .section").forEach((s) => s.classList.toggle("allmapvisible"));
+    });
+    worldMapComp.root.querySelector(".worldmap")?.addEventListener("mouseover", (e) => {
+      const sec = e.target?.closest?.(".section");
+      if (!sec) return;
+      const tip = worldMapComp.root.querySelector("#map-tooltip");
+      if (!tip) return;
+      tip.querySelector(".tooltip-mapname").textContent = sec.dataset.displayname || sec.id;
+      tip.querySelector(".tooltip-mapid").textContent = sec.id;
     });
 
     // Load the real mod!
