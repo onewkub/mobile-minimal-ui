@@ -847,12 +847,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       shopWin.root?.querySelector(".close, .btn_close, button")?.click();
       return;
     }
-    const iconComp = components.get("CashShopIcon");
-    const target =
-      iconComp?.root?.querySelector("#cashshop_icon, button, img, div") ||
-      iconComp?.root?.firstElementChild ||
-      iconComp?.host;
-    target?.click?.();
+    // The client's open handler is on the button itself, not on its #CashShopIcon wrapper.
+    components.get("CashShopIcon")?.root?.querySelector(".cashshop-icon")?.click();
   });
 
   // Fullscreen toggle (for tablet/mobile/desktop browsers supporting Fullscreen API)
