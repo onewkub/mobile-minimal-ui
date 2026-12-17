@@ -143,6 +143,8 @@ export function buildCashShopCss(icons) {
       flex-shrink: 0 !important;
       display: flex !important;
       flex-wrap: nowrap !important;
+      /* The client centers this row, which puts overflowing left tabs out of scroll reach. */
+      justify-content: flex-start !important;
       overflow-x: auto !important;
       overflow-y: hidden !important;
       gap: 6px !important;
@@ -488,6 +490,15 @@ export function buildCashShopCss(icons) {
       display: flex !important;
       align-items: center !important;
       gap: 6px !important;
+      float: none !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+    }
+
+    /* The client pins these three inside a 17px box, stacking + over -. */
+    :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-counter > * {
+      position: static !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-down,
@@ -903,6 +914,24 @@ function selectFirstNonEmptyTab(menuEl, tabs = [...menuEl.querySelectorAll(".tab
   if (nextTab && nextTab !== activeTab) nextTab.click();
 }
 
+// Plugins only get {name, root, host}, not the client's item lists, so a category
+// is known to be empty only once it has been rendered.
+export function showFirstNonEmptyTab(menuEl, itemsEl) {
+  const activeTab = menuEl?.querySelector(".tab.active");
+  if (!activeTab || !itemsEl) return;
+  if (itemsEl.querySelector(".item")) {
+    activeTab.removeAttribute("data-moba-empty");
+    return;
+  }
+  activeTab.setAttribute("data-moba-empty", "1");
+  for (const tab of menuEl.querySelectorAll(".tab")) {
+    if (tab.getAttribute("data-moba-empty") === "1") continue;
+    tab.click();
+    if (itemsEl.querySelector(".item")) return;
+    tab.setAttribute("data-moba-empty", "1");
+  }
+}
+
 function syncCategoryTabs(menuEl, comp) {
   if (!menuEl) return;
   const tabs = [...menuEl.querySelectorAll(".tab")];
@@ -1291,16 +1320,15 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
 
   bindEnhancerEvents(ctx);
 
+  const skipEmptyCategory = () => {
+    // Closing the shop clears the item list; that says nothing about the category.
+    if (!shopEl.isConnected || (refs.searchInput?.value || "").trim()) return;
+    showFirstNonEmptyTab(refs.menuEl, refs.itemsEl);
+  };
+
   const obs = new MutationObserver(() => {
     syncCategoryTabs(refs.menuEl, comp);
-    if (refs.menuEl && refs.itemsEl && !(refs.searchInput?.value || "").trim()) {
-      const activeTab = refs.menuEl.querySelector(".tab.active");
-      const hasEmptyMsg = refs.itemsEl.querySelector(".moba-empty-search");
-      if (activeTab && !hasEmptyMsg && refs.itemsEl.children.length === 0) {
-        activeTab.setAttribute("data-moba-empty", "1");
-        selectFirstNonEmptyTab(refs.menuEl);
-      }
-    }
+    skipEmptyCategory();
     applySearchFilter(refs.itemsEl, refs.searchInput, dom.searchClearBtn);
     syncCartAndValidation(ctx);
   });
@@ -1320,6 +1348,8 @@ export function attachCashShopEnhancer(root, api, listen, comp) {
   api.cleanup(() => obs.disconnect());
 
   syncCategoryTabs(refs.menuEl, comp);
+  // The client renders its default category before the plugin attaches.
+  skipEmptyCategory();
   applySearchFilter(refs.itemsEl, refs.searchInput, dom.searchClearBtn);
   syncCartAndValidation(ctx);
 }
