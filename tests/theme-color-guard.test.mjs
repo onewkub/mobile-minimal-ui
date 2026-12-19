@@ -22,7 +22,6 @@ const PENDING = Object.freeze([
   "char-create.js",
   "char-select.js",
   "fullscreen.js",
-  "win-achievement.js",
   "win-cashshop.js",
   "win-chat.js",
   "win-chatroom.js",
@@ -30,14 +29,11 @@ const PENDING = Object.freeze([
   "win-enchant.js",
   "win-grade.js",
   "win-guild.js",
-  "win-menu.js",
   "win-npc.js",
   "win-party-friends.js",
-  "win-quest.js",
   "win-refine.js",
   "win-rodex.js",
   "win-trade-bank.js",
-  "win-worldmap.js",
 ]);
 
 const NAMED_COLORS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond

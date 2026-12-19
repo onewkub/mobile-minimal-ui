@@ -440,7 +440,7 @@ export const SKILL_TREE_CSS = `
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
-    color: var(--moba-c-accent-text) !important;
+    color: var(--moba-c-text-accent) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-reqs {
     display: flex !important;
@@ -738,7 +738,7 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-state-pill.is-unlockable {
     background: var(--moba-c-accent-25) !important;
-    color: var(--moba-c-accent-text) !important;
+    color: var(--moba-c-text-accent) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-state-pill.is-maxed {
     background: var(--moba-c-maxed-fill-22) !important;
