@@ -2,6 +2,11 @@ const checkboxUrlCache = new Map();
 const touchScrollRoots = new WeakSet();
 const guardedRoots = new WeakSet();
 
+// `true` means capture, as in addEventListener. Spreading a boolean would drop it.
+export function listenerOptions(opts, signal) {
+  return { ...(typeof opts === "boolean" ? { capture: opts } : opts), signal };
+}
+
 export function attachOverlayPropagationGuard(root, listen) {
   if (!root || guardedRoots.has(root)) return;
   guardedRoots.add(root);
