@@ -14,9 +14,6 @@ export function buildEquipCss(icons) {
       z-index: 4200 !important;
       overflow: hidden !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) {
-      height: calc(var(--moba-pair-h) * 0.53 - var(--moba-gap) / 2) !important;
-    }
     :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="solo"]) {
       left: 50% !important;
       transform: translateX(-50%) !important;
@@ -29,9 +26,6 @@ export function buildEquipCss(icons) {
         width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
         height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
         transform: none !important;
-      }
-      :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) {
-        height: calc((var(--ro-view-height, 100dvh) - 26px) * 0.36) !important;
       }
       :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="solo"]) {
         top: calc(var(--moba-vtop) + 12px) !important;
@@ -129,15 +123,14 @@ export function buildEquipCss(icons) {
       display: block !important;
       width: 100% !important;
       height: auto !important;
-      min-height: 0 !important;
-      flex: 1 1 auto !important;
-      overflow: hidden !important;
+      min-height: min-content !important;
+      flex: 1 0 auto !important;
       background-image: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.2) 44%, transparent 66%) !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#general, #costume):not(.hide) tbody {
       display: grid !important;
       grid-template-columns: minmax(0, 1fr) minmax(68px, 24%) minmax(0, 1fr) !important;
-      grid-template-rows: repeat(5, minmax(34px, 1fr)) !important;
+      grid-template-rows: repeat(5, minmax(44px, 1fr)) !important;
       gap: clamp(4px, 1.1cqh, 8px) clamp(6px, 1.5cqi, 12px) !important;
       width: 100% !important;
       height: 100% !important;
@@ -181,27 +174,21 @@ export function buildEquipCss(icons) {
       text-align: center;
       padding: 2px 6px;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .head_top:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .costume_head_top:not(:has(.item))::before { content: "Head Top"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .head_mid:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .costume_head_mid:not(:has(.item))::before { content: "Head Mid"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .head_bottom:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .costume_head_bottom:not(:has(.item))::before { content: "Head Low"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .armor:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_armor:not(:has(.item))::before { content: "Armor"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .weapon:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_weapon:not(:has(.item))::before { content: "Weapon"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shield:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_shield:not(:has(.item))::before { content: "Shield"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .garment:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_garment:not(:has(.item))::before { content: "Garment"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shoes:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_shoes:not(:has(.item))::before { content: "Shoes"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .accessory1:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_accessory1:not(:has(.item))::before { content: "Accessory L"; }
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .accessory2:not(:has(.item))::before,
-    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .shadow_accessory2:not(:has(.item))::before { content: "Accessory R"; }
-
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.head_top, .costume_head_top) { --moba-slot: "Head Top"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.head_mid, .costume_head_mid) { --moba-slot: "Head Mid"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.head_bottom, .costume_head_bottom) { --moba-slot: "Head Low"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.armor, .shadow_armor) { --moba-slot: "Armor"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.weapon, .shadow_weapon) { --moba-slot: "Weapon"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.shield, .shadow_shield) { --moba-slot: "Shield"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.garment, .shadow_garment) { --moba-slot: "Garment"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.shoes, .shadow_shoes) { --moba-slot: "Shoes"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.accessory1, .shadow_accessory1) { --moba-slot: "Accessory L"; }
+    :host([data-moba-split="equip"]) #EquipmentV4 :is(.accessory2, .shadow_accessory2) { --moba-slot: "Accessory R"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 :is(.col1, .col3):not(:has(.item))::before {
+      content: var(--moba-slot) "\\A Empty";
+      white-space: pre-line !important;
+      line-height: 1.35 !important;
+    }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 td[rowspan] {
       grid-column: 2 !important;
       grid-row: 1 / 6 !important;
@@ -245,10 +232,12 @@ export function buildEquipCss(icons) {
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item .itemName {
       display: flex !important;
-      align-items: center !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      align-items: flex-start !important;
       width: 100% !important;
       min-width: 0 !important;
-      gap: clamp(6px, 1.4cqi, 10px) !important;
+      gap: 1px !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col1 .item button,
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .col3 .item button,
@@ -273,15 +262,24 @@ export function buildEquipCss(icons) {
       min-height: 0 !important;
       flex: 1 1 0 !important;
       min-width: 0 !important;
-      font-size: clamp(10.5px, 2.35cqi, 13.5px) !important;
-      line-height: 1.28 !important;
+      font-size: clamp(11.5px, 2.35cqi, 13.5px) !important;
+      line-height: 1.25 !important;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75) !important;
       word-break: break-word !important;
       white-space: normal !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
       overflow: hidden !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item .itemName::after {
+      content: var(--moba-slot);
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    /* Title and Damage Font fill the side instead of shrinking to their content. */
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#title, #damageskin):not(.hide),
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#title, #damageskin):not(.hide) :is(tbody, tr, td) {
+      display: block !important;
+      width: 100% !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #title td,
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin td {
@@ -435,28 +433,73 @@ export function buildEquipCss(icons) {
       border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
       background: rgba(8, 13, 24, 0.42) !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .titlebar {
-      min-height: 32px !important;
-      height: 32px !important;
+
+    /* The frame is its own column: client window above, nothing hanging outside it. */
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .tab-manager {
-      padding: 4px 6px !important;
-      gap: 4px !important;
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer .ro-mobile-toolbar {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      padding: 0 !important;
+      gap: 6px !important;
+      background: transparent !important;
+      border: none !important;
+      position: static !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .tab a {
-      min-height: 28px !important;
-      padding: 3px 6px !important;
+    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="character"]) {
+      left: var(--moba-char-left) !important;
+      top: var(--moba-char-top) !important;
+      width: calc(var(--moba-char-w) / 2) !important;
+      height: var(--moba-char-h) !important;
+      /* Above a Storage or Refine pair that was open first. */
+      z-index: 4210 !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .panel {
-      padding: 5px 8px !important;
-      gap: 4px !important;
+    :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 {
+      border-radius: 16px 0 0 16px !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) #EquipmentV4 .footer {
-      min-height: 30px !important;
-      padding: 4px 8px !important;
+    :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar .close {
+      display: none !important;
     }
-    :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="stack-top"]) .ro-mobile-toolbar {
-      padding: 4px 8px !important;
+    :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar .text {
+      font-size: 0 !important;
+    }
+    :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar .text::after {
+      content: "Character";
+      font-size: 16px;
+    }
+    :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar {
+      min-height: 44px !important;
+      height: 44px !important;
+    }
+    @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+      :host([data-moba-win="1"][data-moba-split="equip"][data-moba-paired="character"]) {
+        left: var(--moba-pad-x) !important;
+        top: calc(var(--moba-vtop) + 72px) !important;
+        width: var(--moba-pair-w) !important;
+        height: calc((var(--ro-view-height, 100dvh) - 80px) * 0.55) !important;
+      }
+      :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 {
+        border-radius: 16px 16px 0 0 !important;
+      }
     }
   `;
+}
+
+/** Puts mobile-ui's Unequip / Info buttons in the footer row, inside the frame. */
+export function attachEquipActionRow(root, api) {
+  const dock = () => {
+    const toolbar = root.querySelector(".ro-item-actions");
+    const footer = root.querySelector("#EquipmentV4 .footer");
+    if (!toolbar || !footer) return false;
+    if (toolbar.parentElement !== footer) footer.prepend(toolbar);
+    return true;
+  };
+  if (dock()) return;
+  const obs = new MutationObserver(() => {
+    if (dock()) obs.disconnect();
+  });
+  obs.observe(root, { childList: true, subtree: true });
+  api.cleanup(() => obs.disconnect());
 }

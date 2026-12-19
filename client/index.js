@@ -1,6 +1,7 @@
 import { ICONS } from "./icons.js";
 import { applyGlassBlurPref, buildWinLoginBackgroundCss } from "./theme.js";
-import { createWindowStyler, syncWindowPairing } from "./windows.js";
+import { createWindowStyler } from "./windows.js";
+import { arrangeWindows } from "./window-arrangement.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
@@ -150,7 +151,7 @@ export default function mobaMinimalUI(_params, api) {
 
   const runWindowSync = () => {
     windowSyncRaf = 0;
-    syncWindowPairing(components);
+    arrangeWindows(components);
     syncHud?.syncWindowStates?.();
   };
 

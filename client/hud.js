@@ -1,4 +1,5 @@
-import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost, syncWindowPairing } from "./windows.js";
+import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost } from "./windows.js";
+import { arrangeWindows, isCharacterWindowOpen, toggleCharacterWindow } from "./window-arrangement.js";
 import { createMenuDrawer } from "./win-menu.js";
 import { bindFullscreenButton } from "./fullscreen.js";
 
@@ -818,26 +819,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     syncShortcuts();
   });
 
-  // Vitals Card tap -> open/toggle all 3 (Equipment + Status + Inventory) in 3-Zone Split Dock
+  // Player card tap -> open or close the Character Window
   bindTap(shadow.querySelector("#moba-vitals-btn"), () => {
-    const eqOpen = isWinOpen("Equipment");
-    const statsOpen = isWinOpen("WinStats");
-    const invOpen = isWinOpen("Inventory");
-    if (eqOpen && statsOpen && invOpen) {
-      api.actions.perform("window", { name: "Equipment", open: false });
-      setTimeout(() => api.actions.perform("window", { name: "WinStats", open: false }), 25);
-      setTimeout(() => api.actions.perform("window", { name: "Inventory", open: false }), 50);
-      setTimeout(() => syncWindowPairing(components), 90);
-      return;
-    }
-    if (!eqOpen) api.actions.perform("window", { name: "Equipment", open: true });
-    setTimeout(() => {
-      if (!statsOpen) api.actions.perform("window", { name: "WinStats", open: true });
-    }, 25);
-    setTimeout(() => {
-      if (!invOpen) api.actions.perform("window", { name: "Inventory", open: true });
-    }, 50);
-    setTimeout(() => syncWindowPairing(components), 90);
+    toggleCharacterWindow(components, api.actions.perform);
   });
 
   // Shop button -> click CashShopIcon or close CashShop
@@ -1007,7 +991,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     bindTap(qBtn, () => {
       const name = qBtn.dataset.win;
       api.actions.perform("window", { name, open: !isWinOpen(name) });
-      setTimeout(() => syncWindowPairing(components), 40);
+      setTimeout(() => arrangeWindows(components), 40);
     });
   }
 
@@ -1390,7 +1374,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     for (const { el, win } of quickBtns) {
       el.classList.toggle("active", isWinOpen(win));
     }
-    vitalsBtn?.classList.toggle("active", isWinOpen("WinStats"));
+    vitalsBtn?.classList.toggle("active", isCharacterWindowOpen(components));
   };
 
   let mobilePatched = false;
