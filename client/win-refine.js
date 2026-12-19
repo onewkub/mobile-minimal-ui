@@ -1,4 +1,4 @@
-import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { PAIR_VARS_CSS, dropInventoryItem } from "./win-helpers.js";
 
 const FORGE_BG_URL = new URL("./refine-forge.jpg", import.meta.url).href;
 
@@ -78,6 +78,10 @@ export const REFINE_CSS = `
     line-height: 1.2 !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .titlebar .moba-close-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
     margin: 0 !important;
     cursor: pointer !important;
   }
@@ -105,8 +109,8 @@ export const REFINE_CSS = `
     left: auto !important;
     width: 100% !important;
     height: auto !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
+    /* Never squeezed: the panel scrolls rather than let the footer cover it. */
+    flex: 1 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -229,7 +233,7 @@ export const REFINE_CSS = `
     position: relative !important;
     width: 100% !important;
     max-width: 420px !important;
-    aspect-ratio: 4 / 3 !important;
+    height: clamp(170px, calc(100dvh - 510px), 315px) !important;
     flex: 0 0 auto !important;
     border-radius: 16px !important;
     border: 1.5px solid rgba(148, 197, 255, 0.3) !important;
@@ -352,7 +356,7 @@ export const REFINE_CSS = `
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-spark:nth-child(8) { --sx: 60px; --sy: -44px; animation-delay: 0.35s; }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-result-banner {
     position: absolute;
-    bottom: 56px;
+    top: 8px;
     left: 50%;
     transform: translateX(-50%) scale(0.8);
     z-index: 4;
@@ -526,8 +530,9 @@ export const REFINE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-refine-remove {
     display: none;
-    min-height: 26px !important;
-    padding: 0 10px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 14px !important;
     border-radius: 999px !important;
     background: rgba(248, 113, 113, 0.2) !important;
     border: 1px solid rgba(248, 113, 113, 0.5) !important;
@@ -591,7 +596,9 @@ export const REFINE_CSS = `
     bottom: auto !important;
     left: auto !important;
     width: 100% !important;
-    height: 50px !important;
+    height: auto !important;
+    min-height: 56px !important;
+    padding: 6px 0 !important;
     flex-shrink: 0 !important;
     display: flex !important;
     flex-direction: column !important;
@@ -644,6 +651,7 @@ export const REFINE_CSS = `
     text-align: center !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
     z-index: 2 !important;
+    pointer-events: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_zeny {
     position: relative !important;
@@ -656,6 +664,7 @@ export const REFINE_CSS = `
     font-size: 12px !important;
     font-weight: 700 !important;
     z-index: 2 !important;
+    pointer-events: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-refine-post-row {
     display: flex;
@@ -672,7 +681,8 @@ export const REFINE_CSS = `
     left: auto !important;
     flex: 1 1 0 !important;
     width: auto !important;
-    height: 50px !important;
+    height: auto !important;
+    min-height: 64px !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .back_success,
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .back_fail {
@@ -702,9 +712,11 @@ export const REFINE_CSS = `
     top: auto !important;
     flex: 1.4 1 0 !important;
     width: auto !important;
-    height: 50px !important;
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 6px 4px !important;
+    box-sizing: border-box !important;
     border-radius: 12px !important;
-    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -712,6 +724,10 @@ export const REFINE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_cont[style*="display: none"] {
     display: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_cont > ui-button {
+    position: absolute !important;
+    inset: 0 !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .success_refine_cont_enabled,
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .fail_refine_cont_enabled {
@@ -742,7 +758,20 @@ export const REFINE_CSS = `
     font-size: 11px !important;
     line-height: 1.2 !important;
     color: #ffffff !important;
+    text-align: center !important;
     z-index: 2 !important;
+    pointer-events: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-refine-bsb-note {
+    display: none;
+    text-align: center;
+    color: #fde68a;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  :host([data-moba-win="1"][data-moba-split="refine"]) #Refine[data-moba-bsb="1"] .image-container:has(.refine_cont:not([style*="display: none"])) .moba-refine-bsb-note {
+    display: block;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .footer {
     position: relative !important;
@@ -805,7 +834,7 @@ export const REFINE_CSS = `
     margin-left: auto !important;
     width: auto !important;
     min-width: 92px !important;
-    height: 38px !important;
+    height: 44px !important;
     padding: 0 16px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -823,6 +852,118 @@ export const REFINE_CSS = `
     flex-shrink: 0 !important;
   }
 `;
+
+// The client hides the item name and the Refine button while the server works.
+function isRefineRunning(root) {
+  const hidden = (sel) => root.querySelector(sel)?.style.display === "none";
+  return Boolean(
+    root.querySelector("#Refine .item_to_refine .item") &&
+      hidden("#Refine .item_to_refine_name") &&
+      hidden("#Refine .refine_button"),
+  );
+}
+
+export function placeInRefine(comp, index) {
+  const root = comp?.root;
+  if (!root || isRefineRunning(root)) return;
+  dropInventoryItem(root.querySelector("#Refine .item_to_refine"), index);
+}
+
+// Material counts read "owned/required".
+function isUsableMaterial(overlay) {
+  const [, owned, required] = overlay.querySelector(".mat_count")?.textContent.match(/(\d+)\s*\/\s*(\d+)/) || [];
+  return Number(required) > 0 && Number(owned) >= Number(required);
+}
+
+/**
+ * Picks the only usable material and keeps the client's memory of Blacksmith's
+ * Blessing in step with what the window shows. The client remembers a Blessing
+ * after it is unticked, after Back and on the next item; only removing the item
+ * forgets it, so the mod removes and places the same item again.
+ */
+function createRefineAssistant(root, listen) {
+  const $ = (sel) => root.querySelector(sel);
+  let placed = null;
+  let firstMaterial = null;
+  let blessingRemembered = false;
+  let materialToRestore = "";
+
+  // The client copies the material into its own box on selection. Picked this
+  // early, the icon may still be loading, so the copy would stay blank.
+  const copyIconWhenLoaded = (source, tries) => {
+    const copy = $("#Refine .selected_mat .icon");
+    if (!copy || copy.style.backgroundImage) return;
+    if (source.style.backgroundImage) copy.style.backgroundImage = source.style.backgroundImage;
+    else if (tries > 0) setTimeout(() => copyIconWhenLoaded(source, tries - 1), 100);
+  };
+  const pick = (overlay) => {
+    const icon = overlay?.querySelector(".icon");
+    if (!icon) return;
+    icon.click();
+    copyIconWhenLoaded(icon, 30);
+  };
+  const selected = () => $("#Refine .mat_overlay.selected");
+  const blessingShown = () => Boolean($("#Refine .bsb_overlay.selected"));
+
+  const forgetBlessing = () => {
+    const item = $("#Refine .item_to_refine .item");
+    if (!item) return;
+    blessingRemembered = false;
+    materialToRestore = selected()?.querySelector(".item")?.getAttribute("data-index") || "";
+    const index = Number(item.getAttribute("data-index"));
+    item.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
+    dropInventoryItem($("#Refine .item_to_refine"), index);
+  };
+
+  // A new set of materials: first placement, another item, or Back.
+  const onMaterials = () => {
+    if (blessingRemembered && !blessingShown()) {
+      forgetBlessing();
+      return;
+    }
+    const restore = materialToRestore;
+    materialToRestore = "";
+    if (selected()) return;
+    const enabled = $("#Refine .refine_enabled");
+    if (enabled) enabled.style.display = "none";
+    const usable = [...root.querySelectorAll("#Refine .mat_overlay")].filter(isUsableMaterial);
+    const restored = usable.find((o) => o.querySelector(".item")?.getAttribute("data-index") === restore);
+    pick(restored || (usable.length === 1 ? usable[0] : null));
+  };
+
+  for (const slot of root.querySelectorAll("#Refine .bsb_overlay")) {
+    listen(slot, "click", (e) => {
+      if (!e.target.closest(".icon")) return;
+      if (slot.classList.contains("selected")) blessingRemembered = true;
+      else if (blessingRemembered) forgetBlessing();
+      $("#Refine").dataset.mobaBsb = blessingRemembered ? "1" : "0";
+    });
+  }
+
+  return function settle() {
+    const item = $("#Refine .item_to_refine .item");
+    if (!item) {
+      // Removing the item makes the client forget the Blessing.
+      placed = null;
+      blessingRemembered = false;
+      // The client also leaves Refine looking ready with nothing to refine.
+      const enabled = $("#Refine .refine_enabled");
+      if (enabled && enabled.style.display !== "none") enabled.style.display = "none";
+    } else if (item !== placed) {
+      placed = item;
+      // A tap on the result screen starts over with the new item.
+      const back = $("#Refine .back_button");
+      if (back && back.style.display !== "none" && !isRefineRunning(root)) back.click();
+    }
+    $("#Refine").dataset.mobaBsb = blessingRemembered ? "1" : "0";
+
+    const material = $("#Refine .material_0 .item");
+    if (item && material?.querySelector(".mat_count") && material !== firstMaterial) {
+      firstMaterial = material;
+      onMaterials();
+    }
+  };
+}
 
 export function attachRefineEnhancer(root, api, listen) {
   const titleRight = root.querySelector("#Refine .titlebar .right");
@@ -903,13 +1044,6 @@ export function attachRefineEnhancer(root, api, listen) {
         itemSlot.dispatchEvent(dropEv);
       });
     }
-    listen(itemSlot, "click", () => {
-      if (itemSlot.querySelector(".item")) return;
-      const invHost = document.querySelector('[data-moba-split="inv"]');
-      const invRoot = invHost?.shadowRoot;
-      const sendBtn = invRoot?.querySelector(".ro-mobile-toolbar .moba-refine-send");
-      sendBtn?.click();
-    });
   }
   if (itemName) {
     stageBottom.appendChild(itemName);
@@ -939,6 +1073,11 @@ export function attachRefineEnhancer(root, api, listen) {
     container.insertBefore(postRow, backBtn);
     postRow.appendChild(backBtn);
     postRow.appendChild(contBtn);
+
+    const bsbNote = document.createElement("div");
+    bsbNote.className = "moba-refine-bsb-note";
+    bsbNote.textContent = "Blacksmith's Blessing will be used";
+    container.insertBefore(bsbNote, postRow);
   }
 
   const cancelBtn = root.querySelector("#Refine .cancel");
@@ -953,6 +1092,7 @@ export function attachRefineEnhancer(root, api, listen) {
     });
   }
 
+  const settle = createRefineAssistant(root, listen);
   let lastPhase = "";
   const syncStagePhase = () => {
     const refineBtn = container.querySelector(".refine_button");
@@ -986,8 +1126,12 @@ export function attachRefineEnhancer(root, api, listen) {
       resultBanner.textContent = "";
     }
   };
-  syncStagePhase();
-  const obs = new MutationObserver(syncStagePhase);
+  const sync = () => {
+    settle();
+    syncStagePhase();
+  };
+  sync();
+  const obs = new MutationObserver(sync);
   obs.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
   api.cleanup(() => obs.disconnect());
 }

@@ -25,7 +25,7 @@ export function applyGlassBlurPref(enabled = readGlassBlurPref()) {
 }
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon|Trade|Bank|Guild(?:Companion)?|Achievement|ChatRoom(?:Create)?)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|EnchantGrade|Enchant|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon|Trade|Bank|Guild(?:Companion)?|Achievement|ChatRoom(?:Create)?)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -34,7 +34,7 @@ export const COLOR_FIX_RE =
   /^(NpcBox|NpcMenu|Quest(?!Window)|QuestHelper|SkillDescription|ItemInfo|ItemCompare)/i;
 
 export const HOLD_INFO_RE =
-  /^(Inventory|Equipment|Storage|NpcStore|VendingShop|Vending|CartItems|SkillList|CashShop)/i;
+  /^(Inventory|Equipment|Storage|EnchantGrade|Enchant|NpcStore|VendingShop|Vending|CartItems|SkillList|CashShop)/i;
 
 export function classifyWindow(name, { hasWinPopup = false } = {}) {
   const safeName = String(name || "");
@@ -52,6 +52,8 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   else if (/^Storage/.test(safeName)) splitKey = "storage";
   else if (/^CashShop$/i.test(safeName)) splitKey = "cashshop";
   else if (/^Refine/.test(safeName)) splitKey = "refine";
+  else if (/^EnchantGrade/.test(safeName)) splitKey = "grade";
+  else if (/^Enchant$/.test(safeName)) splitKey = "enchant";
   else if (/^SkillList/.test(safeName)) splitKey = "skill";
   else if (/^WinStats/.test(safeName)) splitKey = "stats";
   else if (/^Quest(?!Window|Helper)/i.test(safeName)) splitKey = "quest";

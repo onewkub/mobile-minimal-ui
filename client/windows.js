@@ -19,6 +19,8 @@ import { arrangeWindows } from "./window-arrangement.js";
 import { buildEquipCss, attachEquipActionRow } from "./win-equip.js";
 import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
 import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
+import { GRADE_CSS, attachGradeEnhancer } from "./win-grade.js";
+import { ENCHANT_CSS, attachEnchantEnhancer } from "./win-enchant.js";
 import { STORAGE_CSS } from "./win-storage.js";
 import { buildCashShopCss, attachCashShopEnhancer } from "./win-cashshop.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
@@ -626,12 +628,12 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
 
-      if (isEquip || isInv || isStorage || isRefine || isStats || isQuest || isQuestHelper) {
+      if (isEquip || isInv || isStorage || isRefine || /^Enchant/.test(name) || isStats || isQuest || isQuestHelper) {
         const closeSelector = isQuest
           ? ".moba-quest-close, .close-quest-container-btn"
           : isQuestHelper
             ? ".quest-info-bottom-btn, .quest-info-close-btn"
-            : ".titlebar .close";
+            : ".titlebar .close, .titlebar .close_btn, .big_close_btn";
         listen(root.querySelector(closeSelector), "click", () => {
           if (components) {
             requestAnimationFrame(() => arrangeWindows(components));
@@ -644,6 +646,12 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       }
       if (isRefine) {
         attachRefineEnhancer(root, api, listen);
+      }
+      if (splitKey === "grade") {
+        attachGradeEnhancer(root, api, listen);
+      }
+      if (splitKey === "enchant") {
+        attachEnchantEnhancer(root, api, listen, components);
       }
       if (isEquip) {
         attachEquipActionRow(root, api);
@@ -734,7 +742,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
 
       const winIcon =
         /^Inventory|^Storage/.test(name) ? icons.bag :
-        /^Equipment|^Refine/.test(name) ? icons.equip :
+        /^Equipment|^Refine|^Enchant/.test(name) ? icons.equip :
         /^WinStats/.test(name) ? icons.stats :
         /^SkillList/.test(name) ? icons.skills :
         /^Quest/.test(name) ? icons.quest :
@@ -783,6 +791,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         storage: STORAGE_CSS,
         cashshop: cashShopCss,
         refine: REFINE_CSS,
+        grade: GRADE_CSS,
+        enchant: ENCHANT_CSS,
         skill: SKILL_TREE_CSS,
         stats: WIN_STATS_CSS,
         quest: questCss,
