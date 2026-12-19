@@ -1,5 +1,4 @@
 const SEARCH_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")`;
-const SOCIAL_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E")`;
 
 function dispatchNativeMouseDown(el) {
   if (!el) return false;
@@ -62,12 +61,12 @@ export function buildPartyFriendsCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: rgba(24, 38, 64, 0.85) !important;
-      background-image: ${SOCIAL_SVG}, linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86)) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-social-title-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 12px center, 0 0 !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18) !important;
+      border-bottom: 1px solid var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
     }
 
@@ -79,7 +78,7 @@ export function buildPartyFriendsCss(icons) {
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .moba-pf-title {
       font-size: 15px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-titlebar-text);
       letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
@@ -98,12 +97,12 @@ export function buildPartyFriendsCss(icons) {
       width: 32px !important;
       height: 32px !important;
       border-radius: 9px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
       background-size: 14px 14px !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
+      border: 1px solid var(--moba-c-line-25) !important;
       cursor: pointer !important;
       margin: 0 !important;
     }
@@ -113,8 +112,8 @@ export function buildPartyFriendsCss(icons) {
       display: flex;
       gap: 6px;
       padding: 10px 16px;
-      background: rgba(8, 13, 25, 0.42);
-      border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      background: var(--moba-c-rail-bg-42);
+      border-bottom: 1px solid var(--moba-c-line-12);
       flex-shrink: 0;
       box-sizing: border-box;
     }
@@ -125,8 +124,8 @@ export function buildPartyFriendsCss(icons) {
       padding: 6px 12px;
       border-radius: 10px;
       border: 1px solid transparent;
-      background: rgba(19, 30, 52, 0.55);
-      color: #94a3b8;
+      background: var(--moba-c-tab-idle-bg);
+      color: var(--moba-c-text-muted);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -134,17 +133,17 @@ export function buildPartyFriendsCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-tab.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: #38bdf8;
-      color: #ffffff;
+      background: var(--moba-c-accent-22);
+      border-color: var(--moba-c-accent);
+      color: var(--moba-c-text-selected);
     }
 
     /* Optional Search Bar */
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-search-wrap {
       display: none;
       padding: 8px 16px;
-      background: rgba(8, 13, 25, 0.35);
-      border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      background: var(--moba-c-rail-bg-35);
+      border-bottom: 1px solid var(--moba-c-line-12);
       flex-shrink: 0;
     }
 
@@ -159,19 +158,19 @@ export function buildPartyFriendsCss(icons) {
       min-height: 36px;
       padding: 0 12px 0 34px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.24);
-      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--moba-c-line-24);
+      background-color: var(--moba-c-field-bg-85);
       background-image: ${SEARCH_SVG};
       background-repeat: no-repeat;
       background-size: 15px 15px;
       background-position: 10px center;
-      color: #f1f5f9;
+      color: var(--moba-c-text);
       font-size: 13px;
       outline: none;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-search-input:focus {
-      border-color: #38bdf8;
+      border-color: var(--moba-c-accent);
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-add-input {
@@ -183,9 +182,9 @@ export function buildPartyFriendsCss(icons) {
       min-height: 36px;
       padding: 0 12px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      background: rgba(30, 48, 82, 0.6);
-      color: #cbd5e1;
+      border: 1px solid var(--moba-c-line-22);
+      background: var(--moba-c-button-bg-60);
+      color: var(--moba-c-text-dim);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -228,10 +227,10 @@ export function buildPartyFriendsCss(icons) {
       margin: 0 !important;
       padding: 10px 14px !important;
       border-radius: 12px !important;
-      background: rgba(19, 30, 52, 0.72) !important;
-      background-color: rgba(19, 30, 52, 0.72) !important;
+      background: var(--moba-c-card-bg) !important;
+      background-color: var(--moba-c-card-bg) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.16) !important;
+      border: 1px solid var(--moba-c-line-16) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
@@ -247,10 +246,10 @@ export function buildPartyFriendsCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .node.selection,
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .node:has(.name.selection) {
-      border-color: #38bdf8 !important;
-      background: rgba(30, 48, 82, 0.9) !important;
-      background-color: rgba(30, 48, 82, 0.9) !important;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35) !important;
+      border-color: var(--moba-c-accent) !important;
+      background: var(--moba-c-cell-selected) !important;
+      background-color: var(--moba-c-cell-selected) !important;
+      box-shadow: 0 0 0 1px var(--moba-c-accent-35) !important;
     }
 
     /* Status Dot */
@@ -259,14 +258,14 @@ export function buildPartyFriendsCss(icons) {
       width: 9px !important;
       height: 9px !important;
       border-radius: 50% !important;
-      background: #64748b !important;
+      background: var(--moba-c-offline-dot) !important;
       flex-shrink: 0 !important;
       order: -2 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .node.online::before {
-      background: #22c55e !important;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6) !important;
+      background: var(--moba-c-online-dot) !important;
+      box-shadow: 0 0 8px var(--moba-c-online-glow) !important;
     }
 
     /* Friend Row */
@@ -275,7 +274,7 @@ export function buildPartyFriendsCss(icons) {
       min-width: 0 !important;
       font-size: 14px !important;
       font-weight: 700 !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       background: none !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -285,20 +284,20 @@ export function buildPartyFriendsCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .friend .node:not(.online) .name {
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .friend .node::after {
       content: "Offline";
       font-size: 12px;
       font-weight: 600;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       flex-shrink: 0;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .friend .node.online::after {
       content: "Online";
-      color: #7dd3fc;
+      color: var(--moba-c-online-text);
     }
 
     /* Party Row (Renewal & Classic) */
@@ -355,8 +354,8 @@ export function buildPartyFriendsCss(icons) {
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node .level {
       font-size: 12px !important;
       font-weight: 700 !important;
-      color: #7dd3fc !important;
-      background: rgba(56, 189, 248, 0.14) !important;
+      color: var(--moba-c-accent-icon) !important;
+      background: var(--moba-c-accent-14) !important;
       padding: 1px 6px !important;
       border-radius: 999px !important;
     }
@@ -364,18 +363,18 @@ export function buildPartyFriendsCss(icons) {
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node .name {
       font-size: 14px !important;
       font-weight: 700 !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       background: none !important;
       padding: 0 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node:not(.online) .name {
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node .map {
       font-size: 12px !important;
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node .row2 {
@@ -388,7 +387,7 @@ export function buildPartyFriendsCss(icons) {
       width: 96px !important;
       height: 7px !important;
       border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.12) !important;
+      background: var(--moba-c-fill-12) !important;
       border: none !important;
       padding: 0 !important;
       overflow: hidden !important;
@@ -405,7 +404,7 @@ export function buildPartyFriendsCss(icons) {
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node .hp {
       font-size: 11.5px !important;
       font-weight: 600 !important;
-      color: #cbd5e1 !important;
+      color: var(--moba-c-text-dim) !important;
       font-variant-numeric: tabular-nums !important;
     }
 
@@ -423,7 +422,7 @@ export function buildPartyFriendsCss(icons) {
       margin: auto;
       padding: 28px 16px;
       text-align: center;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -433,12 +432,12 @@ export function buildPartyFriendsCss(icons) {
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-empty-title {
       font-size: 15px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--moba-c-text-soft);
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-empty-sub {
       font-size: 12.5px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       max-width: 320px;
     }
 
@@ -456,8 +455,8 @@ export function buildPartyFriendsCss(icons) {
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      background: rgba(15, 25, 45, 0.92);
-      border-top: 1px solid rgba(148, 197, 255, 0.16);
+      background: var(--moba-c-action-bar-bg);
+      border-top: 1px solid var(--moba-c-line-16);
       flex-shrink: 0;
     }
 
@@ -468,7 +467,7 @@ export function buildPartyFriendsCss(icons) {
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-selected-label {
       font-size: 12px;
       font-weight: 700;
-      color: #7dd3fc;
+      color: var(--moba-c-accent-icon);
       margin-right: auto;
       white-space: nowrap;
       overflow: hidden;
@@ -479,12 +478,13 @@ export function buildPartyFriendsCss(icons) {
     /* Labeled Footer */
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-footer {
       padding: 10px 16px;
-      border-top: 1px solid rgba(148, 197, 255, 0.14);
+      border-top: 1px solid var(--moba-c-line-14);
       display: flex;
       gap: 8px;
       justify-content: flex-end;
       flex-wrap: wrap;
-      background: rgba(8, 13, 25, 0.55);
+      background: var(--moba-c-footer-bg-55);
+      background-image: var(--moba-t-footerbar-image, none);
       flex-shrink: 0;
     }
 
@@ -493,9 +493,9 @@ export function buildPartyFriendsCss(icons) {
       min-height: 38px;
       padding: 0 14px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      background: rgba(30, 48, 82, 0.72);
-      color: #e0f2fe;
+      border: 1px solid var(--moba-c-line-28);
+      background: var(--moba-c-button-bg-72);
+      color: var(--moba-c-control-text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -508,26 +508,26 @@ export function buildPartyFriendsCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-btn:hover {
-      background: rgba(56, 189, 248, 0.24);
-      border-color: rgba(125, 211, 252, 0.65);
+      background: var(--moba-c-accent-24);
+      border-color: var(--moba-c-accent-line-65);
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-btn.primary {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(14, 116, 144, 0.42));
-      border-color: rgba(125, 211, 252, 0.78);
-      color: #ffffff;
+      background: linear-gradient(180deg, var(--moba-c-action-from-42), var(--moba-c-action-to-42));
+      border-color: var(--moba-c-accent-line-78);
+      color: var(--moba-c-on-primary);
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-btn.danger {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(248, 113, 113, 0.48);
-      color: #fecaca;
+      background: var(--moba-c-danger-tint-18);
+      border-color: var(--moba-c-danger-line-48);
+      color: var(--moba-c-danger-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-btn.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: #38bdf8;
-      color: #ffffff;
+      background: var(--moba-c-accent-22);
+      border-color: var(--moba-c-accent);
+      color: var(--moba-c-text-selected);
     }
   `;
 }

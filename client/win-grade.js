@@ -119,7 +119,7 @@ export const GRADE_CSS = `
     font-size: 18px !important;
     font-weight: 800 !important;
     color: var(--moba-c-text-highlight) !important;
-    text-shadow: 0 1px 3px var(--moba-c-text-shadow-90) !important;
+    text-shadow: 0 1px 3px var(--moba-c-probability-shadow) !important;
   }
   ${H} #EnchantGrade .enchant_container {
     visibility: visible !important;

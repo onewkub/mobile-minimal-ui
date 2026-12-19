@@ -48,18 +48,58 @@ const SURFACES = [
   "surface-top-94", "surface-top-96", "surface-top-97", "surface-top-98",
   "surface-bottom-96", "surface-bottom-98", "surface-bottom-99",
   "footerbar-base", "tabbar-bg", "rail-bg", "toolbar-bg",
+  // Social Windows
+  "popover-bg", "surface-top-95", "surface-bottom-97", "chat-panel-bg", "chatlog-bg", "composer-bg",
+  "footer-bg-55", "footer-bg-65", "action-bar-bg", "rail-bg-35", "rail-bg-42", "rail-bg-45",
 ];
 
-const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "titlebar-solid-fill"];
+const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "titlebar-solid-fill", "chat-header-bg"];
 
 /** Translucent or solid tints that sit on a surface and carry ordinary text. */
 const PANELS = [
   "cell-bg", "inset-bg", "skin-bg", "segment-bg", "option-bg",
   "fill-05", "fill-06", "fill-08", "fill-09", "fill-10", "fill-12",
   "well-25", "well-35", "well-42", "well-55", "well-62", "well-70", "well-72", "well-88", "well-92",
+  // Social Windows
+  "tab-idle-bg", "cell-bg-70", "card-bg", "cell-selected", "emote-cell-bg", "pill-bg",
+  "field-bg-85", "field-bg-88", "button-bg-60", "button-bg-78",
 ];
 
 const BODY_TEXT = ["text", "text-strong", "text-soft", "text-dim", "text-muted", "text-info", "text-label"];
+
+// NPC and commerce Windows (#54).
+SURFACES.push(
+  "surface-top-95", "surface-bottom-97", "rail-bg-38", "rail-bg-42", "rail-bg-45", "cart-bg",
+  "dialogue-bg", "footer-bg-75", "locked-bg",
+);
+PANELS.push(
+  "cell-bg-55", "cell-bg-65", "cell-bg-72", "card-bg-62", "card-bg-65", "card-bg-68", "card-bg-72",
+  "icon-bg-75", "icon-bg-85", "input-bg-72", "input-bg-85", "input-bg-86", "input-bg-88", "input-bg-90",
+  "well-65", "well-75",
+);
+TITLEBAR.push("titlebar-base-85", "titlebar-base-88", "header-fill-78", "header-fill-80", "header-fill-85", "store-header-image");
+
+const ACTION_FILLS = [
+  "action-from-34", "action-from-42", "action-from-48", "action-from-50",
+  "action-to-32", "action-to-38", "action-to-48", "action-to-50", "action-image",
+];
+const COMMERCE_PAIRS = [
+  ["text-bright", [...SURFACES, ...PANELS]],
+  ["accent-icon", ["window-base", "card-bg-68", "card-bg-72", "cart-bg", "header-badge-fill"]],
+  ["text-zeny", ["cell-bg-72", "well-65", "zeny-badge-fill"]],
+  ["text-dim", ["neutral-badge-fill"]],
+  ["text-selected", ["accent-45"]],
+  ["control-text", ["accent-14", "accent-20", "accent-22", "accent-45", "icon-bg-85", "card-bg-72"]],
+  // Also the white close icon, which needs a solid backing.
+  ["on-primary", [...ACTION_FILLS, "close-btn-bg", "close-btn-bg-08", "close-btn-bg-10"]],
+  ["warning", ["input-bg-88", "card-bg-72"]],
+  ["warning-text", ["withdraw-from", "withdraw-to"]],
+  ["danger-text", ["danger-fill-55", "danger-fill-72", "danger-chip-bg"]],
+  ["danger-text-soft", ["window-base", "cart-bg", "danger-tint-14", "danger-tint-18"]],
+  ["on-danger", ["toast-danger-bg"]],
+  ["success-text-soft", ["window-base", "success-fill-18"]],
+  ["attach-badge-text", ["window-base", "attach-badge-fill", "icon-bg-85"]],
+];
 
 /** [text token, backgrounds it appears on]. */
 const PAIRS = [
@@ -107,9 +147,19 @@ const PAIRS = [
   ["text-strong", ["list-bg", "socket-bg", "control-bg-55", "fill-07", "accent-25"]],
   ["text-dim", ["socket-bg", "window-base"]],
   ["on-primary", ["danger-toast-bg"]],
-  ["on-danger", ["danger-solid"]],
+  ["on-danger-solid", ["danger-solid"]],
   // The enchant result card and the reset prompt.
   ...["text", "text-strong", "text-info", "text-muted", "danger-text-soft", "success-title"].map((text) => [text, ["prompt-bg", "prompt-bg-end"]]),
+  // Social Windows
+  ["text-placeholder", ["field-bg-85", "field-bg-88"]],
+  ["online-text", ["card-bg", "cell-selected"]],
+  ["accent-icon", ["card-bg", "cell-selected", "action-bar-bg"]],
+  ["warning-soft-text", ["warning-fill-22"]],
+  ["pager-disabled-text", ["pager-disabled-bg"]],
+  ["close-x-text", ["close-btn-bg-10", "close-x-hover"]],
+  ["on-primary", ["action-from-34", "action-from-42", "action-to-42", "action-to-55", "action-to-68"]],
+  ["danger-text", ["danger-tint-18"]],
+  ...COMMERCE_PAIRS,
 ];
 
 // Menu destinations (#56): Menu Drawer, Quest windows, World Map, Achievements.
@@ -134,7 +184,7 @@ PAIRS.push(
   ["on-primary", ["claim-bg"]],
 );
 
-const property = (name) => (/^((titlebar|footerbar)(-icon|-solid)?-(image|fill)|(tab-)?disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+const property = (name) => (/^((titlebar|footerbar)(-icon|-solid)?-(image|fill)|(tab-)?disabled-fill|header-fill-\d+|action-image|store-header-image)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
 
 test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
   const vars = applied("light");

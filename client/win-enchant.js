@@ -399,7 +399,7 @@ export const ENCHANT_CSS = `
   ${H} #Enchant .moba-confirm button[data-confirm] {
     background: var(--moba-c-danger-solid);
     border-color: var(--moba-c-danger-border);
-    color: var(--moba-c-on-danger);
+    color: var(--moba-c-on-danger-solid);
   }
 `;
 
