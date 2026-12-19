@@ -53,7 +53,7 @@ const SURFACES = [
   "footer-bg-55", "footer-bg-65", "action-bar-bg", "rail-bg-35", "rail-bg-42", "rail-bg-45",
 ];
 
-const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "titlebar-base-85", "chat-header-bg", "titlebar-social-fill"];
+const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "chat-header-bg"];
 
 /** Translucent or solid tints that sit on a surface and carry ordinary text. */
 const PANELS = [
@@ -61,7 +61,7 @@ const PANELS = [
   "fill-05", "fill-06", "fill-08", "fill-09", "fill-10", "fill-12",
   "well-25", "well-35", "well-42", "well-55", "well-62", "well-70", "well-72", "well-88", "well-92",
   // Social Windows
-  "cell-bg-55", "cell-bg-70", "cell-bg-72", "cell-selected", "emote-cell-bg", "pill-bg",
+  "cell-bg-55", "cell-bg-70", "card-bg", "cell-selected", "emote-cell-bg", "pill-bg",
   "field-bg-85", "field-bg-88", "button-bg-60", "button-bg-78",
 ];
 
@@ -90,16 +90,38 @@ const PAIRS = [
   ["disabled-text", ["disabled-fill"]],
   // Social Windows
   ["text-placeholder", ["field-bg-85", "field-bg-88"]],
-  ["online-text", ["cell-bg-72", "cell-selected"]],
-  ["accent-icon", ["cell-bg-72", "cell-selected", "action-bar-bg"]],
+  ["online-text", ["card-bg", "cell-selected"]],
+  ["accent-icon", ["card-bg", "cell-selected", "action-bar-bg"]],
   ["warning-soft-text", ["warning-fill-22"]],
   ["pager-disabled-text", ["pager-disabled-bg"]],
-  ["close-x-text", ["close-x-bg-08", "close-x-bg-10", "close-x-hover"]],
+  ["close-x-text", ["close-x-bg-10", "close-x-hover"]],
   ["on-primary", ["cta-from-34", "cta-from-42", "cta-to-42", "cta-to-55", "cta-to-68"]],
   ["danger-text", ["danger-tint-18"]],
 ];
 
-const property = (name) => (/^((titlebar|footerbar)(-icon|-social)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+// Menu destinations (#56): Menu Drawer, Quest windows, World Map, Achievements.
+const MENU_PANELS = ["recess-bg", "card-bg", "inspector-bg", "rail-bg-42", "tabbar-bg-65", "tile-top", "tile-bottom", "tile-hover-bottom"];
+PAIRS.push(
+  ...BODY_TEXT.map((text) => [text, MENU_PANELS]),
+  ["text", ["map-sea-top", "map-sea-mid", "map-sea-bottom", "preview-scrim-top", "preview-scrim-bottom", "tile-gold-bottom", "tile-gold-hover-bottom", "gold-fill-28"]],
+  ["text-strong", ["overlay-btn-top", "overlay-btn-bottom", "preview-scrim-bottom"]],
+  ["text-label", ["preview-scrim-bottom"]],
+  ["text-dim", ["toggle-bg-72", "side-tab-bg", "gold-fill-16"]],
+  ["text-soft", ["filter-bg", "well-72"]],
+  ["text-muted", ["well-72"]],
+  ["text-faint", ["recess-bg", "window-base"]],
+  ["text-gold", ["window-base", "recess-bg", "fill-05", "accent-14"]],
+  ["text-accent", ["card-bg", "window-base"]],
+  ["gold-text", ["window-base", "gold-fill-16", "gold-fill-18", "tile-gold-bottom", "tile-gold-hover-bottom"]],
+  ["badge-text", ["badge-bg"]],
+  ["danger-text", ["badge-danger-bg"]],
+  ["success-text", ["fill-06"]],
+  ["titlebar-text", ["drawer-titlebar-bg", "titlebar-dense-base", "titlebar-dense-from", "titlebar-dense-to"]],
+  ["close-glyph", ["close-btn-bg-08"]],
+  ["on-primary", ["claim-bg"]],
+);
+
+const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
 
 test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
   const vars = applied("light");
@@ -194,4 +216,27 @@ test("Glass blur reaches the HUD in both Themes, and Windows only in Dark", () =
     assert.equal(vars.get(`--moba-t-win-blur-${size}`), `var(--moba-blur-${size}, none)`);
   }
   delete globalThis.document;
+});
+
+/** The stroke color of an inline icon held in a token. */
+const stroke = (value) => `#${value.match(/stroke='%23([0-9a-f]{6})'/i)[1]}`;
+
+test("on Light the quest eye and achievement trophy icons stand out from what they sit on", () => {
+  const vars = applied("light");
+  const white = parseColor(vars.get("--moba-c-window-base"));
+  for (const [icon, background] of [
+    ["--moba-t-quest-eye-image", "--moba-c-accent-14"],
+    ["--moba-t-achievement-trophy-image", "--moba-c-titlebar-dense-base"],
+  ]) {
+    const bg = over(parseColor(vars.get(background)), white);
+    const ratio = contrast(parseColor(stroke(vars.get(icon))), bg);
+    assert.ok(ratio >= 3, `${icon}: ${ratio.toFixed(2)}`);
+  }
+});
+
+test("on Light a map marker is ringed in a color that shows on pale map art", () => {
+  const vars = applied("light");
+  const paleArt = parseColor("#d8cfae");
+  const ring = over(parseColor(vars.get("--moba-c-map-marker-glow")), paleArt);
+  assert.ok(contrast(ring, paleArt) >= 3);
 });

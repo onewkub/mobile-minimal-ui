@@ -76,8 +76,8 @@ export function buildGuildCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: var(--moba-c-titlebar-base-85) !important;
-      background-image: var(--moba-t-icon-guild), var(--moba-t-titlebar-social-fill) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-guild-title-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 14px center, 0 0 !important;
@@ -116,7 +116,7 @@ export function buildGuildCss(icons) {
       min-width: 34px !important;
       min-height: 34px !important;
       border-radius: 999px !important;
-      background-color: var(--moba-c-close-x-bg-08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
@@ -218,7 +218,7 @@ export function buildGuildCss(icons) {
       margin: 0 !important;
       padding: 10px 12px !important;
       border-radius: 12px !important;
-      background: var(--moba-c-cell-bg-72) !important;
+      background: var(--moba-c-card-bg) !important;
       border: 1px solid var(--moba-c-line-16) !important;
       color: var(--moba-c-text-dim) !important;
       font-size: 13px !important;
@@ -263,7 +263,7 @@ export function buildGuildCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody tr {
-      background: var(--moba-c-cell-bg-72) !important;
+      background: var(--moba-c-card-bg) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody tr.selected,
@@ -340,7 +340,7 @@ export function buildGuildCss(icons) {
       min-height: 52px !important;
       padding: 10px 14px !important;
       border-radius: 12px !important;
-      background: var(--moba-c-cell-bg-72) !important;
+      background: var(--moba-c-card-bg) !important;
       border: 1px solid var(--moba-c-line-16) !important;
       box-sizing: border-box !important;
     }

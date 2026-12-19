@@ -108,8 +108,8 @@ export function buildChatRoomCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: var(--moba-c-titlebar-base-85) !important;
-      background-image: var(--moba-t-icon-chatroom), var(--moba-t-titlebar-social-fill) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-chatroom-title-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 14px center, 0 0 !important;
@@ -146,7 +146,7 @@ export function buildChatRoomCss(icons) {
       min-width: 34px !important;
       min-height: 34px !important;
       border-radius: 999px !important;
-      background-color: var(--moba-c-close-x-bg-08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;

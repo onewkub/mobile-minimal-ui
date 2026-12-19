@@ -61,8 +61,8 @@ export function buildPartyFriendsCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: var(--moba-c-titlebar-base-85) !important;
-      background-image: var(--moba-t-icon-social), var(--moba-t-titlebar-social-fill) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-social-title-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 12px center, 0 0 !important;
@@ -97,7 +97,7 @@ export function buildPartyFriendsCss(icons) {
       width: 32px !important;
       height: 32px !important;
       border-radius: 9px !important;
-      background-color: var(--moba-c-close-x-bg-08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
@@ -227,8 +227,8 @@ export function buildPartyFriendsCss(icons) {
       margin: 0 !important;
       padding: 10px 14px !important;
       border-radius: 12px !important;
-      background: var(--moba-c-cell-bg-72) !important;
-      background-color: var(--moba-c-cell-bg-72) !important;
+      background: var(--moba-c-card-bg) !important;
+      background-color: var(--moba-c-card-bg) !important;
       background-image: none !important;
       border: 1px solid var(--moba-c-line-16) !important;
       display: flex !important;
