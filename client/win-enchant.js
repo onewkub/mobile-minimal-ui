@@ -11,7 +11,7 @@ export const ENCHANT_CSS = `
     width: 100% !important;
     height: 100% !important;
     position: relative !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
   }
   ${H} #Enchant .container {
     width: 100% !important;
@@ -27,7 +27,7 @@ export const ENCHANT_CSS = `
     touch-action: pan-y !important;
     overscroll-behavior: contain !important;
     scrollbar-width: thin !important;
-    scrollbar-color: rgba(148, 197, 255, 0.5) rgba(15, 23, 42, 0.4) !important;
+    scrollbar-color: var(--moba-c-line-50) var(--moba-c-well-40) !important;
   }
   ${H} #Enchant .panel,
   ${H} #Enchant .left_panel,
@@ -56,14 +56,14 @@ export const ENCHANT_CSS = `
     justify-content: space-between !important;
     padding: 2px 8px 2px 14px !important;
     box-sizing: border-box !important;
-    background: linear-gradient(90deg, rgba(30, 48, 82, 0.98), rgba(19, 30, 52, 0.98)) !important;
+    background: var(--moba-t-titlebar-solid-fill) !important;
     z-index: 5 !important;
   }
   ${H} #Enchant .titlebar .text {
     display: block !important;
     font-size: 16px !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
   }
   ${H} #Enchant .titlebar .left { float: none !important; margin: 0 !important; }
   ${H} #Enchant .titlebar .right { position: static !important; }
@@ -95,7 +95,7 @@ export const ENCHANT_CSS = `
   }
   ${H} #Enchant .item_list_empty {
     width: 100% !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
     font-size: 13px !important;
   }
   ${H} #Enchant .item_entry {
@@ -110,13 +110,13 @@ export const ENCHANT_CSS = `
     padding: 4px 8px !important;
     box-sizing: border-box !important;
     border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.24) !important;
+    background: var(--moba-c-fill-06) !important;
+    border: 1.5px solid var(--moba-c-line-24) !important;
     text-align: left !important;
   }
   ${H} #Enchant .item_entry.active {
-    border-color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.22) !important;
+    border-color: var(--moba-c-accent) !important;
+    background: var(--moba-c-accent-22) !important;
   }
   ${H} #Enchant .item_entry .item_slot {
     position: static !important;
@@ -138,7 +138,7 @@ export const ENCHANT_CSS = `
   }
   ${H} #Enchant .item_entry .item_grade:not([style*="url"]) { display: none !important; }
   ${H} #Enchant .item_entry .item_name {
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 11.5px !important;
     line-height: 1.25 !important;
     white-space: normal !important;
@@ -164,18 +164,18 @@ export const ENCHANT_CSS = `
     width: auto !important;
     height: 44px !important;
     border-radius: 10px !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(148, 197, 255, 0.25) !important;
-    color: #cbd5e1 !important;
+    background: var(--moba-c-fill-08) !important;
+    border: 1px solid var(--moba-c-line-25) !important;
+    color: var(--moba-c-text-dim) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
   }
   ${H} #Enchant .action_tabs .tab.active {
-    background: rgba(56, 189, 248, 0.3) !important;
-    border-color: rgba(125, 211, 252, 0.8) !important;
-    color: #ffffff !important;
+    background: var(--moba-c-accent-30) !important;
+    border-color: var(--moba-c-accent-line-80) !important;
+    color: var(--moba-c-text-selected) !important;
   }
-  ${H} #Enchant .action_tabs .tab.disabled { opacity: 0.35 !important; }
+  ${H} #Enchant .action_tabs .tab.disabled { opacity: var(--moba-t-tab-disabled-opacity) !important; color: var(--moba-c-tab-disabled-text) !important; background-image: var(--moba-t-tab-disabled-fill) !important; }
 
   /* The item with its slots. */
   ${H} #Enchant .slot_board {
@@ -188,20 +188,20 @@ export const ENCHANT_CSS = `
   }
   ${H} #Enchant .preview_item { top: 40px !important; }
   ${H} #Enchant .slot_list { width: 300px !important; height: 176px !important; }
-  ${H} #Enchant .slot_empty { color: #cbd5e1 !important; }
+  ${H} #Enchant .slot_empty { color: var(--moba-c-text-dim) !important; }
   ${H} #Enchant .slot_list:has(.slot_empty[style*="flex"]) .slot_entry { display: none !important; }
   ${H} #Enchant .slot_list .slot_entry {
     width: 48px !important;
     height: 48px !important;
     border-radius: 999px !important;
     background-image: none !important;
-    background-color: rgba(10, 16, 30, 0.8) !important;
-    border: 2px solid rgba(125, 211, 252, 0.6) !important;
+    background-color: var(--moba-c-socket-bg) !important;
+    border: 2px solid var(--moba-c-accent-line-60) !important;
   }
   ${H} #Enchant .slot_list .slot_entry.empty { border-style: dashed !important; }
   ${H} #Enchant .slot_list .slot_entry.active {
-    border-color: #38bdf8 !important;
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.6) !important;
+    border-color: var(--moba-c-accent) !important;
+    box-shadow: 0 0 16px var(--moba-c-accent-60) !important;
   }
   ${H} #Enchant .slot_list .slot_entry[data-slot="0"] { top: 8px !important; left: 38px !important; }
   ${H} #Enchant .slot_list .slot_entry[data-slot="1"] { top: 114px !important; left: 56px !important; }
@@ -228,10 +228,10 @@ export const ENCHANT_CSS = `
     padding: 6px !important;
     box-sizing: border-box !important;
     border-radius: 12px !important;
-    background: rgba(10, 16, 30, 0.55) !important;
-    border: 1px solid rgba(148, 197, 255, 0.2) !important;
+    background: var(--moba-c-list-bg) !important;
+    border: 1px solid var(--moba-c-line-20) !important;
     scrollbar-width: thin !important;
-    scrollbar-color: rgba(148, 197, 255, 0.5) rgba(15, 23, 42, 0.4) !important;
+    scrollbar-color: var(--moba-c-line-50) var(--moba-c-well-40) !important;
   }
   ${H} #Enchant .enchant_entry {
     width: auto !important;
@@ -241,20 +241,22 @@ export const ENCHANT_CSS = `
     padding: 4px 6px !important;
     box-sizing: border-box !important;
     border-radius: 10px !important;
-    background: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid rgba(148, 197, 255, 0.24) !important;
+    background: var(--moba-c-fill-07) !important;
+    border: 1px solid var(--moba-c-line-24) !important;
   }
   ${H} #Enchant .enchant_entry.disabled { opacity: 1 !important; cursor: default !important; }
   ${H} #Enchant .enchant_entry.active {
-    border-color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.25) !important;
+    border-color: var(--moba-c-accent) !important;
+    background: var(--moba-c-accent-25) !important;
   }
   ${H} #Enchant .enchant_entry .entry_text { width: auto !important; min-width: 0 !important; }
   ${H} #Enchant .enchant_entry .entry_name {
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 12px !important;
     white-space: normal !important;
   }
+
+  ${H} #Enchant .enchant_entry .entry_sub { color: var(--moba-c-text-entry-sub) !important; }
 
   ${H} #Enchant .materials_panel {
     order: 5 !important;
@@ -275,11 +277,11 @@ export const ENCHANT_CSS = `
     box-sizing: border-box !important;
     border-radius: 12px !important;
     background-image: none !important;
-    background-color: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid rgba(148, 197, 255, 0.3) !important;
+    background-color: var(--moba-c-fill-07) !important;
+    border: 1px solid var(--moba-c-line-30) !important;
   }
   ${H} #Enchant .material[data-background*="enc_off"] {
-    border-color: rgba(248, 113, 113, 0.7) !important;
+    border-color: var(--moba-c-danger-line-70) !important;
   }
   ${H} #Enchant .material .icon {
     position: static !important;
@@ -288,11 +290,11 @@ export const ENCHANT_CSS = `
   }
   ${H} #Enchant .material .count {
     position: static !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     text-shadow: none !important;
     font-weight: 700 !important;
   }
-  ${H} #Enchant .material[data-background*="enc_off"] .count { color: #fca5a5 !important; }
+  ${H} #Enchant .material[data-background*="enc_off"] .count { color: var(--moba-c-danger-text-soft) !important; }
 
   ${H} #Enchant .cost_panel {
     order: 6 !important;
@@ -303,7 +305,7 @@ export const ENCHANT_CSS = `
   }
   ${H} #Enchant .zeny_cost {
     text-align: center !important;
-    color: #fde68a !important;
+    color: var(--moba-c-text-cost) !important;
     font-size: 13px !important;
   }
   ${H} #Enchant .zeny_cost:not(:empty)::after { content: " Zeny"; }
@@ -313,7 +315,7 @@ export const ENCHANT_CSS = `
     flex-shrink: 0 !important;
     text-align: center !important;
     font-size: 12px !important;
-    color: #fca5a5 !important;
+    color: var(--moba-c-danger-text-soft) !important;
   }
   ${H} #Enchant .status { order: 7 !important; }
   ${H} #Enchant .caution { order: 9 !important; }
@@ -332,17 +334,17 @@ export const ENCHANT_CSS = `
     flex-shrink: 0 !important;
     border-radius: 12px !important;
     background-image: none !important;
-    background-color: #2563eb !important;
-    border: 1px solid rgba(125, 211, 252, 0.8) !important;
-    color: #ffffff !important;
+    background-color: var(--moba-c-primary-to) !important;
+    border: 1px solid var(--moba-c-accent-line-80) !important;
+    color: var(--moba-c-on-primary) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
   }
   ${H} #Enchant .action_btn::after { content: attr(title); }
   ${H} #Enchant .action_btn.disabled {
-    background-color: #334155 !important;
-    border-color: rgba(148, 163, 184, 0.4) !important;
-    color: #94a3b8 !important;
+    background-color: var(--moba-c-disabled-solid-bg) !important;
+    border-color: var(--moba-c-disabled-line-40) !important;
+    color: var(--moba-c-disabled-label) !important;
   }
 
   ${H} #Enchant .moba-toast,
@@ -358,9 +360,9 @@ export const ENCHANT_CSS = `
     max-width: 90%;
     padding: 10px 16px;
     border-radius: 12px;
-    background: rgba(127, 29, 29, 0.96);
-    border: 1px solid #fca5a5;
-    color: #ffffff;
+    background: var(--moba-c-danger-toast-bg);
+    border: 1px solid var(--moba-c-danger-border);
+    color: var(--moba-c-on-primary);
     font-size: 13px;
     font-weight: 700;
     pointer-events: none;
@@ -370,33 +372,34 @@ export const ENCHANT_CSS = `
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 8, 18, 0.75);
+    background: var(--moba-c-scrim-75);
   }
   ${H} #Enchant .moba-confirm > div {
     width: min(340px, 90%);
     padding: 16px;
     border-radius: 16px;
-    background: #141d30;
-    border: 1.5px solid rgba(148, 197, 255, 0.42);
+    background: var(--moba-c-prompt-bg);
+    border: 1.5px solid var(--moba-c-line-42);
     text-align: center;
     font-size: 14px;
     line-height: 1.4;
-    color: #f8fafc;
+    color: var(--moba-c-text-strong);
   }
   ${H} #Enchant .moba-confirm button {
     min-width: 110px;
     height: 44px;
     margin: 12px 6px 0;
     border-radius: 10px;
-    border: 1px solid rgba(148, 197, 255, 0.42);
-    background: rgba(56, 82, 128, 0.55);
-    color: #f8fafc;
+    border: 1px solid var(--moba-c-line-42);
+    background: var(--moba-c-control-bg-55);
+    color: var(--moba-c-text-strong);
     font-size: 14px;
     font-weight: 700;
   }
   ${H} #Enchant .moba-confirm button[data-confirm] {
-    background: #b91c1c;
-    border-color: #fca5a5;
+    background: var(--moba-c-danger-solid);
+    border-color: var(--moba-c-danger-border);
+    color: var(--moba-c-on-danger);
   }
 `;
 
@@ -479,7 +482,7 @@ function showResultCard(attempt, item) {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(4, 8, 18, 0.6);
+        background: var(--moba-c-scrim-60);
         font-family: system-ui, -apple-system, sans-serif;
         touch-action: none;
       }
@@ -489,19 +492,19 @@ function showResultCard(attempt, item) {
         overflow-y: auto;
         padding: 20px;
         border-radius: 16px;
-        border: 2px solid #f87171;
-        background: linear-gradient(170deg, #141d30, #0a0e18);
-        color: #f1f5f9;
+        border: 2px solid var(--moba-c-result-fail-line);
+        background: linear-gradient(170deg, var(--moba-c-prompt-bg), var(--moba-c-prompt-bg-end));
+        color: var(--moba-c-text);
         font: inherit;
         text-align: center;
         cursor: pointer;
       }
-      button.ok { border-color: #34d399; }
-      h2 { margin: 0 0 6px; font-size: 20px; color: #fca5a5; }
-      .ok h2 { color: #6ee7b7; }
+      button.ok { border-color: var(--moba-c-result-ok-line); }
+      h2 { margin: 0 0 6px; font-size: 20px; color: var(--moba-c-danger-text-soft); }
+      .ok h2 { color: var(--moba-c-success-title); }
       .name { font-size: 15px; font-weight: 700; }
-      ul { list-style: none; margin: 12px 0; padding: 0; font-size: 14px; line-height: 1.6; color: #bae6fd; }
-      small { color: #94a3b8; }
+      ul { list-style: none; margin: 12px 0; padding: 0; font-size: 14px; line-height: 1.6; color: var(--moba-c-text-info); }
+      small { color: var(--moba-c-text-muted); }
     </style>
     <button type="button">
       <h2></h2>

@@ -72,7 +72,7 @@ export const REFINE_CSS = `
     height: auto !important;
     font-size: clamp(14px, 2.8cqi, 16px) !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     text-shadow: none !important;
     vertical-align: middle !important;
     line-height: 1.2 !important;
@@ -126,16 +126,16 @@ export const REFINE_CSS = `
     padding: 8px 14px !important;
     box-sizing: border-box !important;
     border-radius: 10px !important;
-    background: rgba(15, 23, 42, 0.72) !important;
-    border: 1px solid rgba(148, 197, 255, 0.24) !important;
-    color: #e2e8f0 !important;
+    background: var(--moba-c-well-72) !important;
+    border: 1px solid var(--moba-c-line-24) !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: clamp(13px, 2.8cqi, 15.5px) !important;
     font-weight: 700 !important;
     text-align: center !important;
     flex-shrink: 0 !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .success .number {
-    color: #38bdf8 !important;
+    color: var(--moba-c-accent) !important;
     font-size: 1.08em !important;
     font-weight: 800 !important;
   }
@@ -168,8 +168,8 @@ export const REFINE_CSS = `
     padding: 6px 4px !important;
     box-sizing: border-box !important;
     border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.22) !important;
+    background: var(--moba-c-fill-06) !important;
+    border: 1.5px solid var(--moba-c-line-22) !important;
     cursor: pointer !important;
     transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, opacity 0.15s ease !important;
   }
@@ -183,17 +183,17 @@ export const REFINE_CSS = `
     transform: scale(0.96) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .mat_overlay.selected {
-    border-color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.22) !important;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.3) !important;
+    border-color: var(--moba-c-accent) !important;
+    background: var(--moba-c-accent-22) !important;
+    box-shadow: 0 0 14px var(--moba-c-accent-30) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .bsb_overlay {
-    border-color: rgba(251, 191, 36, 0.32) !important;
+    border-color: var(--moba-c-warning-line-32) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .bsb_overlay.selected {
-    border-color: #fbbf24 !important;
-    background: rgba(251, 191, 36, 0.2) !important;
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.3) !important;
+    border-color: var(--moba-c-warning) !important;
+    background: var(--moba-c-warning-tint-20) !important;
+    box-shadow: 0 0 14px var(--moba-c-warning-glow-30) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .materials .item {
     position: relative !important;
@@ -226,7 +226,7 @@ export const REFINE_CSS = `
     height: auto !important;
     font-size: clamp(10.5px, 2.2cqi, 12.5px) !important;
     font-weight: 700 !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
     line-height: 1.1 !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage {
@@ -236,13 +236,16 @@ export const REFINE_CSS = `
     height: clamp(170px, calc(100dvh - 510px), 315px) !important;
     flex: 0 0 auto !important;
     border-radius: 16px !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.3) !important;
-    background-color: #0a101e !important;
+    border: 1.5px solid var(--moba-c-line-30) !important;
+    /* On Light the Window shows a frame around the dark scene. It takes no layout space. */
+    outline: var(--moba-t-scene-outline) !important;
+    outline-offset: 3px !important;
+    background-color: var(--moba-c-scene-bg) !important;
     background-image: url("${FORGE_BG_URL}") !important;
     background-size: cover !important;
     background-position: center center !important;
     background-repeat: no-repeat !important;
-    box-shadow: 0 12px 30px rgba(4, 8, 18, 0.65), inset 0 0 28px rgba(10, 16, 30, 0.72) !important;
+    box-shadow: 0 12px 30px var(--moba-c-scene-drop), inset 0 0 28px var(--moba-c-scene-shade-72) !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
@@ -253,17 +256,17 @@ export const REFINE_CSS = `
     transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="process"] {
-    border-color: rgba(56, 189, 248, 0.95) !important;
-    box-shadow: 0 0 32px rgba(56, 189, 248, 0.55), inset 0 0 36px rgba(56, 189, 248, 0.28) !important;
+    border-color: var(--moba-c-scene-process-line) !important;
+    box-shadow: 0 0 32px var(--moba-c-scene-process-glow-55), inset 0 0 36px var(--moba-c-scene-process-glow-28) !important;
     animation: moba-anvil-shake 0.45s ease-in-out infinite !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="success"] {
-    border-color: rgba(52, 211, 153, 0.95) !important;
-    box-shadow: 0 0 36px rgba(16, 185, 129, 0.6), inset 0 0 40px rgba(16, 185, 129, 0.32) !important;
+    border-color: var(--moba-c-scene-success-line) !important;
+    box-shadow: 0 0 36px var(--moba-c-scene-success-glow-60), inset 0 0 40px var(--moba-c-scene-success-glow-32) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="fail"] {
-    border-color: rgba(248, 113, 113, 0.95) !important;
-    box-shadow: 0 0 32px rgba(239, 68, 68, 0.55), inset 0 0 36px rgba(239, 68, 68, 0.3) !important;
+    border-color: var(--moba-c-scene-fail-line) !important;
+    box-shadow: 0 0 32px var(--moba-c-scene-fail-glow-55), inset 0 0 36px var(--moba-c-scene-fail-glow-30) !important;
     animation: moba-fail-shake 0.42s ease-out 1 !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-vfx {
@@ -282,22 +285,22 @@ export const REFINE_CSS = `
     margin-left: -52px;
     margin-top: -52px;
     border-radius: 999px;
-    border: 2px dashed rgba(125, 211, 252, 0.55);
-    box-shadow: 0 0 22px rgba(56, 189, 248, 0.35), inset 0 0 18px rgba(56, 189, 248, 0.25);
+    border: 2px dashed var(--moba-c-scene-ring);
+    box-shadow: 0 0 22px var(--moba-c-scene-ring-glow-35), inset 0 0 18px var(--moba-c-scene-ring-glow-25);
     opacity: 0;
     transform: scale(0.75) rotate(0deg);
     transition: opacity 0.2s ease, transform 0.25s ease;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="process"] .moba-rune-ring {
     opacity: 1;
-    border-color: rgba(125, 211, 252, 0.95);
+    border-color: var(--moba-c-scene-ring-active);
     animation: moba-rune-spin 1.1s linear infinite;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="success"] .moba-rune-ring {
     opacity: 1;
     border-style: solid;
-    border-color: #34d399;
-    box-shadow: 0 0 34px rgba(52, 211, 153, 0.85), inset 0 0 24px rgba(250, 204, 21, 0.45);
+    border-color: var(--moba-c-scene-success-ring);
+    box-shadow: 0 0 34px var(--moba-c-scene-success-ring-glow), inset 0 0 24px var(--moba-c-scene-success-ring-gold);
     animation: moba-rune-spin 4s linear infinite;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-shockwave {
@@ -312,16 +315,16 @@ export const REFINE_CSS = `
     opacity: 0;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="process"] .moba-shockwave {
-    border: 3px solid rgba(56, 189, 248, 0.9);
+    border: 3px solid var(--moba-c-scene-process-pulse);
     animation: moba-pulse-ring 0.48s ease-out infinite;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="success"] .moba-shockwave {
-    border: 4px solid #6ee7b7;
-    box-shadow: 0 0 32px #34d399;
+    border: 4px solid var(--moba-c-scene-success-wave);
+    box-shadow: 0 0 32px var(--moba-c-scene-success-ring);
     animation: moba-success-burst 0.85s ease-out forwards;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="fail"] .moba-shockwave {
-    border: 3px solid #f87171;
+    border: 3px solid var(--moba-c-scene-fail-wave);
     animation: moba-success-burst 0.65s ease-out forwards;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-spark {
@@ -334,18 +337,18 @@ export const REFINE_CSS = `
     opacity: 0;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="process"] .moba-spark {
-    background: #7dd3fc;
-    box-shadow: 0 0 10px #38bdf8;
+    background: var(--moba-c-scene-process-spark);
+    box-shadow: 0 0 10px var(--moba-c-scene-process-spark-glow);
     animation: moba-spark-rise 0.75s ease-out infinite;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="success"] .moba-spark {
-    background: #fde047;
-    box-shadow: 0 0 12px #34d399;
+    background: var(--moba-c-scene-success-spark);
+    box-shadow: 0 0 12px var(--moba-c-scene-success-ring);
     animation: moba-spark-rise 1.1s ease-out infinite;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="fail"] .moba-spark {
-    background: #fca5a5;
-    box-shadow: 0 0 10px #ef4444;
+    background: var(--moba-c-scene-fail-spark);
+    box-shadow: 0 0 10px var(--moba-c-scene-fail-spark-glow);
     animation: moba-spark-fall 0.8s ease-in forwards;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-spark:nth-child(3) { --sx: -46px; --sy: -68px; animation-delay: 0s; }
@@ -373,25 +376,25 @@ export const REFINE_CSS = `
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="process"] .moba-result-banner {
     opacity: 1;
     transform: translateX(-50%) scale(1);
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(37, 99, 235, 0.9));
-    border: 1px solid rgba(186, 230, 253, 0.85);
-    color: #ffffff;
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, var(--moba-c-scene-process-from), var(--moba-c-scene-process-to));
+    border: 1px solid var(--moba-c-scene-process-badge-line);
+    color: var(--moba-c-scene-badge-text);
+    box-shadow: 0 0 18px var(--moba-c-scene-process-glow-55);
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="success"] .moba-result-banner {
     opacity: 1;
-    background: linear-gradient(135deg, #10b981, #059669);
-    border: 1.5px solid #a7f3d0;
-    color: #ffffff;
-    box-shadow: 0 0 24px rgba(16, 185, 129, 0.75);
+    background: linear-gradient(135deg, var(--moba-c-scene-success-from), var(--moba-c-scene-success-to));
+    border: 1.5px solid var(--moba-c-scene-success-badge-line);
+    color: var(--moba-c-scene-badge-text);
+    box-shadow: 0 0 24px var(--moba-c-scene-success-badge-glow);
     animation: moba-badge-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="fail"] .moba-result-banner {
     opacity: 1;
-    background: linear-gradient(135deg, #ef4444, #b91c1c);
-    border: 1.5px solid #fecaca;
-    color: #ffffff;
-    box-shadow: 0 0 22px rgba(239, 68, 68, 0.7);
+    background: linear-gradient(135deg, var(--moba-c-scene-fail-from), var(--moba-c-scene-fail-to));
+    border: 1.5px solid var(--moba-c-scene-fail-badge-line);
+    color: var(--moba-c-scene-badge-text);
+    box-shadow: 0 0 22px var(--moba-c-scene-fail-badge-glow);
     animation: moba-badge-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   @keyframes moba-rune-spin {
@@ -439,7 +442,7 @@ export const REFINE_CSS = `
     position: absolute;
     inset: 0;
     pointer-events: none;
-    box-shadow: inset 0 0 30px 14px rgba(10, 16, 30, 0.72);
+    box-shadow: inset 0 0 30px 14px var(--moba-c-scene-shade-72);
     border-radius: inherit;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-center {
@@ -461,9 +464,9 @@ export const REFINE_CSS = `
     width: 60px !important;
     height: 60px !important;
     border-radius: 999px !important;
-    background: rgba(10, 16, 30, 0.72) !important;
-    border: 2px dashed rgba(125, 211, 252, 0.72) !important;
-    box-shadow: 0 0 24px rgba(56, 189, 248, 0.4) !important;
+    background: var(--moba-c-scene-shade-72) !important;
+    border: 2px dashed var(--moba-c-scene-slot-line) !important;
+    box-shadow: 0 0 24px var(--moba-c-scene-slot-glow-40) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -472,14 +475,14 @@ export const REFINE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .item_to_refine:has(.item) {
     border-style: solid !important;
-    border-color: #7dd3fc !important;
-    box-shadow: 0 0 28px rgba(56, 189, 248, 0.58) !important;
+    border-color: var(--moba-c-scene-slot-line-filled) !important;
+    box-shadow: 0 0 28px var(--moba-c-scene-slot-glow-58) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .item_to_refine:not(:has(.item))::before {
     content: "+";
     font-size: 26px;
     font-weight: 700;
-    color: rgba(186, 230, 253, 0.85);
+    color: var(--moba-c-scene-slot-plus);
     pointer-events: none;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .item_to_refine .item {
@@ -508,8 +511,8 @@ export const REFINE_CSS = `
     flex-wrap: wrap;
     padding: 6px 12px;
     border-radius: 12px;
-    background: rgba(10, 16, 30, 0.78);
-    border: 1px solid rgba(148, 197, 255, 0.24);
+    background: var(--moba-c-scene-shade-78);
+    border: 1px solid var(--moba-c-scene-plate-line);
     backdrop-filter: var(--moba-t-win-blur-sm, none);
     max-width: 100%;
   }
@@ -524,9 +527,9 @@ export const REFINE_CSS = `
     height: auto !important;
     font-size: clamp(13px, 2.6cqi, 15px) !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-scene-name) !important;
     text-align: center !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+    text-shadow: 0 1px 3px var(--moba-c-scene-name-shadow) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-refine-remove {
     display: none;
@@ -534,9 +537,9 @@ export const REFINE_CSS = `
     min-height: 44px !important;
     padding: 0 14px !important;
     border-radius: 999px !important;
-    background: rgba(248, 113, 113, 0.2) !important;
-    border: 1px solid rgba(248, 113, 113, 0.5) !important;
-    color: #fecaca !important;
+    background: var(--moba-c-scene-remove-bg) !important;
+    border: 1px solid var(--moba-c-scene-remove-line) !important;
+    color: var(--moba-c-scene-remove-text) !important;
     font-size: 12px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
@@ -571,8 +574,8 @@ export const REFINE_CSS = `
     width: 38px !important;
     height: 38px !important;
     border-radius: 10px !important;
-    background: rgba(15, 23, 42, 0.78) !important;
-    border: 1px solid rgba(148, 197, 255, 0.36) !important;
+    background: var(--moba-c-well-78) !important;
+    border: 1px solid var(--moba-c-line-36) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -621,9 +624,9 @@ export const REFINE_CSS = `
     top: 0 !important;
     left: 0 !important;
     border-radius: 12px !important;
-    background: rgba(51, 65, 85, 0.45) !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
-    opacity: 0.6 !important;
+    background: var(--moba-c-disabled-bg-45) !important;
+    border: 1px solid var(--moba-c-disabled-line-28) !important;
+    opacity: var(--moba-t-disabled-opacity-60) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_enabled {
     position: absolute !important;
@@ -633,10 +636,10 @@ export const REFINE_CSS = `
     top: 0 !important;
     left: 0 !important;
     border-radius: 12px !important;
-    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-    background-image: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-    border: 1px solid rgba(125, 211, 252, 0.8) !important;
-    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35) !important;
+    background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+    background-image: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+    border: 1px solid var(--moba-c-accent-line-80) !important;
+    box-shadow: 0 6px 18px var(--moba-c-primary-glow-35) !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_text {
@@ -645,11 +648,11 @@ export const REFINE_CSS = `
     left: auto !important;
     width: 100% !important;
     height: auto !important;
-    color: #ffffff !important;
+    color: var(--moba-c-on-primary) !important;
     font-size: 14.5px !important;
     font-weight: 700 !important;
     text-align: center !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+    text-shadow: 0 1px 2px var(--moba-c-text-shadow-50) !important;
     z-index: 2 !important;
     pointer-events: none !important;
   }
@@ -660,7 +663,7 @@ export const REFINE_CSS = `
     width: 100% !important;
     height: auto !important;
     text-align: center !important;
-    color: #fde68a !important;
+    color: var(--moba-c-on-primary-zeny) !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     z-index: 2 !important;
@@ -689,10 +692,10 @@ export const REFINE_CSS = `
     width: 100% !important;
     height: 100% !important;
     border-radius: 12px !important;
-    background: linear-gradient(180deg, rgba(56, 82, 128, 0.45), rgba(24, 36, 62, 0.7)) !important;
-    background-image: linear-gradient(180deg, rgba(56, 82, 128, 0.45), rgba(24, 36, 62, 0.7)) !important;
-    border: 1px solid rgba(148, 197, 255, 0.36) !important;
-    color: #f8fafc !important;
+    background: linear-gradient(180deg, var(--moba-c-control-top-45), var(--moba-c-control-bottom-70)) !important;
+    background-image: linear-gradient(180deg, var(--moba-c-control-top-45), var(--moba-c-control-bottom-70)) !important;
+    border: 1px solid var(--moba-c-line-36) !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     display: inline-flex !important;
@@ -734,18 +737,18 @@ export const REFINE_CSS = `
     width: 100% !important;
     height: 100% !important;
     border-radius: 12px !important;
-    background: linear-gradient(135deg, #10b981, #0284c7) !important;
-    background-image: linear-gradient(135deg, #10b981, #0284c7) !important;
-    border: 1px solid rgba(167, 243, 208, 0.75) !important;
+    background: linear-gradient(135deg, var(--moba-c-again-from), var(--moba-c-again-to)) !important;
+    background-image: linear-gradient(135deg, var(--moba-c-again-from), var(--moba-c-again-to)) !important;
+    border: 1px solid var(--moba-c-again-line) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .success_refine_cont_disabled,
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .fail_refine_cont_disabled {
     width: 100% !important;
     height: 100% !important;
     border-radius: 12px !important;
-    background: rgba(51, 65, 85, 0.45) !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
-    opacity: 0.55 !important;
+    background: var(--moba-c-disabled-bg-45) !important;
+    border: 1px solid var(--moba-c-disabled-line-28) !important;
+    opacity: var(--moba-t-disabled-opacity-55) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_text_cont,
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .chance_rate,
@@ -757,15 +760,23 @@ export const REFINE_CSS = `
     height: auto !important;
     font-size: 11px !important;
     line-height: 1.2 !important;
-    color: #ffffff !important;
+    color: var(--moba-c-on-primary) !important;
     text-align: center !important;
     z-index: 2 !important;
     pointer-events: none !important;
   }
+  /* The button art is hidden, so on Light the labels of a disabled button need their own ink. */
+  :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_button:has(.refine_enabled[style*="display: none"]) :is(.refine_text, .refine_zeny),
+  :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_cont:has(:is(.success_refine_cont_disabled, .fail_refine_cont_disabled)[style*="display: block"]) :is(.refine_text_cont, .chance_rate, .refine_zeny_cont) {
+    color: var(--moba-c-on-disabled) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .refine_button:has(.refine_enabled[style*="display: none"]) .refine_zeny {
+    color: var(--moba-c-on-disabled-zeny) !important;
+  }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-refine-bsb-note {
     display: none;
     text-align: center;
-    color: #fde68a;
+    color: var(--moba-c-blessing-text);
     font-size: 12px;
     font-weight: 700;
     flex-shrink: 0;
@@ -819,13 +830,13 @@ export const REFINE_CSS = `
     height: auto !important;
     font-size: 12px !important;
     line-height: 1.3 !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .info_msg.red {
-    color: #fca5a5 !important;
+    color: var(--moba-c-danger-text-soft) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .info_msg.blue {
-    color: #7dd3fc !important;
+    color: var(--moba-c-text-highlight) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .cancel {
     position: relative !important;
@@ -841,11 +852,11 @@ export const REFINE_CSS = `
     justify-content: center !important;
     text-align: center !important;
     line-height: 1 !important;
-    background: linear-gradient(180deg, rgba(56, 82, 128, 0.38), rgba(24, 36, 62, 0.62)) !important;
+    background: linear-gradient(180deg, var(--moba-c-control-top-38), var(--moba-c-control-bottom-62)) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.34) !important;
+    border: 1px solid var(--moba-c-line-34) !important;
     border-radius: 10px !important;
-    color: #f0f9ff !important;
+    color: var(--moba-c-control-text-strong) !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     cursor: pointer !important;

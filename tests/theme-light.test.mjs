@@ -50,7 +50,7 @@ const SURFACES = [
   "footerbar-base", "tabbar-bg", "rail-bg", "toolbar-bg",
 ];
 
-const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill"];
+const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "titlebar-solid-fill"];
 
 /** Translucent or solid tints that sit on a surface and carry ordinary text. */
 const PANELS = [
@@ -82,9 +82,37 @@ const PAIRS = [
   ["text-selected", ["accent-18", "accent-20", "accent-24", "accent-28", "accent-32", "accent-34", "accent-deep-28", "accent-deep-42", "accent-deep-55"]],
   ["on-primary", ["primary-from", "primary-to"]],
   ["disabled-text", ["disabled-fill"]],
+  // Refine, Grade Enhancement and Enchant.
+  ["text-strong", TITLEBAR],
+  ["accent", ["well-72"]],
+  ["blessing-text", ["window-base"]],
+  ["danger-text-soft", ["footerbar-base", "footerbar-image"]],
+  ["text-highlight", ["footerbar-base", "footerbar-image"]],
+  ["on-primary", ["again-from", "again-to"]],
+  ["on-primary-zeny", ["primary-from", "primary-to"]],
+  ["on-disabled", ["disabled-bg-45"]],
+  ["on-disabled-zeny", ["disabled-bg-45"]],
+  ["text-soft", ["notice-bg"]],
+  ["server-good", ["notice-bg"]],
+  ["danger-text-soft", ["notice-bg", "window-base", "fill-06", "accent-22"]],
+  ["downgrade-text", ["fill-06", "accent-22"]],
+  ["text-highlight", ["window-base"]],
+  ["text-info-90", ["window-base"]],
+  ["text-cost", ["window-base"]],
+  ["text-strong", ["control-bg-50"]],
+  ["close-glyph", ["close-btn-bg"]],
+  ["disabled-label", ["disabled-solid-bg"]],
+  ["tab-disabled-text", ["tab-disabled-fill"]],
+  ["text-entry-sub", ["list-bg"]],
+  ["text-strong", ["list-bg", "socket-bg", "control-bg-55", "fill-07", "accent-25"]],
+  ["text-dim", ["socket-bg", "window-base"]],
+  ["on-primary", ["danger-toast-bg"]],
+  ["on-danger", ["danger-solid"]],
+  // The enchant result card and the reset prompt.
+  ...["text", "text-strong", "text-info", "text-muted", "danger-text-soft", "success-title"].map((text) => [text, ["prompt-bg", "prompt-bg-end"]]),
 ];
 
-const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+const property = (name) => (/^((titlebar|footerbar)(-icon|-solid)?-(image|fill)|(tab-)?disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
 
 test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
   const vars = applied("light");
@@ -179,4 +207,21 @@ test("Glass blur reaches the HUD in both Themes, and Windows only in Dark", () =
     assert.equal(vars.get(`--moba-t-win-blur-${size}`), `var(--moba-blur-${size}, none)`);
   }
   delete globalThis.document;
+});
+
+test("the Refine forge stays a dark scene on Light, with a frame around it", () => {
+  const light = applied("light");
+  const dark = applied("dark");
+  const scene = [...dark.keys()].filter((name) => name.startsWith("--moba-c-scene-"));
+  // The drop shadow falls on the Window, so it is the only part of the scene that changes.
+  for (const name of scene.filter((n) => n !== "--moba-c-scene-drop")) assert.equal(light.get(name), dark.get(name), name);
+  assert.equal(dark.get("--moba-t-scene-outline"), "none");
+  assert.notEqual(light.get("--moba-t-scene-outline"), "none");
+
+  const art = parseColor(light.get("--moba-c-scene-bg"));
+  const plate = over(parseColor(light.get("--moba-c-scene-shade-78")), art);
+  for (const label of ["scene-name", "scene-remove-text"]) {
+    const ratio = contrast(parseColor(light.get(`--moba-c-${label}`)), plate);
+    assert.ok(ratio >= 4.5, `${label}: ${ratio.toFixed(2)}`);
+  }
 });
