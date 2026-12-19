@@ -1,4 +1,3 @@
-const EYE_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0f2fe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")`;
 const CHECK_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")`;
 
 const COMPACT_PAIR_VARS = `
@@ -99,20 +98,20 @@ export const QUEST_CSS = `
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
-    background-color: rgba(24, 38, 64, 0.85) !important;
-    background-image: url("ICON_QUEST_PLACEHOLDER"), linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86)) !important;
+    background-color: var(--moba-c-titlebar-dense-base) !important;
+    background-image: url("ICON_QUEST_PLACEHOLDER"), var(--moba-t-titlebar-dense-fill) !important;
     background-repeat: no-repeat, no-repeat !important;
     background-size: 18px 18px, 100% 100% !important;
     background-position: 12px center, 0 0 !important;
     border-top: none !important;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+    border-bottom: 1px solid var(--moba-c-line-22) !important;
     box-sizing: border-box !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-top-panel .quest-top-panel-text {
     margin: 0 !important;
     font-size: 13.5px !important;
     font-weight: 700 !important;
-    color: #e0f2fe !important;
+    color: var(--moba-c-titlebar-text) !important;
     line-height: 1.2 !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-top-panel .moba-quest-close {
@@ -123,8 +122,8 @@ export const QUEST_CSS = `
     padding: 0 !important;
     margin-left: auto !important;
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.36) !important;
+    background: var(--moba-c-close-btn-bg) !important;
+    border: 1px solid var(--moba-c-line-36) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -152,9 +151,9 @@ export const QUEST_CSS = `
     min-height: 0 !important;
     margin: 0 !important;
     padding: 7px 10px !important;
-    background: rgba(12, 18, 32, 0.65) !important;
+    background: var(--moba-c-tabbar-bg-65) !important;
     background-image: none !important;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.18) !important;
+    border-bottom: 1px solid var(--moba-c-line-18) !important;
     box-sizing: border-box !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-menu {
@@ -183,11 +182,11 @@ export const QUEST_CSS = `
     align-items: center !important;
     justify-content: center !important;
     border-radius: 8px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    background-color: rgba(255, 255, 255, 0.06) !important;
+    background: var(--moba-c-fill-06) !important;
+    background-color: var(--moba-c-fill-06) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.2) !important;
-    color: #cbd5e1 !important;
+    border: 1px solid var(--moba-c-line-20) !important;
+    color: var(--moba-c-text-dim) !important;
     font-size: 12px !important;
     font-weight: 600 !important;
     line-height: 1 !important;
@@ -201,11 +200,11 @@ export const QUEST_CSS = `
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-menu-item:is(.active, .selected, [data-moba-active="1"]) {
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.28)) !important;
-    background-color: rgba(14, 116, 144, 0.32) !important;
-    border-color: rgba(125, 211, 252, 0.78) !important;
-    color: #ffffff !important;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(224, 242, 254, 0.35) !important;
+    background: linear-gradient(180deg, var(--moba-c-accent-34), var(--moba-c-accent-deep-28)) !important;
+    background-color: var(--moba-c-accent-deep-32) !important;
+    border-color: var(--moba-c-accent-line-78) !important;
+    color: var(--moba-c-text-selected) !important;
+    box-shadow: 0 0 10px var(--moba-c-accent-22), inset 0 1px 0 var(--moba-c-glint-35) !important;
   }
 
   /* Quest list content panel (.quest-right-panel) */
@@ -224,10 +223,10 @@ export const QUEST_CSS = `
     flex-direction: column !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    background: rgba(6, 10, 20, 0.44) !important;
-    background-color: rgba(6, 10, 20, 0.44) !important;
+    background: var(--moba-c-recess-bg) !important;
+    background-color: var(--moba-c-recess-bg) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     border-radius: 10px !important;
     box-sizing: border-box !important;
   }
@@ -257,19 +256,19 @@ export const QUEST_CSS = `
     min-height: 48px !important;
     margin: 0 !important;
     padding: 8px 68px 8px 44px !important;
-    background: rgba(255, 255, 255, 0.05) !important;
+    background: var(--moba-c-fill-05) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     border-radius: 9px !important;
-    color: #f1f5f9 !important;
+    color: var(--moba-c-text) !important;
     box-sizing: border-box !important;
     cursor: pointer !important;
     transition: background 0.15s ease, border-color 0.15s ease !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-right-panel .quest-list > li:hover,
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-right-panel .quest-list > li.moba-selected {
-    background: rgba(56, 189, 248, 0.14) !important;
-    border-color: rgba(125, 211, 252, 0.55) !important;
+    background: var(--moba-c-accent-14) !important;
+    border-color: var(--moba-c-accent-line-55) !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-list > li .quest-item-icon {
     position: absolute !important;
@@ -281,8 +280,8 @@ export const QUEST_CSS = `
     height: 28px !important;
     margin: 0 !important;
     border-radius: 7px !important;
-    background: rgba(56, 189, 248, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+    background: var(--moba-c-accent-12) !important;
+    border: 1px solid var(--moba-c-line-22) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -311,7 +310,7 @@ export const QUEST_CSS = `
     display: block !important;
     font-size: 12.5px !important;
     font-weight: 700 !important;
-    color: #fde047 !important;
+    color: var(--moba-c-text-gold) !important;
     line-height: 1.25 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -332,7 +331,7 @@ export const QUEST_CSS = `
     margin: 0 !important;
     display: block !important;
     font-size: 11px !important;
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
     line-height: 1.25 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -374,19 +373,19 @@ export const QUEST_CSS = `
     margin: 0 !important;
     padding: 0 !important;
     border-radius: 7px !important;
-    background-color: rgba(56, 189, 248, 0.14) !important;
-    background-image: ${EYE_SVG} !important;
+    background-color: var(--moba-c-accent-14) !important;
+    background-image: var(--moba-t-quest-eye-image) !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 15px 15px !important;
-    border: 1px solid rgba(125, 211, 252, 0.35) !important;
+    border: 1px solid var(--moba-c-accent-line-35) !important;
     cursor: pointer !important;
     transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-list > li .quest-item-display-image[data-moba-off="1"] {
     opacity: 0.4 !important;
-    background-color: rgba(15, 23, 42, 0.55) !important;
-    border-color: rgba(148, 163, 184, 0.25) !important;
+    background-color: var(--moba-c-well-55) !important;
+    border-color: var(--moba-c-off-line) !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-list > li .quest-item-toggle-image {
     width: 18px !important;
@@ -394,21 +393,21 @@ export const QUEST_CSS = `
     margin: 0 !important;
     padding: 0 !important;
     border-radius: 5px !important;
-    background-color: rgba(15, 23, 42, 0.65) !important;
+    background-color: var(--moba-c-well-65) !important;
     background-image: none !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.45) !important;
+    border: 1.5px solid var(--moba-c-line-45) !important;
     cursor: pointer !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-list > li .quest-item-toggle-image[data-moba-checked="1"] {
-    background-color: #0ea5e9 !important;
+    background-color: var(--moba-c-primary-from) !important;
     background-image: ${CHECK_SVG} !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 12px 12px !important;
-    border-color: #7dd3fc !important;
+    border-color: var(--moba-c-accent-line-100) !important;
   }
 
   /* Empty state */
@@ -421,7 +420,7 @@ export const QUEST_CSS = `
     justify-content: center !important;
     gap: 6px !important;
     text-align: center !important;
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
     pointer-events: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .moba-quest-empty-ico {
@@ -434,11 +433,11 @@ export const QUEST_CSS = `
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .moba-quest-empty-title {
     font-size: 13px !important;
     font-weight: 600 !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .moba-quest-empty-sub {
     font-size: 11px !important;
-    color: #64748b !important;
+    color: var(--moba-c-text-faint) !important;
   }
 
   /* Bottom footer bar (Show Quest + Close) */
@@ -456,9 +455,9 @@ export const QUEST_CSS = `
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
-    background: linear-gradient(90deg, rgba(20, 32, 56, 0.86), rgba(14, 22, 40, 0.94)) !important;
-    background-image: none !important;
-    border-top: 1px solid rgba(148, 197, 255, 0.18) !important;
+    background-color: var(--moba-c-footerbar-clear) !important;
+    background-image: var(--moba-t-footerbar-image, none) !important;
+    border-top: 1px solid var(--moba-c-line-18) !important;
     border-bottom: none !important;
     box-sizing: border-box !important;
   }
@@ -478,23 +477,23 @@ export const QUEST_CSS = `
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 5px !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.45) !important;
-    background-color: rgba(15, 23, 42, 0.7) !important;
+    border: 1.5px solid var(--moba-c-line-45) !important;
+    background-color: var(--moba-c-well-70) !important;
     background-image: none !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-bottom-panel .toggle-quest-image[data-moba-checked="1"] {
-    background-color: #0ea5e9 !important;
+    background-color: var(--moba-c-primary-from) !important;
     background-image: ${CHECK_SVG} !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     background-size: 12px 12px !important;
-    border-color: #7dd3fc !important;
+    border-color: var(--moba-c-accent-line-100) !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-bottom-panel .toggle-quest-text {
     font-size: 12.5px !important;
     font-weight: 500 !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
     margin: 0 !important;
   }
   :host([data-moba-win="1"][data-moba-split="quest"]) #Quest .quest-bottom-panel .close-quest-container {
@@ -511,10 +510,10 @@ export const QUEST_CSS = `
     font-size: 12.5px !important;
     font-weight: 600 !important;
     line-height: 1 !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(148, 197, 255, 0.28) !important;
-    color: #e2e8f0 !important;
+    background: var(--moba-c-fill-08) !important;
+    background-color: var(--moba-c-fill-08) !important;
+    border: 1px solid var(--moba-c-line-28) !important;
+    color: var(--moba-c-text-soft) !important;
     cursor: pointer !important;
   }
 `;
@@ -583,12 +582,12 @@ export const QUEST_INFO_CSS = `
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
-    background-color: rgba(24, 38, 64, 0.85) !important;
-    background-image: url("ICON_QUEST_PLACEHOLDER"), linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86)) !important;
+    background-color: var(--moba-c-titlebar-dense-base) !important;
+    background-image: url("ICON_QUEST_PLACEHOLDER"), var(--moba-t-titlebar-dense-fill) !important;
     background-repeat: no-repeat, no-repeat !important;
     background-size: 18px 18px, 100% 100% !important;
     background-position: 12px center, 0 0 !important;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+    border-bottom: 1px solid var(--moba-c-line-22) !important;
     box-sizing: border-box !important;
   }
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo .quest-info-top-panel .moba-quest-close {
@@ -599,8 +598,8 @@ export const QUEST_INFO_CSS = `
     padding: 0 !important;
     margin-left: auto !important;
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.36) !important;
+    background: var(--moba-c-close-btn-bg) !important;
+    border: 1px solid var(--moba-c-line-36) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -619,7 +618,7 @@ export const QUEST_INFO_CSS = `
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo .quest-info-top-panel-title {
     font-size: 13.5px !important;
     font-weight: 700 !important;
-    color: #e0f2fe !important;
+    color: var(--moba-c-titlebar-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo .quest-info-mid-panel {
     flex: 1 1 auto !important;
@@ -636,28 +635,28 @@ export const QUEST_INFO_CSS = `
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo .quest-info-title-panel-text {
     font-size: 14px !important;
     font-weight: 700 !important;
-    color: #fde047 !important;
+    color: var(--moba-c-text-gold) !important;
     text-align: left !important;
     padding-bottom: 5px !important;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.16) !important;
+    border-bottom: 1px solid var(--moba-c-line-16) !important;
   }
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo :is(.quest-info-description-panel, .quest-info-monster-panel, .quest-info-reward-panel) {
     width: 100% !important;
     height: auto !important;
     padding: 8px 10px !important;
     border-radius: 9px !important;
-    background: rgba(6, 10, 20, 0.44) !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    background: var(--moba-c-recess-bg) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     box-sizing: border-box !important;
   }
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo .quest-ui-title-span {
     font-size: 12px !important;
     font-weight: 700 !important;
-    color: #93c5fd !important;
+    color: var(--moba-c-text-label) !important;
   }
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo .quest-ui-text-span {
     font-size: 12px !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
     line-height: 1.4 !important;
     word-break: break-word !important;
   }
@@ -688,10 +687,10 @@ export const QUEST_INFO_CSS = `
     font-size: 12.5px !important;
     font-weight: 600 !important;
     line-height: 1 !important;
-    background: rgba(255, 255, 255, 0.08) !important;
+    background: var(--moba-c-fill-08) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.28) !important;
-    color: #e2e8f0 !important;
+    border: 1px solid var(--moba-c-line-28) !important;
+    color: var(--moba-c-text-soft) !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo :is(.quest-info-bottom-btn, .quest-info-close-btn):empty::after {
