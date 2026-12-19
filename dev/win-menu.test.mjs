@@ -85,7 +85,8 @@ test("triggerMenuTile routes Stats, World Map, Chat, Target, Settings Hub, and s
     dispatchAltKey: (k) => altCalls.push(k.key),
   });
 
-  assert.deepEqual(calls.slice(0, 4), [
+  assert.deepEqual(calls.slice(0, 5), [
+    ["window", { name: "Equipment", open: true }],
     ["window", { name: "WinStats", open: true }],
     ["window", { name: "WorldMap", open: true }],
     ["target", undefined],

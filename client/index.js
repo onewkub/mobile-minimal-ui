@@ -1,7 +1,7 @@
 import { ICONS } from "./icons.js";
 import { applyGlassBlurPref, buildWinLoginBackgroundCss } from "./theme.js";
 import { createWindowStyler } from "./windows.js";
-import { arrangeWindows } from "./window-arrangement.js";
+import { arrangeWindows, createCharacterWindowFollower } from "./window-arrangement.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
@@ -149,8 +149,14 @@ export default function mobaMinimalUI(_params, api) {
   let windowSyncRaf = 0;
   let syncHud = null;
 
+  const followCharacterWindow = createCharacterWindowFollower(components, api.actions.perform);
+  let followRetry = 0;
+
   const runWindowSync = () => {
     windowSyncRaf = 0;
+    clearTimeout(followRetry);
+    // The client refuses window actions while it is frozen, so try again shortly.
+    if (!followCharacterWindow()) followRetry = setTimeout(scheduleWindowSync, 180);
     arrangeWindows(components);
     syncHud?.syncWindowStates?.();
   };
@@ -161,6 +167,7 @@ export default function mobaMinimalUI(_params, api) {
   };
   api.cleanup(() => {
     if (windowSyncRaf) cancelAnimationFrame(windowSyncRaf);
+    clearTimeout(followRetry);
     for (const obs of hostObservers.values()) obs.disconnect();
     hostObservers.clear();
   });

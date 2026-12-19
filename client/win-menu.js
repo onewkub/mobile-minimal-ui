@@ -1,3 +1,5 @@
+import { openCharacterWindow } from "./window-arrangement.js";
+
 // Menu Drawer: top-right 3-column icon+label tile grid anchored below the HUD Menu button.
 
 const TILE_SVGS = {
@@ -14,7 +16,7 @@ const TILE_SVGS = {
 };
 
 export const MENU_TILES = [
-  { id: "stats", label: "Stats", action: "window", windowName: "WinStats" },
+  { id: "stats", label: "Stats", action: "character" },
   { id: "worldmap", label: "World Map", action: "window", windowName: "WorldMap" },
   {
     id: "social",
@@ -97,6 +99,10 @@ export function triggerMenuTile(tile, { api, components, onChatOpen, dispatchAlt
   }
   if (tile.action === "menu") {
     return api?.actions?.perform?.("menu") ?? false;
+  }
+  if (tile.action === "character" && api?.actions?.perform) {
+    openCharacterWindow(components ?? new Map(), api.actions.perform);
+    return true;
   }
   if (tile.action === "window" || tile.action === "shortcut-window") {
     const handled = api?.actions?.perform?.("window", { name: tile.windowName, open: true });

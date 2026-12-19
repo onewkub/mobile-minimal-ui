@@ -31,7 +31,7 @@ export const WIN_STATS_CSS = `
     display: flex !important;
     flex-direction: column !important;
     gap: 8px !important;
-    padding: 10px 12px !important;
+    padding: 8px 12px 10px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
   }
@@ -45,6 +45,7 @@ export const WIN_STATS_CSS = `
     align-items: center !important;
     gap: 6px !important;
     flex: 0 0 auto !important;
+    margin: 10px 12px 0 !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head button {
     min-width: 84px !important;
@@ -286,7 +287,8 @@ function attachStatusHead(winStats, panel, api, listen) {
   const label = document.createElement("span");
   const points = document.createElement("b");
   head.append(label, points);
-  panel.prepend(head);
+  // Outside the scrolling panel, so the points left stay in view.
+  panel.before(head);
 
   const setText = (el, text) => {
     if (el.textContent !== text) el.textContent = text;
