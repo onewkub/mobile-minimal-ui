@@ -385,9 +385,7 @@ const DARK = {
   "--moba-c-text-shadow-60": "rgba(0, 0, 0, 0.6)",
   "--moba-c-text-shadow-75": "rgba(0, 0, 0, 0.75)",
   "--moba-c-lift-40": "rgba(2, 6, 23, 0.4)",
-  "--moba-c-shade-32": "rgba(0, 0, 0, 0.32)",
   "--moba-c-shade-45": "rgba(0, 0, 0, 0.45)",
-  "--moba-c-text-shadow-70": "rgba(0, 0, 0, 0.7)",
   "--moba-c-drop-50": "rgba(4, 8, 18, 0.5)",
   "--moba-c-text-shadow-85": "rgba(0, 0, 0, 0.85)",
 
@@ -859,9 +857,7 @@ const LIGHT = {
   "--moba-c-text-shadow-60": "transparent",
   "--moba-c-text-shadow-75": "transparent",
   "--moba-c-lift-40": "rgba(40, 52, 92, 0.16)",
-  "--moba-c-shade-32": "rgba(40, 52, 92, 0.1)",
   "--moba-c-shade-45": "rgba(40, 52, 92, 0.2)",
-  "--moba-c-text-shadow-70": "transparent",
   "--moba-c-drop-50": "rgba(40, 52, 92, 0.22)",
   "--moba-c-text-shadow-85": "transparent",
 
