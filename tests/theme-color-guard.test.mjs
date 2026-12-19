@@ -14,13 +14,6 @@ const EXEMPT = Object.freeze({
   "icons.js": "artwork",
 });
 
-/**
- * Not converted to Theme tokens yet. This list only shrinks: converting a file means deleting
- * its line, and nothing new is ever added.
- */
-const PENDING = Object.freeze([
-]);
-
 const NAMED_COLORS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond
   blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson
   cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
@@ -109,16 +102,11 @@ test("the guard leaves tokens, keywords, selectors and inline images alone", () 
   }
 });
 
-test("no literal color outside the exempt and pending files", () => {
+test("no literal color outside the exempt files", () => {
   const offenders = clientFiles
-    .filter((file) => !(file in EXEMPT) && !PENDING.includes(file))
+    .filter((file) => !(file in EXEMPT))
     .flatMap((file) => colorsIn(file).map((hit) => `${file}:${hit}`));
   assert.deepEqual(offenders, [], "use a token from client/theme-tokens.js");
-});
-
-test("every pending file still needs converting", () => {
-  const stale = PENDING.filter((file) => !clientFiles.includes(file) || colorsIn(file).length === 0);
-  assert.deepEqual(stale, [], "delete these from PENDING");
 });
 
 test("every exempt file exists", () => {

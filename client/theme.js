@@ -4,7 +4,7 @@ import { THEME_TOKENS } from "./theme-tokens.js";
 
 export const THEME_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:theme";
 export const THEMES = Object.freeze(["light", "dark"]);
-export const DEFAULT_THEME = "dark";
+export const DEFAULT_THEME = "light";
 
 export function readThemePref() {
   try {

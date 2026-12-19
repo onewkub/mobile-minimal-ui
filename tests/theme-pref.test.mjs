@@ -14,14 +14,14 @@ test.afterEach(() => {
   delete globalThis.localStorage;
 });
 
-test("with no stored choice the Theme is Dark", () => {
+test("with no stored choice the Theme is Light", () => {
   globalThis.localStorage = fakeStorage();
-  assert.equal(readThemePref(), "dark");
+  assert.equal(readThemePref(), "light");
 });
 
-test("a stored choice wins over the default", () => {
-  globalThis.localStorage = fakeStorage({ [THEME_STORAGE_KEY]: "light" });
-  assert.equal(readThemePref(), "light");
+test("a stored Dark choice stays Dark", () => {
+  globalThis.localStorage = fakeStorage({ [THEME_STORAGE_KEY]: "dark" });
+  assert.equal(readThemePref(), "dark");
 });
 
 test("a saved choice is what the next read returns", () => {
@@ -34,11 +34,11 @@ test("a saved choice is what the next read returns", () => {
 
 test("an unknown value is neither saved nor returned", () => {
   globalThis.localStorage = fakeStorage({ [THEME_STORAGE_KEY]: "solarized" });
-  assert.equal(readThemePref(), "dark");
-
-  globalThis.localStorage = fakeStorage({ [THEME_STORAGE_KEY]: "light" });
-  saveThemePref("solarized");
   assert.equal(readThemePref(), "light");
+
+  globalThis.localStorage = fakeStorage({ [THEME_STORAGE_KEY]: "dark" });
+  saveThemePref("solarized");
+  assert.equal(readThemePref(), "dark");
 });
 
 test("reading and saving survive blocked storage", () => {
@@ -46,6 +46,6 @@ test("reading and saving survive blocked storage", () => {
     getItem() { throw new Error("SecurityError"); },
     setItem() { throw new Error("SecurityError"); },
   };
-  assert.equal(readThemePref(), "dark");
-  assert.doesNotThrow(() => saveThemePref("light"));
+  assert.equal(readThemePref(), "light");
+  assert.doesNotThrow(() => saveThemePref("dark"));
 });

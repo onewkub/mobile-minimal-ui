@@ -1,6 +1,6 @@
 # moba-minimal-ui
 
-Tablet / Mobile **Minimal Frost + Dark Fantasy RPG** UI mod for **Ragnarok Offline** (`>=1.8.0`).
+Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a **Light** and a **Dark** Theme.
 
 ## Features
 
@@ -15,7 +15,16 @@ Tablet / Mobile **Minimal Frost + Dark Fantasy RPG** UI mod for **Ragnarok Offli
   - **Clean Context-Aware Inventory Footer**: Collapses `Set F1–F4` into a single `Quick Slot ▾` popover on `Use` / `Fav` tabs and hides it on `Eqp` / `Etc` tabs
   - Styled modals, item info / card illustration viewer, skill tree, storage, and login screen
 - **Custom Pregame Views (`client/char-select.js`, `client/char-create.js`)**:
-  - Minimal Frost character selection and character creation screens
+  - Character selection and character creation screens in either Theme
+
+## Themes
+
+Pick the **Theme** under **Theme** in the Settings Hub. It changes as soon as you tap it, open Windows included, and is remembered on this device.
+
+- **Light** (default): modelled on the game's classic windows, with opaque white surfaces, a periwinkle title bar and navy text.
+- **Dark**: the mod's dark glass look. A Dark choice made earlier stays Dark.
+
+The Theme covers Windows and the login, character selection and character creation screens. The HUD (joystick, action buttons, HP/SP, minimap, toolbar, aim reticle and Compact Chat Bar) stays dark glass in both, so it reads over any map. **Glass Blur** affects only the HUD and Dark.
 
 ## Project Structure
 
@@ -28,7 +37,8 @@ moba-minimal-ui/
     ├── index.js        # Entry point, viewport vars, cursor handling, lifecycle hooks
     ├── hud.js          # MOBA touch HUD & skill orbs
     ├── windows.js      # Window pairing, split layouts, Status/Equip/Inventory styling
-    ├── theme.js        # Shared Frost theme tokens & styles
+    ├── theme.js        # Theme preference and shared Window styles
+    ├── theme-tokens.js # Light and Dark color tokens
     ├── icons.js        # Embedded UI icons
     ├── char-select.js  # Character selection view
     └── char-create.js  # Character creation view

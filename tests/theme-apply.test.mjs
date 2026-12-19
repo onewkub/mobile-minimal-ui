@@ -54,6 +54,13 @@ test("applying with no argument uses the stored choice", () => {
   assert.equal(vars.get("--moba-c-text"), "#f1f5f9");
 });
 
+test("applying with no stored choice puts Light on the root", () => {
+  globalThis.localStorage = { getItem: () => null };
+  const vars = fakeRoot();
+  applyTheme();
+  assert.equal(vars.get("--moba-c-window-base"), "#ffffff");
+});
+
 test("applying a Theme without a document does nothing", () => {
   assert.doesNotThrow(() => {
     globalThis.document = {};
