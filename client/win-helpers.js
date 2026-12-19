@@ -384,6 +384,17 @@ export function watchChatColors(root) {
   return watchTextColors(root, "#chatbox .content *, #ChatRoom .messages *", { dark: restoreOriginal, light: darkenForLight });
 }
 
+// The watchers of each shadow root, for repaintTextColors.
+const repainters = new WeakMap();
+
+/**
+ * Reads a Window's text colors again. For a Window put back on the page: while it was away a Theme
+ * switch could not read them, and coming back changes nothing inside it for the watcher to see.
+ */
+export function repaintTextColors(root) {
+  for (const repaint of repainters.get(root) ?? []) repaint();
+}
+
 function watchTextColors(root, selector, adjustments) {
   const repaint = () => {
     const adjust = adjustments[activeTheme()];
@@ -393,9 +404,12 @@ function watchTextColors(root, selector, adjustments) {
   const obs = new MutationObserver(repaint);
   obs.observe(root, { childList: true, subtree: true });
   const offTheme = onThemeChange(repaint);
+  if (!repainters.has(root)) repainters.set(root, new Set());
+  repainters.get(root).add(repaint);
   return () => {
     obs.disconnect();
     offTheme();
+    repainters.get(root)?.delete(repaint);
   };
 }
 

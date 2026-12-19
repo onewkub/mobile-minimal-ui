@@ -13,6 +13,7 @@ import {
   attachCheckboxStyler,
   attachColorFixer,
   watchServerTextColors,
+  repaintTextColors,
   attachLongPressInfo,
 } from "./win-helpers.js";
 import {
@@ -249,7 +250,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       }
       return;
     }
-    if (styledRoots.has(root)) return;
+    if (styledRoots.has(root)) return repaintTextColors(root);
     let css = "";
 
     if (/^Announce/.test(name)) {
