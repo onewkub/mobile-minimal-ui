@@ -242,6 +242,11 @@ export function buildGuildCss(icons) {
       grid-column: span 2 !important;
     }
 
+    /* The tendency graph is placed absolutely; without a height it covers the cells below. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .tendency {
+      min-height: 140px !important;
+    }
+
     /* Tables (Members, Positions, History) */
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel table {
       width: 100% !important;
@@ -368,7 +373,8 @@ export function buildGuildCss(icons) {
       display: none !important;
     }
 
-    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer ui-button,
+    /* The client hides the footer buttons a tab does not use; those stay hidden. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button:not([style*="display: none"]):not([style*="display:none"]),
     :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button {
       position: relative !important;
       inset: auto !important;
@@ -386,6 +392,17 @@ export function buildGuildCss(icons) {
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
+    }
+
+    /* Their names were bitmaps, which the flat buttons above drop. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button.btn_disband::after {
+      content: "Disband";
+    }
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button.btn_ok::after {
+      content: "OK";
+    }
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button.btn_use::after {
+      content: "Use";
     }
 
     /* GuildCompanion (no guild yet) */
