@@ -492,14 +492,11 @@ export function attachEquipActionRow(root, api) {
   const dock = () => {
     const toolbar = root.querySelector(".ro-item-actions");
     const footer = root.querySelector("#EquipmentV4 .footer");
-    if (!toolbar || !footer) return false;
-    if (toolbar.parentElement !== footer) footer.prepend(toolbar);
-    return true;
+    if (toolbar && footer && toolbar.parentElement !== footer) footer.prepend(toolbar);
   };
-  if (dock()) return;
-  const obs = new MutationObserver(() => {
-    if (dock()) obs.disconnect();
-  });
+  dock();
+  // mobile-ui builds a new toolbar on every map change, so keep watching.
+  const obs = new MutationObserver(dock);
   obs.observe(root, { childList: true, subtree: true });
   api.cleanup(() => obs.disconnect());
 }
