@@ -387,6 +387,8 @@ export function buildCashShopCss(icons) {
       font-size: 13.5px !important;
       font-weight: 700 !important;
       color: var(--moba-c-titlebar-text) !important;
+      /* The game shadows this title in black for its own dark header. */
+      text-shadow: var(--moba-t-cart-title-shadow) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-charging-view {

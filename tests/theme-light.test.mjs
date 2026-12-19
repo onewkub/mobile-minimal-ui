@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { activeTheme, applyGlassBlurPref, applyTheme, chooseTheme, readThemePref } from "../client/theme.js";
 import { buildChatCss } from "../client/win-chat.js";
+import { buildCashShopCss } from "../client/win-cashshop.js";
 
 /** Applies a Theme to a fake document root and returns the properties it set. */
 function applied(theme) {
@@ -263,6 +264,12 @@ test("on Light chat lines lose the game's black text shadow; Dark keeps it", () 
   assert.equal(applied("light").get("--moba-t-chat-line-shadow"), "none");
   assert.equal(applied("dark").get("--moba-t-chat-line-shadow"), "1px 1px 0 #000000");
   assert.match(buildChatCss({}), /#chatbox \.content \{[^}]*text-shadow: var\(--moba-t-chat-line-shadow\) !important/);
+});
+
+test("on Light the Cash Shop cart title loses the game's black text shadow; Dark keeps it", () => {
+  assert.equal(applied("light").get("--moba-t-cart-title-shadow"), "none");
+  assert.equal(applied("dark").get("--moba-t-cart-title-shadow"), "2px 2px 0 #000000");
+  assert.match(buildCashShopCss({}), /\.panel-cart-header-title \{[^}]*text-shadow: var\(--moba-t-cart-title-shadow\) !important/);
 });
 
 test("choosing a Theme applies it at once and is what the next session reads", () => {
