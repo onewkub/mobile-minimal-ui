@@ -338,7 +338,7 @@ export function attachInvToolbarEnhancer(root, api, listen, components) {
         if (!e.defaultPrevented) placeTappedItem(components, index, ITEM_RECEIVERS);
       }, 0);
     },
-    true,
+    { capture: true },
   );
 
   // Two quick taps must not also use or wear the item.
@@ -350,7 +350,7 @@ export function attachInvToolbarEnhancer(root, api, listen, components) {
       e.preventDefault();
       e.stopImmediatePropagation();
     },
-    true,
+    { capture: true },
   );
 
   const updateTabContext = (toolbar) => {

@@ -84,6 +84,8 @@ export const GRADE_CSS = `
     order: 1 !important;
     visibility: visible !important;
     position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
     flex: 0 0 auto !important;
     width: 104px !important;
     height: 208px !important;
@@ -141,6 +143,10 @@ export const GRADE_CSS = `
     justify-content: center !important;
   }
   ${H} #EnchantGrade .item .icon {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    margin: -12px 0 0 -12px !important;
     width: 24px !important;
     height: 24px !important;
     background-repeat: no-repeat !important;
@@ -173,8 +179,12 @@ export const GRADE_CSS = `
     padding: 6px 8px !important;
     box-sizing: border-box !important;
     border-radius: 10px !important;
-    background: rgba(226, 232, 240, 0.94) !important;
-    color: #0f172a !important;
+    background: rgba(2, 6, 23, 0.6) !important;
+    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+    color: #e2e8f0 !important;
+  }
+  ${H} #EnchantGrade .notification_container span[style*="#de0808"] {
+    color: #fca5a5 !important;
   }
   ${H} #EnchantGrade .notification_container div {
     width: auto !important;
@@ -224,7 +234,9 @@ export const GRADE_CSS = `
     box-shadow: 0 0 14px rgba(56, 189, 248, 0.3) !important;
   }
   ${H} #EnchantGrade .material_slot .item {
-    position: static !important;
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
     margin: 0 !important;
     width: 30px !important;
     height: 30px !important;
@@ -257,8 +269,7 @@ export const GRADE_CSS = `
   ${H} #EnchantGrade .additional_materials:has(.BED_container:empty) {
     display: none !important;
   }
-  ${H} #EnchantGrade .chance_panel,
-  ${H} #EnchantGrade .BED_container .item {
+  ${H} #EnchantGrade .chance_panel {
     position: static !important;
   }
   ${H} #EnchantGrade .chance_panel {
@@ -297,6 +308,9 @@ export const GRADE_CSS = `
     color: #fde68a !important;
   }
   ${H} #EnchantGrade .BED_container .item {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
     width: 44px !important;
     height: 44px !important;
     flex-shrink: 0 !important;
@@ -373,6 +387,8 @@ export function attachGradeEnhancer(root, api, listen) {
   win.dataset.mobaGradeInit = "1";
 
   const $ = (sel) => win.querySelector(sel);
+  let wheelFrames = 0;
+  let settleTimer = 0;
   const slots = () => [...win.querySelectorAll(".material_slot")];
   let placed = null;
 
@@ -425,6 +441,8 @@ export function attachGradeEnhancer(root, api, listen) {
     const item = $(".enchant_container .item");
     if (item === placed) return;
     placed = item;
+    wheelFrames = 0;
+    clearTimeout(settleTimer);
     show(null, false);
     if (!item) return;
     clearBlessing();
@@ -447,13 +465,30 @@ export function attachGradeEnhancer(root, api, listen) {
   itemObs.observe($(".enchant_container"), { childList: true });
   api.cleanup(() => itemObs.disconnect());
 
+  // The client takes the item out after a success or a failure only. After a
+  // downgrade or a break it would stay there, ready to be enhanced again.
+  const takeOutAfterEffect = () => {
+    const item = $(".enchant_container .item");
+    // One change is the wheel loading; an attempt redraws it many times.
+    if (!item || ++wheelFrames < 3) return;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      if ($(".enchant_container .item") !== item) return;
+      item.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    }, RUNNING_MS);
+  };
+
   const wheel = $(".grade-wheel");
   if (wheel) {
     const wheelObs = new MutationObserver(() => {
       win.dataset.mobaProcessAt = String(Date.now());
+      takeOutAfterEffect();
     });
     wheelObs.observe(wheel, { attributes: true, attributeFilter: ["style"] });
-    api.cleanup(() => wheelObs.disconnect());
+    api.cleanup(() => {
+      wheelObs.disconnect();
+      clearTimeout(settleTimer);
+    });
   }
   sync();
 }

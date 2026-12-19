@@ -109,8 +109,8 @@ export const REFINE_CSS = `
     left: auto !important;
     width: 100% !important;
     height: auto !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
+    /* Never squeezed: the panel scrolls rather than let the footer cover it. */
+    flex: 1 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -233,7 +233,7 @@ export const REFINE_CSS = `
     position: relative !important;
     width: 100% !important;
     max-width: 420px !important;
-    aspect-ratio: 4 / 3 !important;
+    height: clamp(170px, calc(100dvh - 510px), 315px) !important;
     flex: 0 0 auto !important;
     border-radius: 16px !important;
     border: 1.5px solid rgba(148, 197, 255, 0.3) !important;
@@ -888,7 +888,20 @@ function createRefineAssistant(root, listen) {
   let blessingRemembered = false;
   let materialToRestore = "";
 
-  const pick = (overlay) => overlay?.querySelector(".icon")?.click();
+  // The client copies the material into its own box on selection. Picked this
+  // early, the icon may still be loading, so the copy would stay blank.
+  const copyIconWhenLoaded = (source, tries) => {
+    const copy = $("#Refine .selected_mat .icon");
+    if (!copy || copy.style.backgroundImage) return;
+    if (source.style.backgroundImage) copy.style.backgroundImage = source.style.backgroundImage;
+    else if (tries > 0) setTimeout(() => copyIconWhenLoaded(source, tries - 1), 100);
+  };
+  const pick = (overlay) => {
+    const icon = overlay?.querySelector(".icon");
+    if (!icon) return;
+    icon.click();
+    copyIconWhenLoaded(icon, 30);
+  };
   const selected = () => $("#Refine .mat_overlay.selected");
   const blessingShown = () => Boolean($("#Refine .bsb_overlay.selected"));
 
@@ -933,6 +946,9 @@ function createRefineAssistant(root, listen) {
       // Removing the item makes the client forget the Blessing.
       placed = null;
       blessingRemembered = false;
+      // The client also leaves Refine looking ready with nothing to refine.
+      const enabled = $("#Refine .refine_enabled");
+      if (enabled && enabled.style.display !== "none") enabled.style.display = "none";
     } else if (item !== placed) {
       placed = item;
       // A tap on the result screen starts over with the new item.

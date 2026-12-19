@@ -70,15 +70,13 @@ export const ENCHANT_CSS = `
   ${H} #Enchant .titlebar .clear { display: none !important; }
   ${H} #Enchant .titlebar .base.close {
     width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
     height: 44px !important;
-    border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.42) !important;
-    color: #f8fafc !important;
-    font-size: 16px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
     cursor: pointer !important;
   }
-  ${H} #Enchant .titlebar .base.close::after { content: "✕"; }
 
   /* Accepted items. */
   ${H} #Enchant .item_list {
@@ -590,9 +588,10 @@ export function attachEnchantEnhancer(root, api, listen, components) {
       askReset(button);
       return;
     }
-    queueMicrotask(() => {
+    // A microtask would run before the client's listener on a real tap.
+    setTimeout(() => {
       if (isEnchantRunning(root)) attempt = next;
-    });
+    }, 0);
   }, { capture: true });
 
   // The result card waits for the client's effect, which dims the screen.

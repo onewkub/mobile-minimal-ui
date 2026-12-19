@@ -367,7 +367,7 @@ export function attachLongPressInfo(root, isSkill, listen) {
       e.preventDefault();
       e.stopPropagation();
     }
-  }, true);
+  }, { capture: true });
 }
 
 export const PAIR_VARS_CSS = `
@@ -461,6 +461,15 @@ export function itemWindowFrameCss(key) {
     max-width: none !important;
     max-height: none !important;
     z-index: 4200 !important;
+    overflow: hidden !important;
+  }
+  ${host} :is(#EnchantGrade, #Enchant) {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
+      linear-gradient(170deg, rgba(20, 29, 48, 0.98), rgba(10, 14, 24, 0.99)) !important;
+    border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
     overflow: hidden !important;
   }
   ${solo} {
