@@ -129,7 +129,7 @@ export function buildRodexCss(icons) {
       width: 100%;
       height: 100%;
       min-height: 0;
-      color: #f1f5f9;
+      color: var(--moba-c-text);
       font-family: system-ui, -apple-system, sans-serif;
     }
 
@@ -141,19 +141,19 @@ export function buildRodexCss(icons) {
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background-color: rgba(24, 38, 64, 0.88);
-      background-image: ${MAIL_SVG}, linear-gradient(90deg, rgba(30, 48, 82, 0.8), rgba(19, 30, 52, 0.88));
+      background-color: var(--moba-c-titlebar-base-88);
+      background-image: var(--moba-t-mail-icon, ${MAIL_SVG}), var(--moba-t-header-fill-80);
       background-repeat: no-repeat, no-repeat;
       background-size: 18px 18px, 100% 100%;
       background-position: 14px center, 0 0;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.2);
+      border-bottom: 1px solid var(--moba-c-line-20);
       box-sizing: border-box;
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-title {
       font-size: 15px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-titlebar-text);
       letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
@@ -170,9 +170,11 @@ export function buildRodexCss(icons) {
       min-height: 36px;
       padding: 0 12px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      background: rgba(30, 41, 59, 0.78);
-      color: #e2e8f0;
+      border: 1px solid var(--moba-c-line-28);
+      --moba-btn-bg: var(--moba-c-mail-button-bg);
+      --moba-btn-text: var(--moba-c-text-soft);
+      background: var(--moba-btn-bg);
+      color: var(--moba-btn-text);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -184,19 +186,25 @@ export function buildRodexCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn.primary {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.32));
-      border-color: rgba(125, 211, 252, 0.72);
-      color: #ffffff;
+      --moba-btn-bg: linear-gradient(180deg, var(--moba-c-action-from-34), var(--moba-c-action-to-32));
+      --moba-btn-text: var(--moba-c-on-primary);
+      background: var(--moba-btn-bg);
+      border-color: var(--moba-c-accent-line-72);
+      color: var(--moba-btn-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn.danger {
-      background: rgba(127, 29, 29, 0.55);
-      border-color: rgba(248, 113, 113, 0.48);
-      color: #fecaca;
+      --moba-btn-bg: var(--moba-c-danger-fill-55);
+      --moba-btn-text: var(--moba-c-danger-text);
+      background: var(--moba-btn-bg);
+      border-color: var(--moba-c-danger-line-48);
+      color: var(--moba-btn-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn:disabled {
-      opacity: 0.45;
+      opacity: var(--moba-t-off-opacity, 0.45);
+      background: var(--moba-t-off-fill, var(--moba-btn-bg));
+      color: var(--moba-t-off-text, var(--moba-btn-text));
       cursor: default;
     }
 
@@ -206,14 +214,14 @@ export function buildRodexCss(icons) {
       min-width: 34px;
       padding: 0;
       border-radius: 999px;
-      border: 1px solid rgba(148, 197, 255, 0.32);
-      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--moba-c-line-32);
+      background-color: var(--moba-c-close-btn-bg-10);
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"};
       background-position: center;
       background-repeat: no-repeat;
       background-size: 14px 14px;
       cursor: pointer;
-      color: #e2e8f0;
+      color: var(--moba-c-text-soft);
       font-size: ${icons?.close ? "0" : "14px"};
     }
 
@@ -231,8 +239,8 @@ export function buildRodexCss(icons) {
       min-height: 0;
       padding: 10px;
       gap: 8px;
-      border-right: 1px solid rgba(148, 197, 255, 0.16);
-      background: rgba(8, 13, 25, 0.42);
+      border-right: 1px solid var(--moba-c-line-16);
+      background: var(--moba-c-rail-bg-42);
       box-sizing: border-box;
     }
 
@@ -247,18 +255,18 @@ export function buildRodexCss(icons) {
       min-height: 32px;
       padding: 4px 8px;
       border-radius: 8px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      background: rgba(19, 30, 52, 0.65);
-      color: #94a3b8;
+      border: 1px solid var(--moba-c-line-22);
+      background: var(--moba-c-cell-bg-65);
+      color: var(--moba-c-text-muted);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-chip.active {
-      background: rgba(56, 189, 248, 0.24);
-      border-color: #38bdf8;
-      color: #ffffff;
+      background: var(--moba-c-accent-24);
+      border-color: var(--moba-c-accent);
+      color: var(--moba-c-text-selected);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-search {
@@ -266,13 +274,13 @@ export function buildRodexCss(icons) {
       min-height: 34px;
       padding: 0 10px 0 32px;
       border-radius: 9px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--moba-c-line-22);
+      background-color: var(--moba-c-input-bg-85);
       background-image: ${SEARCH_SVG};
       background-repeat: no-repeat;
       background-size: 14px 14px;
       background-position: 10px center;
-      color: #f1f5f9;
+      color: var(--moba-c-text);
       font-size: 12px;
       outline: none;
       box-sizing: border-box;
@@ -295,18 +303,18 @@ export function buildRodexCss(icons) {
       gap: 8px;
       padding: 9px 10px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.14);
-      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid var(--moba-c-line-14);
+      background: var(--moba-c-card-bg-62);
       cursor: pointer;
       text-align: left;
       width: 100%;
       box-sizing: border-box;
-      color: #f1f5f9;
+      color: var(--moba-c-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row.selected {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: rgba(125, 211, 252, 0.68);
+      background: var(--moba-c-accent-20);
+      border-color: var(--moba-c-accent-line-68);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row-main {
@@ -329,13 +337,13 @@ export function buildRodexCss(icons) {
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: #38bdf8;
+      background: var(--moba-c-accent);
       flex-shrink: 0;
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-row-meta {
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
@@ -347,9 +355,9 @@ export function buildRodexCss(icons) {
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fcd34d;
+      background: var(--moba-c-attach-badge-fill);
+      border: 1px solid var(--moba-c-attach-badge-line);
+      color: var(--moba-c-attach-badge-text);
       flex-shrink: 0;
     }
 
@@ -382,19 +390,19 @@ export function buildRodexCss(icons) {
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14);
+      border-bottom: 1px solid var(--moba-c-line-14);
       padding-bottom: 10px;
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-subj {
       font-size: 16px;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--moba-c-text-strong);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-reader-from {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       white-space: nowrap;
     }
 
@@ -403,7 +411,7 @@ export function buildRodexCss(icons) {
       min-height: 80px;
       font-size: 13px;
       line-height: 1.55;
-      color: #e2e8f0;
+      color: var(--moba-c-text-soft);
       white-space: pre-wrap;
       overflow-y: auto;
     }
@@ -415,8 +423,8 @@ export function buildRodexCss(icons) {
       gap: 12px;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--moba-c-line-22);
+      background: var(--moba-c-card-bg-72);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slots {
@@ -430,15 +438,15 @@ export function buildRodexCss(icons) {
       width: 44px;
       height: 44px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--moba-c-line-28);
+      background: var(--moba-c-icon-bg-85);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       font-size: 12px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-control-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot-amt {
@@ -447,8 +455,8 @@ export function buildRodexCss(icons) {
       right: 4px;
       font-size: 10px;
       font-weight: 700;
-      color: #fcd34d;
-      text-shadow: 0 1px 2px #000;
+      color: var(--moba-c-attach-badge-text);
+      text-shadow: 0 1px 2px var(--moba-c-text-shadow-100);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot-wrap {
@@ -457,17 +465,17 @@ export function buildRodexCss(icons) {
       gap: 6px;
       padding: 4px 6px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--moba-c-line-22);
+      background: var(--moba-c-card-bg-65);
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-slot-remove {
       min-height: 28px;
       padding: 0 8px;
       border-radius: 8px;
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      background: rgba(127, 29, 29, 0.72);
-      color: #fecaca;
+      border: 1px solid var(--moba-c-danger-line-55);
+      background: var(--moba-c-danger-fill-72);
+      color: var(--moba-c-danger-text);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -512,9 +520,9 @@ export function buildRodexCss(icons) {
       width: 100%;
       padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.24);
-      background: rgba(15, 23, 42, 0.86);
-      color: #f8fafc;
+      border: 1px solid var(--moba-c-line-24);
+      background: var(--moba-c-input-bg-86);
+      color: var(--moba-c-text-strong);
       font-size: 13px;
       outline: none;
       box-sizing: border-box;
@@ -537,7 +545,7 @@ export function buildRodexCss(icons) {
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-error {
       font-size: 12px;
       font-weight: 600;
-      color: #fca5a5;
+      color: var(--moba-c-danger-text-soft);
       min-height: 16px;
     }
 
@@ -546,7 +554,7 @@ export function buildRodexCss(icons) {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       font-size: 13px;
       text-align: center;
       padding: 20px;
@@ -564,7 +572,7 @@ export function buildRodexCss(icons) {
       }
       :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-left {
         border-right: none;
-        border-bottom: 1px solid rgba(148, 197, 255, 0.16);
+        border-bottom: 1px solid var(--moba-c-line-16);
       }
       :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-compose-row {
         grid-template-columns: 1fr;
@@ -691,7 +699,7 @@ export function attachRodexEnhancer(root, api, listen, components) {
       <textarea class="moba-rodex-textarea" data-field="body" placeholder="Write your message..."></textarea>
       <div class="moba-rodex-attach-card">
         <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
-          <div style="font-size:12px;font-weight:700;color:#e0f2fe;">Attach Zeny</div>
+          <div style="font-size:12px;font-weight:700;color:var(--moba-c-control-text);">Attach Zeny</div>
           <div class="moba-rodex-zeny-bar">
             <input type="text" inputmode="numeric" class="moba-rodex-input" data-field="zeny" value="0" style="width:130px;" />
             ${RODEX_QUICK_ZENY.map((amt) => `<button type="button" class="moba-rodex-chip" data-add-zeny="${amt}" style="flex:0 0 auto;">${formatQuickZenyLabel(amt)}</button>`).join("")}
@@ -760,7 +768,7 @@ export function attachRodexEnhancer(root, api, listen, components) {
       const itemSlotsHtml = state.items.length
         ? state.items.map((it) => `<div class="moba-rodex-slot" style="${it.bg ? `background-image:${it.bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">${it.bg ? "" : "Item"}<span class="moba-rodex-slot-amt">×${escapeHtml(it.amount)}</span></div>`).join("")
         : "";
-      const zenyBadge = state.zeny > 0 ? `<div class="moba-rodex-slot" style="width:auto;padding:0 10px;color:#fcd34d;">${state.zeny.toLocaleString()} z</div>` : "";
+      const zenyBadge = state.zeny > 0 ? `<div class="moba-rodex-slot" style="width:auto;padding:0 10px;color:var(--moba-c-attach-badge-text);">${state.zeny.toLocaleString()} z</div>` : "";
       rightEl.innerHTML = `
         <div class="moba-rodex-reader-head">
           <div class="moba-rodex-reader-subj">${escapeHtml(state.subject || "(No Subject)")}</div>
@@ -769,8 +777,8 @@ export function attachRodexEnhancer(root, api, listen, components) {
         <div class="moba-rodex-reader-body">${escapeHtml(state.body)}</div>
         <div class="moba-rodex-attach-card">
           <div>
-            <div style="font-size:11px;color:#94a3b8;">Attachments</div>
-            <div style="font-size:12px;font-weight:700;color:#e0f2fe;">${escapeHtml(att.label)}</div>
+            <div style="font-size:11px;color:var(--moba-c-text-muted);">Attachments</div>
+            <div style="font-size:12px;font-weight:700;color:var(--moba-c-control-text);">${escapeHtml(att.label)}</div>
           </div>
           <div class="moba-rodex-slots">${itemSlotsHtml}${zenyBadge}</div>
           <button type="button" class="moba-rodex-btn ${att.canClaim ? "primary" : ""}" data-reader-action="claim" ${att.canClaim ? "" : "disabled"}>${att.canClaim ? "Claim" : "Claimed"}</button>

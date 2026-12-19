@@ -19,18 +19,14 @@ const EXEMPT = Object.freeze({
  * its line, and nothing new is ever added.
  */
 const PENDING = Object.freeze([
-  "win-cashshop.js",
   "win-chat.js",
   "win-chatroom.js",
   "win-emoticons.js",
   "win-enchant.js",
   "win-grade.js",
   "win-guild.js",
-  "win-npc.js",
   "win-party-friends.js",
   "win-refine.js",
-  "win-rodex.js",
-  "win-trade-bank.js",
 ]);
 
 const NAMED_COLORS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond

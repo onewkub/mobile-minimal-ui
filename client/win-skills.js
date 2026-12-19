@@ -416,7 +416,7 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-notice {
     padding: 6px 10px !important;
     border-radius: 8px !important;
-    background: var(--moba-c-success-fill-18) !important;
+    background: var(--moba-c-notice-fill-18) !important;
     border: 1px solid var(--moba-c-success-line-50) !important;
     color: var(--moba-c-success-soft-text) !important;
     font-size: 12px !important;
@@ -694,7 +694,7 @@ export const SKILL_TREE_CSS = `
     height: 42px !important;
     flex-shrink: 0 !important;
     border-radius: 10px !important;
-    background: var(--moba-c-icon-bg-85) !important;
+    background: var(--moba-c-skill-icon-bg-85) !important;
     border: 1px solid var(--moba-c-line-28) !important;
     display: inline-flex !important;
     align-items: center !important;

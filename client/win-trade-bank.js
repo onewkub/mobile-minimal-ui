@@ -131,12 +131,12 @@ export function buildTradeCss(icons) {
       align-items: center !important;
       justify-content: space-between !important;
       gap: 10px !important;
-      background: linear-gradient(90deg, rgba(30, 48, 82, 0.85), rgba(19, 30, 52, 0.92)) !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+      background: var(--moba-t-header-fill-85) !important;
+      border-bottom: 1px solid var(--moba-c-line-22) !important;
       text-shadow: none !important;
       font-size: 15px !important;
       font-weight: 700 !important;
-      color: #f0f9ff !important;
+      color: var(--moba-c-control-text-strong) !important;
       box-sizing: border-box !important;
     }
 
@@ -155,15 +155,15 @@ export function buildTradeCss(icons) {
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-subtitle {
       font-size: 12px;
       font-weight: 500;
-      color: #94a3b8;
+      color: var(--moba-c-titlebar-subtitle);
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-close {
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12) url("${icons.close}") center / 14px 14px no-repeat;
-      border: 1px solid rgba(148, 197, 255, 0.36);
+      background: var(--moba-c-close-btn-bg) url("${icons.close}") center / 14px 14px no-repeat;
+      border: 1px solid var(--moba-c-line-36);
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -189,17 +189,17 @@ export function buildTradeCss(icons) {
       padding: 12px 14px 6px;
       font-size: 13px;
       font-weight: 700;
-      color: #f1f5f9;
+      color: var(--moba-c-text);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-col-head.send {
       grid-column: 1;
       grid-row: 1;
-      border-right: 1px solid rgba(148, 197, 255, 0.14);
+      border-right: 1px solid var(--moba-c-line-14);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-col-head.recv {
       grid-column: 2;
       grid-row: 1;
-      background: rgba(8, 13, 25, 0.38);
+      background: var(--moba-c-rail-bg-38);
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-badge {
@@ -207,14 +207,14 @@ export function buildTradeCss(icons) {
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.18);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: #cbd5e1;
+      background: var(--moba-c-neutral-badge-fill);
+      border: 1px solid var(--moba-c-neutral-badge-line);
+      color: var(--moba-c-text-dim);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-badge.locked {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: rgba(52, 211, 153, 0.55);
-      color: #6ee7b7;
+      background: var(--moba-c-success-fill-18);
+      border-color: var(--moba-c-success-line-55);
+      color: var(--moba-c-success-text-soft);
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box {
@@ -237,16 +237,16 @@ export function buildTradeCss(icons) {
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box.send {
       grid-column: 1;
       grid-row: 2;
-      border-right: 1px solid rgba(148, 197, 255, 0.14);
+      border-right: 1px solid var(--moba-c-line-14);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box.recv {
       grid-column: 2;
       grid-row: 2;
-      background: rgba(8, 13, 25, 0.38) !important;
+      background: var(--moba-c-rail-bg-38) !important;
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box.disabled {
       opacity: 0.85 !important;
-      background: rgba(16, 26, 46, 0.48) !important;
+      background: var(--moba-c-locked-bg) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box .item {
@@ -256,8 +256,8 @@ export function buildTradeCss(icons) {
       aspect-ratio: 1 / 1 !important;
       margin: 0 !important;
       border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.06) !important;
-      border: 1px solid rgba(148, 197, 255, 0.24) !important;
+      background: var(--moba-c-fill-06) !important;
+      border: 1px solid var(--moba-c-line-24) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -275,8 +275,8 @@ export function buildTradeCss(icons) {
       bottom: 2px !important;
       font-size: 10px !important;
       font-weight: 700 !important;
-      color: #bae6fd !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+      color: var(--moba-c-text-info) !important;
+      text-shadow: 0 1px 2px var(--moba-c-text-shadow-90) !important;
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box .item .name {
       display: none !important;
@@ -287,8 +287,8 @@ export function buildTradeCss(icons) {
       grid-row: 3;
       padding: 6px 14px 4px;
       font-size: 11px;
-      color: #94a3b8;
-      border-right: 1px solid rgba(148, 197, 255, 0.14);
+      color: var(--moba-c-text-muted);
+      border-right: 1px solid var(--moba-c-line-14);
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade input.zeny.send {
@@ -301,22 +301,24 @@ export function buildTradeCss(icons) {
       margin: 0 14px !important;
       padding: 0 12px !important;
       border-radius: 10px !important;
-      background: rgba(9, 14, 28, 0.88) !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      color: #fbbf24 !important;
+      background: var(--moba-c-input-bg-88) !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      color: var(--moba-c-warning) !important;
       font-size: 15px !important;
       font-weight: 700 !important;
       box-sizing: border-box !important;
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade input.zeny.send:disabled {
-      opacity: 0.6 !important;
+      opacity: var(--moba-t-off-opacity, 0.6) !important;
+      background: var(--moba-t-off-fill, var(--moba-c-input-bg-88)) !important;
+      color: var(--moba-t-off-text, var(--moba-c-warning)) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-zeny-chips {
       grid-column: 1;
       grid-row: 5;
       padding: 8px 14px 4px;
-      border-right: 1px solid rgba(148, 197, 255, 0.14);
+      border-right: 1px solid var(--moba-c-line-14);
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-actions {
@@ -325,7 +327,7 @@ export function buildTradeCss(icons) {
       display: flex;
       gap: 8px;
       padding: 8px 14px 14px;
-      border-right: 1px solid rgba(148, 197, 255, 0.14);
+      border-right: 1px solid var(--moba-c-line-14);
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-recv-card {
@@ -334,8 +336,8 @@ export function buildTradeCss(icons) {
       margin: 6px 14px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(148, 197, 255, 0.2);
+      background: var(--moba-c-fill-05);
+      border: 1px solid var(--moba-c-line-20);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -343,7 +345,7 @@ export function buildTradeCss(icons) {
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-recv-lbl {
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .zeny.recv {
       position: relative !important;
@@ -352,7 +354,7 @@ export function buildTradeCss(icons) {
       height: auto !important;
       padding: 0 !important;
       background: transparent !important;
-      color: #fbbf24 !important;
+      color: var(--moba-c-warning) !important;
       font-size: 17px !important;
       font-weight: 800 !important;
     }
@@ -363,8 +365,8 @@ export function buildTradeCss(icons) {
       padding: 8px 14px 14px;
       font-size: 12px;
       line-height: 1.45;
-      color: #94a3b8;
-      background: rgba(8, 13, 25, 0.38);
+      color: var(--moba-c-text-muted);
+      background: var(--moba-c-rail-bg-38);
       display: flex;
       align-items: flex-end;
     }
@@ -384,20 +386,26 @@ export function buildTradeCss(icons) {
       flex: 1;
       min-height: 44px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.34);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f1f5f9;
+      border: 1px solid var(--moba-c-line-34);
+      --moba-btn-bg: var(--moba-c-fill-08);
+      background: var(--moba-btn-bg);
+      --moba-btn-text: var(--moba-c-text);
+      color: var(--moba-btn-text);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) .moba-trade-btn.primary {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(14, 116, 144, 0.38));
-      border-color: rgba(125, 211, 252, 0.72);
-      color: #ffffff;
+      --moba-btn-bg: linear-gradient(180deg, var(--moba-c-action-from-42), var(--moba-c-action-to-38));
+      background: var(--moba-btn-bg);
+      border-color: var(--moba-c-accent-line-72);
+      --moba-btn-text: var(--moba-c-on-primary);
+      color: var(--moba-btn-text);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) .moba-trade-btn:disabled {
-      opacity: 0.42;
+      opacity: var(--moba-t-off-opacity, 0.42);
+      background: var(--moba-t-off-fill, var(--moba-btn-bg));
+      color: var(--moba-t-off-text, var(--moba-btn-text));
       cursor: default;
     }
 
@@ -428,20 +436,26 @@ const ZENY_CHIP_CSS = `
     min-height: 36px;
     padding: 0 11px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(125, 211, 252, 0.34);
-    color: #e0f2fe;
+    --moba-btn-bg: var(--moba-c-accent-14);
+    background: var(--moba-btn-bg);
+    border: 1px solid var(--moba-c-accent-line-34);
+    --moba-btn-text: var(--moba-c-control-text);
+    color: var(--moba-btn-text);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
   .moba-zeny-chip.clear {
-    background: rgba(248, 113, 113, 0.14);
-    border-color: rgba(248, 113, 113, 0.36);
-    color: #fecaca;
+    --moba-btn-bg: var(--moba-c-danger-chip-bg);
+    background: var(--moba-btn-bg);
+    border-color: var(--moba-c-danger-line-36);
+    --moba-btn-text: var(--moba-c-danger-text);
+    color: var(--moba-btn-text);
   }
   .moba-zeny-chip:disabled {
-    opacity: 0.45;
+    opacity: var(--moba-t-off-opacity, 0.45);
+    background: var(--moba-t-off-fill, var(--moba-btn-bg));
+    color: var(--moba-t-off-text, var(--moba-btn-text));
     cursor: default;
   }
 `;
@@ -661,8 +675,8 @@ export function buildBankCss() {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background: linear-gradient(90deg, rgba(30, 48, 82, 0.85), rgba(19, 30, 52, 0.92)) !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+      background: var(--moba-t-header-fill-85) !important;
+      border-bottom: 1px solid var(--moba-c-line-22) !important;
       box-sizing: border-box !important;
     }
 
@@ -678,12 +692,12 @@ export function buildBankCss() {
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-title {
       font-size: 15px;
       font-weight: 700;
-      color: #f0f9ff;
+      color: var(--moba-c-control-text-strong);
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-subtitle {
       font-size: 12px;
       font-weight: 500;
-      color: #94a3b8;
+      color: var(--moba-c-titlebar-subtitle);
       margin-left: 8px;
     }
 
@@ -714,15 +728,15 @@ export function buildBankCss() {
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-bal-card {
       padding: 12px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(148, 197, 255, 0.22);
+      background: var(--moba-c-fill-05);
+      border: 1px solid var(--moba-c-line-22);
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-bal-lbl {
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .currency {
       position: relative !important;
@@ -732,10 +746,10 @@ export function buildBankCss() {
       text-align: left !important;
       font-size: 17px !important;
       font-weight: 800 !important;
-      color: #bae6fd !important;
+      color: var(--moba-c-text-info) !important;
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .onhand.currency {
-      color: #fbbf24 !important;
+      color: var(--moba-c-warning) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .inbanktitle,
@@ -759,7 +773,7 @@ export function buildBankCss() {
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-amt-lbl {
       font-size: 12px;
       font-weight: 700;
-      color: #bae6fd;
+      color: var(--moba-c-text-info);
     }
 
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank input.depo {
@@ -769,9 +783,9 @@ export function buildBankCss() {
       height: 44px !important;
       padding: 0 14px !important;
       border-radius: 10px !important;
-      background: rgba(9, 14, 28, 0.88) !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      color: #f8fafc !important;
+      background: var(--moba-c-input-bg-88) !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 16px !important;
       font-weight: 700 !important;
       text-align: left !important;
@@ -802,14 +816,14 @@ export function buildBankCss() {
       justify-content: center !important;
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank button.deposit {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(14, 116, 144, 0.38)) !important;
-      border: 1px solid rgba(125, 211, 252, 0.72) !important;
-      color: #ffffff !important;
+      background: linear-gradient(180deg, var(--moba-c-action-from-42), var(--moba-c-action-to-38)) !important;
+      border: 1px solid var(--moba-c-accent-line-72) !important;
+      color: var(--moba-c-on-primary) !important;
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank button.withdraw {
-      background: linear-gradient(180deg, rgba(251, 191, 36, 0.28), rgba(180, 83, 9, 0.32)) !important;
-      border: 1px solid rgba(251, 191, 36, 0.65) !important;
-      color: #fef3c7 !important;
+      background: linear-gradient(180deg, var(--moba-c-withdraw-from), var(--moba-c-withdraw-to)) !important;
+      border: 1px solid var(--moba-c-withdraw-line) !important;
+      color: var(--moba-c-warning-text) !important;
     }
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank button.deposit .name,
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank button.withdraw .name {
@@ -824,7 +838,7 @@ export function buildBankCss() {
       width: 100% !important;
       min-height: 16px !important;
       font-size: 12px !important;
-      color: #fca5a5 !important;
+      color: var(--moba-c-danger-text-soft) !important;
       text-align: center !important;
     }
   ` + ZENY_CHIP_CSS;
