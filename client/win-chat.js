@@ -1,5 +1,6 @@
 // Expanded Chat (ChatBox) frosted dark-fantasy drawer & inline channel selector
 import { openEmoticonPicker } from "./win-emoticons.js";
+import { watchChatColors } from "./win-helpers.js";
 
 export const CHAT_FILTER_TABS = ["All", "Party", "Guild", "Battle", "Whisper"];
 export const CHAT_SEND_CHANNELS = ["All", "Party", "Guild", "Clan"];
@@ -71,28 +72,28 @@ export const CONTEXT_MENU_CSS = `
     pointer-events: none !important;
   }
   :host([data-moba-ctx="1"]) #ContextMenu .menu {
-    background: rgba(11, 18, 34, 0.96) !important;
-    border: 1px solid rgba(125, 211, 252, 0.48) !important;
+    background: var(--moba-c-popover-bg) !important;
+    border: 1px solid var(--moba-c-accent-line-48) !important;
     border-radius: 12px !important;
     padding: 6px !important;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72) !important;
+    box-shadow: 0 16px 36px var(--moba-c-shade-72) !important;
     backdrop-filter: var(--moba-t-win-blur-md, none) !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
   }
   :host([data-moba-ctx="1"]) #ContextMenu .menu div,
   :host([data-moba-ctx="1"]) #ContextMenu .menu button {
     min-height: 36px !important;
     padding: 6px 12px !important;
     border-radius: 8px !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
     background: transparent !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
   }
   :host([data-moba-ctx="1"]) #ContextMenu .menu div:hover,
   :host([data-moba-ctx="1"]) #ContextMenu .menu button:hover {
-    background: rgba(56, 189, 248, 0.22) !important;
-    color: #ffffff !important;
+    background: var(--moba-c-accent-22) !important;
+    color: var(--moba-c-text-selected) !important;
   }
 `;
 
@@ -146,19 +147,17 @@ export function buildChatCss(icons) {
       max-width: 100% !important;
       height: 100% !important;
       max-height: 100% !important;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
+      background: var(--moba-c-chat-panel-bg) !important;
       background-image: none !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
       border-radius: 16px !important;
       backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
       box-shadow:
-        0 22px 55px rgba(4, 8, 18, 0.78),
-        0 0 24px rgba(56, 189, 248, 0.12),
-        inset 0 1px 0 rgba(224, 242, 254, 0.25) !important;
+        0 22px 55px var(--moba-c-drop-78),
+        0 0 24px var(--moba-c-accent-12),
+        inset 0 1px 0 var(--moba-c-glint-25) !important;
       padding: 0 !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       overflow: visible !important;
     }
     :host([data-moba-chat="1"]) #chatbox .size,
@@ -176,14 +175,15 @@ export function buildChatCss(icons) {
       justify-content: space-between !important;
       gap: 10px !important;
       padding: 10px 14px !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
-      background: rgba(15, 23, 42, 0.48) !important;
+      border-bottom: 1px solid var(--moba-c-line-14) !important;
+      background: var(--moba-c-chat-header-bg) !important;
+      background-image: var(--moba-t-titlebar-image, none) !important;
       border-radius: 14px 14px 0 0 !important;
     }
     :host([data-moba-chat="1"]) #chatbox .moba-chat-title {
       font-size: 14px !important;
       font-weight: 700 !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       letter-spacing: 0.01em !important;
       display: inline-flex !important;
       align-items: center !important;
@@ -200,9 +200,9 @@ export function buildChatCss(icons) {
       min-height: 36px !important;
       padding: 0 10px !important;
       border-radius: 10px !important;
-      background: rgba(56, 189, 248, 0.14) !important;
-      border: 1px solid rgba(125, 211, 252, 0.36) !important;
-      color: #e0f2fe !important;
+      background: var(--moba-c-accent-14) !important;
+      border: 1px solid var(--moba-c-accent-line-36) !important;
+      color: var(--moba-c-control-text) !important;
       font-size: 13px !important;
       font-weight: 700 !important;
       line-height: 1 !important;
@@ -214,9 +214,9 @@ export function buildChatCss(icons) {
       flex-shrink: 0 !important;
     }
     :host([data-moba-chat="1"]) #chatbox [data-moba-chat-emoticons="1"]:hover {
-      background: rgba(56, 189, 248, 0.28) !important;
-      border-color: rgba(125, 211, 252, 0.72) !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-28) !important;
+      border-color: var(--moba-c-accent-line-72) !important;
+      color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-chat="1"]) #chatbox [data-moba-chat-close="1"] {
       width: 36px !important;
@@ -225,9 +225,9 @@ export function buildChatCss(icons) {
       min-height: 36px !important;
       padding: 0 !important;
       border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.1) !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      color: #f8fafc !important;
+      background: var(--moba-c-close-x-bg-10) !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      color: var(--moba-c-close-x-text) !important;
       font-size: 16px !important;
       font-weight: 700 !important;
       line-height: 1 !important;
@@ -238,8 +238,8 @@ export function buildChatCss(icons) {
       flex-shrink: 0 !important;
     }
     :host([data-moba-chat="1"]) #chatbox [data-moba-chat-close="1"]:hover {
-      background: rgba(239, 68, 68, 0.28) !important;
-      border-color: rgba(252, 165, 165, 0.6) !important;
+      background: var(--moba-c-close-x-hover) !important;
+      border-color: var(--moba-c-close-x-hover-line) !important;
     }
     :host([data-moba-chat="1"]) #chatbox .moba-chat-tabs {
       flex: 0 0 auto !important;
@@ -247,8 +247,8 @@ export function buildChatCss(icons) {
       align-items: center !important;
       gap: 6px !important;
       padding: 8px 14px !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.12) !important;
-      background: rgba(8, 13, 25, 0.45) !important;
+      border-bottom: 1px solid var(--moba-c-line-12) !important;
+      background: var(--moba-c-rail-bg-45) !important;
       overflow-x: auto !important;
     }
     :host([data-moba-chat="1"]) #chatbox .moba-chat-tab {
@@ -257,7 +257,7 @@ export function buildChatCss(icons) {
       border-radius: 999px !important;
       border: 1px solid transparent !important;
       background: transparent !important;
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       font-size: 12px !important;
       font-weight: 600 !important;
       cursor: pointer !important;
@@ -265,9 +265,9 @@ export function buildChatCss(icons) {
       flex-shrink: 0 !important;
     }
     :host([data-moba-chat="1"]) #chatbox .moba-chat-tab.active {
-      background: rgba(56, 189, 248, 0.2) !important;
-      border-color: #38bdf8 !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-20) !important;
+      border-color: var(--moba-c-accent) !important;
+      color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-chat="1"]) #chatbox .body {
       position: static !important;
@@ -294,18 +294,18 @@ export function buildChatCss(icons) {
       touch-action: pan-y !important;
       overscroll-behavior: contain !important;
       -webkit-overflow-scrolling: touch !important;
-      background: rgba(6, 10, 18, 0.42) !important;
+      background: var(--moba-c-chatlog-bg) !important;
       background-image: none !important;
       border: none !important;
       border-radius: 0 !important;
       padding: 10px 14px !important;
       margin: 0 !important;
       scrollbar-width: thin !important;
-      scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+      scrollbar-color: var(--moba-c-line-45) var(--moba-c-well-25) !important;
     }
     :host([data-moba-chat="1"]) * {
       scrollbar-width: thin !important;
-      scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+      scrollbar-color: var(--moba-c-line-45) var(--moba-c-well-25) !important;
     }
     :host([data-moba-chat="1"]) ::-webkit-scrollbar,
     :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar {
@@ -336,13 +336,13 @@ export function buildChatCss(icons) {
     :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-track,
     :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-track-piece,
     :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-corner {
-      background: rgba(15, 23, 42, 0.25) !important;
+      background: var(--moba-c-well-25) !important;
       background-image: none !important;
       border: none !important;
     }
     :host([data-moba-chat="1"]) ::-webkit-scrollbar-thumb,
     :host([data-moba-chat="1"]) #chatbox :is(.body, .contentwrapper, .content)::-webkit-scrollbar-thumb {
-      background: rgba(148, 197, 255, 0.42) !important;
+      background: var(--moba-c-line-42) !important;
       background-image: none !important;
       border: none !important;
       border-radius: 999px !important;
@@ -365,7 +365,7 @@ export function buildChatCss(icons) {
       border: none !important;
       padding: 0 !important;
       margin: 0 !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       font-size: 13px !important;
       line-height: 1.45 !important;
       display: flex !important;
@@ -383,9 +383,9 @@ export function buildChatCss(icons) {
       height: auto !important;
       min-height: 60px !important;
       padding: 10px 12px !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.14) !important;
-      background: rgba(8, 13, 25, 0.6) !important;
-      background-image: none !important;
+      border-top: 1px solid var(--moba-c-line-14) !important;
+      background: var(--moba-c-composer-bg) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
       border-radius: 0 0 14px 14px !important;
       display: flex !important;
       flex-direction: row !important;
@@ -397,9 +397,9 @@ export function buildChatCss(icons) {
       height: 40px !important;
       padding: 0 12px !important;
       border-radius: 10px !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
-      background: rgba(30, 41, 59, 0.85) !important;
-      color: #bae6fd !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      background: var(--moba-c-pill-bg) !important;
+      color: var(--moba-c-text-info) !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
@@ -415,13 +415,13 @@ export function buildChatCss(icons) {
       left: 12px !important;
       bottom: 58px !important;
       z-index: 30 !important;
-      background: rgba(11, 18, 34, 0.96) !important;
-      border: 1px solid rgba(125, 211, 252, 0.48) !important;
+      background: var(--moba-c-popover-bg) !important;
+      border: 1px solid var(--moba-c-accent-line-48) !important;
       border-radius: 12px !important;
       padding: 6px !important;
       flex-direction: column !important;
       gap: 4px !important;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72) !important;
+      box-shadow: 0 16px 36px var(--moba-c-shade-72) !important;
       min-width: 140px !important;
       backdrop-filter: var(--moba-t-win-blur-md, none) !important;
     }
@@ -434,7 +434,7 @@ export function buildChatCss(icons) {
       border-radius: 8px !important;
       border: none !important;
       background: transparent !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
       text-align: left !important;
       font-size: 12.5px !important;
       font-weight: 600 !important;
@@ -444,8 +444,8 @@ export function buildChatCss(icons) {
     }
     :host([data-moba-chat="1"]) #chatbox .moba-channel-opt.active,
     :host([data-moba-chat="1"]) #chatbox .moba-channel-opt:hover {
-      background: rgba(56, 189, 248, 0.22) !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-22) !important;
+      color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-chat="1"]) #chatbox .input input.username {
       position: static !important;
@@ -455,11 +455,11 @@ export function buildChatCss(icons) {
       max-width: 120px !important;
       height: 40px !important;
       min-height: 40px !important;
-      background: rgba(15, 23, 42, 0.85) !important;
+      background: var(--moba-c-field-bg-85) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.26) !important;
+      border: 1px solid var(--moba-c-line-26) !important;
       border-radius: 10px !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       padding: 0 12px !important;
       font-size: 13px !important;
       outline: none !important;
@@ -487,11 +487,11 @@ export function buildChatCss(icons) {
       height: 40px !important;
       min-height: 40px !important;
       line-height: 38px !important;
-      background: rgba(15, 23, 42, 0.85) !important;
+      background: var(--moba-c-field-bg-85) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.26) !important;
+      border: 1px solid var(--moba-c-line-26) !important;
       border-radius: 10px !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       padding: 0 12px !important;
       font-size: 13.5px !important;
       outline: none !important;
@@ -504,16 +504,16 @@ export function buildChatCss(icons) {
     }
     :host([data-moba-chat="1"]) #chatbox .input .message.input-chatbox:empty::before {
       content: attr(data-placeholder);
-      color: rgba(148, 163, 184, 0.72);
+      color: var(--moba-c-text-placeholder);
       pointer-events: none;
     }
     :host([data-moba-chat="1"]) [data-moba-send="1"] {
       flex: 0 0 auto !important;
       white-space: nowrap !important;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(14, 116, 144, 0.68)) !important;
-      border: 1px solid rgba(125, 211, 252, 0.72) !important;
+      background: linear-gradient(180deg, var(--moba-c-cta-from-42), var(--moba-c-cta-to-68)) !important;
+      border: 1px solid var(--moba-c-accent-line-72) !important;
       border-radius: 10px !important;
-      color: #ffffff !important;
+      color: var(--moba-c-on-primary) !important;
       min-height: 40px !important;
       height: 40px !important;
       min-width: 68px !important;
@@ -525,7 +525,7 @@ export function buildChatCss(icons) {
       justify-content: center !important;
       gap: 6px !important;
       cursor: pointer !important;
-      box-shadow: 0 4px 14px rgba(14, 116, 144, 0.35) !important;
+      box-shadow: 0 4px 14px var(--moba-c-accent-deep-35) !important;
     }
     :host([data-moba-chat="1"]) [data-moba-send="1"]::before {
       content: "";
@@ -579,6 +579,9 @@ export function attachChatBoxEnhancer({ root, host, api, listen, components }) {
   const chatbox = root?.querySelector("#chatbox");
   if (!chatbox || chatbox.dataset.mobaChatEnhanced === "1") return;
   chatbox.dataset.mobaChatEnhanced = "1";
+
+  const stopChatColors = watchChatColors(root);
+  api?.cleanup?.(stopChatColors);
 
   let activeFilter = "All";
   let selectedChannel = "All";

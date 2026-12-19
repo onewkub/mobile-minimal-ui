@@ -1199,6 +1199,8 @@
     guildComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("Guild", false));
     toggleWindow("Guild", false);
 
+    createShadowComp("GuildCompanion", `<div id="GuildCompanion" class="ui-component-root"><div class="titlebar"><span class="title">Guild</span><div class="right"><button class="btn_x"></button></div></div><div class="win"><div class="body">You do not belong to a guild.<input class="guildname" type="text" placeholder="Guild name"><div class="btns"><ui-button class="btn_create"></ui-button><ui-button class="btn_close"></ui-button></div></div></div></div>`).host.style.display = "none";
+
     // 8c. Achievement (Alt+K) - No #Achievement wrapper ID!
     const achComp = createShadowComp("Achievement", `
       <div class="ui-component-root">
@@ -1294,6 +1296,7 @@
             <div class="messages resize">
               <div><strong>[Leonard]:</strong> Need 1 Arch Bishop for ET!</div>
               <div><strong>[Aria_HP]:</strong> On my way to Prontera!</div>
+              <div style="color:#ffff00;">Kaito_RK has joined the room.</div>
             </div>
             <div class="members resize">
               <div><strong>Leonard</strong></div>
@@ -1550,6 +1553,10 @@
                 <div style="color:#cbd5e1;">[Battle] You dealt 1,240 damage to Poring.</div>
                 <div style="color:#f9a8d4;">From Aria_HP: meet me at Prontera south gate!</div>
                 <div style="color:#f8fafc;">[Public] Leonard: Testing tablet chat drawer layout!</div>
+                <div style="color:#00ff00;">Leonard : hello (own public line)</div>
+                <div style="color:#ffffff;">Aria_HP : hi there (other public line)</div>
+                <div style="color:#ffff00;">( From Kaito_RK ) : buy potions please</div>
+                <div style="color:#ff0000;">You cannot use this skill here.</div>
               </div>
             </div>
           </div>

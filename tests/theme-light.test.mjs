@@ -48,15 +48,21 @@ const SURFACES = [
   "surface-top-94", "surface-top-96", "surface-top-97", "surface-top-98",
   "surface-bottom-96", "surface-bottom-98", "surface-bottom-99",
   "footerbar-base", "tabbar-bg", "rail-bg", "toolbar-bg",
+  // Social Windows
+  "popover-bg", "surface-top-95", "surface-bottom-97", "chat-panel-bg", "chatlog-bg", "composer-bg",
+  "footer-bg-55", "footer-bg-65", "action-bar-bg", "rail-bg-35", "rail-bg-42", "rail-bg-45",
 ];
 
-const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill"];
+const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "titlebar-base-85", "chat-header-bg", "titlebar-social-fill"];
 
 /** Translucent or solid tints that sit on a surface and carry ordinary text. */
 const PANELS = [
   "cell-bg", "inset-bg", "skin-bg", "segment-bg", "option-bg",
   "fill-05", "fill-06", "fill-08", "fill-09", "fill-10", "fill-12",
   "well-25", "well-35", "well-42", "well-55", "well-62", "well-70", "well-72", "well-88", "well-92",
+  // Social Windows
+  "cell-bg-55", "cell-bg-70", "cell-bg-72", "cell-selected", "emote-cell-bg", "pill-bg",
+  "field-bg-85", "field-bg-88", "button-bg-60", "button-bg-78",
 ];
 
 const BODY_TEXT = ["text", "text-strong", "text-soft", "text-dim", "text-muted", "text-info", "text-label"];
@@ -82,9 +88,18 @@ const PAIRS = [
   ["text-selected", ["accent-18", "accent-20", "accent-24", "accent-28", "accent-32", "accent-34", "accent-deep-28", "accent-deep-42", "accent-deep-55"]],
   ["on-primary", ["primary-from", "primary-to"]],
   ["disabled-text", ["disabled-fill"]],
+  // Social Windows
+  ["text-placeholder", ["field-bg-85", "field-bg-88"]],
+  ["online-text", ["cell-bg-72", "cell-selected"]],
+  ["accent-icon", ["cell-bg-72", "cell-selected", "action-bar-bg"]],
+  ["warning-soft-text", ["warning-fill-22"]],
+  ["pager-disabled-text", ["pager-disabled-bg"]],
+  ["close-x-text", ["close-x-bg-08", "close-x-bg-10", "close-x-hover"]],
+  ["on-primary", ["cta-from-34", "cta-from-42", "cta-to-42", "cta-to-55", "cta-to-68"]],
+  ["danger-text", ["danger-tint-18"]],
 ];
 
-const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+const property = (name) => (/^((titlebar|footerbar)(-icon|-social)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
 
 test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
   const vars = applied("light");

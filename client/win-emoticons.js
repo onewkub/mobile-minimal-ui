@@ -72,7 +72,7 @@ export function buildEmoticonsCss() {
       max-height: calc(var(--ro-view-height, 100dvh) - 270px) !important;
       z-index: 3300 !important;
       border-radius: 16px !important;
-      box-shadow: 0 22px 55px rgba(4, 8, 18, 0.78), 0 0 24px rgba(56, 189, 248, 0.14) !important;
+      box-shadow: 0 22px 55px var(--moba-c-drop-78), 0 0 24px var(--moba-c-accent-14) !important;
       touch-action: pan-y !important;
       overscroll-behavior: contain !important;
     }
@@ -92,13 +92,13 @@ export function buildEmoticonsCss() {
       display: flex !important;
       flex-direction: column !important;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.95), rgba(10, 14, 24, 0.97)) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.36) !important;
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+        linear-gradient(170deg, var(--moba-c-surface-top-95), var(--moba-c-surface-bottom-97)) !important;
+      border: 1.5px solid var(--moba-c-line-36) !important;
       border-radius: 16px !important;
       backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.24) !important;
-      color: #f1f5f9 !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-glint-24) !important;
+      color: var(--moba-c-text) !important;
       overflow: hidden !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .titlebar {
@@ -109,9 +109,9 @@ export function buildEmoticonsCss() {
       width: 100% !important;
       height: auto !important;
       padding: 10px 12px !important;
-      background: linear-gradient(90deg, rgba(30, 48, 82, 0.72), rgba(19, 30, 52, 0.82)) !important;
-      background-image: none !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+      background: transparent !important;
+      background-image: var(--moba-t-titlebar-image, none) !important;
+      border-bottom: 1px solid var(--moba-c-line-22) !important;
       border-radius: 14px 14px 0 0 !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .titlebar .left,
@@ -131,7 +131,7 @@ export function buildEmoticonsCss() {
       height: auto !important;
       font-size: 13px !important;
       font-weight: 700 !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       text-shadow: none !important;
       vertical-align: middle !important;
     }
@@ -139,18 +139,18 @@ export function buildEmoticonsCss() {
       min-height: 30px !important;
       padding: 0 10px !important;
       border-radius: 999px !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #cbd5e1 !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      background: var(--moba-c-fill-08) !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 11px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
       white-space: nowrap !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .moba-emote-pin.on {
-      border-color: #f59e0b !important;
-      background: rgba(245, 158, 11, 0.22) !important;
-      color: #fde68a !important;
+      border-color: var(--moba-c-warning-line) !important;
+      background: var(--moba-c-warning-fill-22) !important;
+      color: var(--moba-c-warning-soft-text) !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .titlebar .close {
       width: 30px !important;
@@ -158,10 +158,10 @@ export function buildEmoticonsCss() {
       min-width: 30px !important;
       min-height: 30px !important;
       border-radius: 9px !important;
-      background: rgba(255, 255, 255, 0.1) !important;
+      background: var(--moba-c-close-x-bg-10) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      color: #f8fafc !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      color: var(--moba-c-close-x-text) !important;
       font-size: 14px !important;
       font-weight: 700 !important;
       line-height: 1 !important;
@@ -171,8 +171,8 @@ export function buildEmoticonsCss() {
       cursor: pointer !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .titlebar .close:hover {
-      background: rgba(239, 68, 68, 0.28) !important;
-      border-color: rgba(252, 165, 165, 0.6) !important;
+      background: var(--moba-c-close-x-hover) !important;
+      border-color: var(--moba-c-close-x-hover-line) !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .content {
       display: grid !important;
@@ -195,15 +195,15 @@ export function buildEmoticonsCss() {
       margin: 0 auto !important;
       padding: 4px !important;
       border-radius: 12px !important;
-      background: rgba(30, 41, 59, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      background: var(--moba-c-emote-cell-bg) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       cursor: pointer !important;
       transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .content canvas:hover,
     :host([data-moba-emoticons="1"]) #Emoticons .content canvas:active {
-      background: rgba(56, 189, 248, 0.22) !important;
-      border-color: rgba(125, 211, 252, 0.72) !important;
+      background: var(--moba-c-accent-22) !important;
+      border-color: var(--moba-c-accent-line-72) !important;
       transform: translateY(-1px) !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .navigation {
@@ -212,10 +212,11 @@ export function buildEmoticonsCss() {
       justify-content: space-between !important;
       gap: 8px !important;
       padding: 8px 12px !important;
-      background: rgba(8, 13, 25, 0.55) !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-footer-bg-55) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
       border-radius: 0 0 14px 14px !important;
-      color: #cbd5e1 !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 12px !important;
       font-weight: 600 !important;
     }
@@ -224,17 +225,21 @@ export function buildEmoticonsCss() {
       min-height: 36px !important;
       padding: 0 12px !important;
       border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(148, 197, 255, 0.26) !important;
-      color: #e2e8f0 !important;
+      background: var(--moba-c-fill-08) !important;
+      border: 1px solid var(--moba-c-line-26) !important;
+      color: var(--moba-c-text-soft) !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
     }
     :host([data-moba-emoticons="1"]) #Emoticons .navigation button:hover:not(.disabled) {
-      background: rgba(56, 189, 248, 0.22) !important;
-      border-color: rgba(125, 211, 252, 0.65) !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-22) !important;
+      border-color: var(--moba-c-accent-line-65) !important;
+      color: var(--moba-c-text-selected) !important;
+    }
+    :host([data-moba-emoticons="1"]) #Emoticons .navigation button.disabled {
+      background: var(--moba-c-pager-disabled-bg) !important;
+      color: var(--moba-c-pager-disabled-text) !important;
     }
   `;
 }
