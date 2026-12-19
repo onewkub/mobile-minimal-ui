@@ -267,9 +267,9 @@ export function buildInvCss(icons) {
       justify-content: center !important;
       cursor: pointer !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_drop_lock { padding-left: 26px !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer :is(.droplock, .compare) .item_drop_lock { padding-left: 26px !important; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_drop_lock::after { content: "Lock"; }
-    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_compare { padding-left: 26px !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer :is(.droplock, .compare) .item_compare { padding-left: 26px !important; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_compare::after { content: "Compare"; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_sort { background-image: none !important; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_sort::after { content: "Sort"; }

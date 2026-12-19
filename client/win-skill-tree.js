@@ -833,7 +833,7 @@ export function attachSkillTree(root, api, listen, comp) {
   const contentTarget = winEl.querySelector(".content");
   const footerTextTarget = winEl.querySelector(".footer .text");
   for (const target of [bigTarget, contentTarget, footerTextTarget]) {
-    if (target) obs.observe(target, { childList: true, subtree: true, characterData: true });
+    if (target) obs.observe(target, { childList: true, subtree: true, characterData: true, attributeFilter: ["src"] });
   }
 
   api.cleanup(() => {
