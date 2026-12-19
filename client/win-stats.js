@@ -27,191 +27,283 @@ export const WIN_STATS_CSS = `
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel {
     flex: 1 1 auto !important;
     min-height: 0 !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-button,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-track,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel::-webkit-scrollbar-thumb {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel > .ro-custom-scrollbar,
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.statuspoint, .trait_point),
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .footer {
     display: none !important;
-    width: 0 !important;
-    height: 0 !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="pair-right"]) {
-    left: calc(var(--moba-pair-left) + var(--moba-pair-w) * var(--moba-left-ratio) + var(--moba-gap) / 2) !important;
-    top: var(--moba-pair-top) !important;
-    width: calc(var(--moba-pair-w) * var(--moba-right-ratio) - var(--moba-gap) / 2) !important;
-    height: var(--moba-pair-h) !important;
-    max-height: none !important;
-    transform: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="stack-bot"]) {
-    left: var(--moba-pair-left) !important;
-    top: calc(var(--moba-pair-top) + var(--moba-pair-h) * 0.53 + var(--moba-gap) / 2) !important;
-    width: calc(var(--moba-pair-w) * var(--moba-left-ratio) - var(--moba-gap) / 2) !important;
-    height: calc(var(--moba-pair-h) * 0.47 - var(--moba-gap) / 2) !important;
-    max-height: none !important;
-    transform: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="stack-bot"]) #WinStats .titlebar {
-    min-height: 32px !important;
-    height: 32px !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="stack-bot"]) #WinStats .panel {
-    padding: 8px 12px !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.statuspoint, .trait_point, [data-moba-statuspt="1"]) {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head {
     display: flex !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    min-height: 26px !important;
-    line-height: 26px !important;
-    margin-bottom: 6px !important;
-    padding: 0 12px !important;
-    font-size: 13px !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head button {
+    min-width: 84px !important;
+    height: 44px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(148, 197, 255, 0.3) !important;
+    background: rgba(30, 48, 82, 0.7) !important;
+    color: #e2e8f0 !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head button[aria-pressed="true"] {
+    background: rgba(56, 189, 248, 0.28) !important;
+    border-color: rgba(125, 211, 252, 0.78) !important;
+    color: #ffffff !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head span {
+    margin-left: auto !important;
+    color: #94a3b8 !important;
+    font-size: 13px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head b {
+    color: #fbbf24 !important;
+    font-size: 22px !important;
     font-variant-numeric: tabular-nums !important;
   }
+
+  /* Basic and trait sets share one shape: six rows of name, bonus, cost, + */
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
-    gap: 12px !important;
-    align-items: start !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  @container (max-width: 440px) {
-    :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid {
-      grid-template-columns: 1fr !important;
-    }
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    flex: 1 0 auto !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-base {
     display: grid !important;
-    grid-template-columns: minmax(96px, auto) auto auto auto !important;
-    column-gap: 10px !important;
-    justify-content: start !important;
-    align-items: start !important;
-    padding-right: 12px !important;
-    border-right: 1px solid rgba(148, 197, 255, 0.16) !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.6fr) minmax(0, 0.9fr) 64px !important;
+    grid-template-rows: repeat(6, minmax(48px, 1fr)) !important;
+    row-gap: 6px !important;
+    flex: 1 0 auto !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-combat {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats.moba-traits-open .moba-stats-grid {
+    display: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats.moba-traits-open .traits_component {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 0 auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.traits_component, .traits_panel) {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .traits_panel {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    column-gap: 10px !important;
-    align-items: start !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.6fr) minmax(0, 0.9fr) 64px !important;
+    grid-template-rows: repeat(6, minmax(48px, 1fr)) auto !important;
+    gap: 6px 0 !important;
+    flex: 1 0 auto !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid :is(.stats, .bonus, .requirements, .up, .column1, .column2) {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel .t_column2 > .trait_point {
+    display: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .traits_panel > [class$="_tooltip"] {
+    display: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.moba-stats-base > div, .traits_panel > .trait) {
+    display: contents !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.moba-stats-base > div, .traits_panel > .trait) > * {
     position: static !important;
     inset: auto !important;
     float: none !important;
     width: auto !important;
-    min-width: 0 !important;
     height: auto !important;
+    min-width: 0 !important;
     margin: 0 !important;
+    padding: 0 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    font-size: 15px !important;
+    font-variant-numeric: tabular-nums !important;
+    background: rgba(19, 30, 52, 0.75) !important;
+    border-top: 1px solid rgba(148, 197, 255, 0.2) !important;
+    border-bottom: 1px solid rgba(148, 197, 255, 0.2) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.moba-stats-base > .stats, .traits_panel > .trait.stats) > * {
+    justify-content: space-between !important;
+    border-left: 1px solid rgba(148, 197, 255, 0.2) !important;
+    border-radius: 10px 0 0 10px !important;
+    color: #f8fafc !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .bonus > * {
+    color: #4ade80 !important;
+    font-weight: 700 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.requirements, .t_requirements) > * {
+    color: #94a3b8 !important;
+    font-size: 13px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.up, .t_up) > button[class] {
+    width: 64px !important;
+    height: auto !important;
+    min-height: 48px !important;
     padding: 0 !important;
+    align-self: stretch !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+    border: 1px solid rgba(125, 211, 252, 0.65) !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > .stats, .trait.stats) > * { grid-column: 1 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > .bonus, .trait.bonus) > * { grid-column: 2 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > .requirements, .trait.t_requirements) > * { grid-column: 3 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > .up, .trait.t_up) > * { grid-column: 4 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > div, .trait) > :nth-child(1) { grid-row: 1 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > div, .trait) > :nth-child(2) { grid-row: 2 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > div, .trait) > :nth-child(3) { grid-row: 3 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > div, .trait) > :nth-child(4) { grid-row: 4 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > div, .trait) > :nth-child(5) { grid-row: 5 !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > div, .trait) > :nth-child(6) { grid-row: 6 !important; }
+
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-combat {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 14px !important;
+    align-items: start !important;
+    flex: 0 0 auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .traits_panel > .t_column1 { grid-column: 1 / 3 !important; grid-row: 7 !important; padding-right: 7px !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .traits_panel > .t_column2 { grid-column: 3 / 5 !important; grid-row: 7 !important; padding-left: 7px !important; }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) {
+    position: static !important;
+    float: none !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 2px !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-grid :is(.column1, .column2) > * {
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) > * {
+    position: static !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 6px !important;
-    padding: 0 6px !important;
-    border-radius: 6px !important;
-    background: rgba(15, 23, 42, 0.45) !important;
-    border: 1px solid rgba(148, 197, 255, 0.14) !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) > *,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.stats, .trait, .trait_stats, .trait.stats) > div,
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.bonus, .t_bonus, .requirements, .t_requirements, .up, .t_up) > * {
-    height: 25px !important;
-    min-height: 25px !important;
-    line-height: 25px !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
+    width: auto !important;
+    height: 24px !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    color: #f8fafc !important;
     font-size: 13.5px !important;
     font-variant-numeric: tabular-nums !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.up, .t_up) button {
-    min-width: 24px !important;
-    height: 22px !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .footer {
-    min-height: 30px !important;
-    padding: 4px 10px !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .footer .view_traits {
-    height: 26px !important;
-    line-height: 26px !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-  }
-  @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
-    :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="pair-right"]) {
-      left: var(--moba-pad-x) !important;
-      top: calc(var(--moba-vtop) + 14px + (var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
-      width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
-      height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.52) !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="stack-bot"]) {
-      left: var(--moba-pad-x) !important;
-      top: calc(var(--moba-vtop) + 14px + (var(--ro-view-height, 100dvh) - 26px) * 0.36) !important;
-      width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
-      height: calc((var(--ro-view-height, 100dvh) - 26px) * 0.24) !important;
-    }
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel {
-    padding: 12px 14px !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.statuspoint, .trait_point) {
-    background: rgba(56, 189, 248, 0.16) !important;
-    border: 1px solid rgba(125, 211, 252, 0.4) !important;
-    border-radius: 10px !important;
-    color: #e0f2fe !important;
-    padding: 0 12px !important;
-    margin-bottom: 6px !important;
+    border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.stats, .trait.stats) > :nth-child(n)::before,
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) > *::before {
     color: #93c5fd !important;
+    font-size: 14px !important;
     font-weight: 600 !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .bonus > * {
-    color: #4ade80 !important;
-    font-weight: 600 !important;
+
+  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="character"]),
+  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="behind"]) {
+    left: calc(var(--moba-char-left) + var(--moba-char-w) / 2) !important;
+    top: var(--moba-char-top) !important;
+    width: calc(var(--moba-char-w) / 2) !important;
+    height: var(--moba-char-h) !important;
+    max-height: none !important;
+    transform: none !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.requirements, .t_requirements) > * {
-    color: #94a3b8 !important;
+  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="character"]) {
+    z-index: 4210 !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) > * {
-    border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
-    color: #f8fafc !important;
+  :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="behind"]) {
+    /* Hidden, not closed: it still counts as open and returns when Inventory goes. */
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: 4190 !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.up, .t_up) button {
-    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-    background-color: #0ea5e9 !important;
-    border: 1px solid rgba(125, 211, 252, 0.65) !important;
-    border-radius: 10px !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32) !important;
+  :host([data-moba-split="stats"][data-moba-paired="character"]) #WinStats {
+    border-radius: 0 16px 16px 0 !important;
   }
-  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .footer .view_traits {
-    background: rgba(255, 255, 255, 0.12) !important;
-    background-color: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.35) !important;
-    border-radius: 10px !important;
-    color: #f8fafc !important;
+  :host([data-moba-split="stats"][data-moba-paired="character"]) #WinStats .titlebar {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+  :host([data-moba-split="stats"][data-moba-paired="character"]) #WinStats .titlebar :is(.base:not(.close), .text) {
+    visibility: hidden !important;
+  }
+  @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+    :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="character"]),
+    :host([data-moba-win="1"][data-moba-split="stats"][data-moba-paired="behind"]) {
+      left: var(--moba-pad-x) !important;
+      top: calc(var(--moba-vtop) + 72px + (var(--ro-view-height, 100dvh) - 80px) * 0.55) !important;
+      width: var(--moba-pair-w) !important;
+      height: calc((var(--ro-view-height, 100dvh) - 80px) * 0.45) !important;
+    }
+    :host([data-moba-split="stats"][data-moba-paired="character"]) #WinStats {
+      border-radius: 0 0 16px 16px !important;
+    }
   }
 `;
+
+// One header row: the Status / Trait switch and the points left for the shown set.
+function attachStatusHead(winStats, panel, api, listen) {
+  const viewTraits = winStats.querySelector(".view_traits");
+  const traits = winStats.querySelector(".traits_component");
+  const traitsOpen = () => Boolean(traits) && traits.style.display !== "none";
+
+  const head = document.createElement("div");
+  head.className = "moba-status-head";
+  const tabs = viewTraits && traits
+    ? [["Status", false], ["Trait", true]].map(([text, wantsTraits]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        listen(button, "click", () => {
+          if (traitsOpen() !== wantsTraits) viewTraits.click();
+        });
+        head.appendChild(button);
+        return [button, wantsTraits];
+      })
+    : [];
+  const label = document.createElement("span");
+  const points = document.createElement("b");
+  head.append(label, points);
+  panel.prepend(head);
+
+  const setText = (el, text) => {
+    if (el.textContent !== text) el.textContent = text;
+  };
+  const render = () => {
+    const open = traitsOpen();
+    winStats.classList.toggle("moba-traits-open", open);
+    for (const [button, wantsTraits] of tabs) button.setAttribute("aria-pressed", String(open === wantsTraits));
+    setText(label, open ? "Trait Points" : "Status Points");
+    const source = panel.querySelector(open ? ".trait_point" : ".statuspoint");
+    setText(points, source?.textContent.trim() || "0");
+  };
+  render();
+  const obs = new MutationObserver(render);
+  obs.observe(panel, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["style"] });
+  api.cleanup(() => obs.disconnect());
+}
 
 export function attachWinStatsLayout(root, api, listen) {
   const tryLayout = () => {
@@ -260,12 +352,7 @@ export function attachWinStatsLayout(root, api, listen) {
       panel.prepend(grid);
     }
 
-    const viewTraitsBtn = winStats.querySelector(".footer .view_traits, .view_traits");
-    if (viewTraitsBtn) {
-      listen(viewTraitsBtn, "click", () => {
-        winStats.classList.toggle("moba-traits-open");
-      });
-    }
+    attachStatusHead(winStats, panel, api, listen);
     return true;
   };
 

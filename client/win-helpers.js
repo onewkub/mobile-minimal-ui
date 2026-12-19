@@ -383,6 +383,11 @@ export const PAIR_VARS_CSS = `
     --moba-pair-h: calc(var(--ro-view-height, 100dvh) - var(--moba-top-safe) - var(--moba-bot-safe));
     --moba-pair-left: var(--moba-pad-x);
     --moba-pair-top: calc(var(--moba-vtop) + var(--moba-top-safe));
+    /* Character Window: starts low enough to leave the player card tappable. */
+    --moba-char-w: min(1120px, var(--moba-pair-w));
+    --moba-char-h: min(760px, calc(var(--ro-view-height, 100dvh) - 80px));
+    --moba-char-left: calc((var(--ro-view-width, 100vw) - var(--moba-char-w)) / 2);
+    --moba-char-top: calc(var(--moba-vtop) + max(72px, (var(--ro-view-height, 100dvh) - var(--moba-char-h)) / 2));
     transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
   }
 `;

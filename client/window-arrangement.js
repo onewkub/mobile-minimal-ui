@@ -1,0 +1,138 @@
+// The one place that decides which windows are open and how they are arranged.
+// The Character Window is the client's Equipment and Status windows side by side.
+
+const CHARACTER_WINDOWS = ["Equipment", "WinStats"];
+
+export function isWindowVisible(comp) {
+  const host = comp?.host;
+  if (!host?.isConnected) return false;
+  if (host.style?.display === "none" || host.hidden) return false;
+  const name = comp?.name || "";
+  if (/^WinStats/.test(name) && comp.root?.querySelector("#WinStats")?.style?.display === "none") {
+    return false;
+  }
+  if (
+    /^QuestHelper/.test(name) &&
+    (comp.root?.querySelector("#QuestInfo")?.style?.display === "none" ||
+      comp.root?.querySelector(".ui-component-root")?.style?.display === "none")
+  ) {
+    return false;
+  }
+  const st = getComputedStyle(host);
+  if (st.display === "none" || st.visibility === "hidden") return false;
+  return host.getClientRects().length > 0;
+}
+
+function setAttrIfChanged(el, attr, val) {
+  if (el && el.getAttribute(attr) !== val) {
+    el.setAttribute(attr, val);
+  }
+}
+
+function removeAttrIfPresent(el, attr) {
+  if (el && el.hasAttribute(attr)) {
+    el.removeAttribute(attr);
+  }
+}
+
+const KINDS = [
+  ["equip", /^Equipment/],
+  ["inv", /^Inventory/],
+  ["storage", /^Storage/],
+  ["refine", /^Refine/],
+  ["stats", /^WinStats/],
+  ["itemInfo", /^ItemInfo/],
+  ["itemCompare", /^ItemCompare/],
+  ["quest", /^Quest(?!Window|Helper)/],
+  ["questHelper", /^QuestHelper/],
+];
+
+// The first visible window of each kind.
+function findVisible(components, isVisible) {
+  const found = {};
+  for (const comp of components.values()) {
+    const name = comp?.name || "";
+    const kind = KINDS.find(([, re]) => re.test(name))?.[0];
+    if (kind && !found[kind] && isVisible(comp)) found[kind] = comp;
+  }
+  return found;
+}
+
+/** Marks every visible window with its place. Returns the arrangement in front. */
+export function arrangeWindows(components, isVisible = isWindowVisible) {
+  const { equip, inv, storage, refine, stats, itemInfo, itemCompare, quest, questHelper } =
+    findVisible(components, isVisible);
+  const place = (comp, where) => setAttrIfChanged(comp?.host, "data-moba-paired", where);
+
+  place(itemInfo, itemCompare ? "pair" : "solo");
+  place(quest, questHelper ? "pair" : "solo");
+  place(questHelper, quest ? "pair" : "solo");
+
+  if (inv?.host) {
+    if (refine) setAttrIfChanged(inv.host, "data-moba-refine-open", "1");
+    else removeAttrIfPresent(inv.host, "data-moba-refine-open");
+  }
+
+  const dock = inv ? refine || storage : null;
+  const character = Boolean(equip && stats);
+
+  if (dock) {
+    for (const comp of [refine, storage]) place(comp, comp === dock ? "pair" : "solo");
+    place(inv, "pair");
+    place(equip, character ? "character" : "solo");
+    place(stats, character ? "character" : "solo");
+    return dock === refine ? "refine" : "storage";
+  }
+
+  place(storage, "solo");
+  place(refine, "solo");
+
+  if (equip && inv) {
+    place(equip, "pair");
+    place(inv, "pair");
+    // Status stays open underneath Inventory.
+    place(stats, "behind");
+    return "equip-inventory";
+  }
+
+  place(inv, "solo");
+  place(equip, character ? "character" : "solo");
+  place(stats, character ? "character" : "solo");
+  return character ? "character" : null;
+}
+
+function findWindow(components, prefix) {
+  for (const comp of components.values()) {
+    if (comp?.name?.startsWith(prefix)) return comp;
+  }
+  return null;
+}
+
+// `open: false` is a toggle on the client's side, so only send it to a visible window.
+function setOpen(components, perform, isVisible, name, open) {
+  const comp = findWindow(components, name);
+  if (Boolean(comp && isVisible(comp)) !== open) perform("window", { name, open });
+}
+
+export function isCharacterWindowOpen(components, isVisible = isWindowVisible) {
+  const { equip, stats } = findVisible(components, isVisible);
+  return Boolean(equip && stats);
+}
+
+export function closeCharacterWindow(components, perform, isVisible = isWindowVisible) {
+  for (const name of CHARACTER_WINDOWS) setOpen(components, perform, isVisible, name, false);
+  arrangeWindows(components, isVisible);
+}
+
+export function toggleCharacterWindow(components, perform, isVisible = isWindowVisible) {
+  const { equip, stats, inv, storage, refine } = findVisible(components, isVisible);
+  // Inventory belonging to Storage or Refine is left alone.
+  const inventoryBeside = Boolean(inv && !storage && !refine);
+  if (equip && stats && !inventoryBeside) {
+    closeCharacterWindow(components, perform, isVisible);
+    return;
+  }
+  if (inventoryBeside) setOpen(components, perform, isVisible, "Inventory", false);
+  for (const name of CHARACTER_WINDOWS) setOpen(components, perform, isVisible, name, true);
+  arrangeWindows(components, isVisible);
+}

@@ -15,7 +15,8 @@ import {
   attachLongPressInfo,
 } from "./win-helpers.js";
 import { ITEM_INFO_CSS } from "./win-item-info.js";
-import { buildEquipCss } from "./win-equip.js";
+import { arrangeWindows, closeCharacterWindow } from "./window-arrangement.js";
+import { buildEquipCss, attachEquipActionRow } from "./win-equip.js";
 import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
 import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
 import { STORAGE_CSS } from "./win-storage.js";
@@ -44,118 +45,6 @@ import {
 } from "./win-npc.js";
 import { buildRodexCss, attachRodexEnhancer } from "./win-rodex.js";
 import { buildTradeCss, attachTradeEnhancer, buildBankCss, attachBankEnhancer } from "./win-trade-bank.js";
-
-function setAttrIfChanged(el, attr, val) {
-  if (el && el.getAttribute(attr) !== val) {
-    el.setAttribute(attr, val);
-  }
-}
-
-function removeAttrIfPresent(el, attr) {
-  if (el && el.hasAttribute(attr)) {
-    el.removeAttribute(attr);
-  }
-}
-
-function isPairingCompVisible(comp) {
-  const host = comp?.host;
-  if (!host?.isConnected) return false;
-  if (host.style?.display === "none" || host.hidden) return false;
-  const name = comp?.name || "";
-  if (/^WinStats/.test(name) && comp.root?.querySelector("#WinStats")?.style?.display === "none") {
-    return false;
-  }
-  if (
-    /^QuestHelper/.test(name) &&
-    (comp.root?.querySelector("#QuestInfo")?.style?.display === "none" ||
-      comp.root?.querySelector(".ui-component-root")?.style?.display === "none")
-  ) {
-    return false;
-  }
-  const st = getComputedStyle(host);
-  if (st.display === "none" || st.visibility === "hidden") return false;
-  return host.getClientRects().length > 0;
-}
-
-export function syncWindowPairing(components) {
-  let equip = null;
-  let inv = null;
-  let storage = null;
-  let refine = null;
-  let stats = null;
-  let itemInfo = null;
-  let itemCompare = null;
-  let quest = null;
-  let questHelper = null;
-
-  for (const comp of components.values()) {
-    const name = comp?.name || "";
-    if (!name) continue;
-    if (!equip && /^Equipment/.test(name)) {
-      if (isPairingCompVisible(comp)) equip = comp;
-    } else if (!inv && /^Inventory/.test(name)) {
-      if (isPairingCompVisible(comp)) inv = comp;
-    } else if (!storage && /^Storage/.test(name)) {
-      if (isPairingCompVisible(comp)) storage = comp;
-    } else if (!refine && /^Refine/.test(name)) {
-      if (isPairingCompVisible(comp)) refine = comp;
-    } else if (!stats && /^WinStats/.test(name)) {
-      if (isPairingCompVisible(comp)) stats = comp;
-    } else if (!itemInfo && /^ItemInfo/.test(name)) {
-      if (isPairingCompVisible(comp)) itemInfo = comp;
-    } else if (!itemCompare && /^ItemCompare/.test(name)) {
-      if (isPairingCompVisible(comp)) itemCompare = comp;
-    } else if (!quest && /^Quest(?!Window|Helper)/.test(name)) {
-      if (isPairingCompVisible(comp)) quest = comp;
-    } else if (!questHelper && /^QuestHelper/.test(name)) {
-      if (isPairingCompVisible(comp)) questHelper = comp;
-    }
-  }
-
-  if (itemInfo?.host) {
-    setAttrIfChanged(itemInfo.host, "data-moba-paired", itemCompare ? "pair" : "solo");
-  }
-  if (quest && questHelper) {
-    setAttrIfChanged(quest.host, "data-moba-paired", "pair");
-    setAttrIfChanged(questHelper.host, "data-moba-paired", "pair");
-  } else {
-    if (quest?.host) setAttrIfChanged(quest.host, "data-moba-paired", "solo");
-    if (questHelper?.host) setAttrIfChanged(questHelper.host, "data-moba-paired", "solo");
-  }
-  if (inv?.host) {
-    if (refine) setAttrIfChanged(inv.host, "data-moba-refine-open", "1");
-    else removeAttrIfPresent(inv.host, "data-moba-refine-open");
-  }
-
-  if (refine && inv) {
-    setAttrIfChanged(refine.host, "data-moba-paired", "pair");
-    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
-    if (equip?.host) setAttrIfChanged(equip.host, "data-moba-paired", "solo");
-    if (storage?.host) setAttrIfChanged(storage.host, "data-moba-paired", "solo");
-    if (stats?.host) setAttrIfChanged(stats.host, "data-moba-paired", "solo");
-  } else if (storage && inv) {
-    setAttrIfChanged(storage.host, "data-moba-paired", "pair");
-    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
-    if (equip?.host) setAttrIfChanged(equip.host, "data-moba-paired", "solo");
-    if (stats?.host) setAttrIfChanged(stats.host, "data-moba-paired", "solo");
-  } else if (equip && stats && inv) {
-    setAttrIfChanged(equip.host, "data-moba-paired", "stack-top");
-    setAttrIfChanged(stats.host, "data-moba-paired", "stack-bot");
-    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
-  } else if (equip && inv) {
-    setAttrIfChanged(equip.host, "data-moba-paired", "pair");
-    setAttrIfChanged(inv.host, "data-moba-paired", "pair");
-  } else if (equip && stats) {
-    setAttrIfChanged(equip.host, "data-moba-paired", "pair");
-    setAttrIfChanged(stats.host, "data-moba-paired", "pair-right");
-  } else {
-    if (equip?.host) setAttrIfChanged(equip.host, "data-moba-paired", "solo");
-    if (inv?.host) setAttrIfChanged(inv.host, "data-moba-paired", "solo");
-    if (storage?.host) setAttrIfChanged(storage.host, "data-moba-paired", "solo");
-    if (refine?.host) setAttrIfChanged(refine.host, "data-moba-paired", "solo");
-    if (stats?.host) setAttrIfChanged(stats.host, "data-moba-paired", "solo");
-  }
-}
 
 export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs }) {
   const styledRoots = new WeakSet();
@@ -617,28 +506,6 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         host?.setAttribute("data-moba-paired", "solo");
         attachCashShopEnhancer(root, api, listen, comp);
       }
-      if (isStats) {
-        const statsClose = root.querySelector(".titlebar .close");
-        if (statsClose && !statsClose.dataset.mobaCloseBound) {
-          statsClose.dataset.mobaCloseBound = "1";
-          listen(statsClose, "click", () => {
-            requestAnimationFrame(() => {
-              const winEl = root.querySelector("#WinStats");
-              const stillVisible =
-                host?.isConnected &&
-                getComputedStyle(host).display !== "none" &&
-                winEl?.style?.display !== "none";
-              if (stillVisible) {
-                api.actions.perform("window", { name: "WinStats", open: false });
-              }
-              if (components) {
-                syncWindowPairing(components);
-                setTimeout(() => syncWindowPairing(components), 60);
-              }
-            });
-          });
-        }
-      }
       if (isSkill) {
         attachSkillTree(root, api, listen, comp);
       }
@@ -767,8 +634,16 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
             : ".titlebar .close";
         listen(root.querySelector(closeSelector), "click", () => {
           if (components) {
-            requestAnimationFrame(() => syncWindowPairing(components));
-            setTimeout(() => syncWindowPairing(components), 60);
+            requestAnimationFrame(() => arrangeWindows(components));
+            setTimeout(() => arrangeWindows(components), 60);
+          }
+        });
+      }
+      if (isEquip || isStats) {
+        // One close action closes both sides. Wait for the client's own handler first.
+        listen(root.querySelector(".titlebar .close"), "click", () => {
+          if (components) {
+            requestAnimationFrame(() => closeCharacterWindow(components, api.actions.perform));
           }
         });
       }
@@ -777,6 +652,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       }
       if (isRefine) {
         attachRefineEnhancer(root, api, listen);
+      }
+      if (isEquip) {
+        attachEquipActionRow(root, api);
       }
       if (isStats) {
         attachWinStatsLayout(root, api, listen);
@@ -787,15 +665,15 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isQuestHelper) {
         attachQuestInfoEnhancer(root, api, listen, () => {
           if (components) {
-            requestAnimationFrame(() => syncWindowPairing(components));
-            setTimeout(() => syncWindowPairing(components), 60);
+            requestAnimationFrame(() => arrangeWindows(components));
+            setTimeout(() => arrangeWindows(components), 60);
           }
         });
         const qi = root.querySelector("#QuestInfo");
         const uiRoot = root.querySelector(".ui-component-root");
         if (components && (qi || uiRoot)) {
           const qiObs = new MutationObserver(() => {
-            requestAnimationFrame(() => syncWindowPairing(components));
+            requestAnimationFrame(() => arrangeWindows(components));
           });
           if (qi) qiObs.observe(qi, { attributes: true, attributeFilter: ["style"] });
           if (uiRoot) qiObs.observe(uiRoot, { attributes: true, attributeFilter: ["style"] });
