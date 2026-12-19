@@ -468,7 +468,7 @@ export const REFINE_CSS = `
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    backdrop-filter: var(--moba-blur-sm, none) !important;
+    backdrop-filter: var(--moba-t-win-blur-sm, none) !important;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .item_to_refine:has(.item) {
     border-style: solid !important;
@@ -510,7 +510,7 @@ export const REFINE_CSS = `
     border-radius: 12px;
     background: rgba(10, 16, 30, 0.78);
     border: 1px solid rgba(148, 197, 255, 0.24);
-    backdrop-filter: var(--moba-blur-sm, none);
+    backdrop-filter: var(--moba-t-win-blur-sm, none);
     max-width: 100%;
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-bottom:has(.item_to_refine_name:empty) {

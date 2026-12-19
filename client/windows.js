@@ -12,6 +12,7 @@ import {
   attachOverlayPropagationGuard,
   attachCheckboxStyler,
   attachColorFixer,
+  watchServerTextColors,
   attachLongPressInfo,
 } from "./win-helpers.js";
 import {
@@ -70,6 +71,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
     .replaceAll("ICON_QUEST_PLACEHOLDER", icons.quest)
     .replaceAll("ICON_CLOSE_PLACEHOLDER", icons.close);
   let pendingCardArt = null;
+  let stopCardColors = null;
+  api.cleanup(() => stopCardColors?.());
 
   const openCardModal = ({ titleHtml, descHtml, closeIcon }) => {
     document.getElementById("ro-moba-card-overlay")?.remove();
@@ -87,7 +90,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           justify-content: center;
           padding: 12px;
           background: var(--moba-c-scrim);
-          backdrop-filter: var(--moba-blur-sm, none);
+          backdrop-filter: var(--moba-t-win-blur-sm, none);
           font-family: system-ui, -apple-system, sans-serif;
         }
         .card-dialog {
@@ -139,7 +142,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           width: 34px;
           height: 34px;
           border-radius: 999px;
-          background: var(--moba-c-fill-12);
+          background: var(--moba-c-close-btn-bg);
           border: 1px solid var(--moba-c-line-42);
           display: inline-flex;
           align-items: center;
@@ -200,20 +203,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       sr.addEventListener(ev, (e) => e.stopPropagation());
     }
     document.body.appendChild(overlayHost);
-    for (const el of descEl.querySelectorAll("span, font, p, div")) {
-      const m = getComputedStyle(el).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (!m) continue;
-      let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25) {
-        el.style.setProperty("color", "var(--moba-c-text)", "important");
-      } else if (lum < 165) {
-        r = Math.round(r + (255 - r) * 0.58);
-        g = Math.round(g + (255 - g) * 0.58);
-        b = Math.round(b + (255 - b) * 0.58);
-        el.style.setProperty("color", `rgb(${r}, ${g}, ${b})`, "important");
-      }
-    }
+    // The dialog replaces the one before it, so only the newest is watched.
+    stopCardColors?.();
+    stopCardColors = watchServerTextColors(descEl);
     return artEl;
   };
 
@@ -596,7 +588,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const iconCss = winIcon ? `
         :host([data-moba-win="1"]) .titlebar {
           padding-left: 36px !important;
-          background-image: url("${winIcon}"), linear-gradient(90deg, var(--moba-c-titlebar-icon-from), var(--moba-c-titlebar-icon-to)) !important;
+          background-image: url("${winIcon}"), var(--moba-t-titlebar-icon-fill) !important;
           background-repeat: no-repeat, no-repeat !important;
           background-size: 20px 20px, 100% 100% !important;
           background-position: 10px center, 0 0 !important;
@@ -900,7 +892,7 @@ export function patchMobileUiHost(api, icons, settingsHub) {
       border: 1.5px solid var(--moba-c-line-34) !important;
       border-radius: 16px !important;
       box-shadow: 0 18px 42px var(--moba-c-drop-72), inset 0 1px 0 var(--moba-c-glint-22) !important;
-      backdrop-filter: var(--moba-blur-md, none) !important;
+      backdrop-filter: var(--moba-t-win-blur-md, none) !important;
     }
     .menu button {
       background: linear-gradient(180deg, var(--moba-c-control-top-36), var(--moba-c-control-bottom-60)) !important;

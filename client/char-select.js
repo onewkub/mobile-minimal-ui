@@ -105,7 +105,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.62);
     border: 1px solid rgba(226, 238, 255, 0.38);
-    backdrop-filter: var(--moba-blur-md, none);
+    backdrop-filter: var(--moba-t-win-blur-md, none);
     font-size: 13.5px;
     font-weight: 600;
     color: #e2e8f0;
@@ -142,7 +142,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.38);
     border: 1.5px solid rgba(255, 255, 255, 0.68);
-    backdrop-filter: var(--moba-blur-md, none);
+    backdrop-filter: var(--moba-t-win-blur-md, none);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -161,7 +161,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.16));
     border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: var(--moba-blur-sm, none);
+    backdrop-filter: var(--moba-t-win-blur-sm, none);
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -178,7 +178,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.44);
     border: 1px solid rgba(255, 255, 255, 0.32);
-    backdrop-filter: var(--moba-blur-md, none);
+    backdrop-filter: var(--moba-t-win-blur-md, none);
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -196,7 +196,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 50%;
     background: rgba(15, 23, 42, 0.42);
     border: 1.5px solid rgba(255, 255, 255, 0.62);
-    backdrop-filter: var(--moba-blur-md, none);
+    backdrop-filter: var(--moba-t-win-blur-md, none);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -219,7 +219,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 14px;
     background: rgba(12, 18, 32, 0.94);
     border: 1.5px solid rgba(148, 197, 255, 0.38);
-    backdrop-filter: var(--moba-blur-lg, none);
+    backdrop-filter: var(--moba-t-win-blur-lg, none);
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
     display: flex;
     flex-direction: column;
@@ -393,7 +393,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 999px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.28));
     border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: var(--moba-blur-sm, none);
+    backdrop-filter: var(--moba-t-win-blur-sm, none);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -584,7 +584,7 @@ const CHAR_SELECT_CSS = `
   .cs-slot.locked {
     background: rgba(255, 255, 255, 0.14);
     border: 1.5px solid rgba(255, 255, 255, 0.42);
-    backdrop-filter: var(--moba-blur-sm, none);
+    backdrop-filter: var(--moba-t-win-blur-sm, none);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -611,7 +611,7 @@ const CHAR_SELECT_CSS = `
     border-radius: 13px;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.56), rgba(15, 23, 42, 0.34));
     border: 1px solid rgba(255, 255, 255, 0.28);
-    backdrop-filter: var(--moba-blur-md, none);
+    backdrop-filter: var(--moba-t-win-blur-md, none);
     display: inline-flex;
     align-items: center;
     gap: 10px;

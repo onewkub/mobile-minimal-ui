@@ -54,7 +54,7 @@ export function buildAchievementCss(icons) {
         linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
       border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
       color: #f1f5f9 !important;
-      backdrop-filter: var(--moba-blur-lg, none) !important;
+      backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
     }
 
     /* Hide legacy bitmap decorations */

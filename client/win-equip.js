@@ -264,7 +264,7 @@ export function buildEquipCss(icons) {
       min-width: 0 !important;
       font-size: clamp(11.5px, 2.35cqi, 13.5px) !important;
       line-height: 1.25 !important;
-      text-shadow: 0 1px 2px var(--moba-c-shade-75) !important;
+      text-shadow: 0 1px 2px var(--moba-c-text-shadow-75) !important;
       word-break: break-word !important;
       white-space: normal !important;
       overflow: hidden !important;
@@ -468,6 +468,7 @@ export function buildEquipCss(icons) {
     :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar .text::after {
       content: "Character";
       font-size: 16px;
+      font-weight: var(--moba-t-title-weight, 400);
     }
     :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar {
       min-height: 44px !important;

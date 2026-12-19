@@ -18,7 +18,7 @@ function referencedTokens() {
   const names = new Set();
   for (const file of fs.readdirSync(clientDir).filter((f) => f.endsWith(".js"))) {
     const source = fs.readFileSync(new URL(file, clientDir), "utf8");
-    for (const [, name] of source.matchAll(/var\(\s*(--moba-c-[\w-]*)/g)) names.add(name);
+    for (const [, name] of source.matchAll(/var\(\s*(--moba-[ct]-[\w-]*)/g)) names.add(name);
   }
   return names;
 }

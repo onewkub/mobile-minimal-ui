@@ -3,7 +3,13 @@
 // for Graphics, Audio, and Shortcuts (Ticket #15).
 
 import { escapeHtml } from "./win-helpers.js";
-import { GLASS_BLUR_STORAGE_KEY, readGlassBlurPref, applyGlassBlurPref } from "./theme.js";
+import {
+  GLASS_BLUR_STORAGE_KEY,
+  readGlassBlurPref,
+  applyGlassBlurPref,
+  activeTheme,
+  chooseTheme,
+} from "./theme.js";
 
 export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
@@ -129,7 +135,7 @@ const HUB_CSS = `
     align-items: center;
     justify-content: center;
     background: var(--moba-c-scrim);
-    backdrop-filter: var(--moba-blur-sm, none);
+    backdrop-filter: var(--moba-t-win-blur-sm, none);
     pointer-events: auto;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--moba-c-text);
@@ -157,7 +163,7 @@ const HUB_CSS = `
       0 24px 64px var(--moba-c-drop-85),
       0 0 28px var(--moba-c-accent-14),
       inset 0 1px 0 var(--moba-c-glint-25);
-    backdrop-filter: var(--moba-blur-lg, none);
+    backdrop-filter: var(--moba-t-win-blur-lg, none);
   }
   .hub-header {
     display: flex;
@@ -165,7 +171,7 @@ const HUB_CSS = `
     justify-content: space-between;
     gap: 12px;
     padding: 14px 18px;
-    background: linear-gradient(90deg, var(--moba-c-titlebar-from), var(--moba-c-titlebar-to));
+    background: var(--moba-t-titlebar-fill);
     border-bottom: 1px solid var(--moba-c-line-22);
     flex-shrink: 0;
   }
@@ -189,7 +195,7 @@ const HUB_CSS = `
   }
   .hub-subtitle {
     font-size: 12px;
-    color: var(--moba-c-text-muted);
+    color: var(--moba-c-titlebar-subtitle);
     margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -770,6 +776,7 @@ export function mountSettingsHub({ api, listen, components }) {
     const layout = readLayoutState();
     const uiScale = readScaleState();
     const glassBlur = readGlassBlurPref();
+    const theme = activeTheme();
     const needsReload = layout.mode !== initialLayoutMode;
 
     displayPane.innerHTML = `
@@ -801,8 +808,18 @@ export function mountSettingsHub({ api, listen, components }) {
       </div>
       <div class="setting-row">
         <div class="s-meta">
+          <div class="s-label">Theme</div>
+          <div class="s-desc">Look of windows and menus (the HUD stays dark)</div>
+        </div>
+        <div class="seg-group" role="group" aria-label="Theme">
+          <button type="button" class="seg-btn${theme === "light" ? " active" : ""}" aria-pressed="${theme === "light"}" data-theme-choice="light">Light</button>
+          <button type="button" class="seg-btn${theme === "dark" ? " active" : ""}" aria-pressed="${theme === "dark"}" data-theme-choice="dark">Dark</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
           <div class="s-label">Glass Blur (High GPU)</div>
-          <div class="s-desc">Frosted blur behind HUD &amp; windows (off recommended for tablet battery &amp; heat)</div>
+          <div class="s-desc">Frosted blur behind HUD &amp; Dark windows (off recommended for tablet battery &amp; heat)</div>
         </div>
         <div class="seg-group" role="group" aria-label="Glass blur">
           <button type="button" class="seg-btn${!glassBlur ? " active" : ""}" data-glass-blur="0">Off</button>
@@ -838,6 +855,12 @@ export function mountSettingsHub({ api, listen, components }) {
     const modeBtn = e.target.closest("[data-layout-mode]");
     if (modeBtn) {
       writeLayoutMode(modeBtn.dataset.layoutMode);
+      renderDisplay();
+      return;
+    }
+    const themeBtn = e.target.closest("[data-theme-choice]");
+    if (themeBtn) {
+      chooseTheme(themeBtn.dataset.themeChoice);
       renderDisplay();
       return;
     }

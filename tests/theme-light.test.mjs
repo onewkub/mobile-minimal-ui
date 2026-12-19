@@ -1,0 +1,182 @@
+// The Light Theme, seen through the theme module: what applying it puts on the document root.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { activeTheme, applyGlassBlurPref, applyTheme, chooseTheme, readThemePref } from "../client/theme.js";
+
+/** Applies a Theme to a fake document root and returns the properties it set. */
+function applied(theme) {
+  const vars = new Map();
+  globalThis.document = {
+    documentElement: { style: { setProperty: (name, value) => vars.set(name, value) } },
+  };
+  applyTheme(theme);
+  delete globalThis.document;
+  return vars;
+}
+
+/** `#rrggbb` or `rgb()/rgba()` as [r, g, b, a]. */
+function parseColor(value) {
+  const hex = value.match(/^#([0-9a-f]{6})$/i);
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
+  const rgb = value.match(/^rgba?\(([^)]+)\)$/);
+  assert.ok(rgb, `not a plain color: ${value}`);
+  const [r, g, b, a = 1] = rgb[1].split(",").map(Number);
+  return [r, g, b, a];
+}
+
+const over = ([r, g, b, a], [R, G, B]) => [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a), 1];
+
+function luminance([r, g, b]) {
+  const [R, G, B] = [r, g, b].map((c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+}
+
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Color stops of a flat color or a gradient token. */
+const stops = (value) => value.match(/#[0-9a-f]{6}|rgba?\([^)]+\)/gi);
+
+/** Solid backgrounds a Window, its title bar, footer and panels are made of. */
+const SURFACES = [
+  "window-base", "dialog-bg", "controls-dialog-bg", "footer-solid-bg",
+  "surface-top-94", "surface-top-96", "surface-top-97", "surface-top-98",
+  "surface-bottom-96", "surface-bottom-98", "surface-bottom-99",
+  "footerbar-base", "tabbar-bg", "rail-bg", "toolbar-bg",
+];
+
+const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill"];
+
+/** Translucent or solid tints that sit on a surface and carry ordinary text. */
+const PANELS = [
+  "cell-bg", "inset-bg", "skin-bg", "segment-bg", "option-bg",
+  "fill-05", "fill-06", "fill-08", "fill-09", "fill-10", "fill-12",
+  "well-25", "well-35", "well-42", "well-55", "well-62", "well-70", "well-72", "well-88", "well-92",
+];
+
+const BODY_TEXT = ["text", "text-strong", "text-soft", "text-dim", "text-muted", "text-info", "text-label"];
+
+/** [text token, backgrounds it appears on]. */
+const PAIRS = [
+  ...BODY_TEXT.map((text) => [text, [...SURFACES, ...PANELS]]),
+  ["text-slot-empty", ["well-42", "window-base"]],
+  ["text-zeny", ["window-base", "footerbar-base", "well-55"]],
+  ["success-text", ["window-base", "cell-bg", "footerbar-base"]],
+  ["danger-text", ["window-base", "danger-fill-32", "danger-fill-42", "danger-fill-hover"]],
+  ["warning", ["window-base", "cell-bg"]],
+  ["warning-text", ["warning-fill"]],
+  ["buying-text", ["window-base", "footerbar-base"]],
+  ["titlebar-text", TITLEBAR],
+  // Window titles take the body text color, and the Settings Hub header has a subtitle.
+  ["text", TITLEBAR],
+  ["titlebar-subtitle", TITLEBAR],
+  ["footerbar-text", ["footerbar-base", "footerbar-image"]],
+  ["control-text", ["control-base", "control-top-42", "control-bottom-68", "button-bg-72"]],
+  ["control-text-strong", ["control-base", "control-top-36", "control-top-38", "control-bottom-60", "control-bottom-62", "button-bg-72"]],
+  ["text-soft", ["button-bg-65", "button-bg-70", "close-bg"]],
+  ["text-selected", ["accent-18", "accent-20", "accent-24", "accent-28", "accent-32", "accent-34", "accent-deep-28", "accent-deep-42", "accent-deep-55"]],
+  ["on-primary", ["primary-from", "primary-to"]],
+  ["disabled-text", ["disabled-fill"]],
+];
+
+const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+
+test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
+  const vars = applied("light");
+  assert.equal(vars.get("--moba-c-window-base"), "#ffffff");
+  const [r, g, b] = parseColor(vars.get("--moba-c-text"));
+  assert.ok(b > r && b > g && luminance([r, g, b]) < 0.05, "text should be navy");
+});
+
+test("Light and Dark define exactly the same set of tokens", () => {
+  assert.deepEqual([...applied("light").keys()].sort(), [...applied("dark").keys()].sort());
+});
+
+test("switching Theme replaces every token", () => {
+  const vars = new Map();
+  globalThis.document = {
+    documentElement: { style: { setProperty: (name, value) => vars.set(name, value) } },
+  };
+  applyTheme("light");
+  applyTheme("dark");
+  delete globalThis.document;
+  assert.deepEqual(vars, applied("dark"));
+});
+
+test("Light Window surfaces are opaque", () => {
+  const vars = applied("light");
+  for (const name of [...SURFACES, "titlebar-base"]) {
+    assert.equal(parseColor(vars.get(property(name)))[3], 1, name);
+  }
+});
+
+test("on Light a disabled button does not look like an enabled one", () => {
+  const vars = applied("light");
+  assert.notEqual(vars.get("--moba-c-disabled-text"), vars.get("--moba-c-control-text-strong"));
+  assert.ok(vars.get("--moba-t-disabled-fill"));
+});
+
+test("Light text and surface pairs meet 4.5:1", () => {
+  const vars = applied("light");
+  const white = parseColor(vars.get("--moba-c-window-base"));
+  const failures = [];
+  for (const [text, backgrounds] of PAIRS) {
+    const ink = parseColor(vars.get(property(text)));
+    for (const background of backgrounds) {
+      for (const stop of stops(vars.get(property(background)))) {
+        const bg = over(parseColor(stop), white);
+        const ratio = contrast(over(ink, bg), bg);
+        if (ratio < 4.5) failures.push(`${text} on ${background}: ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("choosing a Theme applies it at once and is what the next session reads", () => {
+  const stored = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => stored.get(key) ?? null,
+    setItem: (key, value) => stored.set(key, value),
+  };
+  const vars = new Map();
+  globalThis.document = {
+    documentElement: { style: { setProperty: (name, value) => vars.set(name, value) } },
+  };
+
+  chooseTheme("light");
+  assert.equal(vars.get("--moba-c-window-base"), "#ffffff");
+  assert.equal(activeTheme(), "light");
+  assert.equal(readThemePref(), "light");
+
+  chooseTheme("dark");
+  assert.equal(vars.get("--moba-c-window-base"), "rgba(12, 18, 32, 0.95)");
+  assert.equal(activeTheme(), "dark");
+  assert.equal(readThemePref(), "dark");
+
+  delete globalThis.document;
+  delete globalThis.localStorage;
+});
+
+test("Glass blur reaches the HUD in both Themes, and Windows only in Dark", () => {
+  const vars = new Map();
+  globalThis.document = {
+    documentElement: { style: { setProperty: (name, value) => vars.set(name, value) } },
+  };
+  applyGlassBlurPref(true);
+
+  applyTheme("light");
+  assert.equal(vars.get("--moba-blur-md"), "blur(10px)", "HUD keeps the player's choice");
+  for (const size of ["sm", "md", "lg"]) assert.equal(vars.get(`--moba-t-win-blur-${size}`), "none");
+
+  applyTheme("dark");
+  for (const size of ["sm", "md", "lg"]) {
+    assert.equal(vars.get(`--moba-t-win-blur-${size}`), `var(--moba-blur-${size}, none)`);
+  }
+  delete globalThis.document;
+});

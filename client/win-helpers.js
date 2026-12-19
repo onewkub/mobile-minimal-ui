@@ -1,3 +1,5 @@
+import { activeTheme, onThemeChange } from "./theme.js";
+
 const checkboxUrlCache = new Map();
 const touchScrollRoots = new WeakSet();
 const guardedRoots = new WeakSet();
@@ -304,30 +306,63 @@ export function attachCheckboxStyler(root, api, listen) {
   api.cleanup(() => obs.disconnect());
 }
 
-export function attachColorFixer(root, api) {
-  const fixColors = () => {
-    for (const el of root.querySelectorAll("span, font, p, div, td, th")) {
-      if (el.children.length > 0 && !el.getAttribute("style") && !el.getAttribute("color")) continue;
-      const cs = getComputedStyle(el).color;
-      const m = cs.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (!m) continue;
-      let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25) {
-        el.style.setProperty("color", "var(--moba-c-text)", "important");
-      } else if (lum < 165) {
-        const lift = 0.58;
-        r = Math.round(r + (255 - r) * lift);
-        g = Math.round(g + (255 - g) * lift);
-        b = Math.round(b + (255 - b) * lift);
-        el.style.setProperty("color", `rgb(${r}, ${g}, ${b})`, "important");
-      }
-    }
+// What the adjustment changed, kept on the element so that copies made with innerHTML keep it too.
+const ORIGINAL_COLOR = "data-moba-server-color";
+const ADJUSTED_COLOR = "data-moba-adjusted-color";
+
+/** True while the element still shows the adjusted color; the game may have set another since. */
+const isAdjusted = (el) => {
+  const adjusted = el.getAttribute(ADJUSTED_COLOR);
+  return adjusted !== null && el.style.getPropertyValue("color") === adjusted;
+};
+
+function liftForDark(el) {
+  if (isAdjusted(el)) return;
+  if (el.children.length > 0 && !el.getAttribute("style") && !el.getAttribute("color")) return;
+  const m = getComputedStyle(el).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) return;
+  let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+  const nearBlack = Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25;
+  if (!nearBlack && 0.299 * r + 0.587 * g + 0.114 * b >= 165) return;
+  const lift = (channel) => Math.round(channel + (255 - channel) * 0.58);
+  const original = [el.style.getPropertyValue("color"), el.style.getPropertyPriority("color")];
+  el.setAttribute(ORIGINAL_COLOR, original.join("|"));
+  el.style.setProperty("color", nearBlack ? "var(--moba-c-text)" : `rgb(${lift(r)}, ${lift(g)}, ${lift(b)})`, "important");
+  el.setAttribute(ADJUSTED_COLOR, el.style.getPropertyValue("color"));
+}
+
+function restoreOriginal(el) {
+  if (el.getAttribute(ADJUSTED_COLOR) === null) return;
+  if (isAdjusted(el)) {
+    const [value, priority] = el.getAttribute(ORIGINAL_COLOR).split("|");
+    if (value) el.style.setProperty("color", value, priority);
+    else el.style.removeProperty("color");
+  }
+  el.removeAttribute(ORIGINAL_COLOR);
+  el.removeAttribute(ADJUSTED_COLOR);
+}
+
+/**
+ * Keeps colored text from the game server readable: lightened on Dark, in its own colors on Light,
+ * including text already on screen when the Theme changes. Returns the function that stops it.
+ */
+export function watchServerTextColors(root) {
+  const repaint = () => {
+    const adjust = activeTheme() === "dark" ? liftForDark : restoreOriginal;
+    for (const el of root.querySelectorAll("span, font, p, div, td, th")) adjust(el);
   };
-  fixColors();
-  const obs = new MutationObserver(fixColors);
+  repaint();
+  const obs = new MutationObserver(repaint);
   obs.observe(root, { childList: true, subtree: true });
-  api.cleanup(() => obs.disconnect());
+  const offTheme = onThemeChange(repaint);
+  return () => {
+    obs.disconnect();
+    offTheme();
+  };
+}
+
+export function attachColorFixer(root, api) {
+  api.cleanup(watchServerTextColors(root));
 }
 
 export function attachLongPressInfo(root, isSkill, listen) {

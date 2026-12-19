@@ -96,7 +96,7 @@ export function buildEmoticonsCss() {
         linear-gradient(170deg, rgba(20, 29, 48, 0.95), rgba(10, 14, 24, 0.97)) !important;
       border: 1.5px solid rgba(148, 197, 255, 0.36) !important;
       border-radius: 16px !important;
-      backdrop-filter: var(--moba-blur-lg, none) !important;
+      backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
       box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.24) !important;
       color: #f1f5f9 !important;
       overflow: hidden !important;

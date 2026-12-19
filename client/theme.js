@@ -22,13 +22,34 @@ export function saveThemePref(theme) {
   } catch {}
 }
 
+let appliedTheme = DEFAULT_THEME;
+const themeListeners = new Set();
+
+/** The Theme on screen now, which is also right when storage is blocked. */
+export function activeTheme() {
+  return appliedTheme;
+}
+
+/** For what CSS cannot repaint by itself. Returns the unsubscribe function. */
+export function onThemeChange(listener) {
+  themeListeners.add(listener);
+  return () => themeListeners.delete(listener);
+}
+
 // Set on the document root, the tokens inherit into every shadow root, so open Windows repaint
-// without being rebuilt. A Theme with no tokens of its own yet gets the default's.
+// without being rebuilt.
 export function applyTheme(theme = readThemePref()) {
   const rootStyle = document?.documentElement?.style;
   if (!rootStyle) return;
-  const tokens = THEME_TOKENS[theme] || THEME_TOKENS[DEFAULT_THEME];
-  for (const [name, value] of Object.entries(tokens)) rootStyle.setProperty(name, value);
+  appliedTheme = THEMES.includes(theme) ? theme : DEFAULT_THEME;
+  for (const [name, value] of Object.entries(THEME_TOKENS[appliedTheme])) rootStyle.setProperty(name, value);
+  for (const listener of themeListeners) listener(appliedTheme);
+}
+
+/** The player's choice: remembered on this device and shown at once. */
+export function chooseTheme(theme) {
+  saveThemePref(theme);
+  applyTheme(theme);
 }
 
 export const GLASS_BLUR_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:glass-blur";
@@ -186,7 +207,7 @@ export function buildDarkSurfaceCss(icons) {
       border: 1.5px solid var(--moba-c-line-34) !important;
       border-radius: 16px !important;
       color: var(--moba-c-text) !important;
-      backdrop-filter: var(--moba-blur-lg, none) !important;
+      backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
       box-shadow:
         inset 0 1px 0 var(--moba-c-glint-25),
         inset 0 0 0 1px var(--moba-c-well-70) !important;
@@ -221,26 +242,39 @@ export function buildDarkSurfaceCss(icons) {
       color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-win="1"]) .titlebar,
-    :host([data-moba-win="1"]) .footer,
     :host([data-moba-win="1"]) #NpcStore .titlebar,
-    :host([data-moba-win="1"]) #NpcStore .footer,
     :host([data-moba-win="1"]) #Storage .titlebar,
-    :host([data-moba-win="1"]) #Storage .footer,
     :host([data-moba-win="1"]) #Quest .titlebar,
     :host([data-moba-win="1"]) #Quest .quest-top-panel,
-    :host([data-moba-win="1"]) #Quest .quest-bottom-panel,
     :host([data-moba-win="1"]) #WinStats .titlebar,
-    :host([data-moba-win="1"]) #WinStats .footer,
-    :host([data-moba-win="1"]) .ro-mobile-toolbar,
-    :host([data-moba-win="1"]) #CharSelectV4 .btns,
     :host([data-moba-win="1"]) .panel-header {
       box-sizing: border-box !important;
-      background: linear-gradient(90deg, var(--moba-c-titlebar-from), var(--moba-c-titlebar-to)) !important;
       background-color: var(--moba-c-titlebar-base) !important;
-      background-image: none !important;
+      background-image: var(--moba-t-titlebar-image, none) !important;
+      background-size: 100% 100% !important;
+      background-position: 0 0 !important;
+      background-repeat: no-repeat !important;
       border-bottom: 1px solid var(--moba-c-line-24) !important;
       border-top: 1px solid var(--moba-c-line-18) !important;
       color: var(--moba-c-titlebar-text) !important;
+      letter-spacing: 0.02em !important;
+    }
+    :host([data-moba-win="1"]) .footer,
+    :host([data-moba-win="1"]) #NpcStore .footer,
+    :host([data-moba-win="1"]) #Storage .footer,
+    :host([data-moba-win="1"]) #Quest .quest-bottom-panel,
+    :host([data-moba-win="1"]) #WinStats .footer,
+    :host([data-moba-win="1"]) .ro-mobile-toolbar,
+    :host([data-moba-win="1"]) #CharSelectV4 .btns {
+      box-sizing: border-box !important;
+      background-color: var(--moba-c-footerbar-base) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
+      background-size: auto !important;
+      background-position: 0 0 !important;
+      background-repeat: repeat !important;
+      border-bottom: 1px solid var(--moba-c-line-24) !important;
+      border-top: 1px solid var(--moba-c-line-18) !important;
+      color: var(--moba-c-footerbar-text) !important;
       letter-spacing: 0.02em !important;
     }
     :host([data-moba-win="1"]) #NpcStore .titlebar .text,
@@ -276,7 +310,7 @@ export function buildDarkSurfaceCss(icons) {
       margin-left: auto !important;
       margin-right: 4px !important;
       border-radius: 999px !important;
-      background: var(--moba-c-fill-12) !important;
+      background: var(--moba-c-close-btn-bg) !important;
       border: 1px solid var(--moba-c-line-36) !important;
       font-size: 0 !important;
       line-height: 0 !important;
@@ -458,9 +492,13 @@ export function buildDarkSurfaceCss(icons) {
       border: 1px solid var(--moba-c-line-34) !important;
       border-radius: 10px !important;
       color: var(--moba-c-control-text-strong) !important;
-      text-shadow: 0 1px 2px var(--moba-c-shade-60) !important;
+      text-shadow: 0 1px 2px var(--moba-c-text-shadow-60) !important;
       box-shadow: inset 0 1px 0 var(--moba-c-glint-20), 0 2px 6px var(--moba-c-shade-35) !important;
       transition: background 0.15s ease, transform 0.1s ease !important;
+    }
+    :host([data-moba-win="1"]) .ro-mobile-button:disabled {
+      color: var(--moba-c-disabled-text) !important;
+      background-image: var(--moba-t-disabled-fill) !important;
     }
     :host([data-moba-win="1"]) #WinLogin .connect {
       background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
@@ -724,7 +762,7 @@ export function buildDarkSurfaceCss(icons) {
       font-size: 14px !important;
       font-weight: 700 !important;
       color: var(--moba-c-text-zeny) !important;
-      text-shadow: 0 1px 2px var(--moba-c-shade-60) !important;
+      text-shadow: 0 1px 2px var(--moba-c-text-shadow-60) !important;
     }
     :host([data-moba-win="1"]) #NpcStore .footer .btn {
       position: static !important;

@@ -147,9 +147,18 @@ test("every exempt file exists", () => {
   assert.deepEqual(Object.keys(EXEMPT).filter((file) => !clientFiles.includes(file)), []);
 });
 
+const HUD_FILES = ["hud.js", "hud-css.js"];
+
 test("the HUD reads no Theme token, so it looks the same in either Theme", () => {
-  for (const file of ["hud.js", "hud-css.js"]) {
+  for (const file of HUD_FILES) {
     const source = fs.readFileSync(new URL(file, clientDir), "utf8");
-    assert.doesNotMatch(source, /--moba-c-/, file);
+    assert.doesNotMatch(source, /--moba-[ct]-/, file);
   }
+});
+
+test("only the HUD reads the Glass blur setting directly, so Light Windows never blur", () => {
+  const offenders = clientFiles
+    .filter((file) => !HUD_FILES.includes(file) && file !== "theme-tokens.js")
+    .filter((file) => /var\(\s*--moba-blur-/.test(fs.readFileSync(new URL(file, clientDir), "utf8")));
+  assert.deepEqual(offenders, [], "use var(--moba-t-win-blur-*, none)");
 });
