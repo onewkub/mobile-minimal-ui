@@ -19,9 +19,6 @@ const EXEMPT = Object.freeze({
  * its line, and nothing new is ever added.
  */
 const PENDING = Object.freeze([
-  "win-enchant.js",
-  "win-grade.js",
-  "win-refine.js",
 ]);
 
 const NAMED_COLORS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond
