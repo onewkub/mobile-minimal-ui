@@ -1108,10 +1108,14 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"]) #vending .content.add_shop {
       height: clamp(120px, 24dvh, 220px) !important;
     }
-    :host([data-moba-win="1"]) #vending ui-button.extend {
+    :host([data-moba-win="1"]) #vending .footer {
+      height: auto !important;
+    }
+    :host([data-moba-win="1"]) #vending .footer ui-button.extend,
+    :host([data-moba-win="1"]) #vending .footer[style*="display: none"] {
       display: none !important;
     }
-    :host([data-moba-win="1"]) #vending .footer ui-button {
+    :host([data-moba-win="1"]) #vending .footer ui-button:not(.extend) {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;

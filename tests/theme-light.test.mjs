@@ -360,6 +360,8 @@ test("the stall setup Window names its buttons and keeps the stall name out of t
   const css = buildSecondaryDialogsCss();
 
   assert.match(css, /#vending input\.shopname \{\s*position: static !important/);
+  // The Buying Store's footer is hidden by the client on a stall and must not take room.
+  assert.match(css, /#vending \.footer\[style\*="display: none"\] \{\s*display: none !important/);
   assert.match(css, /ui-button\.sell::after \{\s*content: "OK"/);
   assert.match(css, /ui-button\.cancel::after \{\s*content: "Cancel"/);
 });
