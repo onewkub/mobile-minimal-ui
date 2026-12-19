@@ -521,6 +521,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         const descInnerEl = itemInfoEl?.querySelector(".description-inner");
         const optEl = itemInfoEl?.querySelector(".option-container");
         const cardBorderEl = itemInfoEl?.querySelector(".cardlist .border");
+        const cardBlockEl = cardBorderEl?.parentElement;
+        const containerEl = itemInfoEl?.querySelector(".container");
         const mountBtn = itemInfoEl?.querySelector(".btn_mounting");
         const viewBtn = itemInfoEl?.querySelector(".event_view .view");
         const closeBtn = itemInfoEl?.querySelector(".close");
@@ -536,6 +538,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           optNodes: optEl ? [...optEl.childNodes] : [],
           optDisplay: optEl?.style.display || "",
           cardNodes: [...(cardBorderEl?.childNodes || [])],
+          // The client hides the card slots and resets the background for a card item.
+          cardBlockDisplay: cardBlockEl?.style.display || "",
+          containerBg: containerEl?.style.backgroundImage || "",
           mountDisplay: mountBtn?.style.display || "",
           viewDisplay: viewBtn?.style.display || "",
         });
@@ -554,6 +559,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
             optEl.style.display = snap.optDisplay;
           }
           cardBorderEl.replaceChildren(...snap.cardNodes);
+          if (cardBlockEl) cardBlockEl.style.display = snap.cardBlockDisplay;
+          if (containerEl) containerEl.style.backgroundImage = snap.containerBg;
           if (mountBtn) mountBtn.style.display = snap.mountDisplay;
           if (viewBtn) viewBtn.style.display = snap.viewDisplay;
         };
@@ -565,7 +572,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
             if (!cardItem || !cardItem.querySelector(".name")) return;
             const snap = captureSnap();
             pendingCardPopupSnap = snap;
-            queueMicrotask(() => {
+            // After the card icon's own listener has filled the popup; on a real tap a
+            // microtask would run before it.
+            setTimeout(() => {
               if (pendingCardPopupSnap !== snap) return;
               pendingCardPopupSnap = null;
               const cardTitleHtml = titleEl?.innerHTML || "";
@@ -580,7 +589,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
               pendingCardArt = { artEl: modalArtEl, skipInitial: Boolean(ci) };
               viewBtn?.click();
               restoreSnap(snap);
-            });
+            }, 0);
           }, true);
           listen(cardListEl, "click", (e) => {
             const cardItem = e.target?.closest?.(".item");
@@ -600,7 +609,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         let lastCardSrc = "";
         const syncCardIllustration = () => {
           if (pendingCardPopupSnap || !viewBtn || !collectionEl) return;
-          const isCard = viewBtn.style.display !== "none" && getComputedStyle(viewBtn).display !== "none";
+          // Only the client's explicit "block" means a card: the button has no inline
+          // style until the first item is filled in.
+          const isCard = viewBtn.style.display === "block" && getComputedStyle(viewBtn).display !== "none";
           if (!isCard) {
             lastCardSrc = "";
             itemInfoEl?.classList.remove("is-card-art");

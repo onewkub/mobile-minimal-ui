@@ -1,6 +1,7 @@
 import { ICONS } from "./icons.js";
 import { applyGlassBlurPref, buildWinLoginBackgroundCss } from "./theme.js";
 import { createWindowStyler } from "./windows.js";
+import { listenerOptions } from "./win-helpers.js";
 import { arrangeWindows, createCharacterWindowFollower, createItemWindowFollower } from "./window-arrangement.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
@@ -28,8 +29,8 @@ export default function mobaMinimalUI(_params, api) {
   applyGlassBlurPref();
 
   const abort = new AbortController();
-  const listen = (node, ev, fn, opts = {}) =>
-    node?.addEventListener(ev, fn, { ...opts, signal: abort.signal });
+  const listen = (node, ev, fn, opts) =>
+    node?.addEventListener(ev, fn, listenerOptions(opts, abort.signal));
   api.cleanup(() => abort.abort());
 
   const syncViewportVars = () => {
