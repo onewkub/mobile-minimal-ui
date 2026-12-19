@@ -1765,7 +1765,100 @@
     createShadowComp("StatusIcons", `<div id="StatusIcons"><div class="state">B</div><div class="state">A</div></div>`);
     createShadowComp("QuestWindow", `<div id="QuestWindow"><ul class="quest-window-ul"><li class="quest-window-li"><div class="quest-window-li-title">Poring Hunt</div><div class="quest-window-li-summary">Defeat 10 Porings</div><div class="quest-window-li-monster">Poring 3/10</div></li></ul></div>`);
 
-    // 17. NPC and commerce Windows (start hidden)
+    // 17. Pregame Screens: a mock api.screens for character selection and creation, and the
+    // client's login window. window.devPregame("login" | "charSelect" | "charCreate") shows one.
+    const pregameHooks = new Map();
+    let pregameLayer = null;
+    api.screens = {
+      supported: () => true,
+      image: async () => null,
+      replace: (screen, hook) => pregameHooks.set(screen, hook),
+      stage(canvas) {
+        const ctx = canvas.getContext("2d");
+        const clear = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return {
+          add() {
+            const x = canvas.width / 2, y = canvas.height * 0.62, r = canvas.height * 0.11;
+            ctx.fillStyle = "#e0b07a";
+            ctx.beginPath(); ctx.arc(x, y - r, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#7a3b55";
+            ctx.fillRect(x - r * 0.8, y, r * 1.6, r * 1.9);
+            return { place() {} };
+          },
+          clear,
+          dispose: clear,
+        };
+      },
+    };
+    const mockCharacter = (slot, name, extra) => ({
+      slot, id: slot + 1, name, level: 102, job: 4059, jobName: "Guillotine Cross", jobLevel: 60,
+      hp: 18000, maxHp: 22232, sp: 410, maxSp: 636, look: { slot }, map: "prontera", deletePending: false,
+      stats: { str: 57, agi: 95, vit: 25, int: 2, dex: 1, luk: 80 }, ...extra,
+    });
+    const mockPregameView = {
+      charSelect(root, index = 0) {
+        const characters = [mockCharacter(0, "Leonard"), mockCharacter(1, "Aria_HP", { level: 36, deletePending: true })];
+        return {
+          root, characters, maxSlots: 9, index, enabled: true,
+          selected: characters.find((c) => c.slot === index) || null,
+          select: (slot) => pregameHooks.get("charSelect").update(mockPregameView.charSelect(root, slot)),
+          create() {}, play() {}, exit() {}, requestDelete() {}, confirmDelete() {}, cancelDelete() {},
+        };
+      },
+      charCreate: (root) => ({
+        root, sex: 1, chooseSex: true, hasStats: true, create() {}, exit() {},
+        races: [
+          { job: 0, name: "Novice", hair: { min: 1, max: 19 }, hairColor: { min: 0, max: 8 } },
+          { job: 4218, name: "Summoner", hair: { min: 1, max: 6 }, hairColor: { min: 0, max: 8 } },
+        ],
+      }),
+    };
+    window.devPregame = (screen, index) => {
+      // Bright stand-in for the client's background art, and no HUD: there is no map yet.
+      document.body.style.background =
+        "linear-gradient(180deg, #7fb4e8 0%, #cfe6f7 38%, #d9c9a5 62%, #8d8168 100%)";
+      document.getElementById("mock-canvas").style.display = "none";
+      // The in-game mocks do not exist this early; the client dialogs do.
+      for (const host of document.querySelectorAll("[data-mock-comp]")) {
+        if (/^Win/.test(host.dataset.mockComp)) host.style.display = "none";
+        else host.remove();
+      }
+      mobileHost.style.display = "none";
+      api.snapshot = () => ({ map: "", player: null, target: null });
+      if (screen === "login") {
+        // The layout rules are mobile-ui's, which the mod styles on top of.
+        const login = createShadowComp("WinLogin", `
+          <style>
+            #WinLogin { background:#fff9ecef; border:1px solid #b4a27e; box-sizing:border-box; padding:16px; }
+            #WinLogin .win_login { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+            #WinLogin input.user, #WinLogin input.pass { grid-column:1/-1; min-height:44px; }
+            #WinLogin .connect { grid-column:1/-1; }
+            .ro-mobile-title { grid-column:1/-1; font:600 22px system-ui; }
+          </style>
+          <div id="WinLogin">
+            <div class="win_login">
+              <div class="ro-mobile-title">Ragnarok Offline</div>
+              <input class="user" type="text" value="tester" />
+              <input class="pass" type="password" placeholder="Password" />
+              <button class="btn connect">Log in</button>
+              <button class="btn signup">Sign up</button>
+              <button class="btn replay">Replay</button>
+            </div>
+          </div>
+        `);
+        api.emit("ui:append", login);
+        return;
+      }
+      pregameLayer?.remove();
+      pregameLayer = document.createElement("div");
+      pregameLayer.className = "ro-plugin-screen";
+      pregameLayer.style.cssText = "position:fixed;inset:0;z-index:40;";
+      document.body.appendChild(pregameLayer);
+      const root = pregameLayer.attachShadow({ mode: "open" });
+      pregameHooks.get(screen).show(mockPregameView[screen](root, index));
+    };
+
+    // 18. NPC and commerce Windows (start hidden)
     (await import("./mocks-commerce.js")).mountCommerceMocks({ createShadowComp, toggleWindow });
 
     // Load the real mod!

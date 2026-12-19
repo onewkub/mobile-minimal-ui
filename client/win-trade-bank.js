@@ -207,8 +207,8 @@ export function buildTradeCss(icons) {
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      background: var(--moba-c-badge-fill);
-      border: 1px solid var(--moba-c-badge-line);
+      background: var(--moba-c-neutral-badge-fill);
+      border: 1px solid var(--moba-c-neutral-badge-line);
       color: var(--moba-c-text-dim);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-badge.locked {
