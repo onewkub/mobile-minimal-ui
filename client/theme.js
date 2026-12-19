@@ -1100,6 +1100,31 @@ export function buildSecondaryDialogsCss() {
       border-radius: 10px !important;
       cursor: pointer !important;
     }
+    /* The game pins the stall name over the title bar and gives the list a fixed height that pushes the buttons out of the Window. */
+    :host([data-moba-win="1"]) #vending .nstore,
+    :host([data-moba-win="1"]) #vending input.shopname {
+      position: static !important;
+    }
+    :host([data-moba-win="1"]) #vending .content.add_shop {
+      height: clamp(120px, 24dvh, 220px) !important;
+    }
+    :host([data-moba-win="1"]) #vending ui-button.extend {
+      display: none !important;
+    }
+    :host([data-moba-win="1"]) #vending .footer ui-button {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: var(--moba-c-button-bg-78) !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      color: var(--moba-c-text-strong) !important;
+    }
+    :host([data-moba-win="1"]) #vending .footer ui-button.sell::after {
+      content: "OK";
+    }
+    :host([data-moba-win="1"]) #vending .footer ui-button.cancel::after {
+      content: "Cancel";
+    }
     :host([data-moba-win="1"]) #NpcStore.WinBuyingStore .titlebar,
     :host([data-moba-win="1"]) #vending .WinBuy .titlebar,
     :host([data-moba-win="1"]) #vending .footer.WinBuy {

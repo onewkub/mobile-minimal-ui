@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { activeTheme, applyGlassBlurPref, applyTheme, chooseTheme, readThemePref } from "../client/theme.js";
 import { buildChatCss } from "../client/win-chat.js";
 import { buildCashShopCss } from "../client/win-cashshop.js";
+import { buildSecondaryDialogsCss } from "../client/theme.js";
 
 /** Applies a Theme to a fake document root and returns the properties it set. */
 function applied(theme) {
@@ -353,4 +354,12 @@ test("on Light a map marker is ringed in a color that shows on pale map art", ()
   const paleArt = parseColor("#d8cfae");
   const ring = over(parseColor(vars.get("--moba-c-map-marker-glow")), paleArt);
   assert.ok(contrast(ring, paleArt) >= 3);
+});
+
+test("the stall setup Window names its buttons and keeps the stall name out of the title bar", () => {
+  const css = buildSecondaryDialogsCss();
+
+  assert.match(css, /#vending input\.shopname \{\s*position: static !important/);
+  assert.match(css, /ui-button\.sell::after \{\s*content: "OK"/);
+  assert.match(css, /ui-button\.cancel::after \{\s*content: "Cancel"/);
 });
