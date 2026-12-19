@@ -376,14 +376,14 @@ export const REFINE_CSS = `
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="process"] .moba-result-banner {
     opacity: 1;
     transform: translateX(-50%) scale(1);
-    background: linear-gradient(135deg, var(--moba-c-scene-process-from), var(--moba-c-scene-process-to));
+    background: linear-gradient(135deg, var(--moba-c-banner-process-from), var(--moba-c-banner-process-to));
     border: 1px solid var(--moba-c-scene-process-badge-line);
     color: var(--moba-c-scene-badge-text);
     box-shadow: 0 0 18px var(--moba-c-scene-process-glow-55);
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="success"] .moba-result-banner {
     opacity: 1;
-    background: linear-gradient(135deg, var(--moba-c-scene-success-from), var(--moba-c-scene-success-to));
+    background: linear-gradient(135deg, var(--moba-c-banner-success-from), var(--moba-c-banner-success-to));
     border: 1.5px solid var(--moba-c-scene-success-badge-line);
     color: var(--moba-c-scene-badge-text);
     box-shadow: 0 0 24px var(--moba-c-scene-success-badge-glow);
@@ -391,7 +391,7 @@ export const REFINE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="refine"]) #Refine .moba-forge-stage[data-moba-phase="fail"] .moba-result-banner {
     opacity: 1;
-    background: linear-gradient(135deg, var(--moba-c-scene-fail-from), var(--moba-c-scene-fail-to));
+    background: linear-gradient(135deg, var(--moba-c-banner-fail-from), var(--moba-c-banner-fail-to));
     border: 1.5px solid var(--moba-c-scene-fail-badge-line);
     color: var(--moba-c-scene-badge-text);
     box-shadow: 0 0 22px var(--moba-c-scene-fail-badge-glow);

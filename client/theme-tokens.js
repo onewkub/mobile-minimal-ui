@@ -1,6 +1,7 @@
 // Theme tokens: the only place Window and Pregame Screen colors are written.
 // Names say what the color is for. A trailing number is the alpha step (line-14 is fainter
-// than line-34), so one purpose can keep several strengths.
+// than line-34), so one purpose can keep several strengths. It is the Dark alpha times 100;
+// Light keeps the name and writes whatever value it needs.
 // The Refine forge scene. Its frame, effects and labels sit on the dark forge art, so both
 // Themes share them; only the frame and drop shadow around the art differ.
 const SCENE = {
@@ -28,8 +29,6 @@ const SCENE = {
   "--moba-c-scene-process-pulse": "rgba(56, 189, 248, 0.9)",
   "--moba-c-scene-process-spark": "#7dd3fc",
   "--moba-c-scene-process-spark-glow": "#38bdf8",
-  "--moba-c-scene-process-from": "rgba(14, 165, 233, 0.9)",
-  "--moba-c-scene-process-to": "rgba(37, 99, 235, 0.9)",
   "--moba-c-scene-process-badge-line": "rgba(186, 230, 253, 0.85)",
   "--moba-c-scene-success-line": "rgba(52, 211, 153, 0.95)",
   "--moba-c-scene-success-glow-60": "rgba(16, 185, 129, 0.6)",
@@ -39,8 +38,6 @@ const SCENE = {
   "--moba-c-scene-success-ring-gold": "rgba(250, 204, 21, 0.45)",
   "--moba-c-scene-success-wave": "#6ee7b7",
   "--moba-c-scene-success-spark": "#fde047",
-  "--moba-c-scene-success-from": "#10b981",
-  "--moba-c-scene-success-to": "#059669",
   "--moba-c-scene-success-badge-line": "#a7f3d0",
   "--moba-c-scene-success-badge-glow": "rgba(16, 185, 129, 0.75)",
   "--moba-c-scene-fail-line": "rgba(248, 113, 113, 0.95)",
@@ -49,8 +46,6 @@ const SCENE = {
   "--moba-c-scene-fail-wave": "#f87171",
   "--moba-c-scene-fail-spark": "#fca5a5",
   "--moba-c-scene-fail-spark-glow": "#ef4444",
-  "--moba-c-scene-fail-from": "#ef4444",
-  "--moba-c-scene-fail-to": "#b91c1c",
   "--moba-c-scene-fail-badge-line": "#fecaca",
   "--moba-c-scene-fail-badge-glow": "rgba(239, 68, 68, 0.7)",
   "--moba-c-scene-badge-text": "#ffffff",
@@ -58,6 +53,13 @@ const SCENE = {
 
 const DARK = {
   ...SCENE,
+  // The banner on the Refine forge: at work, succeeded, failed
+  "--moba-c-banner-process-from": "rgba(14, 165, 233, 0.9)",
+  "--moba-c-banner-process-to": "rgba(37, 99, 235, 0.9)",
+  "--moba-c-banner-success-from": "#10b981",
+  "--moba-c-banner-success-to": "#059669",
+  "--moba-c-banner-fail-from": "#ef4444",
+  "--moba-c-banner-fail-to": "#b91c1c",
   // Pregame Screens (login, character selection, character creation) and their button
   "--moba-c-pregame-backing-16": "rgba(15, 23, 42, 0.16)",
   "--moba-c-pregame-backing-20": "rgba(15, 23, 42, 0.2)",
@@ -708,6 +710,13 @@ const DARK = {
 // Light: the game's own windows. Opaque white, periwinkle title bar, navy text, pinstriped footer.
 const LIGHT = {
   ...SCENE,
+  // Deeper than the Dark ones, so that the white banner text reads
+  "--moba-c-banner-process-from": "#0369a1",
+  "--moba-c-banner-process-to": "#1d4ed8",
+  "--moba-c-banner-success-from": "#047857",
+  "--moba-c-banner-success-to": "#065f46",
+  "--moba-c-banner-fail-from": "#c81e1e",
+  "--moba-c-banner-fail-to": "#991b1b",
   // Pregame Screens (login, character selection, character creation) and their button
   "--moba-c-pregame-backing-16": "#e9eefb",
   "--moba-c-pregame-backing-20": "#e9eefb",

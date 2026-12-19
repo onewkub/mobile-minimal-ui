@@ -178,6 +178,8 @@ const PAIRS = [
   ["on-primary", ["action-from-34", "action-from-42", "action-to-42", "action-to-55", "action-to-68"]],
   ["danger-text", ["danger-tint-18"]],
   ...COMMERCE_PAIRS,
+  // The banner on the Refine forge: at work, succeeded, failed.
+  ["scene-badge-text", ["banner-process-from", "banner-process-to", "banner-success-from", "banner-success-to", "banner-fail-from", "banner-fail-to"]],
 ];
 
 // Menu destinations (#56): Menu Drawer, Quest windows, World Map, Achievements.
