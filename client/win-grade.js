@@ -76,7 +76,7 @@ export const GRADE_CSS = `
     text-align: center;
     line-height: 42px;
     font-size: 16px;
-    color: var(--moba-c-close-glyph);
+    color: var(--moba-c-grade-close-glyph);
   }
 
   /* Item and success chance, on the client's own tank and wheel animation. */
