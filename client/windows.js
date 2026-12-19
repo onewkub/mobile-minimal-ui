@@ -15,7 +15,7 @@ import {
   attachLongPressInfo,
 } from "./win-helpers.js";
 import { ITEM_INFO_CSS } from "./win-item-info.js";
-import { arrangeWindows, closeCharacterWindow } from "./window-arrangement.js";
+import { arrangeWindows } from "./window-arrangement.js";
 import { buildEquipCss, attachEquipActionRow } from "./win-equip.js";
 import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
 import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
@@ -636,14 +636,6 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           if (components) {
             requestAnimationFrame(() => arrangeWindows(components));
             setTimeout(() => arrangeWindows(components), 60);
-          }
-        });
-      }
-      if (isEquip || isStats) {
-        // One close action closes both sides. Wait for the client's own handler first.
-        listen(root.querySelector(".titlebar .close"), "click", () => {
-          if (components) {
-            requestAnimationFrame(() => closeCharacterWindow(components, api.actions.perform));
           }
         });
       }

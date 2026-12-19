@@ -990,6 +990,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   for (const qBtn of shadow.querySelectorAll("[data-win]")) {
     bindTap(qBtn, () => {
       const name = qBtn.dataset.win;
+      if (name === "Equipment") {
+        toggleCharacterWindow(components, api.actions.perform);
+        return;
+      }
       api.actions.perform("window", { name, open: !isWinOpen(name) });
       setTimeout(() => arrangeWindows(components), 40);
     });

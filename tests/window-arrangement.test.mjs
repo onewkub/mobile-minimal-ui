@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   arrangeWindows,
-  closeCharacterWindow,
+  createCharacterWindowFollower,
   isCharacterWindowOpen,
+  openCharacterWindow,
   toggleCharacterWindow,
 } from "../client/window-arrangement.js";
 
@@ -36,6 +37,7 @@ function fakeClient(...openNames) {
     setShown: (name, shown) => {
       win(name).shown = shown;
     },
+    placeOf: (name) => win(name).host.getAttribute("data-moba-paired"),
     open: () => [...components.values()].filter((c) => c.shown).map((c) => c.name),
   };
 }
@@ -58,16 +60,6 @@ test("tapping the player card again closes both", () => {
   assert.deepEqual(client.open(), []);
   assert.equal(isCharacterWindowOpen(client.components, client.isVisible), false);
 });
-
-for (const side of ["Equipment", "WinStats"]) {
-  test(`closing the ${side} side closes the whole Character Window`, () => {
-    const client = fakeClient();
-    tapCard(client);
-    client.setShown(side, false);
-    closeCharacterWindow(client.components, client.perform, client.isVisible);
-    assert.deepEqual(client.open(), []);
-  });
-}
 
 test("tapping the player card with half the pair open completes it", () => {
   const client = fakeClient("Equipment");
@@ -94,5 +86,149 @@ for (const name of ["Storage", "Refine"]) {
     tapCard(client);
     assert.deepEqual(client.open(), ["Equipment", "WinStats", "Inventory", name]);
     assert.equal(arrangement(client), name.toLowerCase());
+  });
+}
+
+test("Bag while the Character Window is open shows Equipment beside Inventory", () => {
+  const client = fakeClient();
+  tapCard(client);
+  client.setShown("Inventory", true);
+  assert.equal(arrangement(client), "equip-inventory");
+  assert.equal(client.placeOf("WinStats"), "behind");
+});
+
+test("closing Inventory returns to the Character Window", () => {
+  const client = fakeClient();
+  tapCard(client);
+  client.setShown("Inventory", true);
+  arrangement(client);
+  client.setShown("Inventory", false);
+  assert.equal(arrangement(client), "character");
+  assert.equal(client.placeOf("WinStats"), "character");
+});
+
+// The client opens and closes its own windows for shortcuts, close buttons and
+// remembered state. The follower is called after each such change.
+const follower = (client) => createCharacterWindowFollower(client.components, client.perform, client.isVisible);
+
+for (const side of ["Equipment", "WinStats"]) {
+  test(`a shortcut that opens only ${side} brings up the whole Character Window`, () => {
+    const client = fakeClient();
+    const follow = follower(client);
+    follow();
+    client.setShown(side, true);
+    follow();
+    assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+  });
+
+  test(`${side} restored alone from remembered state is completed`, () => {
+    const client = fakeClient(side);
+    follower(client)();
+    assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+  });
+
+  test(`a shortcut that closes ${side} closes the whole Character Window`, () => {
+    const client = fakeClient();
+    const follow = follower(client);
+    tapCard(client);
+    follow();
+    client.setShown(side, false);
+    follow();
+    assert.deepEqual(client.open(), []);
+  });
+}
+
+test("Status hidden behind Inventory is not treated as closed by the player", () => {
+  const client = fakeClient();
+  const follow = follower(client);
+  tapCard(client);
+  follow();
+  client.setShown("Inventory", true);
+  follow();
+  assert.equal(arrangement(client), "equip-inventory");
+  client.setShown("Inventory", false);
+  follow();
+  assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+});
+
+test("closing Equipment while Inventory is beside it leaves only Inventory", () => {
+  const client = fakeClient();
+  const follow = follower(client);
+  tapCard(client);
+  client.setShown("Inventory", true);
+  follow();
+  client.setShown("Equipment", false);
+  follow();
+  assert.deepEqual(client.open(), ["Inventory"]);
+});
+
+test("a restored window waits until the client has appended both", () => {
+  const client = fakeClient("Equipment");
+  const stats = client.components.get("WinStats");
+  client.components.delete("WinStats");
+  const follow = follower(client);
+  follow();
+  client.components.set("WinStats", stats);
+  follow();
+  assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+});
+
+test("a window the client removes is not a close by the player", () => {
+  const client = fakeClient();
+  const follow = follower(client);
+  tapCard(client);
+  follow();
+  client.components.delete("Equipment");
+  follow();
+  assert.equal(client.components.get("WinStats").shown, true);
+});
+
+test("a refused command is reported and tried again on the next change", () => {
+  const client = fakeClient("Equipment");
+  let accepts = false;
+  const perform = (...args) => (accepts ? client.perform(...args) : false);
+  const follow = createCharacterWindowFollower(client.components, perform, client.isVisible);
+  assert.equal(follow(), false);
+  accepts = true;
+  assert.equal(follow(), true);
+  assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+});
+
+for (const [from, windows] of [
+  ["nothing open", []],
+  ["the Character Window already open", ["Equipment", "WinStats"]],
+  ["Status hidden behind Inventory", ["Equipment", "WinStats", "Inventory"]],
+]) {
+  test(`the Menu Drawer Status entry shows the Character Window with ${from}`, () => {
+    const client = fakeClient(...windows);
+    openCharacterWindow(client.components, client.perform, client.isVisible);
+    assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+    assert.equal(arrangement(client), "character");
+  });
+}
+
+test("the Status shortcut while Status is behind Inventory shows the Character Window", () => {
+  const client = fakeClient();
+  const follow = follower(client);
+  tapCard(client);
+  follow();
+  client.setShown("Inventory", true);
+  follow();
+  // The client's toggle closes the Status the player cannot see.
+  client.setShown("WinStats", false);
+  follow();
+  assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+  assert.equal(arrangement(client), "character");
+});
+
+for (const side of ["Equipment", "WinStats"]) {
+  test(`a shortcut that opens ${side} while Inventory is open shows the Character Window`, () => {
+    const client = fakeClient("Inventory");
+    const follow = follower(client);
+    follow();
+    client.setShown(side, true);
+    follow();
+    assert.deepEqual(client.open(), ["Equipment", "WinStats"]);
+    assert.equal(arrangement(client), "character");
   });
 }

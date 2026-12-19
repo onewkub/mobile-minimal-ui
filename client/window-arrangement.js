@@ -109,9 +109,11 @@ function findWindow(components, prefix) {
 }
 
 // `open: false` is a toggle on the client's side, so only send it to a visible window.
+// Returns false when the client refused.
 function setOpen(components, perform, isVisible, name, open) {
   const comp = findWindow(components, name);
-  if (Boolean(comp && isVisible(comp)) !== open) perform("window", { name, open });
+  if (Boolean(comp && isVisible(comp)) === open) return true;
+  return perform("window", { name, open }) !== false;
 }
 
 export function isCharacterWindowOpen(components, isVisible = isWindowVisible) {
@@ -119,20 +121,68 @@ export function isCharacterWindowOpen(components, isVisible = isWindowVisible) {
   return Boolean(equip && stats);
 }
 
-export function closeCharacterWindow(components, perform, isVisible = isWindowVisible) {
+function closeCharacterWindow(components, perform, isVisible) {
   for (const name of CHARACTER_WINDOWS) setOpen(components, perform, isVisible, name, false);
   arrangeWindows(components, isVisible);
 }
 
-export function toggleCharacterWindow(components, perform, isVisible = isWindowVisible) {
-  const { equip, stats, inv, storage, refine } = findVisible(components, isVisible);
-  // Inventory belonging to Storage or Refine is left alone.
-  const inventoryBeside = Boolean(inv && !storage && !refine);
-  if (equip && stats && !inventoryBeside) {
-    closeCharacterWindow(components, perform, isVisible);
-    return;
+// Inventory belonging to Storage or Refine is left alone.
+function isInventoryBeside(components, isVisible) {
+  const { inv, storage, refine } = findVisible(components, isVisible);
+  return Boolean(inv && !storage && !refine);
+}
+
+/** Shows Equipment and Status together, closing an Inventory that hides Status. */
+export function openCharacterWindow(components, perform, isVisible = isWindowVisible) {
+  let accepted = true;
+  if (isInventoryBeside(components, isVisible)) {
+    accepted = setOpen(components, perform, isVisible, "Inventory", false);
   }
-  if (inventoryBeside) setOpen(components, perform, isVisible, "Inventory", false);
-  for (const name of CHARACTER_WINDOWS) setOpen(components, perform, isVisible, name, true);
+  for (const name of CHARACTER_WINDOWS) {
+    accepted = setOpen(components, perform, isVisible, name, true) && accepted;
+  }
   arrangeWindows(components, isVisible);
+  return accepted;
+}
+
+export function toggleCharacterWindow(components, perform, isVisible = isWindowVisible) {
+  if (isCharacterWindowOpen(components, isVisible) && !isInventoryBeside(components, isVisible)) {
+    closeCharacterWindow(components, perform, isVisible);
+  } else {
+    openCharacterWindow(components, perform, isVisible);
+  }
+}
+
+/**
+ * Keeps Equipment and Status together when the client opens or closes one of
+ * them itself (shortcuts, close buttons, remembered state). Call after every
+ * window change; false means the client refused and the call is worth repeating.
+ */
+export function createCharacterWindowFollower(components, perform, isVisible = isWindowVisible) {
+  let wasShown = [false, false];
+  return function follow() {
+    // Components appearing or being removed (login, logout) are not player actions.
+    if (!CHARACTER_WINDOWS.every((name) => findWindow(components, name))) {
+      wasShown = [false, false];
+      return true;
+    }
+    const shown = () => CHARACTER_WINDOWS.map((name) => isVisible(findWindow(components, name)));
+    const [equip, stats] = shown();
+    if (equip !== stats) {
+      const openIndex = equip ? 0 : 1;
+      const closedIndex = 1 - openIndex;
+      const opened = !wasShown[openIndex];
+      // Status behind Inventory cannot be seen, so toggling it off asks to see it.
+      const askedForStatus = equip && wasShown[1] && isInventoryBeside(components, isVisible);
+      let accepted = true;
+      if (opened || askedForStatus) {
+        accepted = openCharacterWindow(components, perform, isVisible);
+      } else if (wasShown[closedIndex]) {
+        accepted = setOpen(components, perform, isVisible, CHARACTER_WINDOWS[openIndex], false);
+      }
+      if (!accepted) return false;
+    }
+    wasShown = shown();
+    return true;
+  };
 }
