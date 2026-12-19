@@ -257,7 +257,7 @@ export function buildChatRoomCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate .footer .btn.ok {
-      background: linear-gradient(180deg, var(--moba-c-cta-from-34), var(--moba-c-cta-to-55)) !important;
+      background: linear-gradient(180deg, var(--moba-c-action-from-34), var(--moba-c-action-to-55)) !important;
       border-color: var(--moba-c-accent) !important;
       color: var(--moba-c-on-primary) !important;
     }
@@ -367,7 +367,7 @@ export function buildChatRoomCss(icons) {
       padding: 0 16px !important;
       border-radius: 10px !important;
       border: 1px solid var(--moba-c-accent) !important;
-      background: linear-gradient(180deg, var(--moba-c-cta-from-34), var(--moba-c-cta-to-55)) !important;
+      background: linear-gradient(180deg, var(--moba-c-action-from-34), var(--moba-c-action-to-55)) !important;
       color: var(--moba-c-on-primary) !important;
       font-size: 13px !important;
       font-weight: 700 !important;

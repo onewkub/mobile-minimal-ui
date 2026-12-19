@@ -225,7 +225,7 @@ export function buildChatCss(icons) {
       min-height: 36px !important;
       padding: 0 !important;
       border-radius: 10px !important;
-      background: var(--moba-c-close-x-bg-10) !important;
+      background: var(--moba-c-close-btn-bg-10) !important;
       border: 1px solid var(--moba-c-line-30) !important;
       color: var(--moba-c-close-x-text) !important;
       font-size: 16px !important;
@@ -510,7 +510,7 @@ export function buildChatCss(icons) {
     :host([data-moba-chat="1"]) [data-moba-send="1"] {
       flex: 0 0 auto !important;
       white-space: nowrap !important;
-      background: linear-gradient(180deg, var(--moba-c-cta-from-42), var(--moba-c-cta-to-68)) !important;
+      background: linear-gradient(180deg, var(--moba-c-action-from-42), var(--moba-c-action-to-68)) !important;
       border: 1px solid var(--moba-c-accent-line-72) !important;
       border-radius: 10px !important;
       color: var(--moba-c-on-primary) !important;

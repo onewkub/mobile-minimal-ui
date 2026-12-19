@@ -124,7 +124,7 @@ export function buildPartyFriendsCss(icons) {
       padding: 6px 12px;
       border-radius: 10px;
       border: 1px solid transparent;
-      background: var(--moba-c-cell-bg-55);
+      background: var(--moba-c-tab-idle-bg);
       color: var(--moba-c-text-muted);
       font-size: 13px;
       font-weight: 700;
@@ -513,7 +513,7 @@ export function buildPartyFriendsCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-btn.primary {
-      background: linear-gradient(180deg, var(--moba-c-cta-from-42), var(--moba-c-cta-to-42));
+      background: linear-gradient(180deg, var(--moba-c-action-from-42), var(--moba-c-action-to-42));
       border-color: var(--moba-c-accent-line-78);
       color: var(--moba-c-on-primary);
     }

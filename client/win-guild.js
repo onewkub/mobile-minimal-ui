@@ -155,7 +155,7 @@ export function buildGuildCss(icons) {
       margin: 0 !important;
       border-radius: 10px !important;
       border: 1px solid transparent !important;
-      background: var(--moba-c-cell-bg-55) !important;
+      background: var(--moba-c-tab-idle-bg) !important;
       background-image: none !important;
       color: var(--moba-c-text-muted) !important;
       font-size: 12px !important;

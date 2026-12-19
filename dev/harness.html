@@ -1865,6 +1865,9 @@
       pregameHooks.get(screen).show(mockPregameView[screen](root, index));
     };
 
+    // 18. NPC and commerce Windows (start hidden)
+    (await import("./mocks-commerce.js")).mountCommerceMocks({ createShadowComp, toggleWindow });
+
     // Load the real mod!
     const { default: mobaMinimalUI } = await import("../client/index.js");
     mobaMinimalUI({}, api);

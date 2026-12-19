@@ -158,7 +158,7 @@ export function buildEmoticonsCss() {
       min-width: 30px !important;
       min-height: 30px !important;
       border-radius: 9px !important;
-      background: var(--moba-c-close-x-bg-10) !important;
+      background: var(--moba-c-close-btn-bg-10) !important;
       background-image: none !important;
       border: 1px solid var(--moba-c-line-30) !important;
       color: var(--moba-c-close-x-text) !important;
