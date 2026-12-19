@@ -827,6 +827,12 @@ export function buildBankCss() {
       position: static !important;
       color: inherit !important;
       font-size: inherit !important;
+      /* The game draws these names as hidden hover tips; here they are the button labels. */
+      visibility: visible !important;
+      opacity: 1 !important;
+      padding: 0 !important;
+      background: none !important;
+      text-shadow: none !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .errorupdate {

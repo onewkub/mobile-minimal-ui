@@ -8,6 +8,7 @@ import {
   applyZenyQuickChip,
   formatZeny,
   parseBankBalanceText,
+  buildBankCss,
 } from "../client/win-trade-bank.js";
 
 test("ZENY_QUICK_CHIPS defines +10k, +100k, +1M, Max, and Clear in order", () => {
@@ -62,4 +63,11 @@ test("parseBankBalanceText extracts integer zeny from native balance labels", ()
   assert.equal(parseBankBalanceText("2,450,000 z"), 2_450_000);
   assert.equal(parseBankBalanceText("0z"), 0);
   assert.equal(parseBankBalanceText(""), 0);
+});
+
+test("the Deposit and Withdraw names are shown, not left as the game's hidden hover tips", () => {
+  const rule = buildBankCss().match(/button\.withdraw \.name \{[^}]*\}/)[0];
+
+  assert.match(rule, /visibility: visible !important/);
+  assert.match(rule, /opacity: 1 !important/);
 });
