@@ -260,9 +260,8 @@ export function attachEmoticonsEnhancer({ root, host, api, listen }) {
 
   const rightBar = emoticonsEl.querySelector(".titlebar .right");
   const closeBtn = emoticonsEl.querySelector(".titlebar .close");
-  if (closeBtn && !closeBtn.textContent.trim()) {
-    closeBtn.textContent = "✕";
-  }
+  // The client labels it "Close", which is wider than the square button; aria-label keeps the word.
+  if (closeBtn) closeBtn.textContent = "✕";
 
   if (rightBar && !rightBar.querySelector(".moba-emote-pin")) {
     const pinBtn = document.createElement("button");
