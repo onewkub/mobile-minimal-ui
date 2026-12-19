@@ -43,11 +43,18 @@ const fmtNum = (n) => Math.max(0, Number(n) || 0).toLocaleString();
 const CHAR_SELECT_CSS = `
   :host {
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: #f8fafc;
+    color: var(--moba-c-text-strong);
     user-select: none;
     -webkit-user-select: none;
   }
   * { box-sizing: border-box; }
+
+  /* Light puts each column in its own Window; Dark leaves it on the art. */
+  .cs-left, .cs-right {
+    border-radius: var(--moba-t-pregame-column-radius);
+    background: var(--moba-c-pregame-column);
+    box-shadow: var(--moba-t-pregame-column-shadow);
+  }
 
   .cs-root {
     position: fixed;
@@ -55,9 +62,7 @@ const CHAR_SELECT_CSS = `
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background:
-      linear-gradient(90deg, rgba(8, 13, 24, 0.56) 0%, rgba(8, 13, 24, 0.16) 29%, transparent 45%, transparent 62%, rgba(8, 13, 24, 0.18) 76%, rgba(8, 13, 24, 0.54) 100%),
-      linear-gradient(180deg, rgba(8, 13, 24, 0.36) 0%, transparent 22%, transparent 76%, rgba(8, 13, 24, 0.44) 100%);
+    background: var(--moba-t-pregame-vignette-select);
   }
 
   /* Center Hero Stage */
@@ -84,7 +89,7 @@ const CHAR_SELECT_CSS = `
     width: 124px;
     height: 30px;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(6, 10, 20, 0.52) 0%, rgba(6, 10, 20, 0.18) 52%, transparent 74%);
+    background: var(--moba-t-pregame-floor-shadow);
     pointer-events: none;
     transition: opacity 0.2s ease;
   }
@@ -103,12 +108,12 @@ const CHAR_SELECT_CSS = `
     transform: translateX(-50%);
     padding: 10px 18px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.62);
-    border: 1px solid rgba(226, 238, 255, 0.38);
+    background: var(--moba-c-pregame-backing-62);
+    border: 1px solid var(--moba-c-pregame-hint-line);
     backdrop-filter: var(--moba-t-win-blur-md, none);
     font-size: 13.5px;
     font-weight: 600;
-    color: #e2e8f0;
+    color: var(--moba-c-text-soft);
     white-space: nowrap;
     pointer-events: none;
   }
@@ -140,18 +145,18 @@ const CHAR_SELECT_CSS = `
     width: 52px;
     height: 42px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.38);
-    border: 1.5px solid rgba(255, 255, 255, 0.68);
+    background: var(--moba-c-pregame-backing-38);
+    border: 1.5px solid var(--moba-c-rule-68);
     backdrop-filter: var(--moba-t-win-blur-md, none);
-    color: #ffffff;
+    color: var(--moba-c-pregame-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 4px 14px var(--moba-c-shade-28);
     transition: background 0.15s ease, transform 0.1s ease;
   }
-  .cs-back-btn:hover { background: rgba(30, 41, 59, 0.58); }
+  .cs-back-btn:hover { background: var(--moba-c-pregame-hover-58); }
   .cs-back-btn:active { transform: scale(0.95); }
   .cs-back-btn svg { width: 22px; height: 22px; }
 
@@ -159,16 +164,16 @@ const CHAR_SELECT_CSS = `
     height: 40px;
     padding: 0 18px 0 12px;
     border-radius: 999px;
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.16));
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(90deg, var(--moba-c-pregame-backing-48), var(--moba-c-pregame-backing-16));
+    border: 1px solid var(--moba-c-rule-22);
     backdrop-filter: var(--moba-t-win-blur-sm, none);
     display: inline-flex;
     align-items: center;
     gap: 9px;
     font-size: 16px;
     font-weight: 600;
-    color: #f8fafc;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    color: var(--moba-c-text-strong);
+    text-shadow: 0 1px 3px var(--moba-c-text-shadow-65);
   }
   .cs-account-pill svg { width: 19px; height: 19px; opacity: 0.95; }
 
@@ -176,8 +181,8 @@ const CHAR_SELECT_CSS = `
     height: 36px;
     padding: 0 14px 0 10px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.44);
-    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: var(--moba-c-pregame-backing-44);
+    border: 1px solid var(--moba-c-rule-32);
     backdrop-filter: var(--moba-t-win-blur-md, none);
     display: inline-flex;
     align-items: center;
@@ -185,27 +190,27 @@ const CHAR_SELECT_CSS = `
     font-size: 13.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 2px var(--moba-c-text-shadow-65);
   }
-  .cs-count-pill svg { width: 18px; height: 18px; color: #dbeafe; }
+  .cs-count-pill svg { width: 18px; height: 18px; color: var(--moba-c-pregame-ink-blue); }
 
   .cs-manage-btn {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: rgba(15, 23, 42, 0.42);
-    border: 1.5px solid rgba(255, 255, 255, 0.62);
+    background: var(--moba-c-pregame-backing-42);
+    border: 1.5px solid var(--moba-c-rule-62);
     backdrop-filter: var(--moba-t-win-blur-md, none);
-    color: #ffffff;
+    color: var(--moba-c-pregame-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 4px 14px var(--moba-c-shade-28);
     transition: background 0.15s ease, transform 0.1s ease;
   }
-  .cs-manage-btn:hover { background: rgba(30, 41, 59, 0.62); }
+  .cs-manage-btn:hover { background: var(--moba-c-pregame-hover-62); }
   .cs-manage-btn:active { transform: scale(0.95); }
   .cs-manage-btn[hidden] { display: none; }
   .cs-manage-btn svg { width: 20px; height: 20px; }
@@ -217,10 +222,10 @@ const CHAR_SELECT_CSS = `
     min-width: 196px;
     padding: 8px;
     border-radius: 14px;
-    background: rgba(12, 18, 32, 0.94);
-    border: 1.5px solid rgba(148, 197, 255, 0.38);
+    background: var(--moba-c-pregame-menu-bg);
+    border: 1.5px solid var(--moba-c-line-38);
     backdrop-filter: var(--moba-t-win-blur-lg, none);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
+    box-shadow: 0 14px 34px var(--moba-c-shade-62);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -231,18 +236,18 @@ const CHAR_SELECT_CSS = `
     min-height: 38px;
     padding: 8px 12px;
     border-radius: 9px;
-    border: 1px solid rgba(248, 113, 113, 0.38);
-    background: rgba(220, 38, 38, 0.22);
-    color: #fecaca;
+    border: 1px solid var(--moba-c-danger-line-38);
+    background: var(--moba-c-pregame-danger-fill);
+    color: var(--moba-c-danger-text);
     font-size: 13px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
   }
   .cs-manage-item.secondary {
-    border-color: rgba(148, 197, 255, 0.34);
-    background: rgba(255, 255, 255, 0.1);
-    color: #f1f5f9;
+    border-color: var(--moba-c-line-34);
+    background: var(--moba-c-fill-10);
+    color: var(--moba-c-text);
   }
   .cs-manage-item:hover { filter: brightness(1.15); }
 
@@ -263,8 +268,8 @@ const CHAR_SELECT_CSS = `
   .cs-section-label {
     font-size: 13px;
     font-weight: 600;
-    color: #f8fafc;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+    color: var(--moba-c-text-strong);
+    text-shadow: 0 1px 3px var(--moba-c-text-shadow-78);
     letter-spacing: 0.01em;
     flex-shrink: 0;
   }
@@ -279,13 +284,13 @@ const CHAR_SELECT_CSS = `
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: linear-gradient(145deg, rgba(96, 165, 250, 0.42), rgba(30, 58, 138, 0.58));
-    border: 1.5px solid rgba(191, 219, 254, 0.72);
+    background: var(--moba-t-pregame-badge);
+    border: 1.5px solid var(--moba-c-pregame-badge-line-72);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
+    box-shadow: 0 4px 10px var(--moba-c-shade-32);
     overflow: hidden;
   }
   .cs-job-badge img {
@@ -297,7 +302,7 @@ const CHAR_SELECT_CSS = `
   .cs-job-badge svg {
     width: 22px;
     height: 22px;
-    color: #e0f2fe;
+    color: var(--moba-c-pregame-ink-tint);
   }
   .cs-id-main {
     flex: 1;
@@ -312,8 +317,8 @@ const CHAR_SELECT_CSS = `
   .cs-char-name {
     font-size: clamp(15px, 1.7vw, 18px);
     font-weight: 700;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 4px var(--moba-c-text-shadow-85);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -322,15 +327,15 @@ const CHAR_SELECT_CSS = `
     font-size: clamp(14.5px, 1.6vw, 17px);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 4px var(--moba-c-text-shadow-85);
     flex-shrink: 0;
   }
   .cs-char-job {
     font-size: 12px;
     font-weight: 600;
-    color: #e2e8f0;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    color: var(--moba-c-text-soft);
+    text-shadow: 0 1px 3px var(--moba-c-text-shadow-85);
     margin-top: 1px;
     white-space: nowrap;
     overflow: hidden;
@@ -349,10 +354,10 @@ const CHAR_SELECT_CSS = `
     position: relative;
     height: 18px;
     border-radius: 999px;
-    background: rgba(12, 18, 30, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: var(--moba-c-pregame-bar-track);
+    border: 1px solid var(--moba-c-rule-28);
     overflow: hidden;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 2px 6px var(--moba-c-shade-28);
   }
   .cs-bar-fill {
     position: absolute;
@@ -361,10 +366,10 @@ const CHAR_SELECT_CSS = `
     transition: width 0.22s ease;
   }
   .cs-bar.hp .cs-bar-fill {
-    background: linear-gradient(90deg, #22c55e, #4ade80);
+    background: var(--moba-t-pregame-hp-fill);
   }
   .cs-bar.sp .cs-bar-fill {
-    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    background: var(--moba-t-pregame-sp-fill);
   }
   .cs-bar-text {
     position: relative;
@@ -376,8 +381,8 @@ const CHAR_SELECT_CSS = `
     font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 2px var(--moba-c-text-shadow-78);
     letter-spacing: 0.02em;
   }
 
@@ -391,13 +396,13 @@ const CHAR_SELECT_CSS = `
     height: clamp(32px, 5.2dvh, 40px);
     padding: 0 16px 0 11px;
     border-radius: 999px;
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.52), rgba(15, 23, 42, 0.28));
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(90deg, var(--moba-c-pregame-backing-52), var(--moba-c-pregame-backing-28));
+    border: 1px solid var(--moba-c-rule-22);
     backdrop-filter: var(--moba-t-win-blur-sm, none);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 8px var(--moba-c-shade-18);
   }
   .cs-stat-lbl {
     display: inline-flex;
@@ -405,21 +410,21 @@ const CHAR_SELECT_CSS = `
     gap: 9px;
     font-size: 13.5px;
     font-weight: 700;
-    color: #f8fafc;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    color: var(--moba-c-text-strong);
+    text-shadow: 0 1px 2px var(--moba-c-text-shadow-70);
   }
   .cs-stat-lbl svg {
     width: 17px;
     height: 17px;
-    color: #ffffff;
+    color: var(--moba-c-pregame-ink);
     opacity: 0.92;
   }
   .cs-stat-val {
     font-size: 16px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 3px var(--moba-c-text-shadow-78);
   }
 
   /* Right Column: Choose Character 3-Column Grid */
@@ -449,11 +454,11 @@ const CHAR_SELECT_CSS = `
     -webkit-overflow-scrolling: touch;
     padding: 4px 8px 8px 4px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(191, 219, 254, 0.55) transparent;
+    scrollbar-color: var(--moba-c-pregame-scroll-55) transparent;
   }
   .cs-grid::-webkit-scrollbar { width: 5px; }
   .cs-grid::-webkit-scrollbar-thumb {
-    background: rgba(191, 219, 254, 0.52);
+    background: var(--moba-c-pregame-scroll-52);
     border-radius: 999px;
   }
 
@@ -479,15 +484,15 @@ const CHAR_SELECT_CSS = `
   .cs-slot:active:not(.locked) { transform: scale(0.95); }
 
   .cs-slot.occupied {
-    background: linear-gradient(180deg, rgba(226, 236, 255, 0.88) 0%, rgba(198, 216, 252, 0.84) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.72);
-    box-shadow: 0 4px 12px rgba(8, 13, 24, 0.28);
+    background: var(--moba-t-pregame-card);
+    border: 2px solid var(--moba-c-rule-72);
+    box-shadow: 0 4px 12px var(--moba-c-pregame-drop-28);
   }
   .cs-slot.occupied.selected {
-    border-color: #ffffff;
+    border-color: var(--moba-c-pregame-selected-line);
     box-shadow:
-      0 0 0 2.5px rgba(96, 165, 250, 0.92),
-      0 8px 20px rgba(37, 99, 235, 0.42);
+      0 0 0 2.5px var(--moba-c-pregame-ring-92),
+      0 8px 20px var(--moba-c-pregame-glow-42);
     transform: translateY(-1px);
   }
   .cs-slot canvas {
@@ -504,7 +509,7 @@ const CHAR_SELECT_CSS = `
     width: 19px;
     height: 19px;
     border-radius: 5px;
-    background: rgba(59, 130, 246, 0.22);
+    background: var(--moba-c-pregame-tag-22);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -524,14 +529,14 @@ const CHAR_SELECT_CSS = `
     height: 17px;
     padding: 0 4px;
     border-radius: 999px;
-    background: rgba(147, 184, 255, 0.75);
-    color: #ffffff;
+    background: var(--moba-c-pregame-num-bg);
+    color: var(--moba-c-on-primary);
     font-size: 10.5px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-shadow: 0 1px 2px rgba(30, 58, 138, 0.55);
+    text-shadow: 0 1px 2px var(--moba-c-pregame-num-shadow);
     pointer-events: none;
   }
   .cs-slot-lv {
@@ -540,14 +545,14 @@ const CHAR_SELECT_CSS = `
     bottom: 5px;
     padding: 1px 6px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: var(--moba-c-pregame-backing-68);
+    border: 1px solid var(--moba-c-rule-22);
     font-size: 11px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 2px var(--moba-c-text-shadow-85);
     pointer-events: none;
   }
   .cs-slot-del {
@@ -555,8 +560,8 @@ const CHAR_SELECT_CSS = `
     inset: auto 4px 22px 4px;
     padding: 1px 4px;
     border-radius: 5px;
-    background: rgba(220, 38, 38, 0.88);
-    color: #ffffff;
+    background: var(--moba-c-pregame-danger-solid);
+    color: var(--moba-c-on-primary);
     font-size: 9.5px;
     font-weight: 700;
     text-align: center;
@@ -564,31 +569,31 @@ const CHAR_SELECT_CSS = `
   }
 
   .cs-slot.empty {
-    background: linear-gradient(180deg, rgba(173, 200, 255, 0.86) 0%, rgba(148, 182, 252, 0.82) 100%);
-    border: 1.5px solid rgba(235, 244, 255, 0.78);
+    background: var(--moba-t-pregame-slot-empty);
+    border: 1.5px solid var(--moba-c-pregame-slot-empty-line);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #f8fafc;
-    box-shadow: 0 4px 12px rgba(8, 13, 24, 0.22);
+    color: var(--moba-c-text-strong);
+    box-shadow: 0 4px 12px var(--moba-c-pregame-drop-22);
   }
   .cs-slot.empty:hover {
-    background: linear-gradient(180deg, rgba(186, 210, 255, 0.94) 0%, rgba(160, 192, 255, 0.9) 100%);
+    background: var(--moba-t-pregame-slot-empty-hover);
   }
   .cs-slot.empty svg {
     width: 26px;
     height: 26px;
-    filter: drop-shadow(0 1px 2px rgba(30, 58, 138, 0.25));
+    filter: drop-shadow(0 1px 2px var(--moba-c-pregame-glyph-shadow));
   }
 
   .cs-slot.locked {
-    background: rgba(255, 255, 255, 0.14);
-    border: 1.5px solid rgba(255, 255, 255, 0.42);
+    background: var(--moba-c-pregame-locked-bg);
+    border: 1.5px solid var(--moba-c-rule-42);
     backdrop-filter: var(--moba-t-win-blur-sm, none);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.56);
+    color: var(--moba-c-pregame-locked-ink);
     cursor: default;
   }
   .cs-slot.locked svg { width: 24px; height: 24px; }
@@ -609,21 +614,21 @@ const CHAR_SELECT_CSS = `
     height: 54px;
     padding: 4px 16px 4px 5px;
     border-radius: 13px;
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.56), rgba(15, 23, 42, 0.34));
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(90deg, var(--moba-c-pregame-backing-56), var(--moba-c-pregame-backing-34));
+    border: 1px solid var(--moba-c-rule-28);
     backdrop-filter: var(--moba-t-win-blur-md, none);
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 4px 14px var(--moba-c-shade-28);
   }
   .cs-map-card[hidden] { display: none; }
   .cs-map-thumb {
     width: 44px;
     height: 44px;
     border-radius: 9px;
-    background: linear-gradient(145deg, #d6c39a, #a89064);
-    border: 1.5px solid rgba(254, 243, 199, 0.72);
+    background: var(--moba-t-pregame-map-thumb);
+    border: 1.5px solid var(--moba-c-pregame-map-line);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -639,7 +644,7 @@ const CHAR_SELECT_CSS = `
   .cs-map-thumb svg {
     width: 22px;
     height: 22px;
-    color: #1e3a8a;
+    color: var(--moba-c-pregame-map-ink);
   }
   .cs-map-meta {
     display: flex;
@@ -649,14 +654,14 @@ const CHAR_SELECT_CSS = `
   .cs-map-eyebrow {
     font-size: 11px;
     font-weight: 600;
-    color: #e2e8f0;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+    color: var(--moba-c-text-soft);
+    text-shadow: 0 1px 2px var(--moba-c-text-shadow-75);
   }
   .cs-map-name {
     font-size: 13.5px;
     font-weight: 700;
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82);
+    color: var(--moba-c-pregame-ink);
+    text-shadow: 0 1px 3px var(--moba-c-text-shadow-82);
     max-width: 130px;
     white-space: nowrap;
     overflow: hidden;
@@ -668,24 +673,24 @@ const CHAR_SELECT_CSS = `
     height: 56px;
     padding: 0 28px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #6ba3ff 0%, #467cf5 52%, #3162d9 100%);
-    border: 2px solid rgba(224, 240, 255, 0.92);
-    box-shadow:
-      inset 0 2px 4px rgba(255, 255, 255, 0.45),
-      inset 0 -3px 6px rgba(15, 23, 42, 0.28),
-      0 8px 24px rgba(15, 23, 42, 0.48);
-    color: #ffffff;
+    background: var(--moba-t-pregame-cta);
+    border: 2px solid var(--moba-c-pregame-cta-line);
+    box-shadow: var(--moba-t-pregame-cta-shadow);
+    color: var(--moba-c-on-primary);
     font-size: clamp(16px, 1.8vw, 19px);
     font-weight: 700;
     letter-spacing: 0.02em;
-    text-shadow: 0 1px 3px rgba(15, 23, 42, 0.55);
+    text-shadow: 0 1px 3px var(--moba-c-pregame-cta-text-shadow);
     cursor: pointer;
     transition: filter 0.15s ease, transform 0.1s ease;
   }
   .cs-start-btn:hover:not(:disabled) { filter: brightness(1.05); }
   .cs-start-btn:active:not(:disabled) { transform: scale(0.97); }
   .cs-start-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--moba-t-pregame-disabled-opacity);
+    background: var(--moba-t-pregame-cta-disabled);
+    color: var(--moba-c-pregame-cta-disabled-text);
+    border-color: var(--moba-c-pregame-cta-disabled-line);
     cursor: not-allowed;
   }
 
