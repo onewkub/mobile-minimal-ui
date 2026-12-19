@@ -110,6 +110,10 @@ export function buildAchievementCss(icons) {
       cursor: pointer !important;
       margin-left: auto !important;
     }
+    /* The cross is this button's own background; the shared one would add a second, squeezed. */
+    :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .titlebar .btn-right.close::after {
+      content: none;
+    }
 
     /* Header Summary & Filters */
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header {
