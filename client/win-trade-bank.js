@@ -1,4 +1,5 @@
 // Touch-friendly Trade (Deal) & Bank (Zeny Vault) tablet modals
+import { buildOffStateCss } from "./theme.js";
 import { isElVisible } from "./win-helpers.js";
 
 const MAX_RO_ZENY = 2_147_483_647;
@@ -403,9 +404,7 @@ export function buildTradeCss(icons) {
       color: var(--moba-btn-text);
     }
     :host([data-moba-win="1"][data-moba-split="trade"]) .moba-trade-btn:disabled {
-      opacity: var(--moba-t-off-opacity, 0.42);
-      background: var(--moba-t-off-fill, var(--moba-btn-bg));
-      color: var(--moba-t-off-text, var(--moba-btn-text));
+      ${buildOffStateCss({ opacity: 0.42, fill: "var(--moba-btn-bg)", text: "var(--moba-btn-text)" })}
       cursor: default;
     }
 
@@ -453,9 +452,7 @@ const ZENY_CHIP_CSS = `
     color: var(--moba-btn-text);
   }
   .moba-zeny-chip:disabled {
-    opacity: var(--moba-t-off-opacity, 0.45);
-    background: var(--moba-t-off-fill, var(--moba-btn-bg));
-    color: var(--moba-t-off-text, var(--moba-btn-text));
+    ${buildOffStateCss({ opacity: 0.45, fill: "var(--moba-btn-bg)", text: "var(--moba-btn-text)" })}
     cursor: default;
   }
 `;

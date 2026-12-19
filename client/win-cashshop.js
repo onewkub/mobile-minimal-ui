@@ -1,3 +1,5 @@
+import { buildOffStateCss } from "./theme.js";
+
 function parsePoints(text) {
   const m = String(text || "").replace(/,/g, "").match(/-?\d+/);
   return m ? parseInt(m[0], 10) : 0;
@@ -674,9 +676,7 @@ export function buildCashShopCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #purchase-btn:disabled {
-      opacity: var(--moba-t-off-opacity, 0.45) !important;
-      background: var(--moba-t-off-fill, none) !important;
-      color: var(--moba-t-off-text, var(--moba-c-on-primary)) !important;
+      ${buildOffStateCss({ opacity: 0.45, fill: "none", text: "var(--moba-c-on-primary)", important: " !important" })}
       cursor: not-allowed !important;
       filter: var(--moba-t-off-filter, grayscale(0.6)) !important;
     }
@@ -862,9 +862,7 @@ export function buildCashShopCss(icons) {
       }
 
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-buy:disabled {
-        opacity: var(--moba-t-off-opacity, 0.45);
-        background: var(--moba-t-off-fill, var(--moba-summary-buy-bg));
-        color: var(--moba-t-off-text, var(--moba-c-on-primary));
+        ${buildOffStateCss({ opacity: 0.45, fill: "var(--moba-summary-buy-bg)", text: "var(--moba-c-on-primary)" })}
         cursor: not-allowed;
         filter: var(--moba-t-off-filter, grayscale(0.6));
       }

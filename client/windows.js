@@ -4,7 +4,7 @@ import {
   COLOR_FIX_RE,
   HOLD_INFO_RE,
   classifyWindow,
-  buildDarkSurfaceCss,
+  buildWindowSurfaceCss,
   buildSecondaryDialogsCss,
 } from "./theme.js";
 import {
@@ -59,7 +59,7 @@ import { buildTradeCss, attachTradeEnhancer, buildBankCss, attachBankEnhancer } 
 
 export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs }) {
   const styledRoots = new WeakSet();
-  const darkSurfaceCss = buildDarkSurfaceCss(icons);
+  const windowSurfaceCss = buildWindowSurfaceCss(icons);
   const secondaryDialogsCss = buildSecondaryDialogsCss();
   const equipCss = buildEquipCss(icons);
   const invCss = buildInvCss(icons);
@@ -767,7 +767,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           }
         }
       ` : "";
-      css = darkSurfaceCss + iconCss + modalCss + posCss + loginCss + splitCss;
+      css = windowSurfaceCss + iconCss + modalCss + posCss + loginCss + splitCss;
     }
 
     if (css) {

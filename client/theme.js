@@ -142,7 +142,7 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   };
 }
 
-export function buildDarkSurfaceCss(icons) {
+export function buildWindowSurfaceCss(icons) {
   return `
     :host([data-moba-win="1"]) {
       top: calc(var(--ro-view-top, 0px) + clamp(54px, 11dvh, 112px)) !important;
@@ -859,6 +859,16 @@ export function buildDarkSurfaceCss(icons) {
       display: none !important;
     }
   `;
+}
+
+/**
+ * A switched-off control: faded on Dark, a flat fill with grey text on Light (the `--moba-t-off-*`
+ * tokens). `opacity`, `fill` and `text` are what Dark shows.
+ */
+export function buildOffStateCss({ opacity, fill, text, important = "" }) {
+  return `opacity: var(--moba-t-off-opacity, ${opacity})${important};
+      background: var(--moba-t-off-fill, ${fill})${important};
+      color: var(--moba-t-off-text, ${text})${important};`;
 }
 
 export function buildWinLoginBackgroundCss() {

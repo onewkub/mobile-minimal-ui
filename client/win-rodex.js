@@ -1,3 +1,4 @@
+import { buildOffStateCss } from "./theme.js";
 import { escapeHtml } from "./win-helpers.js";
 
 const MAIL_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E")`;
@@ -202,9 +203,7 @@ export function buildRodexCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex"]) .moba-rodex-btn:disabled {
-      opacity: var(--moba-t-off-opacity, 0.45);
-      background: var(--moba-t-off-fill, var(--moba-btn-bg));
-      color: var(--moba-t-off-text, var(--moba-btn-text));
+      ${buildOffStateCss({ opacity: 0.45, fill: "var(--moba-btn-bg)", text: "var(--moba-btn-text)" })}
       cursor: default;
     }
 
