@@ -125,7 +125,7 @@ export function buildEquipCss(icons) {
       height: auto !important;
       min-height: min-content !important;
       flex: 1 0 auto !important;
-      background-image: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.2) 44%, transparent 66%) !important;
+      background-image: radial-gradient(circle at 50% 48%, var(--moba-c-accent-16), var(--moba-c-well-20) 44%, transparent 66%) !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#general, #costume):not(.hide) tbody {
       display: grid !important;
@@ -147,8 +147,8 @@ export function buildEquipCss(icons) {
       padding: 0 !important;
       position: relative !important;
       border-radius: clamp(8px, 2cqi, 12px) !important;
-      background: rgba(15, 23, 42, 0.42) !important;
-      border: 1px dashed rgba(148, 197, 255, 0.18) !important;
+      background: var(--moba-c-well-42) !important;
+      border: 1px dashed var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
       display: flex !important;
       align-items: center !important;
@@ -169,7 +169,7 @@ export function buildEquipCss(icons) {
       font-size: clamp(9.5px, 2cqi, 11.5px);
       font-weight: 600;
       letter-spacing: 0.04em;
-      color: rgba(148, 163, 184, 0.46);
+      color: var(--moba-c-text-slot-empty);
       pointer-events: none;
       text-align: center;
       padding: 2px 6px;
@@ -214,7 +214,7 @@ export function buildEquipCss(icons) {
       aspect-ratio: 55 / 125 !important;
       transform: none !important;
       image-rendering: pixelated !important;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)) !important;
+      filter: drop-shadow(0 8px 16px var(--moba-c-shade-55)) !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item {
       width: 100% !important;
@@ -223,9 +223,9 @@ export function buildEquipCss(icons) {
       padding: clamp(4px, 1cqi, 8px) clamp(6px, 1.6cqi, 12px) !important;
       border-radius: clamp(8px, 2cqi, 12px) !important;
       gap: clamp(6px, 1.5cqi, 10px) !important;
-      background: linear-gradient(165deg, rgba(30, 46, 76, 0.58), rgba(15, 23, 42, 0.72)) !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.14) !important;
+      background: linear-gradient(165deg, var(--moba-c-slot-top), var(--moba-c-well-72)) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-glint-14) !important;
       display: flex !important;
       align-items: center !important;
       box-sizing: border-box !important;
@@ -264,14 +264,14 @@ export function buildEquipCss(icons) {
       min-width: 0 !important;
       font-size: clamp(11.5px, 2.35cqi, 13.5px) !important;
       line-height: 1.25 !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75) !important;
+      text-shadow: 0 1px 2px var(--moba-c-shade-75) !important;
       word-break: break-word !important;
       white-space: normal !important;
       overflow: hidden !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item .itemName::after {
       content: var(--moba-slot);
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       font-size: 11px;
       font-weight: 500;
     }
@@ -292,8 +292,8 @@ export function buildEquipCss(icons) {
       height: 100% !important;
       min-height: 140px !important;
       box-sizing: border-box !important;
-      background: rgba(15, 23, 42, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      background: var(--moba-c-well-72) !important;
+      border: 1px solid var(--moba-c-line-22) !important;
       border-radius: 12px !important;
       padding: 8px !important;
     }
@@ -303,14 +303,14 @@ export function buildEquipCss(icons) {
       align-items: center !important;
       padding: 6px 10px !important;
       border-radius: 8px !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
       box-sizing: border-box !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .title-option.selected,
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .title-option:hover {
-      background: rgba(56, 189, 248, 0.24) !important;
-      border-color: rgba(125, 211, 252, 0.6) !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-24) !important;
+      border-color: var(--moba-c-accent-line-60) !important;
+      color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .damageskin-selector {
       width: 100% !important;
@@ -319,17 +319,17 @@ export function buildEquipCss(icons) {
       gap: 10px !important;
       padding: 10px !important;
       box-sizing: border-box !important;
-      background: rgba(15, 23, 42, 0.72) !important;
+      background: var(--moba-c-well-72) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      border: 1px solid var(--moba-c-line-22) !important;
       border-radius: 12px !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .skin-wrapper {
       width: 100% !important;
       padding: 8px 6px !important;
       border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.05) !important;
-      border: 1px solid rgba(148, 197, 255, 0.18) !important;
+      background: var(--moba-c-fill-05) !important;
+      border: 1px solid var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
       gap: 6px !important;
     }
@@ -337,9 +337,9 @@ export function buildEquipCss(icons) {
       width: 100% !important;
       height: 82px !important;
       border-radius: 8px !important;
-      background-color: rgba(30, 46, 78, 0.45) !important;
+      background-color: var(--moba-c-skin-bg) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 #damageskin .skin-option span {
       top: 0 !important;
@@ -352,15 +352,15 @@ export function buildEquipCss(icons) {
       margin-top: 2px !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .panel :is(span, p, label, td, th, div) {
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       text-shadow: none !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .attachment-controls {
       height: auto !important;
       min-height: 32px !important;
       background-image: none !important;
-      background: rgba(15, 23, 42, 0.55) !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      background: var(--moba-c-well-55) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       border-radius: 10px !important;
       padding: 4px 10px !important;
       flex-wrap: wrap !important;
@@ -414,9 +414,9 @@ export function buildEquipCss(icons) {
       padding: 0 10px !important;
       border-radius: 8px !important;
       background-image: none !important;
-      background: linear-gradient(180deg, rgba(56, 82, 128, 0.42), rgba(24, 36, 62, 0.68)) !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
-      color: #e0f2fe !important;
+      background: linear-gradient(180deg, var(--moba-c-control-top-42), var(--moba-c-control-bottom-68)) !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      color: var(--moba-c-control-text) !important;
       font-size: clamp(10.5px, 2.2cqi, 12px) !important;
       font-weight: 600 !important;
       display: inline-flex !important;
@@ -430,8 +430,8 @@ export function buildEquipCss(icons) {
       padding: clamp(5px, 1dvh, 8px) 10px !important;
       gap: 6px !important;
       flex-shrink: 0 !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
-      background: rgba(8, 13, 24, 0.42) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
+      background: var(--moba-c-toolbar-bg) !important;
     }
 
     /* The frame is its own column: client window above, nothing hanging outside it. */

@@ -128,11 +128,11 @@ const HUB_CSS = `
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 8, 18, 0.72);
+    background: var(--moba-c-scrim);
     backdrop-filter: var(--moba-blur-sm, none);
     pointer-events: auto;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    color: #f1f5f9;
+    color: var(--moba-c-text);
     box-sizing: border-box;
     padding: 14px;
   }
@@ -149,14 +149,14 @@ const HUB_CSS = `
     flex-direction: column;
     overflow: hidden;
     border-radius: 18px;
-    border: 1.5px solid rgba(148, 197, 255, 0.34);
+    border: 1.5px solid var(--moba-c-line-34);
     background:
-      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
-      linear-gradient(170deg, rgba(20, 29, 48, 0.96), rgba(10, 14, 24, 0.98));
+      radial-gradient(circle at 50% 0%, var(--moba-c-accent-14), transparent 55%),
+      linear-gradient(170deg, var(--moba-c-surface-top-96), var(--moba-c-surface-bottom-98));
     box-shadow:
-      0 24px 64px rgba(4, 8, 18, 0.85),
-      0 0 28px rgba(56, 189, 248, 0.14),
-      inset 0 1px 0 rgba(224, 242, 254, 0.25);
+      0 24px 64px var(--moba-c-drop-85),
+      0 0 28px var(--moba-c-accent-14),
+      inset 0 1px 0 var(--moba-c-glint-25);
     backdrop-filter: var(--moba-blur-lg, none);
   }
   .hub-header {
@@ -165,8 +165,8 @@ const HUB_CSS = `
     justify-content: space-between;
     gap: 12px;
     padding: 14px 18px;
-    background: linear-gradient(90deg, rgba(30, 48, 82, 0.72), rgba(19, 30, 52, 0.82));
-    border-bottom: 1px solid rgba(148, 197, 255, 0.22);
+    background: linear-gradient(90deg, var(--moba-c-titlebar-from), var(--moba-c-titlebar-to));
+    border-bottom: 1px solid var(--moba-c-line-22);
     flex-shrink: 0;
   }
   .hub-title-wrap {
@@ -178,18 +178,18 @@ const HUB_CSS = `
   .hub-icon {
     width: 24px;
     height: 24px;
-    color: #7dd3fc;
+    color: var(--moba-c-accent-icon);
     flex-shrink: 0;
   }
   .hub-title {
     font-size: 16px;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--moba-c-text-strong);
     line-height: 1.2;
   }
   .hub-subtitle {
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--moba-c-text-muted);
     margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -199,9 +199,9 @@ const HUB_CSS = `
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 197, 255, 0.3);
-    background: rgba(30, 41, 59, 0.7);
-    color: #e2e8f0;
+    border: 1px solid var(--moba-c-line-30);
+    background: var(--moba-c-close-bg);
+    color: var(--moba-c-text-soft);
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
@@ -211,9 +211,9 @@ const HUB_CSS = `
     flex-shrink: 0;
   }
   .hub-close:hover {
-    background: rgba(56, 189, 248, 0.2);
-    border-color: rgba(125, 211, 252, 0.6);
-    color: #fff;
+    background: var(--moba-c-accent-20);
+    border-color: var(--moba-c-accent-line-60);
+    color: var(--moba-c-text-selected);
   }
   .hub-body {
     flex: 1;
@@ -222,12 +222,12 @@ const HUB_CSS = `
     min-height: 0;
   }
   .settings-rail {
-    border-right: 1px solid rgba(148, 197, 255, 0.14);
+    border-right: 1px solid var(--moba-c-line-14);
     padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    background: rgba(8, 13, 25, 0.48);
+    background: var(--moba-c-rail-bg);
     overflow-y: auto;
   }
   .rail-tab {
@@ -236,7 +236,7 @@ const HUB_CSS = `
     border-radius: 10px;
     border: 1px solid transparent;
     background: transparent;
-    color: #94a3b8;
+    color: var(--moba-c-text-muted);
     font-size: 13px;
     font-weight: 600;
     text-align: left;
@@ -248,14 +248,14 @@ const HUB_CSS = `
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
   .rail-tab:hover {
-    background: rgba(148, 197, 255, 0.08);
-    color: #e2e8f0;
+    background: var(--moba-c-line-08);
+    color: var(--moba-c-text-soft);
   }
   .rail-tab.active {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: rgba(56, 189, 248, 0.48);
-    color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.2);
+    background: var(--moba-c-accent-16);
+    border-color: var(--moba-c-accent-48);
+    color: var(--moba-c-text-selected);
+    box-shadow: inset 0 1px 0 var(--moba-c-glint-20);
   }
   .settings-content {
     padding: 18px 22px;
@@ -278,7 +278,7 @@ const HUB_CSS = `
     font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: #bae6fd;
+    color: var(--moba-c-text-info);
     font-weight: 700;
     margin-top: 2px;
   }
@@ -290,8 +290,8 @@ const HUB_CSS = `
     min-height: 52px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: rgba(15, 23, 42, 0.62);
-    border: 1px solid rgba(148, 197, 255, 0.14);
+    background: var(--moba-c-well-62);
+    border: 1px solid var(--moba-c-line-14);
   }
   .s-meta {
     min-width: 0;
@@ -300,20 +300,20 @@ const HUB_CSS = `
   .s-label {
     font-size: 14px;
     font-weight: 600;
-    color: #f8fafc;
+    color: var(--moba-c-text-strong);
   }
   .s-desc {
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--moba-c-text-muted);
     margin-top: 2px;
   }
   .btn-fantasy {
     min-height: 42px;
     padding: 0 16px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 197, 255, 0.34);
-    background: rgba(30, 48, 82, 0.72);
-    color: #f1f5f9;
+    border: 1px solid var(--moba-c-line-34);
+    background: var(--moba-c-button-bg-72);
+    color: var(--moba-c-text);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -324,22 +324,22 @@ const HUB_CSS = `
     white-space: nowrap;
   }
   .btn-fantasy:hover {
-    border-color: rgba(125, 211, 252, 0.7);
-    background: rgba(40, 64, 108, 0.85);
+    border-color: var(--moba-c-accent-line-70);
+    background: var(--moba-c-button-bg-hover);
   }
   .btn-fantasy.primary {
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.55));
-    border-color: rgba(56, 189, 248, 0.78);
-    color: #ffffff;
+    background: linear-gradient(180deg, var(--moba-c-accent-34), var(--moba-c-accent-deep-55));
+    border-color: var(--moba-c-accent-78);
+    color: var(--moba-c-text-selected);
   }
   .btn-fantasy.danger {
-    background: rgba(127, 29, 29, 0.42);
-    border-color: rgba(248, 113, 113, 0.55);
-    color: #fecaca;
+    background: var(--moba-c-danger-fill-42);
+    border-color: var(--moba-c-danger-line-55);
+    color: var(--moba-c-danger-text);
   }
   .btn-fantasy.danger:hover {
-    background: rgba(153, 27, 27, 0.62);
-    border-color: rgba(248, 113, 113, 0.85);
+    background: var(--moba-c-danger-fill-hover);
+    border-color: var(--moba-c-danger-line-85);
   }
   .btn-fantasy.sm {
     min-height: 34px;
@@ -355,8 +355,8 @@ const HUB_CSS = `
     display: none;
     padding: 12px 14px;
     border-radius: 12px;
-    background: rgba(127, 29, 29, 0.32);
-    border: 1px solid rgba(248, 113, 113, 0.48);
+    background: var(--moba-c-danger-fill-32);
+    border: 1px solid var(--moba-c-danger-line-48);
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -368,8 +368,8 @@ const HUB_CSS = `
     width: 52px;
     height: 30px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 197, 255, 0.34);
-    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid var(--moba-c-line-34);
+    background: var(--moba-c-well-88);
     position: relative;
     cursor: pointer;
     flex-shrink: 0;
@@ -383,23 +383,23 @@ const HUB_CSS = `
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #94a3b8;
+    background: var(--moba-c-knob-off);
     transition: left 0.15s ease, background 0.15s ease;
   }
   .toggle-pill.on {
-    background: rgba(56, 189, 248, 0.36);
-    border-color: #38bdf8;
+    background: var(--moba-c-accent-36);
+    border-color: var(--moba-c-accent);
   }
   .toggle-pill.on::after {
     left: 25px;
-    background: #ffffff;
+    background: var(--moba-c-knob-on);
   }
   .seg-group {
     display: inline-flex;
     padding: 3px;
     border-radius: 10px;
-    background: rgba(8, 13, 25, 0.78);
-    border: 1px solid rgba(148, 197, 255, 0.22);
+    background: var(--moba-c-segment-bg);
+    border: 1px solid var(--moba-c-line-22);
     gap: 3px;
     flex-shrink: 0;
   }
@@ -409,15 +409,15 @@ const HUB_CSS = `
     border-radius: 8px;
     border: 1px solid transparent;
     background: transparent;
-    color: #94a3b8;
+    color: var(--moba-c-text-muted);
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
   }
   .seg-btn.active {
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.32), rgba(14, 116, 144, 0.42));
-    border-color: rgba(125, 211, 252, 0.65);
-    color: #ffffff;
+    background: linear-gradient(180deg, var(--moba-c-accent-32), var(--moba-c-accent-deep-42));
+    border-color: var(--moba-c-accent-line-65);
+    color: var(--moba-c-text-selected);
   }
   .range-wrap {
     display: flex;
@@ -431,7 +431,7 @@ const HUB_CSS = `
     flex: 1;
     height: 6px;
     border-radius: 999px;
-    background: rgba(148, 197, 255, 0.22);
+    background: var(--moba-c-line-22);
     outline: none;
     cursor: pointer;
   }
@@ -441,22 +441,22 @@ const HUB_CSS = `
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #38bdf8;
-    border: 2px solid #e0f2fe;
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    background: var(--moba-c-accent);
+    border: 2px solid var(--moba-c-knob-line);
+    box-shadow: 0 0 8px var(--moba-c-accent-50);
   }
   .range-wrap input[type="range"]::-moz-range-thumb {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #38bdf8;
-    border: 2px solid #e0f2fe;
+    background: var(--moba-c-accent);
+    border: 2px solid var(--moba-c-knob-line);
   }
   .range-val {
     font-size: 12.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #bae6fd;
+    color: var(--moba-c-text-info);
     min-width: 42px;
     text-align: right;
   }
@@ -464,9 +464,9 @@ const HUB_CSS = `
     width: 30px;
     height: 30px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 197, 255, 0.26);
-    background: rgba(30, 48, 82, 0.65);
-    color: #e2e8f0;
+    border: 1px solid var(--moba-c-line-26);
+    background: var(--moba-c-button-bg-65);
+    color: var(--moba-c-text-soft);
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
@@ -485,29 +485,29 @@ const HUB_CSS = `
     min-height: 34px;
     padding: 0 11px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 197, 255, 0.34);
-    background: rgba(30, 48, 82, 0.72);
-    color: #e0f2fe;
+    border: 1px solid var(--moba-c-line-34);
+    background: var(--moba-c-button-bg-72);
+    color: var(--moba-c-control-text);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
   .key-pill.listening {
-    border-color: #fbbf24;
-    background: rgba(217, 119, 6, 0.3);
-    color: #fef3c7;
+    border-color: var(--moba-c-warning);
+    background: var(--moba-c-warning-fill);
+    color: var(--moba-c-warning-text);
   }
   .status-note {
     font-size: 12px;
-    color: #93c5fd;
+    color: var(--moba-c-text-label);
     min-height: 16px;
   }
   .placeholder-card {
     padding: 20px;
     border-radius: 12px;
-    background: rgba(15, 23, 42, 0.55);
-    border: 1px dashed rgba(148, 197, 255, 0.25);
-    color: #94a3b8;
+    background: var(--moba-c-well-55);
+    border: 1px dashed var(--moba-c-line-25);
+    color: var(--moba-c-text-muted);
     font-size: 13px;
     line-height: 1.5;
   }
@@ -519,7 +519,7 @@ const HUB_CSS = `
     .settings-rail {
       flex-direction: row;
       border-right: none;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14);
+      border-bottom: 1px solid var(--moba-c-line-14);
       overflow-x: auto;
       padding: 8px 10px;
     }
@@ -661,7 +661,7 @@ export function mountSettingsHub({ api, listen, components }) {
         <button type="button" class="btn-fantasy danger" data-sys="logout-ask">Log Out</button>
       </div>
       <div class="confirm-box" data-sys="logout-confirm">
-        <span style="font-size:13px;font-weight:600;color:#fecaca;">Confirm log out to login screen?</span>
+        <span style="font-size:13px;font-weight:600;color:var(--moba-c-danger-text);">Confirm log out to login screen?</span>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-fantasy sm" data-sys="logout-cancel">Cancel</button>
           <button type="button" class="btn-fantasy danger sm" data-sys="logout-yes">Yes, Log Out</button>

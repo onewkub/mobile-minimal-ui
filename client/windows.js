@@ -14,6 +14,13 @@ import {
   attachColorFixer,
   attachLongPressInfo,
 } from "./win-helpers.js";
+import {
+  ANNOUNCE_CSS,
+  MINIMAP_CSS,
+  STATUS_ICONS_CSS,
+  QUEST_TRACKER_CSS,
+  buildJoystickCss,
+} from "./hud-css.js";
 import { ITEM_INFO_CSS } from "./win-item-info.js";
 import { arrangeWindows } from "./window-arrangement.js";
 import { buildEquipCss, attachEquipActionRow } from "./win-equip.js";
@@ -79,7 +86,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           align-items: center;
           justify-content: center;
           padding: 12px;
-          background: rgba(4, 8, 18, 0.72);
+          background: var(--moba-c-scrim);
           backdrop-filter: var(--moba-blur-sm, none);
           font-family: system-ui, -apple-system, sans-serif;
         }
@@ -91,16 +98,16 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           box-sizing: border-box;
           border-radius: 16px;
           background:
-            radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
-            linear-gradient(170deg, rgba(20, 29, 48, 0.97), rgba(10, 14, 24, 0.98));
-          border: 1.5px solid rgba(148, 197, 255, 0.42);
-          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.16);
+            radial-gradient(circle at 50% 0%, var(--moba-c-accent-14), transparent 55%),
+            linear-gradient(170deg, var(--moba-c-surface-top-97), var(--moba-c-surface-bottom-98));
+          border: 1.5px solid var(--moba-c-line-42);
+          box-shadow: 0 24px 60px var(--moba-c-shade-85), 0 0 28px var(--moba-c-accent-16);
           display: grid;
           grid-template-columns: clamp(84px, 24vw, 118px) minmax(0, 1fr);
           grid-template-rows: auto 1fr;
           column-gap: 14px;
           row-gap: 8px;
-          color: #f1f5f9;
+          color: var(--moba-c-text);
         }
         .art {
           grid-column: 1;
@@ -108,12 +115,12 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           width: 100%;
           aspect-ratio: 3 / 4;
           border-radius: 12px;
-          background-color: rgba(255, 255, 255, 0.06);
+          background-color: var(--moba-c-fill-06);
           background-position: center;
           background-size: cover;
           background-repeat: no-repeat;
-          border: 1px solid rgba(125, 211, 252, 0.48);
-          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+          border: 1px solid var(--moba-c-accent-line-48);
+          box-shadow: 0 6px 18px var(--moba-c-shade-48);
         }
         .title {
           grid-column: 2;
@@ -122,8 +129,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           font-size: clamp(14.5px, 2.2vw, 17px);
           font-weight: 700;
           line-height: 1.3;
-          color: #f8fafc;
-          border-bottom: 1px solid rgba(148, 197, 255, 0.24);
+          color: var(--moba-c-text-strong);
+          border-bottom: 1px solid var(--moba-c-line-24);
         }
         .close {
           position: absolute;
@@ -132,8 +139,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           width: 34px;
           height: 34px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.12);
-          border: 1px solid rgba(148, 197, 255, 0.42);
+          background: var(--moba-c-fill-12);
+          border: 1px solid var(--moba-c-line-42);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -158,18 +165,18 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           padding-right: 6px;
           font-size: clamp(12.5px, 1.8vw, 14.5px);
           line-height: 1.55;
-          color: #e2e8f0;
+          color: var(--moba-c-text-soft);
           white-space: pre-wrap;
           overflow-wrap: anywhere;
         }
         .desc hr {
           border: 0;
-          border-top: 1px solid rgba(148, 197, 255, 0.24);
+          border-top: 1px solid var(--moba-c-line-24);
           margin: 8px 0;
         }
         .desc::-webkit-scrollbar { width: 5px; }
-        .desc::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
-        .desc::-webkit-scrollbar-thumb { background: rgba(148, 197, 255, 0.36); border-radius: 999px; }
+        .desc::-webkit-scrollbar-track { background: var(--moba-c-well-35); border-radius: 999px; }
+        .desc::-webkit-scrollbar-thumb { background: var(--moba-c-line-36); border-radius: 999px; }
       </style>
       <div class="card-dialog" role="dialog" aria-modal="true">
         <div class="art"></div>
@@ -199,7 +206,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       if (Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25) {
-        el.style.setProperty("color", "#f1f5f9", "important");
+        el.style.setProperty("color", "var(--moba-c-text)", "important");
       } else if (lum < 165) {
         r = Math.round(r + (255 - r) * 0.58);
         g = Math.round(g + (255 - g) * 0.58);
@@ -255,191 +262,18 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
 
     if (/^Announce/.test(name)) {
       host?.setAttribute("data-moba-announce", "1");
-      css = `
-        :host([data-moba-announce="1"]) #announce:empty,
-        :host([data-moba-announce="1"]:empty) { display: none !important; }
-        :host([data-moba-announce="1"]) #announce {
-          background: rgba(15, 23, 42, 0.72) !important;
-          border-bottom: 1px solid rgba(191, 219, 254, 0.25) !important;
-          color: #f8fafc !important;
-        }
-      `;
+      css = ANNOUNCE_CSS;
     } else if (/^MiniMap/.test(name)) {
       host?.setAttribute("data-moba-ui", "1");
-      css = `
-        :host([data-moba-ui="1"]) {
-          display: block !important;
-          position: fixed !important;
-          top: calc(env(safe-area-inset-top) + 10px) !important;
-          right: calc(env(safe-area-inset-right) + 10px) !important;
-          left: auto !important;
-          bottom: auto !important;
-          z-index: 1450 !important;
-          border-radius: 16px !important;
-          overflow: hidden !important;
-          border: 1.5px solid rgba(191, 219, 254, 0.38) !important;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76)) !important;
-          box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42) !important;
-          backdrop-filter: var(--moba-blur-md, none) !important;
-          transform: scale(clamp(0.86, min(calc(100vw / 1150), calc(100dvh / 660)), 1.12));
-          transform-origin: top right;
-        }
-      `;
+      css = MINIMAP_CSS;
     } else if (/^StatusIcons/.test(name)) {
       host?.setAttribute("data-moba-ui", "1");
-      css = `
-        :host([data-moba-ui="1"]) {
-          display: block !important;
-          position: fixed !important;
-          top: calc(env(safe-area-inset-top) + 160px) !important;
-          left: calc(env(safe-area-inset-left) + 12px) !important;
-          right: auto !important;
-          bottom: auto !important;
-          width: auto !important;
-          max-width: clamp(206px, 24vw, 248px) !important;
-          z-index: 1420 !important;
-          pointer-events: auto !important;
-        }
-        #StatusIcons, #StatusIcons table, #StatusIcons tbody, #StatusIcons tr {
-          position: static !important;
-          display: flex !important;
-          flex-wrap: wrap !important;
-          justify-content: flex-start !important;
-          gap: 4px !important;
-          width: auto !important;
-          height: auto !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          background: transparent !important;
-        }
-        #StatusIcons td, #StatusIcons .state, #StatusIcons > div {
-          position: static !important;
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          width: 24px !important;
-          height: 24px !important;
-          border-radius: 6px !important;
-          background: rgba(0, 0, 0, 0.45) !important;
-          border: 1px solid rgba(255, 255, 255, 0.22) !important;
-          overflow: hidden !important;
-        }
-        #StatusIcons canvas, #StatusIcons img {
-          width: 20px !important;
-          height: 20px !important;
-          object-fit: contain !important;
-        }
-      `;
+      css = STATUS_ICONS_CSS;
     } else if (/^QuestWindow/i.test(name)) {
       host?.setAttribute("data-moba-quest-hud", "1");
-      css = `
-        :host([data-moba-quest-hud="1"]) {
-          display: block !important;
-          position: fixed !important;
-          top: calc(env(safe-area-inset-top) + 158px) !important;
-          right: calc(env(safe-area-inset-right) + 10px) !important;
-          left: auto !important;
-          bottom: auto !important;
-          width: clamp(148px, 18vw, 188px) !important;
-          max-height: clamp(80px, 28dvh, 200px) !important;
-          overflow-y: auto !important;
-          touch-action: pan-y !important;
-          overscroll-behavior: contain !important;
-          -webkit-overflow-scrolling: touch !important;
-          overflow-x: hidden !important;
-          transform: none !important;
-          z-index: 1410 !important;
-          pointer-events: none !important;
-          border-radius: 12px !important;
-          border: 1px solid rgba(191, 219, 254, 0.3) !important;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(15, 23, 42, 0.76)) !important;
-          box-shadow: 0 6px 18px rgba(8, 13, 24, 0.38) !important;
-          backdrop-filter: var(--moba-blur-md, none) !important;
-        }
-        :host([data-moba-quest-hud="1"]):has(.quest-window-ul:empty) {
-          display: none !important;
-        }
-        #QuestWindow {
-          width: 100% !important;
-          display: block !important;
-          padding: 6px 9px !important;
-          box-sizing: border-box !important;
-          font-size: 10.5px !important;
-          line-height: 1.25 !important;
-        }
-        #QuestWindow .quest-window-ul {
-          list-style: none !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
-        }
-        #QuestWindow .quest-window-li {
-          list-style: none !important;
-          margin-top: 6px !important;
-        }
-        #QuestWindow .quest-window-li:first-child {
-          margin-top: 0 !important;
-        }
-        #QuestWindow .quest-window-li-title {
-          color: #fde047 !important;
-          font-size: 11px !important;
-          font-weight: 700 !important;
-          line-height: 1.25 !important;
-          white-space: nowrap !important;
-          overflow: hidden !important;
-          text-overflow: ellipsis !important;
-        }
-        #QuestWindow .quest-window-li-summary {
-          color: #e2e8f0 !important;
-          font-size: 10px !important;
-          line-height: 1.25 !important;
-          word-break: break-word !important;
-        }
-        #QuestWindow .quest-window-li-monster {
-          font-size: 9.5px !important;
-          color: #cbd5e1 !important;
-          line-height: 1.25 !important;
-        }
-        #QuestWindow .quest-window-li-monster ul {
-          list-style: none !important;
-          margin: 2px 0 0 !important;
-          padding-left: 10px !important;
-        }
-      `;
+      css = QUEST_TRACKER_CSS;
     } else if (name === "MobileUI") {
-      css = `
-        #MobileUI[id] #joystickContainer {
-          left: calc(env(safe-area-inset-left) + ${MOBA_EDGE_X}) !important;
-          bottom: calc(env(safe-area-inset-bottom) + ${MOBA_EDGE_Y}) !important;
-          width: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
-          height: calc(clamp(96px, 16vmin, 126px) * var(--ro-ui-scale, 1)) !important;
-          opacity: 0.56 !important;
-          pointer-events: none !important;
-          transition: opacity 0.14s ease !important;
-        }
-        #MobileUI[id] #joystickContainer[data-moba-joy-active="1"] {
-          left: var(--moba-joy-x, 50%) !important;
-          top: var(--moba-joy-y, 50%) !important;
-          bottom: auto !important;
-          transform: translate(-50%, -50%) !important;
-          opacity: 1 !important;
-          transition: none !important;
-        }
-        #MobileUI[id] #joystickBase {
-          pointer-events: none !important;
-          border: 1.5px solid rgba(191, 219, 254, 0.44) !important;
-          background: rgba(15, 23, 42, 0.62) !important;
-          box-shadow: 0 6px 20px rgba(8, 13, 24, 0.4), inset 0 0 14px rgba(147, 197, 253, 0.12) !important;
-          backdrop-filter: var(--moba-blur-md, none) !important;
-        }
-        #MobileUI[id] #joystickThumb {
-          width: 48px !important;
-          height: 48px !important;
-          background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #93c5fd 55%, #3b82f6 100%) !important;
-          border: 2px solid #ffffff !important;
-          box-shadow: 0 4px 14px rgba(37, 99, 235, 0.52) !important;
-        }
-      `;
+      css = buildJoystickCss(MOBA_EDGE_X, MOBA_EDGE_Y);
     } else if (name === "ChatBox") {
       host?.setAttribute("data-moba-chat", "1");
       attachTouchScroll(root, listen);
@@ -762,7 +596,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       const iconCss = winIcon ? `
         :host([data-moba-win="1"]) .titlebar {
           padding-left: 36px !important;
-          background-image: url("${winIcon}"), linear-gradient(90deg, rgba(30, 48, 82, 0.65), rgba(19, 30, 52, 0.75)) !important;
+          background-image: url("${winIcon}"), linear-gradient(90deg, var(--moba-c-titlebar-icon-from), var(--moba-c-titlebar-icon-to)) !important;
           background-repeat: no-repeat, no-repeat !important;
           background-size: 20px 20px, 100% 100% !important;
           background-position: 10px center, 0 0 !important;
@@ -964,15 +798,15 @@ export function patchMobileUiHost(api, icons, settingsHub) {
     cStyle.textContent = `
       #open { display: none !important; }
       dialog {
-        background: rgba(15, 20, 32, 0.95) !important;
-        border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+        background: var(--moba-c-controls-dialog-bg) !important;
+        border: 1.5px solid var(--moba-c-line-34) !important;
         border-radius: 16px !important;
-        color: #f8fafc !important;
+        color: var(--moba-c-text-strong) !important;
       }
       dialog select, dialog button {
-        background: rgba(255, 255, 255, 0.12) !important;
-        border: 1px solid rgba(148, 197, 255, 0.3) !important;
-        color: #f8fafc !important;
+        background: var(--moba-c-fill-12) !important;
+        border: 1px solid var(--moba-c-line-30) !important;
+        color: var(--moba-c-text-strong) !important;
         border-radius: 9px !important;
       }
     `;
@@ -1061,30 +895,30 @@ export function patchMobileUiHost(api, icons, settingsHub) {
       top: calc(env(safe-area-inset-top) + 64px) !important;
       right: calc(env(safe-area-inset-right) + 150px) !important;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-14), transparent 60%),
+        linear-gradient(170deg, var(--moba-c-surface-top-94), var(--moba-c-surface-bottom-96)) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
       border-radius: 16px !important;
-      box-shadow: 0 18px 42px rgba(4, 8, 18, 0.72), inset 0 1px 0 rgba(224, 242, 254, 0.22) !important;
+      box-shadow: 0 18px 42px var(--moba-c-drop-72), inset 0 1px 0 var(--moba-c-glint-22) !important;
       backdrop-filter: var(--moba-blur-md, none) !important;
     }
     .menu button {
-      background: linear-gradient(180deg, rgba(56, 82, 128, 0.36), rgba(24, 36, 62, 0.6)) !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      color: #f0f9ff !important;
+      background: linear-gradient(180deg, var(--moba-c-control-top-36), var(--moba-c-control-bottom-60)) !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      color: var(--moba-c-control-text-strong) !important;
       border-radius: 10px !important;
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18) !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-glint-18) !important;
     }
     dialog {
-      background: rgba(15, 20, 28, 0.94) !important;
-      border: 1px solid rgba(255,255,255,0.24) !important;
+      background: var(--moba-c-dialog-bg) !important;
+      border: 1px solid var(--moba-c-rule-24) !important;
       border-radius: 14px !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
     }
     dialog select, dialog button {
-      background: rgba(255,255,255,0.12) !important;
-      border: 1px solid rgba(255,255,255,0.24) !important;
-      color: #f8fafc !important;
+      background: var(--moba-c-fill-12) !important;
+      border: 1px solid var(--moba-c-rule-24) !important;
+      color: var(--moba-c-text-strong) !important;
       border-radius: 8px !important;
     }
   `;

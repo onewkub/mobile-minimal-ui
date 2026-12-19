@@ -314,7 +314,7 @@ export function attachColorFixer(root, api) {
       let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       if (Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25) {
-        el.style.setProperty("color", "#f1f5f9", "important");
+        el.style.setProperty("color", "var(--moba-c-text)", "important");
       } else if (lum < 165) {
         const lift = 0.58;
         r = Math.round(r + (255 - r) * lift);
@@ -470,9 +470,9 @@ export function itemWindowFrameCss(key) {
   }
   ${host} :is(#EnchantGrade, #Enchant) {
     background:
-      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-      linear-gradient(170deg, rgba(20, 29, 48, 0.98), rgba(10, 14, 24, 0.99)) !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+      radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+      linear-gradient(170deg, var(--moba-c-surface-top-98), var(--moba-c-surface-bottom-99)) !important;
+    border: 1.5px solid var(--moba-c-line-34) !important;
     border-radius: 16px !important;
     box-sizing: border-box !important;
     overflow: hidden !important;

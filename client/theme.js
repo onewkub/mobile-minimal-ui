@@ -1,4 +1,35 @@
-// Dark Fantasy Glass base theme for native roBrowser windows
+// Theme of Windows and Pregame Screens, and the shared Window surface. Colors come from the
+// tokens in theme-tokens.js; a literal color in a Window style is a bug in one of the Themes.
+import { THEME_TOKENS } from "./theme-tokens.js";
+
+export const THEME_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:theme";
+export const THEMES = Object.freeze(["light", "dark"]);
+export const DEFAULT_THEME = "dark";
+
+export function readThemePref() {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return THEMES.includes(stored) ? stored : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
+export function saveThemePref(theme) {
+  if (!THEMES.includes(theme)) return;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {}
+}
+
+// Set on the document root, the tokens inherit into every shadow root, so open Windows repaint
+// without being rebuilt. A Theme with no tokens of its own yet gets the default's.
+export function applyTheme(theme = readThemePref()) {
+  const rootStyle = document?.documentElement?.style;
+  if (!rootStyle) return;
+  const tokens = THEME_TOKENS[theme] || THEME_TOKENS[DEFAULT_THEME];
+  for (const [name, value] of Object.entries(tokens)) rootStyle.setProperty(name, value);
+}
 
 export const GLASS_BLUR_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:glass-blur";
 
@@ -96,8 +127,8 @@ export function buildDarkSurfaceCss(icons) {
       top: calc(var(--ro-view-top, 0px) + clamp(54px, 11dvh, 112px)) !important;
       max-height: calc(var(--ro-view-height, 100dvh) - clamp(64px, 13dvh, 128px)) !important;
       border-radius: clamp(12px, 1.6vmin, 18px) !important;
-      box-shadow: 0 22px 55px rgba(4, 8, 18, 0.78), 0 0 24px rgba(56, 189, 248, 0.12) !important;
-      color: #f1f5f9 !important;
+      box-shadow: 0 22px 55px var(--moba-c-drop-78), 0 0 24px var(--moba-c-accent-12) !important;
+      color: var(--moba-c-text) !important;
       touch-action: pan-x pan-y !important;
       overscroll-behavior: contain !important;
     }
@@ -149,33 +180,33 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #Trade,
     :host([data-moba-win="1"]) #Bank {
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
-      background-color: rgba(12, 18, 32, 0.95) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+        linear-gradient(170deg, var(--moba-c-surface-top-94), var(--moba-c-surface-bottom-96)) !important;
+      background-color: var(--moba-c-window-base) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
       border-radius: 16px !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       backdrop-filter: var(--moba-blur-lg, none) !important;
       box-shadow:
-        inset 0 1px 0 rgba(224, 242, 254, 0.25),
-        inset 0 0 0 1px rgba(15, 23, 42, 0.7) !important;
+        inset 0 1px 0 var(--moba-c-glint-25),
+        inset 0 0 0 1px var(--moba-c-well-70) !important;
     }
     :host([data-moba-win="1"]) #EquipmentV4 .tab-manager,
     :host([data-moba-win="1"]) #EquipmentV4 .tabs {
-      background: rgba(12, 18, 32, 0.85) !important;
+      background: var(--moba-c-tabbar-bg) !important;
       background-image: none !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+      border-bottom: 1px solid var(--moba-c-line-22) !important;
       display: flex !important;
       gap: 4px !important;
       padding: 6px !important;
     }
     :host([data-moba-win="1"]) #EquipmentV4 .tab,
     :host([data-moba-win="1"]) #EquipmentV4 .tab a {
-      background: rgba(255, 255, 255, 0.08) !important;
+      background: var(--moba-c-fill-08) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
+      border: 1px solid var(--moba-c-line-25) !important;
       border-radius: 8px !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
       text-decoration: none !important;
       text-align: center !important;
       font-weight: 600 !important;
@@ -184,10 +215,10 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #EquipmentV4 .tab.active a,
     :host([data-moba-win="1"]) #EquipmentV4 .tab a.selected,
     :host([data-moba-win="1"]) #EquipmentV4 .tab a.active {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.28)) !important;
-      border-color: rgba(125, 211, 252, 0.78) !important;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(224, 242, 254, 0.35) !important;
-      color: #ffffff !important;
+      background: linear-gradient(180deg, var(--moba-c-accent-34), var(--moba-c-accent-deep-28)) !important;
+      border-color: var(--moba-c-accent-line-78) !important;
+      box-shadow: 0 0 12px var(--moba-c-accent-22), inset 0 1px 0 var(--moba-c-glint-35) !important;
+      color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-win="1"]) .titlebar,
     :host([data-moba-win="1"]) .footer,
@@ -204,18 +235,18 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #CharSelectV4 .btns,
     :host([data-moba-win="1"]) .panel-header {
       box-sizing: border-box !important;
-      background: linear-gradient(90deg, rgba(30, 48, 82, 0.72), rgba(19, 30, 52, 0.82)) !important;
-      background-color: rgba(24, 38, 64, 0.78) !important;
+      background: linear-gradient(90deg, var(--moba-c-titlebar-from), var(--moba-c-titlebar-to)) !important;
+      background-color: var(--moba-c-titlebar-base) !important;
       background-image: none !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.24) !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.18) !important;
-      color: #e0f2fe !important;
+      border-bottom: 1px solid var(--moba-c-line-24) !important;
+      border-top: 1px solid var(--moba-c-line-18) !important;
+      color: var(--moba-c-titlebar-text) !important;
       letter-spacing: 0.02em !important;
     }
     :host([data-moba-win="1"]) #NpcStore .titlebar .text,
     :host([data-moba-win="1"]) #NpcStore .footer .total,
     :host([data-moba-win="1"]) #NpcStore .selectall {
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
     }
     :host([data-moba-win="1"]) #NpcStore,
     :host([data-moba-win="1"]) #vending {
@@ -245,8 +276,8 @@ export function buildDarkSurfaceCss(icons) {
       margin-left: auto !important;
       margin-right: 4px !important;
       border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.12) !important;
-      border: 1px solid rgba(148, 197, 255, 0.36) !important;
+      background: var(--moba-c-fill-12) !important;
+      border: 1px solid var(--moba-c-line-36) !important;
       font-size: 0 !important;
       line-height: 0 !important;
       color: transparent !important;
@@ -268,7 +299,7 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]),
     :host([data-moba-win="1"]) * {
       scrollbar-width: thin !important;
-      scrollbar-color: rgba(148, 197, 255, 0.45) rgba(15, 23, 42, 0.25) !important;
+      scrollbar-color: var(--moba-c-line-45) var(--moba-c-well-25) !important;
     }
     :host([data-moba-win="1"]) ::-webkit-scrollbar,
     :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare)::-webkit-scrollbar,
@@ -300,13 +331,13 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-track,
     :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-track-piece,
     :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-corner {
-      background: rgba(15, 23, 42, 0.25) !important;
+      background: var(--moba-c-well-25) !important;
       background-image: none !important;
       border: none !important;
     }
     :host([data-moba-win="1"]) ::-webkit-scrollbar-thumb,
     :host([data-moba-win="1"]) :is(#WinStats, #InventoryV3, #EquipmentV4, #SkillList, #SkillListV2, #Quest, #NpcStore, #VendingShop, #Storage, #NpcBox, #NpcMenu, #PartyFriends, #ItemInfo, #ItemCompare) :is(*, .panel, .content, .container, .scroll-host, .list)::-webkit-scrollbar-thumb {
-      background: rgba(148, 197, 255, 0.42) !important;
+      background: var(--moba-c-line-42) !important;
       background-image: none !important;
       border: none !important;
       border-radius: 999px !important;
@@ -331,10 +362,10 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #charcreate_v4 .human_desc,
     :host([data-moba-win="1"]) #charcreate_v4 .doram_desc,
     :host([data-moba-win="1"]) option {
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
     }
     :host([data-moba-win="1"]) option {
-      background-color: #0f172a !important;
+      background-color: var(--moba-c-option-bg) !important;
     }
     :host([data-moba-win="1"]) #InventoryV3 .content,
     :host([data-moba-win="1"]) #Storage .content,
@@ -346,51 +377,51 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) .panel,
     :host([data-moba-win="1"]) #charcreate_v4 .human_label,
     :host([data-moba-win="1"]) #charcreate_v4 .doram_label {
-      background: rgba(255, 255, 255, 0.06) !important;
-      background-color: rgba(255, 255, 255, 0.06) !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      background: var(--moba-c-fill-06) !important;
+      background-color: var(--moba-c-fill-06) !important;
+      border: 1px solid var(--moba-c-rule-16) !important;
       border-radius: 12px !important;
       padding: 10px !important;
       min-height: 86px !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
     }
     :host([data-moba-win="1"]) #charcreate_v4 .male_button,
     :host([data-moba-win="1"]) #charcreate_v4 .female_button {
-      background: rgba(255, 255, 255, 0.1) !important;
-      background-color: rgba(255, 255, 255, 0.1) !important;
-      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      background: var(--moba-c-fill-10) !important;
+      background-color: var(--moba-c-fill-10) !important;
+      border: 1px solid var(--moba-c-rule-24) !important;
       border-radius: 10px !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-weight: 600 !important;
       cursor: pointer !important;
     }
     :host([data-moba-win="1"]) #charcreate_v4 input:checked + label {
-      outline: 2px solid #38bdf8 !important;
-      background: rgba(56, 189, 248, 0.18) !important;
-      border-color: rgba(125, 211, 252, 0.65) !important;
+      outline: 2px solid var(--moba-c-accent) !important;
+      background: var(--moba-c-accent-18) !important;
+      border-color: var(--moba-c-accent-line-65) !important;
     }
     :host([data-moba-win="1"]) #charcreate_v4 .hair_style_title,
     :host([data-moba-win="1"]) #charcreate_v4 .hair_color_title,
     :host([data-moba-win="1"]) #charcreate_v4 .title {
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-weight: 700 !important;
     }
     :host([data-moba-win="1"]) #charcreate_v4 .hstyle_button,
     :host([data-moba-win="1"]) #charcreate_v4 .hcolor_button {
-      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      border: 1px solid var(--moba-c-rule-25) !important;
       border-radius: 8px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background-color: var(--moba-c-fill-08) !important;
     }
     :host([data-moba-win="1"]) #charcreate_v4 .btns {
-      background: rgba(12, 17, 26, 0.94) !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+      background: var(--moba-c-footer-solid-bg) !important;
+      border-top: 1px solid var(--moba-c-rule-14) !important;
       padding: 10px 0 4px !important;
     }
     :host([data-moba-win="1"]) #charcreate_v4 #char_name {
-      background: rgba(255, 255, 255, 0.09) !important;
-      border: 1px solid rgba(255, 255, 255, 0.26) !important;
+      background: var(--moba-c-fill-09) !important;
+      border: 1px solid var(--moba-c-rule-26) !important;
       border-radius: 10px !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 16px !important;
     }
     :host([data-moba-win="1"]) #InventoryV3 .content .item,
@@ -398,10 +429,10 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) .item,
     :host([data-moba-win="1"]) .skill,
     :host([data-moba-win="1"]) .quest-item {
-      border-color: rgba(255, 255, 255, 0.12) !important;
-      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: var(--moba-c-rule-12) !important;
+      background: var(--moba-c-fill-05) !important;
       border-radius: 8px !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
     }
     :host([data-moba-win="1"]) #WinLogin .btn,
     :host([data-moba-win="1"]) #Escape .container button,
@@ -422,39 +453,39 @@ export function buildDarkSurfaceCss(icons) {
       padding: clamp(4px, 0.8dvh, 8px) clamp(8px, 1.2vw, 14px) !important;
       font-size: clamp(11.5px, 1.5vmin, 13.5px) !important;
       line-height: 1.2 !important;
-      background: linear-gradient(180deg, rgba(56, 82, 128, 0.38), rgba(24, 36, 62, 0.62)) !important;
-      background-color: rgba(30, 46, 78, 0.55) !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
+      background: linear-gradient(180deg, var(--moba-c-control-top-38), var(--moba-c-control-bottom-62)) !important;
+      background-color: var(--moba-c-control-base) !important;
+      border: 1px solid var(--moba-c-line-34) !important;
       border-radius: 10px !important;
-      color: #f0f9ff !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.2), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+      color: var(--moba-c-control-text-strong) !important;
+      text-shadow: 0 1px 2px var(--moba-c-shade-60) !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-glint-20), 0 2px 6px var(--moba-c-shade-35) !important;
       transition: background 0.15s ease, transform 0.1s ease !important;
     }
     :host([data-moba-win="1"]) #WinLogin .connect {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-      border: 1px solid rgba(125, 211, 252, 0.65) !important;
+      background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+      border: 1px solid var(--moba-c-accent-line-65) !important;
       border-radius: 10px !important;
-      color: #ffffff !important;
+      color: var(--moba-c-on-primary) !important;
       font-weight: 700 !important;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35) !important;
+      box-shadow: 0 6px 18px var(--moba-c-primary-glow-35) !important;
     }
     :host([data-moba-win="1"]) button:active,
     :host([data-moba-win="1"]) .ro-mobile-button:active,
     :host([data-moba-win="1"]) ui-button[aria-label]:active {
-      background: rgba(255, 255, 255, 0.24) !important;
+      background: var(--moba-c-fill-24) !important;
       transform: scale(0.97) !important;
     }
     :host([data-moba-win="1"]) .ro-mobile-selected {
-      outline: 2px solid #38bdf8 !important;
-      background: rgba(56, 189, 248, 0.2) !important;
+      outline: 2px solid var(--moba-c-accent) !important;
+      background: var(--moba-c-accent-20) !important;
     }
     :host([data-moba-win="1"]) #NpcMenu :is(.selected, .active, [aria-selected="true"]) {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.34), rgba(37, 99, 235, 0.24)) !important;
-      background-color: rgba(56, 189, 248, 0.28) !important;
-      border: 1px solid rgba(125, 211, 252, 0.65) !important;
+      background: linear-gradient(90deg, var(--moba-c-accent-34), var(--moba-c-primary-tint-24)) !important;
+      background-color: var(--moba-c-accent-28) !important;
+      border: 1px solid var(--moba-c-accent-line-65) !important;
       border-radius: 8px !important;
-      color: #ffffff !important;
+      color: var(--moba-c-text-selected) !important;
       font-weight: 700 !important;
     }
     :host([data-moba-win="1"]) input[type=checkbox] {
@@ -472,9 +503,9 @@ export function buildDarkSurfaceCss(icons) {
       margin: 0 !important;
       flex-shrink: 0 !important;
       border-radius: 6px !important;
-      background-color: rgba(10, 16, 30, 0.86) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.44) !important;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+      background-color: var(--moba-c-check-bg) !important;
+      border: 1.5px solid var(--moba-c-line-44) !important;
+      box-shadow: inset 0 1px 3px var(--moba-c-shade-60) !important;
       cursor: pointer !important;
       vertical-align: middle !important;
       overflow: hidden !important;
@@ -490,15 +521,15 @@ export function buildDarkSurfaceCss(icons) {
       transition: opacity 0.14s ease, transform 0.14s ease;
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.3L6.6 11.4L12.6 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
-        linear-gradient(135deg, #38bdf8, #0284c7);
+        linear-gradient(135deg, var(--moba-c-accent), var(--moba-c-accent-deep));
       background-size: 14px 14px, 100% 100%;
       background-position: center, 0 0;
       background-repeat: no-repeat, no-repeat;
       pointer-events: none;
     }
     :host([data-moba-win="1"]) input[type=checkbox]:checked {
-      border-color: rgba(186, 230, 253, 0.92) !important;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.42) !important;
+      border-color: var(--moba-c-check-on-line) !important;
+      box-shadow: 0 0 10px var(--moba-c-accent-42) !important;
     }
     :host([data-moba-win="1"]) input[type=checkbox]:checked::after {
       opacity: 1;
@@ -522,11 +553,11 @@ export function buildDarkSurfaceCss(icons) {
       transform: none !important;
       flex-shrink: 0 !important;
       border-radius: 6px !important;
-      background-color: rgba(10, 16, 30, 0.86) !important;
+      background-color: var(--moba-c-check-bg) !important;
       background-size: 0 0 !important;
       background-repeat: no-repeat !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.44) !important;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+      border: 1.5px solid var(--moba-c-line-44) !important;
+      box-shadow: inset 0 1px 3px var(--moba-c-shade-60) !important;
       cursor: pointer !important;
       vertical-align: middle !important;
       overflow: hidden !important;
@@ -549,15 +580,15 @@ export function buildDarkSurfaceCss(icons) {
       transition: opacity 0.14s ease, transform 0.14s ease;
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.3L6.6 11.4L12.6 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
-        linear-gradient(135deg, #38bdf8, #0284c7);
+        linear-gradient(135deg, var(--moba-c-accent), var(--moba-c-accent-deep));
       background-size: 14px 14px, 100% 100%;
       background-position: center, 0 0;
       background-repeat: no-repeat, no-repeat;
       pointer-events: none;
     }
     :host([data-moba-win="1"]) [data-moba-cb="1"][data-moba-checked="1"] {
-      border-color: rgba(186, 230, 253, 0.92) !important;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.42) !important;
+      border-color: var(--moba-c-check-on-line) !important;
+      box-shadow: 0 0 10px var(--moba-c-accent-42) !important;
     }
     :host([data-moba-win="1"]) [data-moba-cb="1"][data-moba-checked="1"]::after {
       opacity: 1;
@@ -570,31 +601,31 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) input[type=number],
     :host([data-moba-win="1"]) textarea,
     :host([data-moba-win="1"]) select {
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      background: var(--moba-c-fill-08) !important;
+      background-color: var(--moba-c-fill-08) !important;
+      border: 1px solid var(--moba-c-rule-22) !important;
       border-radius: 10px !important;
-      color: #f8fafc !important;
-      caret-color: #38bdf8 !important;
+      color: var(--moba-c-text-strong) !important;
+      caret-color: var(--moba-c-accent) !important;
     }
     :host([data-moba-win="1"]) input::placeholder,
     :host([data-moba-win="1"]) textarea::placeholder {
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       opacity: 1 !important;
     }
     :host([data-moba-win="1"]) input:focus,
     :host([data-moba-win="1"]) textarea:focus,
     :host([data-moba-win="1"]) select:focus {
       outline: none !important;
-      border-color: rgba(56, 189, 248, 0.75) !important;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+      border-color: var(--moba-c-accent-75) !important;
+      box-shadow: 0 0 0 2px var(--moba-c-accent-20) !important;
     }
     :host([data-moba-win="1"]) #NpcBox .content,
     :host([data-moba-win="1"]) #NpcMenu .content {
       font-size: 15.5px !important;
       line-height: 1.6 !important;
       padding: 14px 16px !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       border-radius: 12px !important;
     }
     :host([data-moba-win="1"]) #NpcBox .btns,
@@ -641,23 +672,23 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #NpcBox .btn.cancel,
     :host([data-moba-win="1"]) #NpcMenu .btn.cancel,
     :host([data-moba-win="1"]) #NpcMenu .btn:first-child:not(:last-child) {
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      color: #cbd5e1 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+      background: var(--moba-c-fill-08) !important;
+      background-color: var(--moba-c-fill-08) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      color: var(--moba-c-text-dim) !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-rule-10) !important;
     }
     :host([data-moba-win="1"]) #NpcBox .btn.next,
     :host([data-moba-win="1"]) #NpcBox .btn.ok,
     :host([data-moba-win="1"]) #NpcBox .btn:last-child:not(.cancel),
     :host([data-moba-win="1"]) #NpcMenu .btn.ok,
     :host([data-moba-win="1"]) #NpcMenu .btn:last-child:not(.cancel) {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-      background-color: #0ea5e9 !important;
-      border: 1px solid rgba(125, 211, 252, 0.8) !important;
-      color: #ffffff !important;
+      background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+      background-color: var(--moba-c-primary-from) !important;
+      border: 1px solid var(--moba-c-accent-line-80) !important;
+      color: var(--moba-c-on-primary) !important;
       font-weight: 700 !important;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.36), inset 0 1px 0 rgba(224, 242, 254, 0.38) !important;
+      box-shadow: 0 4px 14px var(--moba-c-primary-glow-36), inset 0 1px 0 var(--moba-c-glint-38) !important;
     }
     :host([data-moba-win="1"]) #NpcBox .btn:active,
     :host([data-moba-win="1"]) #NpcMenu .btn:active,
@@ -674,8 +705,8 @@ export function buildDarkSurfaceCss(icons) {
       align-items: center !important;
       gap: 8px 10px !important;
       padding: 8px 12px !important;
-      background: rgba(15, 23, 42, 0.55) !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.18) !important;
+      background: var(--moba-c-well-55) !important;
+      border-top: 1px solid var(--moba-c-line-18) !important;
       border-bottom: none !important;
     }
     :host([data-moba-win="1"]) #NpcStore .footer > * {
@@ -692,8 +723,8 @@ export function buildDarkSurfaceCss(icons) {
       margin-right: auto !important;
       font-size: 14px !important;
       font-weight: 700 !important;
-      color: #fde047 !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
+      color: var(--moba-c-text-zeny) !important;
+      text-shadow: 0 1px 2px var(--moba-c-shade-60) !important;
     }
     :host([data-moba-win="1"]) #NpcStore .footer .btn {
       position: static !important;
@@ -708,20 +739,20 @@ export function buildDarkSurfaceCss(icons) {
     }
     :host([data-moba-win="1"]) #NpcStore .footer .btn:first-of-type {
       order: 2 !important;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-      background-color: #0ea5e9 !important;
-      border: 1px solid rgba(125, 211, 252, 0.8) !important;
-      color: #ffffff !important;
+      background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+      background-color: var(--moba-c-primary-from) !important;
+      border: 1px solid var(--moba-c-accent-line-80) !important;
+      color: var(--moba-c-on-primary) !important;
       font-weight: 700 !important;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.36), inset 0 1px 0 rgba(224, 242, 254, 0.38) !important;
+      box-shadow: 0 4px 14px var(--moba-c-primary-glow-36), inset 0 1px 0 var(--moba-c-glint-38) !important;
     }
     :host([data-moba-win="1"]) #NpcStore .footer .btn:last-of-type:not(:first-of-type) {
       order: 1 !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      color: #cbd5e1 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+      background: var(--moba-c-fill-08) !important;
+      background-color: var(--moba-c-fill-08) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      color: var(--moba-c-text-dim) !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-rule-10) !important;
     }
     :host([data-moba-win="1"]) #NpcStore .ro-mobile-toolbar {
       display: flex !important;
@@ -747,15 +778,15 @@ export function buildDarkSurfaceCss(icons) {
     :host([data-moba-win="1"]) #ItemInfo .container,
     :host([data-moba-win="1"]) #ItemInfo .description,
     :host([data-moba-win="1"]) #ItemInfo .cardlist {
-      background: rgba(0, 0, 0, 0.28) !important;
-      background-color: rgba(0, 0, 0, 0.28) !important;
+      background: var(--moba-c-inset-bg) !important;
+      background-color: var(--moba-c-inset-bg) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       border-radius: 10px !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
     }
     :host([data-moba-win="1"]) #ItemInfo .title {
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-weight: 700 !important;
       padding-right: 40px !important;
     }
@@ -778,10 +809,10 @@ export function buildDarkSurfaceCss(icons) {
       content: "✕";
       font-size: 14px;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--moba-c-text-strong);
     }
     :host([data-moba-win="1"]) .ro-mobile-title {
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-weight: 700 !important;
     }
     :host([data-moba-win="1"]) #NpcBox:empty,
@@ -944,7 +975,7 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"]) #ShortCuts .macro label {
       font-size: 13px !important;
       font-weight: 600 !important;
-      color: #cbd5e1 !important;
+      color: var(--moba-c-text-dim) !important;
       white-space: nowrap !important;
     }
     :host([data-moba-win="1"]) #ShortCuts .macro input.macro_,
@@ -995,14 +1026,14 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"]) #vending .footer.WinBuy {
       font-size: 13px !important;
       font-weight: 600 !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
       margin-right: auto !important;
     }
     :host([data-moba-win="1"]) #ShortCuts .titlebar .base:not(.close) {
       display: none !important;
     }
     :host([data-moba-win="1"]) #ShortCuts .titlebar .close {
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
     }
     :host([data-moba-win="1"]) #ShortCuts .footer button,
     :host([data-moba-win="1"]) #ShortCuts #emoticons_shortcuts,
@@ -1024,11 +1055,11 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"]) #NpcStore.WinBuyingStore .titlebar,
     :host([data-moba-win="1"]) #vending .WinBuy .titlebar,
     :host([data-moba-win="1"]) #vending .footer.WinBuy {
-      border-color: rgba(251, 191, 36, 0.36) !important;
+      border-color: var(--moba-c-buying-line) !important;
     }
     :host([data-moba-win="1"]) #NpcStore.WinBuyingStore .WinBuyingStore,
     :host([data-moba-win="1"]) #vending .WinBuy {
-      color: #fde68a !important;
+      color: var(--moba-c-buying-text) !important;
     }
   `;
 }

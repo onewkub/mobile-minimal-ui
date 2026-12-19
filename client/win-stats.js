@@ -51,24 +51,24 @@ export const WIN_STATS_CSS = `
     min-width: 84px !important;
     height: 44px !important;
     border-radius: 10px !important;
-    border: 1px solid rgba(148, 197, 255, 0.3) !important;
-    background: rgba(30, 48, 82, 0.7) !important;
-    color: #e2e8f0 !important;
+    border: 1px solid var(--moba-c-line-30) !important;
+    background: var(--moba-c-button-bg-70) !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: 14px !important;
     font-weight: 700 !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head button[aria-pressed="true"] {
-    background: rgba(56, 189, 248, 0.28) !important;
-    border-color: rgba(125, 211, 252, 0.78) !important;
-    color: #ffffff !important;
+    background: var(--moba-c-accent-28) !important;
+    border-color: var(--moba-c-accent-line-78) !important;
+    color: var(--moba-c-text-selected) !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head span {
     margin-left: auto !important;
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
     font-size: 13px !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head b {
-    color: #fbbf24 !important;
+    color: var(--moba-c-warning) !important;
     font-size: 22px !important;
     font-variant-numeric: tabular-nums !important;
   }
@@ -135,24 +135,24 @@ export const WIN_STATS_CSS = `
     box-sizing: border-box !important;
     font-size: 15px !important;
     font-variant-numeric: tabular-nums !important;
-    background: rgba(19, 30, 52, 0.75) !important;
-    border-top: 1px solid rgba(148, 197, 255, 0.2) !important;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.2) !important;
+    background: var(--moba-c-cell-bg) !important;
+    border-top: 1px solid var(--moba-c-line-20) !important;
+    border-bottom: 1px solid var(--moba-c-line-20) !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.moba-stats-base > .stats, .traits_panel > .trait.stats) > * {
     justify-content: space-between !important;
-    border-left: 1px solid rgba(148, 197, 255, 0.2) !important;
+    border-left: 1px solid var(--moba-c-line-20) !important;
     border-radius: 10px 0 0 10px !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 18px !important;
     font-weight: 800 !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .bonus > * {
-    color: #4ade80 !important;
+    color: var(--moba-c-success-text) !important;
     font-weight: 700 !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.requirements, .t_requirements) > * {
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
     font-size: 13px !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.up, .t_up) > button[class] {
@@ -162,13 +162,13 @@ export const WIN_STATS_CSS = `
     padding: 0 !important;
     align-self: stretch !important;
     justify-content: center !important;
-    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-    border: 1px solid rgba(125, 211, 252, 0.65) !important;
+    background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+    border: 1px solid var(--moba-c-accent-line-65) !important;
     border-radius: 10px !important;
-    color: #ffffff !important;
+    color: var(--moba-c-on-primary) !important;
     font-size: 20px !important;
     font-weight: 700 !important;
-    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32) !important;
+    box-shadow: 0 4px 12px var(--moba-c-primary-glow-32) !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > .stats, .trait.stats) > * { grid-column: 1 !important; }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.moba-stats-base > .bonus, .trait.bonus) > * { grid-column: 2 !important; }
@@ -210,14 +210,14 @@ export const WIN_STATS_CSS = `
     height: 24px !important;
     margin: 0 !important;
     padding: 0 4px !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 13.5px !important;
     font-variant-numeric: tabular-nums !important;
-    border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+    border-top: 1px solid var(--moba-c-line-16) !important;
   }
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.stats, .trait.stats) > :nth-child(n)::before,
   :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats :is(.column1, .column2, .t_column1, .t_column2) > *::before {
-    color: #93c5fd !important;
+    color: var(--moba-c-text-label) !important;
     font-size: 14px !important;
     font-weight: 600 !important;
   }

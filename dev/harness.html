@@ -1750,6 +1750,21 @@
     });
     toggleWindow("Emoticons", false);
 
+    // 15. Confirmation prompts and input box (start hidden)
+    for (const [name, html] of [
+      ["WinPopup", `<div id="win_popup"><div class="text">Are you sure you want to drop this item?</div><div class="btns"><button class="btn ok">OK</button><button class="btn cancel">Cancel</button></div></div>`],
+      ["WinPrompt", `<div id="win_prompt"><p class="text">Exit to the character selection screen?</p><button class="btn ok">OK</button><button class="btn cancel">Cancel</button></div>`],
+      ["InputBox", `<div id="inputbox"><div class="border"><p class="text">How many?</p><input type="number" value="10"><input type="text" placeholder="Note (optional)"><label><input type="checkbox" checked> Remember</label><button class="btn ok">OK</button></div></div>`],
+    ]) {
+      createShadowComp(name, html).host.style.display = "none";
+    }
+
+    // 16. HUD pieces the client owns (they stay dark in either Theme)
+    createShadowComp("Announce", `<div id="announce">[Server] War of Emperium starts in 10 minutes.</div>`)
+      .host.style.cssText = "position:fixed;left:300px;top:120px;";
+    createShadowComp("StatusIcons", `<div id="StatusIcons"><div class="state">B</div><div class="state">A</div></div>`);
+    createShadowComp("QuestWindow", `<div id="QuestWindow"><ul class="quest-window-ul"><li class="quest-window-li"><div class="quest-window-li-title">Poring Hunt</div><div class="quest-window-li-summary">Defeat 10 Porings</div><div class="quest-window-li-monster">Poring 3/10</div></li></ul></div>`);
+
     // Load the real mod!
     const { default: mobaMinimalUI } = await import("../client/index.js");
     mobaMinimalUI({}, api);
