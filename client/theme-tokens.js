@@ -665,6 +665,7 @@ const DARK = {
   "--moba-c-online-glow": "rgba(34, 197, 94, 0.6)",
 
   // Theme values that are not a single color
+  "--moba-t-chat-line-shadow": "1px 1px 0 #000000",
   "--moba-t-disabled-fill": "linear-gradient(180deg, var(--moba-c-control-top-38), var(--moba-c-control-bottom-62))",
   "--moba-t-disabled-opacity-60": "0.6",
   "--moba-t-disabled-opacity-55": "0.55",
@@ -1322,6 +1323,7 @@ const LIGHT = {
   "--moba-c-online-glow": "rgba(31, 157, 76, 0.45)",
 
   // Theme values that are not a single color
+  "--moba-t-chat-line-shadow": "none",
   "--moba-t-disabled-fill": "linear-gradient(#e7e9ef, #e7e9ef)",
   "--moba-t-disabled-opacity-60": "1",
   "--moba-t-disabled-opacity-55": "1",

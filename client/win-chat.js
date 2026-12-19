@@ -282,6 +282,10 @@ export function buildChatCss(icons) {
       margin: 0 !important;
       padding: 0 !important;
     }
+    /* The game shadows its pale lines in black for a dark log. */
+    :host([data-moba-chat="1"]) #chatbox .content {
+      text-shadow: var(--moba-t-chat-line-shadow) !important;
+    }
     :host([data-moba-chat="1"]) #chatbox .contentwrapper {
       position: static !important;
       flex: 1 1 auto !important;
