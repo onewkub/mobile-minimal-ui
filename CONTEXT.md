@@ -103,3 +103,27 @@ _Avoid_: Kafra Bank, bank dialog
 **Mail (RODEX)**:
 The split-pane mail window (`Rodex`) with Inbox/Reader tabs, item and Zeny attachment claiming, and a Compose view.
 _Avoid_: Rodex popup, mail box
+
+**Character Window**:
+The single window opened from the player card, holding **Equipment** and **Status** side by side.
+_Avoid_: triple dock, stacked windows
+
+**Equipment**:
+The items the character is currently wearing, and the slots that hold them.
+_Avoid_: gear window, inventory
+
+**Status**:
+The character's base attributes, the points available to raise them, and the combat values derived from them.
+_Avoid_: stats popup
+
+**Refine**:
+Raising an item's plus level by spending materials and Zeny, with a chance of failure.
+_Avoid_: upgrade, forge
+
+**Enchant**:
+Adding or changing the bonus effects held in an item's slots. Does not change its plus level.
+_Avoid_: card compounding, refine
+
+**Grade Enhancement**:
+Raising an item's grade (D, C, B, A).
+_Avoid_: enchant, refine
