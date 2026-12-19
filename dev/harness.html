@@ -1765,6 +1765,9 @@
     createShadowComp("StatusIcons", `<div id="StatusIcons"><div class="state">B</div><div class="state">A</div></div>`);
     createShadowComp("QuestWindow", `<div id="QuestWindow"><ul class="quest-window-ul"><li class="quest-window-li"><div class="quest-window-li-title">Poring Hunt</div><div class="quest-window-li-summary">Defeat 10 Porings</div><div class="quest-window-li-monster">Poring 3/10</div></li></ul></div>`);
 
+    // 17. NPC and commerce Windows (start hidden)
+    (await import("./mocks-commerce.js")).mountCommerceMocks({ createShadowComp, toggleWindow });
+
     // Load the real mod!
     const { default: mobaMinimalUI } = await import("../client/index.js");
     mobaMinimalUI({}, api);

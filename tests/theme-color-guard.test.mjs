@@ -23,7 +23,6 @@ const PENDING = Object.freeze([
   "char-select.js",
   "fullscreen.js",
   "win-achievement.js",
-  "win-cashshop.js",
   "win-chat.js",
   "win-chatroom.js",
   "win-emoticons.js",
@@ -33,13 +32,10 @@ const PENDING = Object.freeze([
   "win-inv.js",
   "win-item-info.js",
   "win-menu.js",
-  "win-npc.js",
   "win-party-friends.js",
   "win-quest.js",
   "win-refine.js",
-  "win-rodex.js",
   "win-skills.js",
-  "win-trade-bank.js",
   "win-worldmap.js",
 ]);
 

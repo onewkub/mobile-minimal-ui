@@ -61,6 +61,40 @@ const PANELS = [
 
 const BODY_TEXT = ["text", "text-strong", "text-soft", "text-dim", "text-muted", "text-info", "text-label"];
 
+// NPC and commerce Windows (#54).
+SURFACES.push(
+  "surface-top-95", "surface-bottom-97", "rail-bg-38", "rail-bg-42", "rail-bg-45", "cart-bg",
+  "dialogue-bg", "footer-bg-75", "locked-bg",
+);
+PANELS.push(
+  "cell-bg-55", "cell-bg-65", "cell-bg-72", "card-bg-62", "card-bg-65", "card-bg-68", "card-bg-72",
+  "icon-bg-75", "icon-bg-85", "input-bg-72", "input-bg-85", "input-bg-86", "input-bg-88", "input-bg-90",
+  "well-65", "well-75",
+);
+TITLEBAR.push("titlebar-base-85", "titlebar-base-88", "header-fill-78", "header-fill-80", "header-fill-85", "store-header-image");
+
+const ACTION_FILLS = [
+  "action-from-34", "action-from-42", "action-from-48", "action-from-50",
+  "action-to-32", "action-to-38", "action-to-48", "action-to-50", "action-image",
+];
+const COMMERCE_PAIRS = [
+  ["text-bright", [...SURFACES, ...PANELS]],
+  ["accent-icon", ["window-base", "card-bg-68", "card-bg-72", "cart-bg", "header-badge-fill"]],
+  ["text-zeny", ["cell-bg-72", "well-65", "zeny-badge-fill"]],
+  ["text-dim", ["badge-fill"]],
+  ["text-selected", ["accent-45"]],
+  ["control-text", ["accent-14", "accent-20", "accent-22", "accent-45", "icon-bg-85", "card-bg-72"]],
+  // Also the white close icon, which needs a solid backing.
+  ["on-primary", [...ACTION_FILLS, "close-btn-bg", "close-btn-bg-08", "close-btn-bg-10"]],
+  ["warning", ["input-bg-88", "card-bg-72"]],
+  ["warning-text", ["withdraw-from", "withdraw-to"]],
+  ["danger-text", ["danger-fill-55", "danger-fill-72", "danger-chip-bg"]],
+  ["danger-text-soft", ["window-base", "cart-bg", "danger-tint-14", "danger-tint-18"]],
+  ["on-danger", ["toast-danger-bg"]],
+  ["success-text-soft", ["window-base", "success-fill-18"]],
+  ["attach-badge-text", ["window-base", "attach-badge-fill", "icon-bg-85"]],
+];
+
 /** [text token, backgrounds it appears on]. */
 const PAIRS = [
   ...BODY_TEXT.map((text) => [text, [...SURFACES, ...PANELS]]),
@@ -82,9 +116,10 @@ const PAIRS = [
   ["text-selected", ["accent-18", "accent-20", "accent-24", "accent-28", "accent-32", "accent-34", "accent-deep-28", "accent-deep-42", "accent-deep-55"]],
   ["on-primary", ["primary-from", "primary-to"]],
   ["disabled-text", ["disabled-fill"]],
+  ...COMMERCE_PAIRS,
 ];
 
-const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill|header-fill-\d+|action-image|store-header-image)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
 
 test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
   const vars = applied("light");
