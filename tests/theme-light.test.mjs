@@ -82,9 +82,27 @@ const PAIRS = [
   ["text-selected", ["accent-18", "accent-20", "accent-24", "accent-28", "accent-32", "accent-34", "accent-deep-28", "accent-deep-42", "accent-deep-55"]],
   ["on-primary", ["primary-from", "primary-to"]],
   ["disabled-text", ["disabled-fill"]],
+  // Inventory, item info and Skill Tree
+  ...["text", "text-label", "text-damaged", "accent-text"].map((text) => [text, ["grid-bg", "item-top-48", "item-bottom-68", "card-top-60", "card-bottom-82", "detail-bg"]]),
+  ["text", ["item-top-52", "item-bottom-72", "badge-bg-84", "badge-bg-92", "node-locked-fill", "node-unlockable-fill", "node-learned-fill", "node-maxed-fill"]],
+  ["text-soft", ["badge-bg-82", "button-bg-slate", "detail-bg", "tree-bg-42"]],
+  ["text-dim", ["pill-bg", "tree-bg-56"]],
+  ["text-muted", ["detail-bg", "tree-bg-46", "tree-bg-56"]],
+  ["text-info", ["picker-bg"]],
+  ["accent-text", ["accent-25", "tree-bg-56"]],
+  ["text-maxed", ["badge-bg-82", "maxed-fill-22"]],
+  ["text-met", ["tree-bg-56", "detail-bg"]],
+  ["text-unmet", ["tree-bg-56", "warning-fill-12"]],
+  ["success-soft-text", ["success-fill-18"]],
+  ["success-button-text", ["success-fill-28"]],
+  ["on-primary", ["primary-fill-32"]],
+  ["control-text", ["primary-fill-36", "primary-deep-28", "accent-24", "accent-deep-24", "accent-18"]],
+  ["text-selected", ["accent-26", "accent-22"]],
+  ["button-disabled-text", ["disabled-cover"]],
+  ["primary-disabled-text", ["disabled-cover"]],
 ];
 
-const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
+const property = (name) => (/^((titlebar|footerbar)(-icon)?-(image|fill)|disabled-fill|disabled-cover|node-[a-z]+-fill)$/.test(name) ? `--moba-t-${name}` : `--moba-c-${name}`);
 
 test("applying the Light Theme puts opaque white Windows and navy text on the root", () => {
   const vars = applied("light");

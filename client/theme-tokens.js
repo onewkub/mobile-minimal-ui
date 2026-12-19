@@ -27,6 +27,7 @@ const DARK = {
   "--moba-c-titlebar-to": "rgba(19, 30, 52, 0.82)",
   "--moba-c-toolbar-bg": "rgba(8, 13, 24, 0.42)",
   "--moba-c-window-base": "rgba(12, 18, 32, 0.95)",
+  "--moba-c-menu-bottom-98": "rgba(10, 15, 26, 0.98)",
 
   // Text
   "--moba-c-on-primary": "#ffffff",
@@ -41,6 +42,15 @@ const DARK = {
   "--moba-c-text-soft": "#e2e8f0",
   "--moba-c-text-strong": "#f8fafc",
   "--moba-c-text-zeny": "#fde047",
+  "--moba-c-accent-text": "#7dd3fc",
+  "--moba-c-button-disabled-text": "#e2e8f0",
+  "--moba-c-primary-disabled-text": "#ffffff",
+  "--moba-c-success-button-text": "#d1fae5",
+  "--moba-c-success-soft-text": "#a7f3d0",
+  "--moba-c-text-damaged": "#fca5a5",
+  "--moba-c-text-maxed": "#fde68a",
+  "--moba-c-text-met": "#86efac",
+  "--moba-c-text-unmet": "#fde68a",
 
   // Accent: highlights and selection
   "--moba-c-accent": "#38bdf8",
@@ -71,6 +81,17 @@ const DARK = {
   "--moba-c-accent-line-70": "rgba(125, 211, 252, 0.7)",
   "--moba-c-accent-line-78": "rgba(125, 211, 252, 0.78)",
   "--moba-c-accent-line-80": "rgba(125, 211, 252, 0.8)",
+  "--moba-c-accent-25": "rgba(56, 189, 248, 0.25)",
+  "--moba-c-accent-26": "rgba(56, 189, 248, 0.26)",
+  "--moba-c-accent-35": "rgba(56, 189, 248, 0.35)",
+  "--moba-c-accent-72": "rgba(56, 189, 248, 0.72)",
+  "--moba-c-accent-80": "rgba(56, 189, 248, 0.8)",
+  "--moba-c-accent-deep-24": "rgba(14, 116, 144, 0.24)",
+  "--moba-c-accent-line-50": "rgba(125, 211, 252, 0.5)",
+  "--moba-c-accent-line-52": "rgba(125, 211, 252, 0.52)",
+  "--moba-c-accent-line-55": "rgba(125, 211, 252, 0.55)",
+  "--moba-c-accent-line-75": "rgba(125, 211, 252, 0.75)",
+  "--moba-c-accent-line-85": "rgba(125, 211, 252, 0.85)",
 
   // Primary action
   "--moba-c-primary-from": "#0ea5e9",
@@ -79,6 +100,9 @@ const DARK = {
   "--moba-c-primary-glow-36": "rgba(14, 165, 233, 0.36)",
   "--moba-c-primary-tint-24": "rgba(37, 99, 235, 0.24)",
   "--moba-c-primary-to": "#2563eb",
+  "--moba-c-primary-deep-28": "rgba(2, 132, 199, 0.28)",
+  "--moba-c-primary-fill-32": "rgba(14, 165, 233, 0.32)",
+  "--moba-c-primary-fill-36": "rgba(14, 165, 233, 0.36)",
 
   // Buttons and controls
   "--moba-c-button-bg-65": "rgba(30, 48, 82, 0.65)",
@@ -103,6 +127,7 @@ const DARK = {
   "--moba-c-knob-off": "#94a3b8",
   "--moba-c-knob-on": "#ffffff",
   "--moba-c-segment-bg": "rgba(8, 13, 25, 0.78)",
+  "--moba-c-button-bg-slate": "rgba(30, 41, 59, 0.85)",
 
   // Item slots and recessed areas
   "--moba-c-cell-bg": "rgba(19, 30, 52, 0.75)",
@@ -119,6 +144,23 @@ const DARK = {
   "--moba-c-well-72": "rgba(15, 23, 42, 0.72)",
   "--moba-c-well-88": "rgba(15, 23, 42, 0.88)",
   "--moba-c-well-92": "rgba(15, 23, 42, 0.92)",
+  "--moba-c-badge-bg-82": "rgba(2, 6, 23, 0.82)",
+  "--moba-c-badge-bg-84": "rgba(8, 12, 22, 0.84)",
+  "--moba-c-badge-bg-92": "rgba(8, 12, 22, 0.92)",
+  "--moba-c-card-bottom-82": "rgba(12, 18, 32, 0.82)",
+  "--moba-c-card-top-60": "rgba(30, 46, 76, 0.6)",
+  "--moba-c-detail-bg": "rgba(15, 23, 42, 0.82)",
+  "--moba-c-grid-bg": "rgba(10, 16, 30, 0.52)",
+  "--moba-c-icon-bg-72": "rgba(10, 15, 28, 0.72)",
+  "--moba-c-icon-bg-85": "rgba(10, 15, 28, 0.85)",
+  "--moba-c-item-bottom-68": "rgba(15, 23, 42, 0.68)",
+  "--moba-c-item-bottom-72": "rgba(15, 23, 42, 0.72)",
+  "--moba-c-item-top-48": "rgba(30, 46, 76, 0.48)",
+  "--moba-c-item-top-52": "rgba(30, 46, 76, 0.52)",
+  "--moba-c-picker-bg": "rgba(2, 6, 23, 0.55)",
+  "--moba-c-tree-bg-42": "rgba(8, 13, 25, 0.42)",
+  "--moba-c-tree-bg-46": "rgba(8, 13, 25, 0.46)",
+  "--moba-c-tree-bg-56": "rgba(8, 13, 25, 0.56)",
 
   // Borders and dividers
   "--moba-c-line-08": "rgba(148, 197, 255, 0.08)",
@@ -145,10 +187,17 @@ const DARK = {
   "--moba-c-rule-24": "rgba(255, 255, 255, 0.24)",
   "--moba-c-rule-25": "rgba(255, 255, 255, 0.25)",
   "--moba-c-rule-26": "rgba(255, 255, 255, 0.26)",
+  "--moba-c-button-disabled-line": "rgba(148, 197, 255, 0.3)",
+  "--moba-c-primary-disabled-line": "rgba(56, 189, 248, 0.8)",
+  "--moba-c-line-32": "rgba(148, 197, 255, 0.32)",
+  "--moba-c-line-35": "rgba(148, 197, 255, 0.35)",
+  "--moba-c-line-40": "rgba(148, 197, 255, 0.4)",
+  "--moba-c-line-50": "rgba(148, 197, 255, 0.5)",
 
   // Raised fills
   "--moba-c-fill-05": "rgba(255, 255, 255, 0.05)",
   "--moba-c-fill-06": "rgba(255, 255, 255, 0.06)",
+  "--moba-c-fill-07": "rgba(255, 255, 255, 0.07)",
   "--moba-c-fill-08": "rgba(255, 255, 255, 0.08)",
   "--moba-c-fill-09": "rgba(255, 255, 255, 0.09)",
   "--moba-c-fill-10": "rgba(255, 255, 255, 0.1)",
@@ -175,6 +224,10 @@ const DARK = {
   "--moba-c-shade-85": "rgba(0, 0, 0, 0.85)",
   "--moba-c-text-shadow-60": "rgba(0, 0, 0, 0.6)",
   "--moba-c-text-shadow-75": "rgba(0, 0, 0, 0.75)",
+  "--moba-c-lift-40": "rgba(2, 6, 23, 0.4)",
+  "--moba-c-shade-32": "rgba(0, 0, 0, 0.32)",
+  "--moba-c-shade-45": "rgba(0, 0, 0, 0.45)",
+  "--moba-c-text-shadow-70": "rgba(0, 0, 0, 0.7)",
 
   // Status: danger, warning, success, buying store
   "--moba-c-buying-line": "rgba(251, 191, 36, 0.36)",
@@ -190,6 +243,25 @@ const DARK = {
   "--moba-c-warning": "#fbbf24",
   "--moba-c-warning-fill": "rgba(217, 119, 6, 0.3)",
   "--moba-c-warning-text": "#fef3c7",
+  "--moba-c-maxed-fill-22": "rgba(251, 191, 36, 0.22)",
+  "--moba-c-success-fill-18": "rgba(16, 185, 129, 0.18)",
+  "--moba-c-success-fill-28": "rgba(16, 185, 129, 0.28)",
+  "--moba-c-success-line-50": "rgba(52, 211, 153, 0.5)",
+  "--moba-c-success-line-75": "rgba(52, 211, 153, 0.75)",
+  "--moba-c-warning-fill-12": "rgba(251, 191, 36, 0.12)",
+  "--moba-c-warning-line-45": "rgba(251, 191, 36, 0.45)",
+
+  // Skill Tree
+  "--moba-c-edge-locked": "rgba(148, 163, 184, 0.35)",
+  "--moba-c-edge-path": "#fbbf24",
+  "--moba-c-edge-path-glow": "rgba(251, 191, 36, 0.65)",
+  "--moba-c-node-locked-line": "rgba(148, 163, 184, 0.4)",
+  "--moba-c-node-unlockable-line": "rgba(56, 189, 248, 0.9)",
+  "--moba-c-node-learned-line": "rgba(148, 197, 255, 0.65)",
+  "--moba-c-node-maxed-line": "rgba(251, 191, 36, 0.9)",
+  "--moba-c-node-maxed-glow": "rgba(251, 191, 36, 0.25)",
+  "--moba-c-select-outline": "#ffffff",
+  "--moba-c-pill-bg": "rgba(148, 163, 184, 0.2)",
 
   // Theme values that are not a single color
   "--moba-t-disabled-fill": "linear-gradient(180deg, var(--moba-c-control-top-38), var(--moba-c-control-bottom-62))",
@@ -198,6 +270,13 @@ const DARK = {
   "--moba-t-titlebar-icon-fill": "linear-gradient(90deg, var(--moba-c-titlebar-icon-from), var(--moba-c-titlebar-icon-to))",
   "--moba-t-titlebar-image": "none",
   "--moba-t-footerbar-image": "none",
+  "--moba-t-node-locked-fill": "linear-gradient(165deg, rgba(30, 46, 76, 0.8), rgba(15, 23, 42, 0.92))",
+  "--moba-t-node-unlockable-fill": "linear-gradient(165deg, rgba(30, 46, 76, 0.8), rgba(15, 23, 42, 0.92))",
+  "--moba-t-node-learned-fill": "linear-gradient(165deg, rgba(30, 46, 76, 0.8), rgba(15, 23, 42, 0.92))",
+  "--moba-t-node-maxed-fill": "linear-gradient(165deg, rgba(30, 46, 76, 0.8), rgba(15, 23, 42, 0.92))",
+  "--moba-t-node-locked-opacity": "0.56",
+  "--moba-t-disabled-cover": "none",
+  "--moba-t-button-disabled-opacity": "0.4",
   // Windows blur with the Glass blur setting in Dark only; Light Windows are opaque.
   "--moba-t-win-blur-sm": "var(--moba-blur-sm, none)",
   "--moba-t-win-blur-md": "var(--moba-blur-md, none)",
@@ -231,6 +310,7 @@ const LIGHT = {
   "--moba-c-titlebar-to": "#e2f2fd",
   "--moba-c-toolbar-bg": "#f2f2f2",
   "--moba-c-window-base": "#ffffff",
+  "--moba-c-menu-bottom-98": "#ffffff",
 
   // Text
   "--moba-c-on-primary": "#ffffff",
@@ -245,6 +325,15 @@ const LIGHT = {
   "--moba-c-text-soft": "#243358",
   "--moba-c-text-strong": "#101d40",
   "--moba-c-text-zeny": "#7a5500",
+  "--moba-c-accent-text": "#2b4a9b",
+  "--moba-c-button-disabled-text": "#5b6581",
+  "--moba-c-primary-disabled-text": "#5b6581",
+  "--moba-c-success-button-text": "#0f5223",
+  "--moba-c-success-soft-text": "#0f5c26",
+  "--moba-c-text-damaged": "#a31515",
+  "--moba-c-text-maxed": "#7a5200",
+  "--moba-c-text-met": "#12692c",
+  "--moba-c-text-unmet": "#7a4d00",
 
   // Accent: highlights and selection
   "--moba-c-accent": "#3f66c4",
@@ -275,6 +364,17 @@ const LIGHT = {
   "--moba-c-accent-line-70": "rgba(63, 102, 196, 0.7)",
   "--moba-c-accent-line-78": "rgba(63, 102, 196, 0.78)",
   "--moba-c-accent-line-80": "rgba(63, 102, 196, 0.8)",
+  "--moba-c-accent-25": "rgba(63, 102, 196, 0.25)",
+  "--moba-c-accent-26": "rgba(63, 102, 196, 0.26)",
+  "--moba-c-accent-35": "rgba(63, 102, 196, 0.35)",
+  "--moba-c-accent-72": "rgba(63, 102, 196, 0.72)",
+  "--moba-c-accent-80": "rgba(63, 102, 196, 0.8)",
+  "--moba-c-accent-deep-24": "rgba(63, 102, 196, 0.24)",
+  "--moba-c-accent-line-50": "rgba(63, 102, 196, 0.5)",
+  "--moba-c-accent-line-52": "rgba(63, 102, 196, 0.52)",
+  "--moba-c-accent-line-55": "rgba(63, 102, 196, 0.55)",
+  "--moba-c-accent-line-75": "rgba(63, 102, 196, 0.75)",
+  "--moba-c-accent-line-85": "rgba(63, 102, 196, 0.85)",
 
   // Primary action
   "--moba-c-primary-from": "#4a6cbe",
@@ -283,6 +383,9 @@ const LIGHT = {
   "--moba-c-primary-glow-36": "rgba(52, 82, 156, 0.25)",
   "--moba-c-primary-tint-24": "rgba(74, 108, 190, 0.24)",
   "--moba-c-primary-to": "#34529c",
+  "--moba-c-primary-deep-28": "rgba(74, 108, 190, 0.28)",
+  "--moba-c-primary-fill-32": "#4a6cbe",
+  "--moba-c-primary-fill-36": "rgba(74, 108, 190, 0.2)",
 
   // Buttons and controls
   "--moba-c-button-bg-65": "#eef1f8",
@@ -307,6 +410,7 @@ const LIGHT = {
   "--moba-c-knob-off": "#7885a6",
   "--moba-c-knob-on": "#34529c",
   "--moba-c-segment-bg": "#eef0f6",
+  "--moba-c-button-bg-slate": "#eef1f8",
 
   // Item slots and recessed areas
   "--moba-c-cell-bg": "#f5f6fa",
@@ -323,6 +427,23 @@ const LIGHT = {
   "--moba-c-well-72": "#eef1f8",
   "--moba-c-well-88": "#e6e9f1",
   "--moba-c-well-92": "#e6e9f1",
+  "--moba-c-badge-bg-82": "#ffffff",
+  "--moba-c-badge-bg-84": "#ffffff",
+  "--moba-c-badge-bg-92": "#ffffff",
+  "--moba-c-card-bottom-82": "#ffffff",
+  "--moba-c-card-top-60": "#ffffff",
+  "--moba-c-detail-bg": "#ffffff",
+  "--moba-c-grid-bg": "#ffffff",
+  "--moba-c-icon-bg-72": "#ffffff",
+  "--moba-c-icon-bg-85": "#ffffff",
+  "--moba-c-item-bottom-68": "#f5f6fa",
+  "--moba-c-item-bottom-72": "#f5f6fa",
+  "--moba-c-item-top-48": "#ffffff",
+  "--moba-c-item-top-52": "#ffffff",
+  "--moba-c-picker-bg": "#f2f4f9",
+  "--moba-c-tree-bg-42": "#f7f8fb",
+  "--moba-c-tree-bg-46": "#f7f8fb",
+  "--moba-c-tree-bg-56": "#f7f8fb",
 
   // Borders and dividers
   "--moba-c-line-08": "rgba(90, 111, 153, 0.12)",
@@ -349,10 +470,17 @@ const LIGHT = {
   "--moba-c-rule-24": "rgba(96, 104, 128, 0.36)",
   "--moba-c-rule-25": "rgba(96, 104, 128, 0.38)",
   "--moba-c-rule-26": "rgba(96, 104, 128, 0.39)",
+  "--moba-c-button-disabled-line": "rgba(90, 111, 153, 0.3)",
+  "--moba-c-primary-disabled-line": "rgba(90, 111, 153, 0.3)",
+  "--moba-c-line-32": "rgba(90, 111, 153, 0.5)",
+  "--moba-c-line-35": "rgba(90, 111, 153, 0.55)",
+  "--moba-c-line-40": "rgba(90, 111, 153, 0.62)",
+  "--moba-c-line-50": "rgba(90, 111, 153, 0.78)",
 
   // Raised fills
   "--moba-c-fill-05": "rgba(90, 111, 153, 0.05)",
   "--moba-c-fill-06": "rgba(90, 111, 153, 0.04)",
+  "--moba-c-fill-07": "rgba(90, 111, 153, 0.06)",
   "--moba-c-fill-08": "rgba(90, 111, 153, 0.07)",
   "--moba-c-fill-09": "rgba(90, 111, 153, 0.08)",
   "--moba-c-fill-10": "rgba(90, 111, 153, 0.08)",
@@ -379,6 +507,10 @@ const LIGHT = {
   "--moba-c-shade-85": "rgba(40, 52, 92, 0.38)",
   "--moba-c-text-shadow-60": "transparent",
   "--moba-c-text-shadow-75": "transparent",
+  "--moba-c-lift-40": "rgba(40, 52, 92, 0.16)",
+  "--moba-c-shade-32": "rgba(40, 52, 92, 0.1)",
+  "--moba-c-shade-45": "rgba(40, 52, 92, 0.2)",
+  "--moba-c-text-shadow-70": "transparent",
 
   // Status: danger, warning, success, buying store
   "--moba-c-buying-line": "rgba(166, 112, 0, 0.5)",
@@ -394,6 +526,25 @@ const LIGHT = {
   "--moba-c-warning": "#8a5700",
   "--moba-c-warning-fill": "rgba(217, 119, 6, 0.18)",
   "--moba-c-warning-text": "#6b3f00",
+  "--moba-c-maxed-fill-22": "#fdf0c8",
+  "--moba-c-success-fill-18": "rgba(18, 105, 44, 0.1)",
+  "--moba-c-success-fill-28": "#d8f0de",
+  "--moba-c-success-line-50": "rgba(18, 105, 44, 0.45)",
+  "--moba-c-success-line-75": "rgba(18, 105, 44, 0.7)",
+  "--moba-c-warning-fill-12": "#fdf3d8",
+  "--moba-c-warning-line-45": "rgba(166, 112, 0, 0.6)",
+
+  // Skill Tree
+  "--moba-c-edge-locked": "rgba(96, 104, 128, 0.55)",
+  "--moba-c-edge-path": "#c07800",
+  "--moba-c-edge-path-glow": "rgba(192, 120, 0, 0.4)",
+  "--moba-c-node-locked-line": "rgba(96, 104, 128, 0.7)",
+  "--moba-c-node-unlockable-line": "#2f6fe0",
+  "--moba-c-node-learned-line": "#4f6089",
+  "--moba-c-node-maxed-line": "#c28a00",
+  "--moba-c-node-maxed-glow": "rgba(194, 138, 0, 0.35)",
+  "--moba-c-select-outline": "#101d40",
+  "--moba-c-pill-bg": "rgba(90, 111, 153, 0.14)",
 
   // Theme values that are not a single color
   "--moba-t-disabled-fill": "linear-gradient(#e7e9ef, #e7e9ef)",
@@ -402,6 +553,13 @@ const LIGHT = {
   "--moba-t-titlebar-icon-fill": "linear-gradient(180deg, #c6d4f3 0%, #b4c6ee 45%, #d1e0fa 85%, #e2f2fd 100%)",
   "--moba-t-titlebar-image": "linear-gradient(180deg, #c6d4f3 0%, #b4c6ee 45%, #d1e0fa 85%, #e2f2fd 100%)",
   "--moba-t-footerbar-image": "repeating-linear-gradient(180deg, #ffffff 0, #ffffff 2px, #f2f2f2 2px, #f2f2f2 4px)",
+  "--moba-t-node-locked-fill": "linear-gradient(#e7e9ef, #e7e9ef)",
+  "--moba-t-node-unlockable-fill": "linear-gradient(#e3ebfd, #e3ebfd)",
+  "--moba-t-node-learned-fill": "linear-gradient(#ffffff, #ffffff)",
+  "--moba-t-node-maxed-fill": "linear-gradient(#fdf0c8, #fdf0c8)",
+  "--moba-t-node-locked-opacity": "0.8",
+  "--moba-t-disabled-cover": "linear-gradient(#e7e9ef, #e7e9ef)",
+  "--moba-t-button-disabled-opacity": "1",
   // Windows blur with the Glass blur setting in Dark only; Light Windows are opaque.
   "--moba-t-win-blur-sm": "none",
   "--moba-t-win-blur-md": "none",

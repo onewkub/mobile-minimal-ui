@@ -64,10 +64,10 @@ export const ITEM_INFO_CSS = `
     row-gap: 8px !important;
     padding: clamp(10px, 2.6cqi, 16px) !important;
     border-radius: 14px !important;
-    background: linear-gradient(165deg, rgba(30, 46, 76, 0.6), rgba(12, 18, 32, 0.82)) !important;
-    background-image: linear-gradient(165deg, rgba(30, 46, 76, 0.6), rgba(12, 18, 32, 0.82)) !important;
-    border: 1px solid rgba(148, 197, 255, 0.3) !important;
-    box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18) !important;
+    background: linear-gradient(165deg, var(--moba-c-card-top-60), var(--moba-c-card-bottom-82)) !important;
+    background-image: linear-gradient(165deg, var(--moba-c-card-top-60), var(--moba-c-card-bottom-82)) !important;
+    border: 1px solid var(--moba-c-line-30) !important;
+    box-shadow: inset 0 1px 0 var(--moba-c-glint-18) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .collection {
     position: relative !important;
@@ -79,11 +79,11 @@ export const ITEM_INFO_CSS = `
     aspect-ratio: 3 / 4 !important;
     align-self: start !important;
     border-radius: 12px !important;
-    background-color: rgba(255, 255, 255, 0.07) !important;
+    background-color: var(--moba-c-fill-07) !important;
     background-position: center !important;
     background-size: contain !important;
     background-repeat: no-repeat !important;
-    border: 1px solid rgba(148, 197, 255, 0.24) !important;
+    border: 1px solid var(--moba-c-line-24) !important;
     image-rendering: pixelated !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .preview-action {
@@ -99,9 +99,9 @@ export const ITEM_INFO_CSS = `
     padding: 4px 8px !important;
     border-radius: 9px !important;
     background-image: none !important;
-    background: linear-gradient(180deg, rgba(56, 82, 128, 0.42), rgba(24, 36, 62, 0.68)) !important;
-    border: 1px solid rgba(148, 197, 255, 0.34) !important;
-    color: #e0f2fe !important;
+    background: linear-gradient(180deg, var(--moba-c-control-top-42), var(--moba-c-control-bottom-68)) !important;
+    border: 1px solid var(--moba-c-line-34) !important;
+    color: var(--moba-c-control-text) !important;
     font-size: 11.5px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
@@ -112,8 +112,8 @@ export const ITEM_INFO_CSS = `
   :host([data-moba-win="1"]) .ItemInfo.is-card-art .collection {
     background-size: cover !important;
     image-rendering: auto !important;
-    border-color: rgba(125, 211, 252, 0.5) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+    border-color: var(--moba-c-accent-line-50) !important;
+    box-shadow: 0 4px 14px var(--moba-c-shade-45) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .title {
     position: static !important;
@@ -127,14 +127,14 @@ export const ITEM_INFO_CSS = `
     font-size: clamp(14px, 3.6cqi, 17px) !important;
     font-weight: 700 !important;
     line-height: 1.3 !important;
-    color: #f8fafc !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;
+    color: var(--moba-c-text-strong) !important;
+    text-shadow: 0 1px 3px var(--moba-c-text-shadow-70) !important;
     white-space: normal !important;
     overflow: visible !important;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.22) !important;
+    border-bottom: 1px solid var(--moba-c-line-22) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .title.damaged {
-    color: #fca5a5 !important;
+    color: var(--moba-c-text-damaged) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .close {
     position: absolute !important;
@@ -148,8 +148,8 @@ export const ITEM_INFO_CSS = `
     padding: 0 !important;
     border-radius: 999px !important;
     background-image: none !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.4) !important;
+    background: var(--moba-c-close-btn-bg) !important;
+    border: 1px solid var(--moba-c-line-40) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -180,7 +180,7 @@ export const ITEM_INFO_CSS = `
     background-image: none !important;
     line-height: 1.55 !important;
     font-size: clamp(12.5px, 3cqi, 14.5px) !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     overflow-wrap: anywhere !important;
@@ -199,11 +199,11 @@ export const ITEM_INFO_CSS = `
     background: transparent !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .description::-webkit-scrollbar-track {
-    background: rgba(15, 23, 42, 0.35) !important;
+    background: var(--moba-c-well-35) !important;
     border-radius: 999px !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .description::-webkit-scrollbar-thumb {
-    background: rgba(148, 197, 255, 0.36) !important;
+    background: var(--moba-c-line-36) !important;
     background-image: none !important;
     border: none !important;
     border-radius: 999px !important;
@@ -219,7 +219,7 @@ export const ITEM_INFO_CSS = `
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .description hr,
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .description-inner hr {
     border: 0 !important;
-    border-top: 1px solid rgba(148, 197, 255, 0.24) !important;
+    border-top: 1px solid var(--moba-c-line-24) !important;
     margin: 8px 0 !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .extend {
@@ -230,17 +230,17 @@ export const ITEM_INFO_CSS = `
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .option-container,
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .optionlist {
-    background: rgba(15, 23, 42, 0.62) !important;
-    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+    background: var(--moba-c-well-62) !important;
+    border: 1px solid var(--moba-c-line-22) !important;
     border-radius: 12px !important;
     padding: 6px !important;
     margin: 0 !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .cardlist {
-    background: rgba(15, 23, 42, 0.62) !important;
+    background: var(--moba-c-well-62) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+    border: 1px solid var(--moba-c-line-22) !important;
     border-radius: 12px !important;
     padding: 6px !important;
     margin: 0 !important;
@@ -271,8 +271,8 @@ export const ITEM_INFO_CSS = `
     align-items: center !important;
     justify-content: center !important;
     border-radius: 9px !important;
-    background: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid rgba(148, 197, 255, 0.28) !important;
+    background: var(--moba-c-fill-07) !important;
+    border: 1px solid var(--moba-c-line-28) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .cardlist .item .icon {
     width: 24px !important;
@@ -283,10 +283,10 @@ export const ITEM_INFO_CSS = `
     image-rendering: pixelated !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .cardlist .item .name {
-    background: rgba(8, 12, 22, 0.92) !important;
-    border: 1px solid rgba(148, 197, 255, 0.3) !important;
+    background: var(--moba-c-badge-bg-92) !important;
+    border: 1px solid var(--moba-c-line-30) !important;
     border-radius: 8px !important;
-    color: #f1f5f9 !important;
+    color: var(--moba-c-text) !important;
     font-size: 11.5px !important;
     height: auto !important;
     padding: 4px 8px !important;
