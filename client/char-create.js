@@ -1,6 +1,6 @@
 // Full-screen RO Mobile / Landverse style Character Create HUD via api.screens.replace('charCreate')
 import { canUseFullscreen } from "./fullscreen.js";
-import { HAIR_COLORS } from "./icons.js";
+import { HAIR_COLORS } from "./hair-colors.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
 const STAT_KEYS = [

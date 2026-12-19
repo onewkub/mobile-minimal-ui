@@ -40,6 +40,7 @@ moba-minimal-ui/
     ├── theme.js        # Theme preference and shared Window styles
     ├── theme-tokens.js # Light and Dark color tokens
     ├── icons.js        # Embedded UI icons
+    ├── hair-colors.js  # Hair color swatches
     ├── char-select.js  # Character selection view
     └── char-create.js  # Character creation view
 ```

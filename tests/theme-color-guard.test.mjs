@@ -12,6 +12,7 @@ const EXEMPT = Object.freeze({
   "hud-css.js": "HUD parts of the client's own components",
   "theme-tokens.js": "token definitions",
   "icons.js": "artwork",
+  "hair-colors.js": "artwork",
 });
 
 const NAMED_COLORS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond
