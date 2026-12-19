@@ -11,6 +11,11 @@ Tablet/Mobile MOBA Minimal Frost + Dark Fantasy RPG UI mod for Ragnarok Offline.
   2. `client/*` (flat at root) -> `%APPDATA%\Ragnarok Offline\state\assets\plugins\moba-minimal-ui\`
 - Click **Apply & restart** in the Ragnarok Offline desktop app after syncing (`robrowser-remoteclient` on `:3338` caches files in memory).
 
+## Testing in the Live Game
+
+- This is a test server: the local GM test account may use any GM command when a check needs a specific place, item or character state, including changing class and raising levels (e.g. `@warp`, `@item`, `@refineui`, `@jobchange`, `@blvl`, `@jlvl`).
+- Test accounts and the live proxy (`node dev/server.mjs`) are described in `AGENTS.md`.
+
 ## Reference Contracts (Read-Only)
 
 - `E:\Ro_Offline_Again\ragnarokoffline.app\patches\client\PregameViews.mjs`
