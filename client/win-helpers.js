@@ -325,10 +325,39 @@ function liftForDark(el) {
   const nearBlack = Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25;
   if (!nearBlack && 0.299 * r + 0.587 * g + 0.114 * b >= 165) return;
   const lift = (channel) => Math.round(channel + (255 - channel) * 0.58);
+  overrideColor(el, nearBlack ? "var(--moba-c-text)" : `rgb(${lift(r)}, ${lift(g)}, ${lift(b)})`);
+}
+
+/** Shows `color` on the element and remembers what was there, for restoreOriginal. */
+function overrideColor(el, color) {
   const original = [el.style.getPropertyValue("color"), el.style.getPropertyPriority("color")];
   el.setAttribute(ORIGINAL_COLOR, original.join("|"));
-  el.style.setProperty("color", nearBlack ? "var(--moba-c-text)" : `rgb(${lift(r)}, ${lift(g)}, ${lift(b)})`, "important");
+  el.style.setProperty("color", color, "important");
   el.setAttribute(ADJUSTED_COLOR, el.style.getPropertyValue("color"));
+}
+
+/** WCAG contrast of an opaque color against white, the Light chat log. */
+function contrastOnWhite(channels) {
+  const [r, g, b] = channels.map((channel) => {
+    const s = channel / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+
+// The game picks chat colors for a dark log. Near-white and gray lines become body text; a tint
+// loses the same amount from each channel, which keeps its hue without washing it out.
+function darkenForLight(el) {
+  // Only the game's own colors: anything else follows the stylesheet, which may not be in yet.
+  if (!el.style.getPropertyValue("color") && !el.getAttribute("color")) return;
+  if (isAdjusted(el)) return;
+  const m = getComputedStyle(el).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) return;
+  let channels = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (contrastOnWhite(channels) >= 4.5) return;
+  if (Math.max(...channels) - Math.min(...channels) < 40) return overrideColor(el, "var(--moba-c-text)");
+  while (contrastOnWhite(channels) < 4.5) channels = channels.map((channel) => Math.max(0, channel - 5));
+  overrideColor(el, `rgb(${channels.join(", ")})`);
 }
 
 function restoreOriginal(el) {
@@ -347,9 +376,18 @@ function restoreOriginal(el) {
  * including text already on screen when the Theme changes. Returns the function that stops it.
  */
 export function watchServerTextColors(root) {
+  return watchTextColors(root, "span, font, p, div, td, th", { dark: liftForDark, light: restoreOriginal });
+}
+
+/** The same for chat lines, which are pale: their own colors on Dark, darkened on Light. */
+export function watchChatColors(root) {
+  return watchTextColors(root, "#chatbox .content *, #ChatRoom .messages *", { dark: restoreOriginal, light: darkenForLight });
+}
+
+function watchTextColors(root, selector, adjustments) {
   const repaint = () => {
-    const adjust = activeTheme() === "dark" ? liftForDark : restoreOriginal;
-    for (const el of root.querySelectorAll("span, font, p, div, td, th")) adjust(el);
+    const adjust = adjustments[activeTheme()];
+    for (const el of root.querySelectorAll(selector)) adjust(el);
   };
   repaint();
   const obs = new MutationObserver(repaint);

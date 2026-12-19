@@ -173,6 +173,15 @@ const DARK = {
   "--moba-c-cart-bg": "rgba(10, 16, 30, 0.72)",
   "--moba-c-dialogue-bg": "rgba(8, 13, 25, 0.42)",
   "--moba-c-footer-bg-75": "rgba(15, 23, 42, 0.75)",
+  "--moba-c-popover-bg": "rgba(11, 18, 34, 0.96)",
+  "--moba-c-chat-panel-bg": "transparent",
+  "--moba-c-chat-header-bg": "rgba(15, 23, 42, 0.48)",
+  "--moba-c-chatlog-bg": "rgba(6, 10, 18, 0.42)",
+  "--moba-c-composer-bg": "rgba(8, 13, 25, 0.6)",
+  "--moba-c-footer-bg-55": "rgba(8, 13, 25, 0.55)",
+  "--moba-c-footer-bg-65": "rgba(15, 23, 42, 0.65)",
+  "--moba-c-action-bar-bg": "rgba(15, 25, 45, 0.92)",
+  "--moba-c-rail-bg-35": "rgba(8, 13, 25, 0.35)",
 
   // Text
   "--moba-c-on-primary": "#ffffff",
@@ -199,6 +208,10 @@ const DARK = {
   "--moba-c-text-faint": "#64748b",
   "--moba-c-text-gold": "#fde047",
   "--moba-c-text-bright": "#ffffff",
+  "--moba-c-text-placeholder": "rgba(148, 163, 184, 0.72)",
+  "--moba-c-online-text": "#7dd3fc",
+  "--moba-c-warning-soft-text": "#fde68a",
+  "--moba-c-pager-disabled-text": "#e2e8f0",
 
   // Accent: highlights and selection
   "--moba-c-accent": "#38bdf8",
@@ -249,6 +262,8 @@ const DARK = {
   "--moba-c-accent-line-45": "rgba(125, 211, 252, 0.45)",
   "--moba-c-accent-line-68": "rgba(125, 211, 252, 0.68)",
   "--moba-c-accent-line-72": "rgba(125, 211, 252, 0.72)",
+  "--moba-c-accent-line-36": "rgba(125, 211, 252, 0.36)",
+  "--moba-c-accent-deep-35": "rgba(14, 116, 144, 0.35)",
 
   // Primary action
   "--moba-c-primary-from": "#0ea5e9",
@@ -268,6 +283,9 @@ const DARK = {
   "--moba-c-action-to-38": "rgba(14, 116, 144, 0.38)",
   "--moba-c-action-to-48": "rgba(14, 116, 144, 0.48)",
   "--moba-c-action-to-50": "rgba(14, 116, 144, 0.5)",
+  "--moba-c-action-to-42": "rgba(14, 116, 144, 0.42)",
+  "--moba-c-action-to-55": "rgba(14, 116, 144, 0.55)",
+  "--moba-c-action-to-68": "rgba(14, 116, 144, 0.68)",
 
   // Buttons and controls
   "--moba-c-button-bg-65": "rgba(30, 48, 82, 0.65)",
@@ -311,6 +329,13 @@ const DARK = {
   "--moba-c-withdraw-from": "rgba(251, 191, 36, 0.28)",
   "--moba-c-withdraw-to": "rgba(180, 83, 9, 0.32)",
   "--moba-c-withdraw-line": "rgba(251, 191, 36, 0.65)",
+  "--moba-c-button-bg-60": "rgba(30, 48, 82, 0.6)",
+  "--moba-c-button-bg-78": "rgba(30, 48, 82, 0.78)",
+  "--moba-c-pill-bg": "rgba(30, 41, 59, 0.85)",
+  "--moba-c-close-x-text": "#f8fafc",
+  "--moba-c-close-x-hover": "rgba(239, 68, 68, 0.28)",
+  "--moba-c-close-x-hover-line": "rgba(252, 165, 165, 0.6)",
+  "--moba-c-pager-disabled-bg": "rgba(255, 255, 255, 0.08)",
 
   // Item slots and recessed areas
   "--moba-c-cell-bg": "rgba(19, 30, 52, 0.75)",
@@ -368,6 +393,12 @@ const DARK = {
   "--moba-c-neutral-badge-fill": "rgba(148, 163, 184, 0.18)",
   "--moba-c-neutral-badge-line": "rgba(148, 163, 184, 0.35)",
   "--moba-c-header-badge-fill": "rgba(56, 189, 248, 0.14)",
+  "--moba-c-field-bg-85": "rgba(15, 23, 42, 0.85)",
+  "--moba-c-field-bg-88": "rgba(10, 16, 30, 0.88)",
+  "--moba-c-tab-idle-bg": "rgba(19, 30, 52, 0.55)",
+  "--moba-c-cell-bg-70": "rgba(19, 30, 52, 0.7)",
+  "--moba-c-cell-selected": "rgba(30, 48, 82, 0.9)",
+  "--moba-c-emote-cell-bg": "rgba(30, 41, 59, 0.72)",
 
   // Borders and dividers
   "--moba-c-line-08": "rgba(148, 197, 255, 0.08)",
@@ -440,6 +471,8 @@ const DARK = {
   "--moba-c-shade-65": "rgba(0, 0, 0, 0.65)",
   "--moba-c-text-shadow-90": "rgba(0, 0, 0, 0.9)",
   "--moba-c-text-shadow-100": "#000",
+  "--moba-c-shade-72": "rgba(0, 0, 0, 0.72)",
+  "--moba-c-glint-24": "rgba(224, 242, 254, 0.24)",
 
   // Status: danger, warning, success, buying store
   "--moba-c-buying-line": "rgba(251, 191, 36, 0.36)",
@@ -489,7 +522,7 @@ const DARK = {
   "--moba-c-node-maxed-line": "rgba(251, 191, 36, 0.9)",
   "--moba-c-node-maxed-glow": "rgba(251, 191, 36, 0.25)",
   "--moba-c-select-outline": "#ffffff",
-  "--moba-c-pill-bg": "rgba(148, 163, 184, 0.2)",
+  "--moba-c-state-pill-bg": "rgba(148, 163, 184, 0.2)",
 
   // World Map
   "--moba-c-map-land-tint": "rgba(120, 90, 45, 0.28)",
@@ -519,12 +552,20 @@ const DARK = {
   "--moba-c-attach-badge-fill": "rgba(245, 158, 11, 0.2)",
   "--moba-c-attach-badge-line": "rgba(251, 191, 36, 0.45)",
   "--moba-c-attach-badge-text": "#fcd34d",
+  "--moba-c-warning-line": "#f59e0b",
+  "--moba-c-warning-fill-22": "rgba(245, 158, 11, 0.22)",
+  "--moba-c-offline-dot": "#64748b",
+  "--moba-c-online-dot": "#22c55e",
+  "--moba-c-online-glow": "rgba(34, 197, 94, 0.6)",
 
   // Theme values that are not a single color
   "--moba-t-disabled-fill": "linear-gradient(180deg, var(--moba-c-control-top-38), var(--moba-c-control-bottom-62))",
   "--moba-t-title-weight": "400",
   "--moba-t-titlebar-fill": "linear-gradient(90deg, var(--moba-c-titlebar-from), var(--moba-c-titlebar-to))",
   "--moba-t-titlebar-icon-fill": "linear-gradient(90deg, var(--moba-c-titlebar-icon-from), var(--moba-c-titlebar-icon-to))",
+  "--moba-t-chatroom-title-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E\")",
+  "--moba-t-guild-title-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E\")",
+  "--moba-t-social-title-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E\")",
   "--moba-t-titlebar-image": "none",
   "--moba-t-footerbar-image": "none",
   "--moba-t-node-locked-fill": "linear-gradient(165deg, rgba(30, 46, 76, 0.8), rgba(15, 23, 42, 0.92))",
@@ -727,6 +768,15 @@ const LIGHT = {
   "--moba-c-cart-bg": "#f4f5f9",
   "--moba-c-dialogue-bg": "#ffffff",
   "--moba-c-footer-bg-75": "#f6f6f8",
+  "--moba-c-popover-bg": "#ffffff",
+  "--moba-c-chat-panel-bg": "#ffffff",
+  "--moba-c-chat-header-bg": "#c2d0f1",
+  "--moba-c-chatlog-bg": "#ffffff",
+  "--moba-c-composer-bg": "#f6f6f8",
+  "--moba-c-footer-bg-55": "#f6f6f8",
+  "--moba-c-footer-bg-65": "#f6f6f8",
+  "--moba-c-action-bar-bg": "#eef1f8",
+  "--moba-c-rail-bg-35": "#f8f9fc",
 
   // Text
   "--moba-c-on-primary": "#ffffff",
@@ -753,6 +803,10 @@ const LIGHT = {
   "--moba-c-text-faint": "#556a93",
   "--moba-c-text-gold": "#7a5500",
   "--moba-c-text-bright": "#101d40",
+  "--moba-c-text-placeholder": "#556a93",
+  "--moba-c-online-text": "#12692c",
+  "--moba-c-warning-soft-text": "#6b3f00",
+  "--moba-c-pager-disabled-text": "#5b6581",
 
   // Accent: highlights and selection
   "--moba-c-accent": "#3f66c4",
@@ -803,6 +857,8 @@ const LIGHT = {
   "--moba-c-accent-line-45": "rgba(63, 102, 196, 0.45)",
   "--moba-c-accent-line-68": "rgba(63, 102, 196, 0.68)",
   "--moba-c-accent-line-72": "rgba(63, 102, 196, 0.72)",
+  "--moba-c-accent-line-36": "rgba(63, 102, 196, 0.36)",
+  "--moba-c-accent-deep-35": "rgba(52, 82, 156, 0.25)",
 
   // Primary action
   "--moba-c-primary-from": "#4a6cbe",
@@ -822,6 +878,9 @@ const LIGHT = {
   "--moba-c-action-to-38": "#34529c",
   "--moba-c-action-to-48": "#34529c",
   "--moba-c-action-to-50": "#34529c",
+  "--moba-c-action-to-42": "#34529c",
+  "--moba-c-action-to-55": "#34529c",
+  "--moba-c-action-to-68": "#34529c",
 
   // Buttons and controls
   "--moba-c-button-bg-65": "#eef1f8",
@@ -865,6 +924,13 @@ const LIGHT = {
   "--moba-c-withdraw-from": "#ffedc2",
   "--moba-c-withdraw-to": "#f7d78a",
   "--moba-c-withdraw-line": "rgba(138, 87, 0, 0.6)",
+  "--moba-c-button-bg-60": "#eef1f8",
+  "--moba-c-button-bg-78": "#eef1f8",
+  "--moba-c-pill-bg": "#ffffff",
+  "--moba-c-close-x-text": "#ffffff",
+  "--moba-c-close-x-hover": "#b42323",
+  "--moba-c-close-x-hover-line": "#8f1d1d",
+  "--moba-c-pager-disabled-bg": "#e7e9ef",
 
   // Item slots and recessed areas
   "--moba-c-cell-bg": "#f5f6fa",
@@ -922,6 +988,12 @@ const LIGHT = {
   "--moba-c-neutral-badge-fill": "rgba(96, 104, 128, 0.12)",
   "--moba-c-neutral-badge-line": "rgba(96, 104, 128, 0.4)",
   "--moba-c-header-badge-fill": "#ffffff",
+  "--moba-c-field-bg-85": "#ffffff",
+  "--moba-c-field-bg-88": "#ffffff",
+  "--moba-c-tab-idle-bg": "#eef1f8",
+  "--moba-c-cell-bg-70": "#eef1f8",
+  "--moba-c-cell-selected": "#dfe6f6",
+  "--moba-c-emote-cell-bg": "#f5f6fa",
 
   // Borders and dividers
   "--moba-c-line-08": "rgba(90, 111, 153, 0.12)",
@@ -994,6 +1066,8 @@ const LIGHT = {
   "--moba-c-shade-65": "rgba(40, 52, 92, 0.28)",
   "--moba-c-text-shadow-90": "transparent",
   "--moba-c-text-shadow-100": "transparent",
+  "--moba-c-shade-72": "rgba(40, 52, 92, 0.24)",
+  "--moba-c-glint-24": "rgba(255, 255, 255, 0.9)",
 
   // Status: danger, warning, success, buying store
   "--moba-c-buying-line": "rgba(166, 112, 0, 0.5)",
@@ -1043,7 +1117,7 @@ const LIGHT = {
   "--moba-c-node-maxed-line": "#c28a00",
   "--moba-c-node-maxed-glow": "rgba(194, 138, 0, 0.35)",
   "--moba-c-select-outline": "#101d40",
-  "--moba-c-pill-bg": "rgba(90, 111, 153, 0.14)",
+  "--moba-c-state-pill-bg": "rgba(90, 111, 153, 0.14)",
 
   // World Map
   "--moba-c-map-land-tint": "rgba(120, 90, 45, 0.1)",
@@ -1073,12 +1147,20 @@ const LIGHT = {
   "--moba-c-attach-badge-fill": "#fff0c8",
   "--moba-c-attach-badge-line": "rgba(138, 87, 0, 0.45)",
   "--moba-c-attach-badge-text": "#7a5200",
+  "--moba-c-warning-line": "#8a5700",
+  "--moba-c-warning-fill-22": "#fff0cc",
+  "--moba-c-offline-dot": "#8a93a8",
+  "--moba-c-online-dot": "#1f9d4c",
+  "--moba-c-online-glow": "rgba(31, 157, 76, 0.45)",
 
   // Theme values that are not a single color
   "--moba-t-disabled-fill": "linear-gradient(#e7e9ef, #e7e9ef)",
   "--moba-t-title-weight": "700",
   "--moba-t-titlebar-fill": "linear-gradient(180deg, #c6d4f3 0%, #b4c6ee 45%, #d1e0fa 85%, #e2f2fd 100%)",
   "--moba-t-titlebar-icon-fill": "linear-gradient(180deg, #c6d4f3 0%, #b4c6ee 45%, #d1e0fa 85%, #e2f2fd 100%)",
+  "--moba-t-chatroom-title-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b5794' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E\")",
+  "--moba-t-guild-title-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b5794' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E\")",
+  "--moba-t-social-title-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b5794' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E\")",
   "--moba-t-titlebar-image": "linear-gradient(180deg, #c6d4f3 0%, #b4c6ee 45%, #d1e0fa 85%, #e2f2fd 100%)",
   "--moba-t-footerbar-image": "repeating-linear-gradient(180deg, #ffffff 0, #ffffff 2px, #f2f2f2 2px, #f2f2f2 4px)",
   "--moba-t-node-locked-fill": "linear-gradient(#e7e9ef, #e7e9ef)",

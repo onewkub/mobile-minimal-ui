@@ -48,15 +48,21 @@ const SURFACES = [
   "surface-top-94", "surface-top-96", "surface-top-97", "surface-top-98",
   "surface-bottom-96", "surface-bottom-98", "surface-bottom-99",
   "footerbar-base", "tabbar-bg", "rail-bg", "toolbar-bg",
+  // Social Windows
+  "popover-bg", "surface-top-95", "surface-bottom-97", "chat-panel-bg", "chatlog-bg", "composer-bg",
+  "footer-bg-55", "footer-bg-65", "action-bar-bg", "rail-bg-35", "rail-bg-42", "rail-bg-45",
 ];
 
-const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill"];
+const TITLEBAR = ["titlebar-base", "titlebar-from", "titlebar-to", "titlebar-icon-from", "titlebar-icon-to", "titlebar-image", "titlebar-fill", "titlebar-icon-fill", "chat-header-bg"];
 
 /** Translucent or solid tints that sit on a surface and carry ordinary text. */
 const PANELS = [
   "cell-bg", "inset-bg", "skin-bg", "segment-bg", "option-bg",
   "fill-05", "fill-06", "fill-08", "fill-09", "fill-10", "fill-12",
   "well-25", "well-35", "well-42", "well-55", "well-62", "well-70", "well-72", "well-88", "well-92",
+  // Social Windows
+  "tab-idle-bg", "cell-bg-70", "card-bg", "cell-selected", "emote-cell-bg", "pill-bg",
+  "field-bg-85", "field-bg-88", "button-bg-60", "button-bg-78",
 ];
 
 const BODY_TEXT = ["text", "text-strong", "text-soft", "text-dim", "text-muted", "text-info", "text-label"];
@@ -120,7 +126,7 @@ const PAIRS = [
   ...["text", "text-label", "text-damaged", "text-accent"].map((text) => [text, ["grid-bg", "item-top-48", "item-bottom-68", "card-top-60", "card-bottom-82", "detail-bg"]]),
   ["text", ["item-top-52", "item-bottom-72", "badge-bg-84", "badge-bg-92", "node-locked-fill", "node-unlockable-fill", "node-learned-fill", "node-maxed-fill"]],
   ["text-soft", ["badge-bg-82", "button-bg-slate", "detail-bg", "tree-bg-42"]],
-  ["text-dim", ["pill-bg", "tree-bg-56"]],
+  ["text-dim", ["state-pill-bg", "tree-bg-56"]],
   ["text-muted", ["detail-bg", "tree-bg-46", "tree-bg-56"]],
   ["text-info", ["picker-bg"]],
   ["text-accent", ["accent-25", "tree-bg-56"]],
@@ -134,6 +140,15 @@ const PAIRS = [
   ["text-selected", ["accent-26", "accent-22"]],
   ["button-disabled-text", ["disabled-cover"]],
   ["primary-disabled-text", ["disabled-cover"]],
+  // Social Windows
+  ["text-placeholder", ["field-bg-85", "field-bg-88"]],
+  ["online-text", ["card-bg", "cell-selected"]],
+  ["accent-icon", ["card-bg", "cell-selected", "action-bar-bg"]],
+  ["warning-soft-text", ["warning-fill-22"]],
+  ["pager-disabled-text", ["pager-disabled-bg"]],
+  ["close-x-text", ["close-btn-bg-10", "close-x-hover"]],
+  ["on-primary", ["action-from-34", "action-from-42", "action-to-42", "action-to-55", "action-to-68"]],
+  ["danger-text", ["danger-tint-18"]],
   ...COMMERCE_PAIRS,
 ];
 

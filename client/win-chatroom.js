@@ -1,4 +1,4 @@
-const CHATROOM_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E")`;
+import { watchChatColors } from "./win-helpers.js";
 
 export const CHATROOM_LIMIT_OPTIONS = [2, 4, 8, 12, 20];
 
@@ -90,10 +90,10 @@ export function buildChatRoomCss(icons) {
       overflow: hidden !important;
       border-radius: 16px !important;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
-      color: #f1f5f9 !important;
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+        linear-gradient(170deg, var(--moba-c-surface-top-94), var(--moba-c-surface-bottom-96)) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
+      color: var(--moba-c-text) !important;
       backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
     }
 
@@ -108,12 +108,12 @@ export function buildChatRoomCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: rgba(24, 38, 64, 0.85) !important;
-      background-image: ${CHATROOM_SVG}, linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86)) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-chatroom-title-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 14px center, 0 0 !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18) !important;
+      border-bottom: 1px solid var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
     }
 
@@ -125,7 +125,7 @@ export function buildChatRoomCss(icons) {
       float: none !important;
       font-size: 15px !important;
       font-weight: 700 !important;
-      color: #e0f2fe !important;
+      color: var(--moba-c-titlebar-text) !important;
       display: flex !important;
       align-items: center !important;
       gap: 8px !important;
@@ -146,12 +146,12 @@ export function buildChatRoomCss(icons) {
       min-width: 34px !important;
       min-height: 34px !important;
       border-radius: 999px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
       background-size: 15px 15px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
       cursor: pointer !important;
       margin: 0 !important;
       font-size: 0 !important;
@@ -175,7 +175,7 @@ export function buildChatRoomCss(icons) {
     :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate span.head {
       font-size: 12px !important;
       font-weight: 700 !important;
-      color: #bae6fd !important;
+      color: var(--moba-c-text-info) !important;
       white-space: nowrap !important;
       padding-right: 10px !important;
     }
@@ -187,9 +187,9 @@ export function buildChatRoomCss(icons) {
       min-height: 40px !important;
       padding: 8px 12px !important;
       border-radius: 10px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      background: rgba(10, 16, 30, 0.88) !important;
-      color: #f8fafc !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      background: var(--moba-c-field-bg-88) !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 13px !important;
       box-sizing: border-box !important;
       outline: none !important;
@@ -211,9 +211,9 @@ export function buildChatRoomCss(icons) {
       min-height: 36px !important;
       padding: 0 12px !important;
       border-radius: 999px !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      background: rgba(19, 30, 52, 0.7) !important;
-      color: #cbd5e1 !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      background: var(--moba-c-cell-bg-70) !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
@@ -221,9 +221,9 @@ export function buildChatRoomCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="chatroom-create"]) .moba-cr-chip.active,
     :host([data-moba-win="1"][data-moba-split="chatroom-create"]) .moba-cr-privacy-btn.locked {
-      background: rgba(56, 189, 248, 0.24) !important;
-      border-color: #38bdf8 !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-24) !important;
+      border-color: var(--moba-c-accent) !important;
+      color: var(--moba-c-text-selected) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate .footer {
@@ -235,9 +235,9 @@ export function buildChatRoomCss(icons) {
       display: flex !important;
       justify-content: flex-end !important;
       gap: 10px !important;
-      background: rgba(15, 23, 42, 0.65) !important;
-      background-image: none !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-footer-bg-65) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
       box-sizing: border-box !important;
     }
 
@@ -247,19 +247,19 @@ export function buildChatRoomCss(icons) {
       min-width: 104px !important;
       padding: 0 16px !important;
       border-radius: 10px !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
-      background: rgba(30, 48, 82, 0.78) !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      background: var(--moba-c-button-bg-78) !important;
       background-image: none !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 13px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate .footer .btn.ok {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.55)) !important;
-      border-color: #38bdf8 !important;
-      color: #ffffff !important;
+      background: linear-gradient(180deg, var(--moba-c-action-from-34), var(--moba-c-action-to-55)) !important;
+      border-color: var(--moba-c-accent) !important;
+      color: var(--moba-c-on-primary) !important;
     }
 
     /* Active ChatRoom */
@@ -302,8 +302,8 @@ export function buildChatRoomCss(icons) {
       padding: 12px 14px !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      border-right: 1px solid rgba(148, 197, 255, 0.14) !important;
-      color: #f1f5f9 !important;
+      border-right: 1px solid var(--moba-c-line-14) !important;
+      color: var(--moba-c-text) !important;
       font-size: 13px !important;
       line-height: 1.45 !important;
       box-sizing: border-box !important;
@@ -318,8 +318,8 @@ export function buildChatRoomCss(icons) {
       padding: 10px !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      background: rgba(8, 13, 25, 0.45) !important;
-      color: #e2e8f0 !important;
+      background: var(--moba-c-rail-bg-45) !important;
+      color: var(--moba-c-text-soft) !important;
       font-size: 12.5px !important;
       display: flex !important;
       flex-direction: column !important;
@@ -337,8 +337,9 @@ export function buildChatRoomCss(icons) {
       display: flex !important;
       align-items: center !important;
       gap: 8px !important;
-      background: rgba(15, 23, 42, 0.65) !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.14) !important;
+      background: var(--moba-c-footer-bg-65) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
+      border-top: 1px solid var(--moba-c-line-14) !important;
       box-sizing: border-box !important;
     }
 
@@ -349,9 +350,9 @@ export function buildChatRoomCss(icons) {
       min-height: 40px !important;
       padding: 8px 12px !important;
       border-radius: 10px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      background: rgba(10, 16, 30, 0.88) !important;
-      color: #f8fafc !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      background: var(--moba-c-field-bg-88) !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 13px !important;
       box-sizing: border-box !important;
       outline: none !important;
@@ -365,9 +366,9 @@ export function buildChatRoomCss(icons) {
       min-height: 40px !important;
       padding: 0 16px !important;
       border-radius: 10px !important;
-      border: 1px solid #38bdf8 !important;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.55)) !important;
-      color: #ffffff !important;
+      border: 1px solid var(--moba-c-accent) !important;
+      background: linear-gradient(180deg, var(--moba-c-action-from-34), var(--moba-c-action-to-55)) !important;
+      color: var(--moba-c-on-primary) !important;
       font-size: 13px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
@@ -389,7 +390,7 @@ export function buildChatRoomCss(icons) {
       }
       :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .messages {
         border-right: none !important;
-        border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
+        border-bottom: 1px solid var(--moba-c-line-14) !important;
       }
     }
   `;
@@ -460,9 +461,12 @@ export function attachChatRoomCreateEnhancer(root, _api, listen) {
   }
 }
 
-export function attachChatRoomEnhancer(root, _api, listen) {
+export function attachChatRoomEnhancer(root, api, listen) {
   if (!root || root.dataset?.mobaCrBound === "1") return;
   if (root.dataset) root.dataset.mobaCrBound = "1";
+
+  const stopChatColors = watchChatColors(root);
+  api?.cleanup?.(stopChatColors);
 
   const sendRow = root.querySelector(".send");
   const sendInput = root.querySelector("input.sendmsg");

@@ -733,7 +733,7 @@ export const SKILL_TREE_CSS = `
     border-radius: 6px !important;
     font-size: 10px !important;
     font-weight: 700 !important;
-    background: var(--moba-c-pill-bg) !important;
+    background: var(--moba-c-state-pill-bg) !important;
     color: var(--moba-c-text-dim) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-state-pill.is-unlockable {

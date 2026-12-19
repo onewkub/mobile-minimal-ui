@@ -19,13 +19,8 @@ const EXEMPT = Object.freeze({
  * its line, and nothing new is ever added.
  */
 const PENDING = Object.freeze([
-  "win-chat.js",
-  "win-chatroom.js",
-  "win-emoticons.js",
   "win-enchant.js",
   "win-grade.js",
-  "win-guild.js",
-  "win-party-friends.js",
   "win-refine.js",
 ]);
 
