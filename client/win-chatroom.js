@@ -478,7 +478,8 @@ export function attachChatRoomEnhancer(root, api, listen) {
     listen(sendBtn, "click", () => {
       if (!sendInput.value.trim()) return;
       sendInput.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Enter", code: "Enter", which: 13, keyCode: 13, bubbles: true }),
+        // composed: the client listens on the window, outside this shadow root.
+        new KeyboardEvent("keydown", { key: "Enter", code: "Enter", which: 13, keyCode: 13, bubbles: true, composed: true }),
       );
       sendInput.focus();
     });

@@ -5,6 +5,7 @@ import {
   normalizeChatRoomLimit,
   validateChatRoomCreate,
   formatChatRoomCount,
+  attachChatRoomEnhancer,
 } from "../client/win-chatroom.js";
 
 test("CHATROOM_LIMIT_OPTIONS matches roBrowser limit choices in ascending order", () => {
@@ -46,4 +47,37 @@ test("formatChatRoomCount formats current and max member count", () => {
   assert.equal(formatChatRoomCount(3, 12), "3 / 12");
   assert.equal(formatChatRoomCount("", 20), "0 / 20");
   assert.equal(formatChatRoomCount(2, ""), "2 / 20");
+});
+
+test("the Send button's Enter leaves the shadow root, where the client listens for it", (t) => {
+  const sent = [];
+  const input = { value: "hello", dispatchEvent: (event) => sent.push(event), focus() {} };
+  const row = { querySelector: () => null, appendChild() {} };
+  const find = (s) => (s === ".send" ? row : s === "input.sendmsg" ? input : null);
+  const root = { dataset: {}, querySelector: find, querySelectorAll: () => [] };
+  globalThis.document = { createElement: () => ({}) };
+  globalThis.MutationObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.KeyboardEvent = class extends Event {
+    constructor(type, init) {
+      super(type, init);
+      this.key = init.key;
+    }
+  };
+  t.after(() => {
+    delete globalThis.document;
+    delete globalThis.KeyboardEvent;
+    delete globalThis.MutationObserver;
+  });
+  let click;
+  attachChatRoomEnhancer(root, {}, (_target, type, fn) => {
+    if (type === "click") click = fn;
+  });
+
+  click();
+
+  assert.equal(sent[0].key, "Enter");
+  assert.equal(sent[0].composed, true);
 });
