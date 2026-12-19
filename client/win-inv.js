@@ -1,4 +1,10 @@
 import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { findItemWindow, placeTappedItem } from "./window-arrangement.js";
+import { placeInRefine } from "./win-refine.js";
+import { placeInGrade } from "./win-grade.js";
+import { placeInEnchant } from "./win-enchant.js";
+
+const ITEM_RECEIVERS = { refine: placeInRefine, grade: placeInGrade, enchant: placeInEnchant };
 
 export function buildInvCss(icons) {
   return `
@@ -314,68 +320,35 @@ export function buildInvCss(icons) {
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar output {
       display: none !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-refine-send {
-      display: none !important;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.42), rgba(37, 99, 235, 0.36)) !important;
-      border: 1px solid rgba(125, 211, 252, 0.72) !important;
-      color: #ffffff !important;
-      font-weight: 700 !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="inv"][data-moba-refine-open="1"]) .ro-mobile-toolbar .moba-refine-send {
-      display: inline-flex !important;
-    }
   `;
 }
 
 export function attachInvToolbarEnhancer(root, api, listen, components) {
-  let lastTappedItem = null;
-  let lastTapAt = 0;
+  const tappedItem = (e) => e.target?.closest?.("#InventoryV3 .content .item");
 
-  const sendItemToRefine = (itemEl) => {
-    if (!itemEl || !itemEl.isConnected) return false;
-    let payload = "";
-    const dragEv = new Event("dragstart", { bubbles: true, cancelable: true });
-    Object.defineProperty(dragEv, "dataTransfer", {
-      value: {
-        setData: (_k, val) => {
-          payload = val;
-        },
-        setDragImage: () => {},
-      },
-    });
-    itemEl.dispatchEvent(dragEv);
-    if (!payload && window._OBJ_DRAG_) {
-      payload = JSON.stringify(window._OBJ_DRAG_);
-    }
-    if (!payload) return false;
-    const refineComp = components
-      ? Array.from(components.values()).find((c) => /^Refine/i.test(c?.name || ""))
-      : null;
-    const dropTarget = refineComp?.root?.querySelector("#Refine .item_to_refine");
-    if (!dropTarget) return false;
-    const dropEv = new Event("drop", { bubbles: true, cancelable: true });
-    Object.defineProperty(dropEv, "dataTransfer", {
-      value: {
-        getData: () => payload,
-      },
-    });
-    dropTarget.dispatchEvent(dropEv);
-    return true;
-  };
-
+  // One tap puts the item in the open item window. Long press and scrolling
+  // cancel the click, which is only known once every listener has run.
   listen(
     root,
     "click",
     (e) => {
-      const item = e.target?.closest?.("#InventoryV3 .content .item");
-      if (!item) return;
-      const now = Date.now();
-      const isDoubleTap = lastTappedItem === item && now - lastTapAt < 400;
-      lastTappedItem = item;
-      lastTapAt = now;
-      if (isDoubleTap && root.host?.getAttribute("data-moba-refine-open") === "1") {
-        sendItemToRefine(item);
-      }
+      const index = Number(tappedItem(e)?.getAttribute("data-index") ?? NaN);
+      if (!components || !Number.isInteger(index)) return;
+      setTimeout(() => {
+        if (!e.defaultPrevented) placeTappedItem(components, index, ITEM_RECEIVERS);
+      }, 0);
+    },
+    true,
+  );
+
+  // Two quick taps must not also use or wear the item.
+  listen(
+    root,
+    "dblclick",
+    (e) => {
+      if (!tappedItem(e) || !components || !findItemWindow(components)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
     },
     true,
   );
@@ -431,21 +404,6 @@ export function attachInvToolbarEnhancer(root, api, listen, components) {
         }
       });
       toolbar.appendChild(toggle);
-    }
-
-    if (!toolbar.querySelector(".moba-refine-send")) {
-      const refineBtn = document.createElement("button");
-      refineBtn.type = "button";
-      refineBtn.className = "moba-refine-send";
-      refineBtn.textContent = "Refine Item";
-      listen(refineBtn, "click", () => {
-        const selected =
-          root.querySelector("#InventoryV3 .item.ro-mobile-selected") ||
-          root.querySelector("#InventoryV3 .item.selected") ||
-          (lastTappedItem?.isConnected ? lastTappedItem : null);
-        sendItemToRefine(selected);
-      });
-      toolbar.appendChild(refineBtn);
     }
 
     const tabsEl = root.querySelector("#InventoryV3 .tabs");

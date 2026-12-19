@@ -1,7 +1,7 @@
 import { ICONS } from "./icons.js";
 import { applyGlassBlurPref, buildWinLoginBackgroundCss } from "./theme.js";
 import { createWindowStyler } from "./windows.js";
-import { arrangeWindows, createCharacterWindowFollower } from "./window-arrangement.js";
+import { arrangeWindows, createCharacterWindowFollower, createItemWindowFollower } from "./window-arrangement.js";
 import { mountMobaHud } from "./hud.js";
 import { mountCharSelectScreen } from "./char-select.js";
 import { mountCharCreateScreen } from "./char-create.js";
@@ -144,19 +144,22 @@ export default function mobaMinimalUI(_params, api) {
   const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
 
   const PAIRED_OR_QUICK_RE =
-    /^(Equipment|Inventory|Storage|Refine|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape)/i;
+    /^(Equipment|Inventory|Storage|Refine|Enchant|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape)/i;
   const hostObservers = new Map();
   let windowSyncRaf = 0;
   let syncHud = null;
 
   const followCharacterWindow = createCharacterWindowFollower(components, api.actions.perform);
+  const followItemWindow = createItemWindowFollower(components, api.actions.perform);
   let followRetry = 0;
 
   const runWindowSync = () => {
     windowSyncRaf = 0;
     clearTimeout(followRetry);
     // The client refuses window actions while it is frozen, so try again shortly.
-    if (!followCharacterWindow()) followRetry = setTimeout(scheduleWindowSync, 180);
+    const itemFollowed = followItemWindow();
+    const characterFollowed = followCharacterWindow();
+    if (!itemFollowed || !characterFollowed) followRetry = setTimeout(scheduleWindowSync, 180);
     arrangeWindows(components);
     syncHud?.syncWindowStates?.();
   };

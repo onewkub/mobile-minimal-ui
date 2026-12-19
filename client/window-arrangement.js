@@ -1,7 +1,10 @@
 // The one place that decides which windows are open and how they are arranged.
 // The Character Window is the client's Equipment and Status windows side by side.
+// The item windows (Refine, Grade Enhancement, Enchant) sit beside Inventory
+// and take the item tapped there.
 
 const CHARACTER_WINDOWS = ["Equipment", "WinStats"];
+const ITEM_WINDOWS = ["refine", "grade", "enchant"];
 
 export function isWindowVisible(comp) {
   const host = comp?.host;
@@ -29,17 +32,13 @@ function setAttrIfChanged(el, attr, val) {
   }
 }
 
-function removeAttrIfPresent(el, attr) {
-  if (el && el.hasAttribute(attr)) {
-    el.removeAttribute(attr);
-  }
-}
-
 const KINDS = [
   ["equip", /^Equipment/],
   ["inv", /^Inventory/],
   ["storage", /^Storage/],
   ["refine", /^Refine/],
+  ["grade", /^EnchantGrade/],
+  ["enchant", /^Enchant$/],
   ["stats", /^WinStats/],
   ["itemInfo", /^ItemInfo/],
   ["itemCompare", /^ItemCompare/],
@@ -60,32 +59,27 @@ function findVisible(components, isVisible) {
 
 /** Marks every visible window with its place. Returns the arrangement in front. */
 export function arrangeWindows(components, isVisible = isWindowVisible) {
-  const { equip, inv, storage, refine, stats, itemInfo, itemCompare, quest, questHelper } =
-    findVisible(components, isVisible);
+  const found = findVisible(components, isVisible);
+  const { equip, inv, storage, refine, grade, enchant, stats, itemInfo, itemCompare, quest, questHelper } = found;
   const place = (comp, where) => setAttrIfChanged(comp?.host, "data-moba-paired", where);
 
   place(itemInfo, itemCompare ? "pair" : "solo");
   place(quest, questHelper ? "pair" : "solo");
   place(questHelper, quest ? "pair" : "solo");
 
-  if (inv?.host) {
-    if (refine) setAttrIfChanged(inv.host, "data-moba-refine-open", "1");
-    else removeAttrIfPresent(inv.host, "data-moba-refine-open");
-  }
-
-  const dock = inv ? refine || storage : null;
+  const itemKind = ITEM_WINDOWS.find((kind) => found[kind]);
+  const dock = inv ? found[itemKind] || storage : null;
   const character = Boolean(equip && stats);
 
   if (dock) {
-    for (const comp of [refine, storage]) place(comp, comp === dock ? "pair" : "solo");
+    for (const comp of [refine, grade, enchant, storage]) place(comp, comp === dock ? "pair" : "solo");
     place(inv, "pair");
     place(equip, character ? "character" : "solo");
     place(stats, character ? "character" : "solo");
-    return dock === refine ? "refine" : "storage";
+    return dock === storage ? "storage" : itemKind;
   }
 
-  place(storage, "solo");
-  place(refine, "solo");
+  for (const comp of [storage, refine, grade, enchant]) place(comp, "solo");
 
   if (equip && inv) {
     place(equip, "pair");
@@ -126,10 +120,45 @@ function closeCharacterWindow(components, perform, isVisible) {
   arrangeWindows(components, isVisible);
 }
 
-// Inventory belonging to Storage or Refine is left alone.
+// Inventory belonging to Storage or an item window is left alone.
 function isInventoryBeside(components, isVisible) {
-  const { inv, storage, refine } = findVisible(components, isVisible);
-  return Boolean(inv && !storage && !refine);
+  const found = findVisible(components, isVisible);
+  return Boolean(found.inv && !found.storage && !ITEM_WINDOWS.some((kind) => found[kind]));
+}
+
+/** The item window that takes a tap in Inventory, or null. */
+export function findItemWindow(components, isVisible = isWindowVisible) {
+  const found = findVisible(components, isVisible);
+  const kind = ITEM_WINDOWS.find((k) => found[k]);
+  return kind ? { kind, comp: found[kind] } : null;
+}
+
+/**
+ * Hands the tapped Inventory item to the open item window. `receivers` maps
+ * each item window to the function that puts the item in it. Returns the kind
+ * of window that received it, or null when none is open.
+ */
+export function placeTappedItem(components, index, receivers, isVisible = isWindowVisible) {
+  const target = findItemWindow(components, isVisible);
+  if (!target) return null;
+  receivers[target.kind](target.comp, index);
+  return target.kind;
+}
+
+/**
+ * Opens Inventory when an item window appears. Call after every window change;
+ * false means the client refused and the call is worth repeating.
+ */
+export function createItemWindowFollower(components, perform, isVisible = isWindowVisible) {
+  let shown = [];
+  return function follow() {
+    const found = findVisible(components, isVisible);
+    const open = ITEM_WINDOWS.filter((kind) => found[kind]);
+    const appeared = open.some((kind) => !shown.includes(kind));
+    if (appeared && !setOpen(components, perform, isVisible, "Inventory", true)) return false;
+    shown = open;
+    return true;
+  };
 }
 
 /** Shows Equipment and Status together, closing an Inventory that hides Status. */

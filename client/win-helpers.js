@@ -336,7 +336,7 @@ export function attachLongPressInfo(root, isSkill, listen) {
     }
   };
   listen(root, "pointerdown", (e) => {
-    const item = e.target?.closest?.(".item, .skill");
+    const item = e.target?.closest?.(".item, .skill, .item_slot, .slot_icon, .material .icon, .entry_icon");
     if (!item) return;
     clearHold();
     heldFired = false;
@@ -434,4 +434,52 @@ export function escapeHtml(text) {
     ">": "&gt;",
     '"': "&quot;",
   }[c]));
+}
+
+/** Puts an Inventory item into a client window that takes items by drop. */
+export function dropInventoryItem(target, index) {
+  if (!target) return;
+  const payload = JSON.stringify({ type: "item", from: "Inventory", data: { index } });
+  const drop = new Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(drop, "dataTransfer", { value: { getData: () => payload } });
+  target.dispatchEvent(drop);
+}
+
+/** Frame of an item window: left of Inventory, or alone and centred. */
+export function itemWindowFrameCss(key) {
+  const host = `:host([data-moba-win="1"][data-moba-split="${key}"])`;
+  const solo = `:host([data-moba-win="1"][data-moba-split="${key}"][data-moba-paired="solo"])`;
+  const paired = `:host([data-moba-win="1"][data-moba-split="${key}"]:not([data-moba-paired="solo"]))`;
+  return `
+  ${PAIR_VARS_CSS}
+  ${host} {
+    left: var(--moba-pair-left) !important;
+    top: var(--moba-pair-top) !important;
+    width: calc(var(--moba-pair-w) * var(--moba-left-ratio) - var(--moba-gap) / 2) !important;
+    height: var(--moba-pair-h) !important;
+    transform: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    z-index: 4200 !important;
+    overflow: hidden !important;
+  }
+  ${solo} {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(560px, calc(var(--ro-view-width, 100vw) - 20px)) !important;
+  }
+  @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+    ${paired} {
+      left: var(--moba-pad-x) !important;
+      top: calc(var(--moba-vtop) + 8px) !important;
+      width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
+      height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
+      transform: none !important;
+    }
+    ${solo} {
+      top: calc(var(--moba-vtop) + 12px) !important;
+      height: min(680px, calc(var(--ro-view-height, 100dvh) - 24px)) !important;
+    }
+  }
+`;
 }
