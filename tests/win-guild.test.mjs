@@ -51,3 +51,7 @@ test("footer buttons the client hides stay hidden, and the shown ones are named"
     assert.match(css, new RegExp(`ui-button\\.${button}::after \\{\\s*content: "${label}"`));
   }
 });
+
+test("an online member's row is painted by the Theme, not the game's pale green", () => {
+  assert.match(buildGuildCss({}), /tr\.online td \{\s*background-color: var\(--moba-c-guild-online-bg\) !important/);
+});

@@ -285,6 +285,11 @@ export function buildGuildCss(icons) {
       vertical-align: middle !important;
     }
 
+    /* The game paints an online member's row pale green, too pale for light text. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.members tr.online td {
+      background-color: var(--moba-c-guild-online-bg) !important;
+    }
+
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody td:first-child {
       border-left: 1px solid var(--moba-c-line-14) !important;
       border-top-left-radius: 10px !important;
