@@ -128,7 +128,8 @@ function dragData(el) {
 }
 
 /** The items of every Bag tab. The client draws only the open tab, so each tab is opened in
- * turn and the player's is opened again, all before the screen is next painted.
+ * turn and the player's is opened again, all before the screen is next painted. The elements
+ * shown before are then put back, so whatever marks one as selected still holds it.
  * `rememberedTab` settles which one that was while no tab is highlighted and several look alike. */
 function readBagTabs(root, rememberedTab) {
   const tabs = [...(root?.querySelectorAll(".tabs button") || [])];
@@ -141,6 +142,7 @@ function readBagTabs(root, rememberedTab) {
   const open = (tab) => tab.dispatchEvent(new Event("mousedown", { cancelable: true }));
 
   const before = signature();
+  const drawn = [...content.childNodes];
   let current = tabs.findIndex((tab) => tab.classList.contains("selected"));
   const alike = [];
   const items = [];
@@ -154,6 +156,7 @@ function readBagTabs(root, rememberedTab) {
   });
   if (current < 0) current = alike.includes(rememberedTab) ? rememberedTab : alike[0] ?? 0;
   open(tabs[current]);
+  content.replaceChildren(...drawn);
   if (scroll) scroll.scrollTop = scrollTop;
   return items;
 }

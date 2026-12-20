@@ -203,14 +203,24 @@ function fakeBag(tabs, { current = 0, highlighted = false, scrollTop = 0 } = {})
       return true;
     },
   });
+  // Like the client, opening a tab draws new elements in place of the ones shown.
+  const draw = () => (tabs[state.current] || []).map(itemEl);
+  let shown = draw();
   const buttons = [0, 1, 2, 3].map((index) => ({
     classList: { contains: (name) => name === "selected" && state.highlighted && state.current === index },
     dispatchEvent: (event) => {
-      if (event.type === "mousedown") Object.assign(state, { current: index, highlighted: true, scrollTop: 0 });
+      if (event.type === "mousedown") {
+        Object.assign(state, { current: index, highlighted: true, scrollTop: 0 });
+        shown = draw();
+      }
       return true;
     },
   }));
-  const content = { querySelectorAll: () => (tabs[state.current] || []).map(itemEl) };
+  const content = {
+    querySelectorAll: () => shown,
+    get childNodes() { return shown; },
+    replaceChildren: (...nodes) => { shown = nodes; },
+  };
   const scroll = {
     get scrollTop() { return state.scrollTop; },
     set scrollTop(value) { state.scrollTop = value; },
@@ -223,7 +233,7 @@ function fakeBag(tabs, { current = 0, highlighted = false, scrollTop = 0 } = {})
       return null;
     },
   };
-  return { components: new Map([["InventoryV3", { root }]]), state };
+  return { components: new Map([["InventoryV3", { root }]]), state, content };
 }
 
 const item = (index, ITID, type, extra = {}) => ({ index, ITID, type, count: 1, IsIdentified: 1, WearState: 0, ...extra });
@@ -259,6 +269,16 @@ test("leaves the highlighted Bag tab and its scroll position as they were", () =
     const { components, state } = fakeBag(bag, { current, highlighted: true, scrollTop: 40 });
     readBag(components);
     assert.deepEqual(state, { current, highlighted: true, scrollTop: 40 });
+  }
+});
+
+test("shows the same Bag item elements afterwards, so the player's selection stays", () => {
+  for (const current of [0, 1, 2, 3]) {
+    const { components, content } = fakeBag(bag, { current, highlighted: true });
+    const before = [...content.childNodes];
+    readBag(components);
+    assert.equal(content.childNodes.length, before.length);
+    before.forEach((el, index) => assert.ok(content.childNodes[index] === el));
   }
 });
 
