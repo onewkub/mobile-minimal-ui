@@ -1,10 +1,17 @@
-import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { PAIR_VARS_CSS, dragItemOnto } from "./win-helpers.js";
 import { findItemWindow, placeTappedItem } from "./window-arrangement.js";
 import { placeInRefine } from "./win-refine.js";
 import { placeInGrade } from "./win-grade.js";
 import { placeInEnchant } from "./win-enchant.js";
 
-const ITEM_RECEIVERS = { refine: placeInRefine, grade: placeInGrade, enchant: placeInEnchant };
+// Trade and Mail take what a drag brings; the others are placed by index.
+const receiversFor = (components, row) => ({
+  refine: placeInRefine,
+  grade: placeInGrade,
+  enchant: placeInEnchant,
+  trade: (comp) => dragItemOnto(row, comp.root?.querySelector("#Trade .box.send:not(.disabled)")),
+  mail: () => dragItemOnto(row, components.get("WriteRodex")?.root?.querySelector("#WriteRodex .items")),
+});
 
 export function buildInvCss(icons) {
   return `
@@ -335,8 +342,9 @@ export function attachInvToolbarEnhancer(root, api, listen, components) {
     (e) => {
       const index = Number(tappedItem(e)?.getAttribute("data-index") ?? NaN);
       if (!components || !Number.isInteger(index)) return;
+      const row = tappedItem(e);
       setTimeout(() => {
-        if (!e.defaultPrevented) placeTappedItem(components, index, ITEM_RECEIVERS);
+        if (!e.defaultPrevented) placeTappedItem(components, index, receiversFor(components, row));
       }, 0);
     },
     { capture: true },

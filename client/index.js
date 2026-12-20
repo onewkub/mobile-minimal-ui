@@ -146,7 +146,7 @@ export default function mobaMinimalUI(_params, api) {
   const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
 
   const PAIRED_OR_QUICK_RE =
-    /^(Equipment|Inventory|Storage|Refine|Enchant|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape)/i;
+    /^(Equipment|Inventory|Storage|Refine|Enchant|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape|Trade|Rodex)/i;
   const hostObservers = new Map();
   let windowSyncRaf = 0;
   let syncHud = null;

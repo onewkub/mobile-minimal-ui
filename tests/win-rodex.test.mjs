@@ -8,6 +8,7 @@ import {
   summarizeRodexAttachments,
   clampRodexZeny,
   validateRodexCompose,
+  mailSubject,
 } from "../client/win-rodex.js";
 
 test("RODEX_FILTER_TABS exposes All, Unread, and Attachments filters", () => {
@@ -78,4 +79,15 @@ test("validateRodexCompose requires recipient, subject, and affordable Zeny", ()
     validateRodexCompose({ recipient: "Aria_HP", subject: "Loot", body: "Enjoy", zeny: 500, maxZeny: 1000 }),
     { valid: true, errors: [] },
   );
+});
+
+test("mailSubject drops the client's screen-reader label", () => {
+  const titleEl = {
+    childNodes: [
+      { nodeType: 1, textContent: "Read mail" },
+      { nodeType: 3, textContent: "Test mail" },
+    ],
+  };
+  assert.equal(mailSubject(titleEl), "Test mail");
+  assert.equal(mailSubject(null), "");
 });

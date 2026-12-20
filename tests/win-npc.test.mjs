@@ -7,9 +7,9 @@ import {
   normalizeNpcStoreMode,
   resolveNpcDialogueTapAction,
   isInteractiveDialogueTarget,
-  moveStoreItem,
   findStoreItemByName,
 } from "../client/win-npc.js";
+import { dragItemOnto } from "../client/win-helpers.js";
 
 test("clampStoreQuantity clamps numeric and string inputs to 0..maxQty", () => {
   assert.equal(clampStoreQuantity(0, 10), 0);
@@ -122,14 +122,14 @@ test("isInteractiveDialogueTarget detects item-link, navi-link, buttons, and inp
 
 // The client counts its own double click from `click` events, so a synthetic
 // `dblclick` never moved an item and Buy sent nothing.
-test("moveStoreItem drags an item onto the other store window", () => {
+test("dragItemOnto drags an item onto the other store window", () => {
   const log = [];
   const node = (name) => ({ dispatchEvent: (e) => log.push([name, e.type, e.dataTransfer]) });
   const saved = { DataTransfer: globalThis.DataTransfer, DragEvent: globalThis.DragEvent };
   globalThis.DataTransfer = class {};
   globalThis.DragEvent = class { constructor(type, init) { this.type = type; this.dataTransfer = init.dataTransfer; } };
   try {
-    moveStoreItem(node("item"), node("window"));
+    dragItemOnto(node("item"), node("window"));
   } finally {
     Object.assign(globalThis, saved);
   }

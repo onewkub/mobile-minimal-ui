@@ -537,6 +537,41 @@ export function dropInventoryItem(target, index) {
   target.dispatchEvent(drop);
 }
 
+/** Moves an item between the client's windows the way a drag does, so the client
+ * hands over its own item data and asks for a quantity when it needs one. */
+export function dragItemOnto(itemEl, target) {
+  if (!itemEl || !target) return;
+  const dataTransfer = new DataTransfer();
+  const fire = (el, type) =>
+    el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer }));
+  fire(itemEl, "dragstart");
+  fire(target, "drop");
+  fire(itemEl, "dragend");
+}
+
+/** Trade and Mail stand left of Inventory while the player picks items for them. */
+export function besideInventoryCss(key) {
+  const paired = `:host([data-moba-win="1"][data-moba-split="${key}"][data-moba-paired="pair"])`;
+  return `
+  ${PAIR_VARS_CSS}
+  ${paired} {
+    left: var(--moba-pair-left) !important;
+    top: var(--moba-pair-top) !important;
+    width: calc(var(--moba-pair-w) * var(--moba-left-ratio) - var(--moba-gap) / 2) !important;
+    height: var(--moba-pair-h) !important;
+    transform: none !important;
+  }
+  @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+    ${paired} {
+      left: var(--moba-pad-x) !important;
+      top: calc(var(--moba-vtop) + 8px) !important;
+      width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
+      height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
+    }
+  }
+`;
+}
+
 /** Frame of an item window: left of Inventory, or alone and centred. */
 export function itemWindowFrameCss(key) {
   const host = `:host([data-moba-win="1"][data-moba-split="${key}"])`;

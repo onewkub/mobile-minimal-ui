@@ -1,5 +1,6 @@
 import { buildOffStateCss } from "./theme.js";
-import { escapeHtml } from "./win-helpers.js";
+import { escapeHtml, besideInventoryCss } from "./win-helpers.js";
+import { arrangeWindows } from "./window-arrangement.js";
 
 const MAIL_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E")`;
 const SEARCH_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")`;
@@ -591,11 +592,22 @@ export function buildRodexCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="rodex-icon"]) {
-      top: calc(var(--ro-view-top, 0px) + 14px) !important;
-      right: 220px !important;
+      /* Under the top bar's Menu button, so it covers none of the bar. */
+      top: calc(var(--ro-view-top, 0px) + 74px) !important;
+      right: calc(env(safe-area-inset-right) + clamp(134px, 14vw, 158px) + 6px) !important;
       z-index: 4100 !important;
     }
+    ${besideInventoryCss("rodex")}
   `;
+}
+
+// The client puts a screen-reader label ("Read mail") in a span beside the subject.
+export function mailSubject(titleEl) {
+  return [...(titleEl?.childNodes || [])]
+    .filter((node) => node.nodeType === 3)
+    .map((node) => node.textContent)
+    .join("")
+    .trim();
 }
 
 function readNativeMails(root) {
@@ -604,7 +616,7 @@ function readNativeMails(root) {
     const titleEl = li.querySelector(".mail-text .title .text[id^='mail_']");
     const senderEl = li.querySelector(".mail-text .sender .text[id^='sender_']");
     const id = (titleEl?.id || "").replace(/^mail_/, "");
-    const rawTitle = titleEl?.textContent?.trim() || "(No Subject)";
+    const rawTitle = mailSubject(titleEl) || "(No Subject)";
     const rawSender = senderEl?.getAttribute("sender") || senderEl?.textContent?.trim() || "Unknown";
     const imgBg = li.querySelector(".mail-image")?.getAttribute("data-background") || "";
     const contentBg = li.querySelector(".mail-content")?.getAttribute("data-background") || "";
@@ -739,6 +751,7 @@ export function attachRodexEnhancer(root, api, listen, components) {
     splitEl.classList.toggle("hidden", composeOpen);
     composeEl.classList.toggle("open", composeOpen);
     errorEl.textContent = "";
+    if (components) requestAnimationFrame(() => arrangeWindows(components));
   };
 
   const syncEmbeddedHosts = () => {
@@ -765,7 +778,7 @@ export function attachRodexEnhancer(root, api, listen, components) {
       }
       const att = summarizeRodexAttachments(state);
       const itemSlotsHtml = state.items.length
-        ? state.items.map((it) => `<div class="moba-rodex-slot" style="${it.bg ? `background-image:${it.bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">${it.bg ? "" : "Item"}<span class="moba-rodex-slot-amt">×${escapeHtml(it.amount)}</span></div>`).join("")
+        ? state.items.map((it) => `<div class="moba-rodex-slot" style="${it.bg ? `background-image:${escapeHtml(it.bg)};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">${it.bg ? "" : "Item"}<span class="moba-rodex-slot-amt">×${escapeHtml(it.amount)}</span></div>`).join("")
         : "";
       const zenyBadge = state.zeny > 0 ? `<div class="moba-rodex-slot" style="width:auto;padding:0 10px;color:var(--moba-c-attach-badge-text);">${state.zeny.toLocaleString()} z</div>` : "";
       rightEl.innerHTML = `
@@ -841,7 +854,7 @@ export function attachRodexEnhancer(root, api, listen, components) {
           const label = el.querySelector(".name")?.textContent?.trim() || el.getAttribute("title") || "Item";
           return `
             <div class="moba-rodex-slot-wrap" data-compose-slot="${idx}">
-              <div class="moba-rodex-slot" style="${bg ? `background-image:${bg};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">
+              <div class="moba-rodex-slot" style="${bg ? `background-image:${escapeHtml(bg)};background-size:28px 28px;background-repeat:no-repeat;background-position:center;` : ""}">
                 ${bg ? "" : escapeHtml(label)}
                 <span class="moba-rodex-slot-amt">×${escapeHtml(amt)}</span>
               </div>

@@ -1,6 +1,6 @@
 // Touch-friendly Trade (Deal) & Bank (Zeny Vault) tablet modals
 import { buildOffStateCss } from "./theme.js";
-import { isElVisible } from "./win-helpers.js";
+import { isElVisible, besideInventoryCss } from "./win-helpers.js";
 
 const MAX_RO_ZENY = 2_147_483_647;
 
@@ -204,6 +204,8 @@ export function buildTradeCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-badge {
+      flex-shrink: 0;
+      white-space: nowrap;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
@@ -422,6 +424,7 @@ export function buildTradeCss(icons) {
         grid-row: auto !important;
       }
     }
+    ${besideInventoryCss("trade")}
   ` + ZENY_CHIP_CSS;
 }
 

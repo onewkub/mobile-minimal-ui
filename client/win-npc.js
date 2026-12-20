@@ -1,4 +1,4 @@
-import { isElVisible } from "./win-helpers.js";
+import { isElVisible, dragItemOnto } from "./win-helpers.js";
 
 export const MAX_STORE_QTY = 9999;
 
@@ -918,17 +918,6 @@ export function attachNpcMenuEnhancer(root, _api, listen) {
   });
 }
 
-// The client counts its own double click from `click` events, and ignores a tap on
-// a Buy item without a touch screen, so move items the way a drag does.
-export function moveStoreItem(itemEl, targetWindow) {
-  const dataTransfer = new DataTransfer();
-  const fire = (el, type) =>
-    el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer }));
-  fire(itemEl, "dragstart");
-  fire(targetWindow, "drop");
-  fire(itemEl, "dragend");
-}
-
 export function findStoreItemByName(container, name) {
   const items = [...(container?.querySelectorAll(".item[data-index]") || [])];
   return items.find((el) => el.querySelector(".nameOverlay, .name")?.textContent === name) || null;
@@ -1092,7 +1081,7 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
         : outputContent.querySelector(`.item[data-index="${idx}"]`);
       if (targetEl) {
         pendingInputBox = { amount: Math.abs(delta), expires: Date.now() + 800 };
-        moveStoreItem(targetEl, delta > 0 ? outputWin : returnTo);
+        dragItemOnto(targetEl, delta > 0 ? outputWin : returnTo);
       }
     }
     syncCartSummary();

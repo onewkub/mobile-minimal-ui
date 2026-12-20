@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   arrangeWindows,
+  findItemWindow,
   createCharacterWindowFollower,
   createItemWindowFollower,
   isCharacterWindowOpen,
@@ -311,3 +312,31 @@ for (const name of Object.keys(ITEM_WINDOWS)) {
     assert.equal(arrangement(client), ITEM_WINDOWS[name]);
   });
 }
+
+test("Trade and a mail being written stand beside Inventory and take the tapped item", () => {
+  const win = (name, composing) => {
+    const attrs = {};
+    return {
+      name,
+      attrs,
+      host: { getAttribute: (k) => attrs[k], setAttribute: (k, v) => (attrs[k] = v) },
+      root: { querySelector: () => (composing ? {} : null) },
+    };
+  };
+  const visible = () => true;
+  const open = (...comps) => new Map(comps.map((c) => [c.name, c]));
+
+  const trade = win("Trade");
+  assert.equal(arrangeWindows(open(trade, win("InventoryV3")), visible), "trade");
+  assert.equal(trade.attrs["data-moba-paired"], "pair");
+
+  const mail = win("Rodex", true);
+  const writing = open(mail, win("InventoryV3"));
+  assert.equal(arrangeWindows(writing, visible), "mail");
+  assert.equal(findItemWindow(writing, visible).kind, "mail");
+
+  mail.root.querySelector = () => null;
+  assert.equal(arrangeWindows(writing, visible), null);
+  assert.equal(mail.attrs["data-moba-paired"], "solo");
+  assert.equal(findItemWindow(writing, visible), null);
+});
