@@ -121,6 +121,14 @@ export const GRADE_CSS = `
     color: var(--moba-c-text-highlight) !important;
     text-shadow: 0 1px 3px var(--moba-c-probability-shadow) !important;
   }
+  /* The chance sits on the tank artwork, which is pale in both Themes. */
+  ${H} #EnchantGrade .probability:not(:empty) {
+    align-self: center !important;
+    width: auto !important;
+    padding: 2px 12px !important;
+    border-radius: 999px !important;
+    background: var(--moba-c-well-92) !important;
+  }
   ${H} #EnchantGrade .enchant_container {
     visibility: visible !important;
     position: absolute !important;

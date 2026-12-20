@@ -327,6 +327,12 @@ export function buildChatRoomCss(icons) {
       box-sizing: border-box !important;
     }
 
+    /* The game colors the room owner a dark teal. */
+    :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .members .owner {
+      color: var(--moba-c-text-highlight) !important;
+      font-weight: 700 !important;
+    }
+
     :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .send {
       position: relative !important;
       inset: auto !important;
