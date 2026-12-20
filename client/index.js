@@ -11,6 +11,7 @@ import { registerSettingsTabs } from "./win-settings-tabs.js";
 import { mountPreGameFullscreenButton } from "./fullscreen.js";
 import { mountNpcNames } from "./npc-names.js";
 import { ensureAppHook } from "./app-hook.js";
+import { cacheViewportSize } from "./viewport-size.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -40,6 +41,7 @@ export default function mobileMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
   disableSpriteBatching();
   ensureAppHook();
+  api.cleanup(cacheViewportSize());
   const npcNames = mountNpcNames({ api });
   applyTheme();
   applyHudTheme();

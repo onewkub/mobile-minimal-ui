@@ -23,6 +23,10 @@ const CSS = `
   .moba-npc-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
   .moba-npc-name {
     position: absolute;
+    left: 0;
+    top: 0;
+    /* Placed with "translate", which moves a popup without laying the page out again. */
+    will-change: translate;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -80,7 +84,8 @@ function showRoom(entity, shown) {
 }
 
 export function mountNpcNames({ api }) {
-  const popups = new Map(); // entity -> { popup, label }
+  const popups = new Map(); // entity -> { popup, label, at }
+  const moved = new Set(); // the popups to place when the client's frame is done
   let layer = null;
 
   const getLayer = () => {
@@ -95,6 +100,17 @@ export function mountNpcNames({ api }) {
     return layer;
   };
 
+  // Written only after the client has drawn the whole frame: it reads the window's size for every
+  // actor, and a write between two reads makes the browser lay the page out again each time.
+  const place = () => {
+    for (const { popup, at } of moved) {
+      popup.style.translate = at;
+      // Appended here, so that a popup never shows before it has a place.
+      if (!popup.isConnected) getLayer().appendChild(popup);
+    }
+    moved.clear();
+  };
+
   const createPopup = (entity) => {
     const popup = document.createElement("div");
     popup.className = "moba-npc-name";
@@ -102,18 +118,20 @@ export function mountNpcNames({ api }) {
     icon.innerHTML = ICON;
     const label = document.createElement("span");
     popup.append(icon, label);
+    const entry = { popup, label, at: "" };
     // The client calls this every frame it draws the actor, in place of drawing its own label,
     // so the popup moves with the camera without lagging behind it.
     entity.display.render = (matrix) => {
       const { x, y } = headOnScreen(matrix);
-      popup.style.left = `${x}px`;
-      popup.style.top = `${y}px`;
-      // Appended here, so that a popup never shows before it has a place.
-      if (!popup.isConnected) getLayer().appendChild(popup);
+      const at = `${x}px ${y}px`;
+      if (at === entry.at) return;
+      entry.at = at;
+      // Runs when the client's frame returns, still ahead of the paint.
+      if (!moved.size) queueMicrotask(place);
+      moved.add(entry);
     };
     // The label the pointer may already have put up.
     entity.display.canvas?.remove();
-    const entry = { popup, label };
     popups.set(entity, entry);
     return entry;
   };
@@ -122,6 +140,7 @@ export function mountNpcNames({ api }) {
     const entry = popups.get(entity);
     if (!entry) return;
     popups.delete(entity);
+    moved.delete(entry);
     entry.popup.remove();
     delete entity.display.render; // back to the client's own
     showRoom(entity, true);

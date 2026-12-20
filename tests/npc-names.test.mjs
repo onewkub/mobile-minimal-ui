@@ -52,8 +52,8 @@ function element() {
       this.parent = null;
     },
     getBoundingClientRect() {
-      const x = parseFloat(this.style.left);
-      const y = parseFloat(this.style.top) + parseFloat(this.style.marginTop || 0);
+      const [x, top] = this.style.translate.split(" ").map(parseFloat);
+      const y = top + parseFloat(this.style.marginTop || 0);
       return { left: x - 40, right: x + 40, top: y, bottom: y + 24, width: 80, height: 24 };
     },
   };
@@ -88,7 +88,10 @@ function setup({ actors = null, stored = {} } = {}) {
     cleanup: (fn) => page.cleanups.push(fn),
   };
   /** The client's next frame: it draws the label of every actor that has one up. */
-  page.draw = () => list.forEach((a) => a.display.display && a.display.render(CENTRED));
+  page.draw = async (matrix = CENTRED) => {
+    list.forEach((a) => a.display.display && a.display.render(matrix));
+    await null; // the popups are placed once the frame is drawn
+  };
   page.popups = () => page.body.children.flatMap((layer) => layer.children.filter((c) => c.className === "moba-npc-name"));
   page.names = () => page.popups().map((popup) => popup.children[1].textContent);
   return { page, api, list };
@@ -96,7 +99,7 @@ function setup({ actors = null, stored = {} } = {}) {
 
 const dispose = (page) => page.cleanups.forEach((fn) => fn());
 
-test("puts a popup over every NPC in sight, and asks the server for the names it lacks", () => {
+test("puts a popup over every NPC in sight, and asks the server for the names it lacks", async () => {
   const actors = [
     actor(1),
     actor(2, { type: Entity.TYPE_NPC2, load: TYPE.NONE }),
@@ -109,26 +112,57 @@ test("puts a popup over every NPC in sight, and asks the server for the names it
   const names = mountNpcNames({ api });
   names.refresh();
   names.refresh();
-  page.draw();
+  await page.draw();
 
   assert.deepEqual(page.names(), ["Npc1"]);
-  assert.deepEqual(page.popups().map((p) => [p.style.left, p.style.top]), [["400px", "300px"]]);
+  assert.deepEqual(page.popups().map((p) => p.style.translate), ["400px 300px"]);
   assert.deepEqual(page.sent.map((p) => [p.AID, p.modern]), [[2, true]]);
 
   actors[1].display.load = TYPE.COMPLETE;
   actors[0].display.remove(); // the pointer left it
   names.refresh();
-  page.draw();
+  await page.draw();
   assert.deepEqual(page.names(), ["Npc1", "Npc2"]);
   dispose(page);
 });
 
-test("a popup goes when its NPC does", () => {
+test("popups move once the whole frame is drawn, not between two actors", async () => {
   const actors = [actor(1), actor(2)];
   const { page, api } = setup({ actors });
   const names = mountNpcNames({ api });
   names.refresh();
-  page.draw();
+  await page.draw();
+  const placed = () => page.popups().map((p) => p.style.translate);
+
+  // The camera moves: the same matrix, half a screen to the right.
+  const moved = CENTRED.map((value, i) => (i === 12 ? 0.5 : value));
+  const frame = page.draw(moved);
+  assert.deepEqual(placed(), ["400px 300px", "400px 300px"]);
+  await frame;
+  assert.deepEqual(placed(), ["600px 300px", "600px 300px"]);
+  dispose(page);
+});
+
+test("an NPC that goes before the frame is done leaves no popup behind", async () => {
+  const actors = [actor(1)];
+  const { page, api } = setup({ actors });
+  const names = mountNpcNames({ api });
+  names.refresh();
+  const frame = page.draw();
+  actors.length = 0;
+  names.refresh();
+  await frame;
+
+  assert.deepEqual(page.popups(), []);
+  dispose(page);
+});
+
+test("a popup goes when its NPC does", async () => {
+  const actors = [actor(1), actor(2)];
+  const { page, api } = setup({ actors });
+  const names = mountNpcNames({ api });
+  names.refresh();
+  await page.draw();
 
   actors.splice(0, 1);
   names.refresh();
@@ -136,12 +170,12 @@ test("a popup goes when its NPC does", () => {
   dispose(page);
 });
 
-test("a tap on a popup talks to that NPC, and any other tap is left to the world", () => {
+test("a tap on a popup talks to that NPC, and any other tap is left to the world", async () => {
   const actors = [actor(1)];
   const { page, api } = setup({ actors });
   const names = mountNpcNames({ api });
   names.refresh();
-  page.draw();
+  await page.draw();
 
   assert.equal(names.tapAt(400, 312), true);
   assert.equal(names.tapAt(400, 400), false);
@@ -154,12 +188,12 @@ test("a tap on a popup talks to that NPC, and any other tap is left to the world
   dispose(page);
 });
 
-test("popups of NPCs standing together stack instead of covering each other", () => {
+test("popups of NPCs standing together stack instead of covering each other", async () => {
   const actors = [actor(1), actor(2), actor(3)];
   const { page, api } = setup({ actors });
   const names = mountNpcNames({ api });
   names.refresh();
-  page.draw();
+  await page.draw();
   // Twice: the second pass must not lift the popups any further.
   names.refresh();
   names.refresh();
@@ -168,13 +202,13 @@ test("popups of NPCs standing together stack instead of covering each other", ()
   dispose(page);
 });
 
-test("turning names off hands the labels back to the client", () => {
+test("turning names off hands the labels back to the client", async () => {
   const actors = [actor(1), actor(2)];
   const stored = {};
   const { page, api } = setup({ actors, stored });
   const names = mountNpcNames({ api });
   names.refresh();
-  page.draw();
+  await page.draw();
   page.over = actors[1];
   stored.npcNames = false;
   names.refresh();
@@ -185,7 +219,7 @@ test("turning names off hands the labels back to the client", () => {
   dispose(page);
 });
 
-test("an NPC's sign gives way to its name, and a room that can be joined stays under it", () => {
+test("an NPC's sign gives way to its name, and a room that can be joined stays under it", async () => {
   const room = (limit) => ({ display: true, limit, node: { ui: [{ style: {} }] } });
   const actors = [actor(1), actor(2)];
   actors[0].room = room(0);
@@ -194,7 +228,7 @@ test("an NPC's sign gives way to its name, and a room that can be joined stays u
   const { page, api } = setup({ actors, stored });
   const names = mountNpcNames({ api });
   names.refresh();
-  page.draw();
+  await page.draw();
   names.refresh();
 
   const shown = () => actors.map((a) => a.room.node.ui[0].style.visibility);
