@@ -54,8 +54,13 @@ test("skills that cannot go on their caster ask the player to pick", () => {
   assert.equal(planCast("trap", poring, ME), "pick");
 });
 
-test("self, ground and item slots are used as they are, whatever is targeted", () => {
-  for (const kind of ["self", "ground", "other"]) {
+test("a ground skill is placed by dragging, never by a tap", () => {
+  assert.equal(planCast("ground", null, ME), "aim");
+  assert.equal(planCast("ground", poring, ME), "aim");
+});
+
+test("self skills and item slots are used as they are, whatever is targeted", () => {
+  for (const kind of ["self", "other"]) {
     assert.equal(planCast(kind, null, ME), "cast");
     assert.equal(planCast(kind, poring, ME), "cast");
   }

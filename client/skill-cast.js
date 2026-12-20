@@ -52,11 +52,13 @@ export function lockEnemy(api) {
 }
 
 // "cast": use the slot as it is. "lock": focus a monster first. "self": put it
-// on the caster. "pick": let the player tap the target.
+// on the caster. "pick": let the player tap the target. "aim": only a drag
+// places it, so a tap does not leave the client waiting for one.
 export function planCast(kind, target, playerId) {
   if (kind === "attack") return isEnemy(target, playerId) ? "cast" : "lock";
   if (kind === "support") return isAlly(target, playerId) ? "cast" : "self";
   if (kind === "others") return isAlly(target, playerId) ? "cast" : "pick";
   if (kind === "trap") return "pick";
+  if (kind === "ground") return "aim";
   return "cast";
 }

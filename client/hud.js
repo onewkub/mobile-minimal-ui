@@ -7,6 +7,7 @@ import { bindFullscreenButton } from "./fullscreen.js";
 import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from "./skill-cast.js";
 
 const LONG_PRESS_MS = 500;
+const CAST_HINT_MS = 1600;
 
 export function mountMobaHud({ api, listen, components, icons, settingsHub, onVisibilityChange }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
@@ -540,6 +541,21 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         backdrop-filter: var(--moba-blur-sm, none);
       }
       .cancel-zone[hidden] { display: none; }
+      .cast-hint {
+        position: absolute;
+        right: 6px;
+        bottom: 256px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.86);
+        border: 1px solid rgba(147, 197, 253, 0.75);
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .cast-hint[hidden] { display: none; }
       .cancel-zone.hot { transform: scale(1.1); background: rgba(239, 68, 68, 0.94); }
 
       .aim-tether {
@@ -703,6 +719,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
           <span class="row-badge" id="moba-row-num">1</span>
         </button>
         <div class="cancel-zone" id="moba-cancel" hidden>✕ Cancel</div>
+        <div class="cast-hint" id="moba-cast-hint" role="status" hidden>Drag to place</div>
       </div>
       <svg class="aim-tether" id="moba-aim-tether" hidden>
         <line id="moba-aim-line" x1="0" y1="0" x2="0" y2="0" />
@@ -726,6 +743,14 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   const aimLineEl = shadow.querySelector("#moba-aim-line");
   const reticleEl = shadow.querySelector("#moba-reticle");
   const cancelEl = shadow.querySelector("#moba-cancel");
+  const castHintEl = shadow.querySelector("#moba-cast-hint");
+  let castHintTimer = 0;
+  const showCastHint = (visible) => {
+    clearTimeout(castHintTimer);
+    castHintEl.hidden = !visible;
+    if (visible) castHintTimer = setTimeout(() => showCastHint(false), CAST_HINT_MS);
+  };
+  api.cleanup(() => clearTimeout(castHintTimer));
   const rowBtn = shadow.querySelector("#moba-row-btn");
   const rowNum = shadow.querySelector("#moba-row-num");
   rowNum.textContent = String(activeRow + 1);
@@ -1072,6 +1097,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     const kind = skillKind(slot?.getAttribute("data-tooltip"), readSkillIds(components));
     const snapshot = api.snapshot?.() || {};
     let plan = planCast(kind, snapshot.target, snapshot.player?.id);
+    showCastHint(plan === "aim");
+    if (plan === "aim") return;
     if (plan === "lock") plan = isTouchTargetingOn() && lockEnemy(api) ? "cast" : "pick";
     if (plan === "cast") {
       cast();
@@ -1127,6 +1154,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         state.aiming = true;
         endHold();
         btn.classList.add("aiming");
+        showCastHint(false);
         cancelEl.hidden = false;
         aimTetherEl.removeAttribute("hidden");
         reticleEl.hidden = false;
