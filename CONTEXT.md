@@ -141,11 +141,15 @@ Raising an item's grade (D, C, B, A).
 _Avoid_: enchant, refine
 
 **Theme**:
-The player's chosen color appearance, Light or Dark, for every **Window** and **Pregame Screen**. It does not change the **HUD**.
+The player's chosen color appearance, Light or Dark, for every **Window** and **Pregame Screen**. It does not change the **HUD**, which has its own **HUD Theme**.
 _Avoid_: skin, color mode
 
+**HUD Theme**:
+The player's chosen color appearance, Light or Dark, for the **HUD**. It is a separate choice from the **Theme**, and either can be Light while the other is Dark.
+_Avoid_: HUD skin, HUD mode
+
 **HUD**:
-The controls and readouts that float over the game world during play, such as the **Movement Joystick**, the **Action Cluster** and the HP/SP frame. It looks the same in either **Theme**.
+The controls and readouts that float over the game world during play, such as the **Movement Joystick**, the **Action Cluster** and the HP/SP frame. Its colors follow the **HUD Theme**, not the **Theme**.
 _Avoid_: overlay, game UI
 
 **Window**:

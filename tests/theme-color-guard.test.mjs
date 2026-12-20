@@ -8,9 +8,8 @@ const clientDir = new URL("../client/", import.meta.url);
 
 /** Permanent: these may always write literal colors. */
 const EXEMPT = Object.freeze({
-  "hud.js": "HUD, the same in either Theme",
-  "hud-css.js": "HUD parts of the client's own components",
   "theme-tokens.js": "token definitions",
+  "hud-tokens.js": "HUD token definitions",
   "icons.js": "artwork",
   "hair-colors.js": "artwork",
 });
@@ -116,11 +115,18 @@ test("every exempt file exists", () => {
 
 const HUD_FILES = ["hud.js", "hud-css.js"];
 
-test("the HUD reads no Theme token, so it looks the same in either Theme", () => {
+test("the HUD reads no Window Theme token, so the Theme never changes it", () => {
   for (const file of HUD_FILES) {
     const source = fs.readFileSync(new URL(file, clientDir), "utf8");
     assert.doesNotMatch(source, /--moba-[ct]-/, file);
   }
+});
+
+test("only the HUD reads HUD tokens, so the HUD Theme changes nothing else", () => {
+  const offenders = clientFiles
+    .filter((file) => !HUD_FILES.includes(file) && file !== "hud-tokens.js")
+    .filter((file) => /var\(\s*--moba-hud-/.test(fs.readFileSync(new URL(file, clientDir), "utf8")));
+  assert.deepEqual(offenders, [], "use a token from client/theme-tokens.js");
 });
 
 test("only the HUD reads the Glass blur setting directly, so Light Windows never blur", () => {
