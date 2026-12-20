@@ -1,4 +1,4 @@
-# moba-minimal-ui
+# mobile-minimal-ui
 
 Tablet/Mobile MOBA Minimal Frost + Dark Fantasy RPG UI mod for Ragnarok Offline.
 
@@ -7,8 +7,8 @@ Tablet/Mobile MOBA Minimal Frost + Dark Fantasy RPG UI mod for Ragnarok Offline.
 - Edit mod files here in `E:\Ro_Offline_Again\moba-minimal-ui\`.
 - **Do NOT modify** core application source code in `E:\Ro_Offline_Again\ragnarokoffline.app`.
 - Run `.\sync-to-app.ps1` after edits. It runs `node --check` on all `client/*.js` files and copies:
-  1. `mod.json`, `client/*` and `data/` (login/loading screen art) -> `%APPDATA%\Ragnarok Offline\state\mods\moba-minimal-ui\`
-  2. `client/*` (flat at root) -> `%APPDATA%\Ragnarok Offline\state\assets\plugins\moba-minimal-ui\`
+  1. `mod.json`, `client/*` and `data/` (login/loading screen art) -> `%APPDATA%\Ragnarok Offline\state\mods\mobile-minimal-ui\`
+  2. `client/*` (flat at root) -> `%APPDATA%\Ragnarok Offline\state\assets\plugins\mobile-minimal-ui\`
 - Click **Apply & restart** in the Ragnarok Offline desktop app after syncing (`robrowser-remoteclient` on `:3338` caches files in memory).
 
 ## Testing in the Live Game

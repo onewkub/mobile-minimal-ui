@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>moba-minimal-ui — Local Dev Harness</title>
+  <title>mobile-minimal-ui — Local Dev Harness</title>
   <style>
     html, body {
       margin: 0;
@@ -2057,8 +2057,8 @@ Weight : <font color="#777777">120</font></div></div>
     (await import("./mocks-commerce.js")).mountCommerceMocks({ createShadowComp, toggleWindow });
 
     // Load the real mod!
-    const { default: mobaMinimalUI } = await import("../client/index.js");
-    mobaMinimalUI({}, api);
+    const { default: mobileMinimalUI } = await import("../client/index.js");
+    mobileMinimalUI({}, api);
     statusEl.textContent = "Mod Loaded OK (No Freeze)";
   </script>
 </body>

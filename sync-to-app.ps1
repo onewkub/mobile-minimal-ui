@@ -6,9 +6,9 @@ $modJson = Join-Path $repoRoot "mod.json"
 $dataDir = Join-Path $repoRoot "data"
 
 $appState = Join-Path $env:APPDATA "Ragnarok Offline\state"
-$modDest = Join-Path $appState "mods\moba-minimal-ui"
+$modDest = Join-Path $appState "mods\mobile-minimal-ui"
 $modClientDest = Join-Path $modDest "client"
-$pluginDest = Join-Path $appState "assets\plugins\moba-minimal-ui"
+$pluginDest = Join-Path $appState "assets\plugins\mobile-minimal-ui"
 
 $jsFiles = Get-ChildItem -Path $clientDir -Filter "*.js" -File
 if ($jsFiles.Count -eq 0) {
@@ -20,6 +20,15 @@ foreach ($file in $jsFiles) {
     & node --check $file.FullName
     if ($LASTEXITCODE -ne 0) {
         throw "Syntax check failed for $($file.Name)"
+    }
+}
+
+# The mod was called moba-minimal-ui before. Its installed copy would load beside this one.
+foreach ($old in "mods\moba-minimal-ui", "assets\plugins\moba-minimal-ui") {
+    $oldPath = Join-Path $appState $old
+    if (Test-Path $oldPath) {
+        Remove-Item -Path $oldPath -Recurse -Force
+        Write-Host "Removed the copy installed under the old name: $oldPath"
     }
 }
 

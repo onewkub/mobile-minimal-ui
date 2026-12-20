@@ -1,4 +1,4 @@
-# MOBA Minimal UI
+# Mobile Minimal UI
 
 A mobile and tablet HUD overlay mod for Ragnarok Offline that provides MOBA-style touch controls and streamlined windows.
 

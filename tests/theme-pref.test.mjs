@@ -49,3 +49,10 @@ test("reading and saving survive blocked storage", () => {
   assert.equal(readThemePref(), "light");
   assert.doesNotThrow(() => saveThemePref("dark"));
 });
+
+test("a choice saved under the mod's old name still counts, until a new one is made", () => {
+  globalThis.localStorage = fakeStorage({ "ragnarok:plugin:moba-minimal-ui:theme": "dark" });
+  assert.equal(readThemePref(), "dark");
+  saveThemePref("light");
+  assert.equal(readThemePref(), "light");
+});

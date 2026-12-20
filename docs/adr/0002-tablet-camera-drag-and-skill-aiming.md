@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-`moba-minimal-ui` runs as a sandboxed client mod against a read-only `ragnarokoffline.app` / roBrowser runtime. Two tablet UX gaps arise from upstream behavior:
+`mobile-minimal-ui` runs as a sandboxed client mod against a read-only `ragnarokoffline.app` / roBrowser runtime. Two tablet UX gaps arise from upstream behavior:
 
 1. `Controls/Mobile.js` only triggers `Camera.rotate` on a strict two-finger parallel swipe (`touches.length > 1` with matching finger deltas) and disables it when `visualViewport.scale > 1.01`, making camera rotation unreliable on tablets.
 2. `ExtensionBridge` does not expose `EntityManager` mob lists or `SkillTargetSelection.TYPE` flags directly to mods, while `SkillTargetSelection` only auto-casts non-ground skills when `Session.TouchTargeting` is enabled and a `focusEntity` is already locked.

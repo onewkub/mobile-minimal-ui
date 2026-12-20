@@ -26,5 +26,5 @@ Consolidate all seven configuration and system surfaces into a single **Settings
 
 ## Consequences
 
-- `moba-minimal-ui` intercepts `Escape`, `Display`, `Controls`, and settings sub-window triggers to route into the **Settings Hub** and select the matching tab.
+- `mobile-minimal-ui` intercepts `Escape`, `Display`, `Controls`, and settings sub-window triggers to route into the **Settings Hub** and select the matching tab.
 - Native roBrowser settings controls must be bridged (read/write/apply) cleanly behind the unified tab views without breaking underlying preference persistence.
