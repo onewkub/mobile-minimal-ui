@@ -85,7 +85,7 @@ test("holding a skill, one tap on a slot places it and closes the window", () =>
 
 test("holding an item, one tap on a slot places that Bag item and closes the window", () => {
   const { window, writes, tapSlot, isOpen, footer } = mountWindow(bagOf(item(0, { index: 2, ITID: 501 })));
-  window.open(null, { kind: "item", id: 501, index: 2, unidentified: false });
+  window.open(null, { kind: "item", id: 501, bagIndex: 2, unidentified: false });
   assert.equal(footer(), "Tap a slot to place Red Potion");
   tapSlot(35);
   assert.deepEqual(writes, [["shortcut:assign", { slot: 35, kind: "item", id: 2 }]]);
@@ -95,7 +95,7 @@ test("holding an item, one tap on a slot places that Bag item and closes the win
 test("a held item that has moved in the Bag is placed from where it is now", () => {
   const { window, writes, tapSlot } = mountWindow(
     bagOf(item(0, { index: 2, ITID: 502 }), item(0, { index: 9, ITID: 501 })));
-  window.open(null, { kind: "item", id: 501, index: 2, unidentified: false });
+  window.open(null, { kind: "item", id: 501, bagIndex: 2, unidentified: false });
   tapSlot(0);
   assert.deepEqual(writes, [["shortcut:assign", { slot: 0, kind: "item", id: 9 }]]);
 });
@@ -103,7 +103,7 @@ test("a held item that has moved in the Bag is placed from where it is now", () 
 test("a held item that has left the Bag is not placed, and the window says so", () => {
   // Another item now sits where the held one was.
   const { window, writes, tapSlot, isOpen, footer } = mountWindow(bagOf(item(0, { index: 2, ITID: 502 })));
-  window.open(null, { kind: "item", id: 501, index: 2, unidentified: false });
+  window.open(null, { kind: "item", id: 501, bagIndex: 2, unidentified: false });
   tapSlot(0);
   window.sync();
   assert.deepEqual(writes, []);
@@ -216,9 +216,9 @@ test("the Use list counts a stack that changed on a Bag tab that is not open", (
 
 test("holds a usable or equippable Bag item by its type and place in the Bag", () => {
   assert.deepEqual(holdItem(bagItemEl(item(0, { index: 2, ITID: 501, count: 28 }))),
-    { kind: "item", id: 501, index: 2, count: 28, unidentified: false });
+    { kind: "item", id: 501, bagIndex: 2, count: 28, unidentified: false });
   assert.deepEqual(holdItem(bagItemEl(item(5, { IsIdentified: 0 }))),
-    { kind: "item", id: 1201, index: 7, count: 1, unidentified: true });
+    { kind: "item", id: 1201, bagIndex: 7, count: 1, unidentified: true });
 });
 
 test("holds nothing for an Etc item, worn equipment or no selection", () => {
@@ -251,7 +251,7 @@ function fakeToolbar() {
     querySelectorAll: () => buttons,
     querySelector: (selector) => {
       if (selector === "[data-moba-qs-item]") return buttons.find((entry) => entry.dataset.mobaQsItem) || null;
-      if (selector === ".moba-qs-toggle") return buttons.find((entry) => entry.className === "moba-qs-toggle") || null;
+      if (selector === ".moba-quick-slot") return buttons.find((entry) => entry.className === "moba-quick-slot") || null;
       return null;
     },
     appendChild: (added) => buttons.push(added),

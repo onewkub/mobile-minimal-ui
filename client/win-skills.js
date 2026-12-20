@@ -397,7 +397,7 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
     display: none !important;
   }
-  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-qs-toggle {
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-quick-slot {
     margin-left: auto !important;
     min-height: 39px !important;
     padding: 0 14px !important;

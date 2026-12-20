@@ -22,7 +22,7 @@ _Avoid_: Skill button, ability slot
 
 **Shortcut Slot**:
 One of the 36 places that can each hold a skill or an item for quick use.
-_Avoid_: hotbar, quick slot, skill slot
+_Avoid_: hotbar, quick slot, skill slot. The one allowed use of "quick slot" is the label of the `Quick Slot` button, which the spec names: it opens the **Shortcut Slots** window holding the selected skill or item.
 
 **Shortcut Row**:
 A set of nine **Shortcut Slots** (`F1`–`F9`). There are four, and the **HUD** shows one at a time.

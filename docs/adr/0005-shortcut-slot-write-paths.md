@@ -25,6 +25,11 @@ The client's hidden `ShortCut` component accepts drops, and a mod can dispatch o
 
 ## Reading what the bridge does not give
 
-The window also has to list the Bag and tell a skill slot from an item slot, and mods get neither: they see a component's shadow root, not its data. The client does hand its own data to whatever is dragged, so the mod dispatches `dragstart` and `dragend` on a Bag item or a filled slot and reads the payload. The Bag draws only its open tab, so listing it opens each tab in turn (`mousedown`) and reopens the player's, within one task so nothing is painted in between.
+The window also has to list the Bag and tell whether a **Shortcut Slot** holds a skill or an item, and mods get neither: they see a component's shadow root, not its data. What it takes from the client's internals instead:
 
-A client update that changes these handlers leaves the Use and Equip lists empty and hides the level control.
+- **Dragged data.** The client hands its own data to whatever is dragged, so the mod dispatches `dragstart` and `dragend` on a Bag item or a filled slot and reads the payload. Doing so ends a drag the player is making, so a slot is read again only when it shows a change.
+- **Bag tabs.** The Bag draws only its open tab, so listing it opens each tab in turn (`mousedown`), reopens the player's and puts back the elements shown before, all within one task so nothing is painted in between. Putting them back keeps the player's selected item.
+- **The saved Bag tab.** The Bag highlights no tab until the player taps one, so which tab it opened on is read from the client's saved `InventoryV3` preference in `localStorage`.
+- **The drag in progress.** A stack on a tab that is not open changes without a trace in the page, so the Use list is also read again every two seconds. That timed read waits while the client's `window._OBJ_DRAG_` says a drag is under way.
+
+A client update that changes the drag handlers leaves the Use and Equip lists empty and hides the level control.

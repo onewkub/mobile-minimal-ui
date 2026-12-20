@@ -1,6 +1,7 @@
 // Decides who a tapped Skill Orb should cast on. The client's touch targeting
 // sends every targeted skill to whatever is focused, so a Heal would land on a
 // monster and a dead one would swallow the next skill.
+import { tooltipName } from "./shortcut-slots.js";
 import { SKILL_TARGETS } from "./skill-targets.js";
 
 const KIND_BY_ID = new Map(
@@ -36,8 +37,7 @@ export function readSkillIds(components) {
 
 // "other" covers items, empty slots and skills the table does not know.
 export function skillKind(tooltip, ids) {
-  const name = String(tooltip || "").replace(/^\[[^\]]*\]\s*/, "").trim();
-  return KIND_BY_ID.get(ids.get(name)) || "other";
+  return KIND_BY_ID.get(ids.get(tooltipName(tooltip))) || "other";
 }
 
 // "cast": use the slot as it is. "lock": focus a monster first. "self": put it

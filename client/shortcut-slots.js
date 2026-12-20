@@ -1,4 +1,4 @@
-import { dropPayload } from "./win-helpers.js";
+import { dragData, dropPayload } from "./win-helpers.js";
 
 /** Reads and writes the 36 Shortcut Slots through the client's hidden ShortCut component. */
 export const ROW_SIZE = 9;
@@ -9,6 +9,10 @@ export const rowOf = (index) => Math.floor(index / ROW_SIZE);
 export const slotElement = (components, index) =>
   components.get("ShortCut")?.root?.querySelector(`.container[data-index="${index}"]`) || null;
 
+/** The name in a slot's tooltip. The client prefixes the bound key, which may itself be a
+ * bracket: "[ F1 ] Red Potion", "[ ] ] Heal". */
+export const tooltipName = (tooltip) => String(tooltip || "").replace(/^\[ .*? \] /, "").trim();
+
 /** `amount` is the item count or the skill level. A slot with no icon is empty: the client
  * leaves the old tooltip on a cleared slot, and draws nothing for a used-up item. */
 export function readSlot(components, index) {
@@ -18,8 +22,7 @@ export function readSlot(components, index) {
   return {
     index,
     image,
-    // The client prefixes the key binding: "[ F1 ] Red Potion".
-    name: (el.getAttribute("data-tooltip") || "").replace(/^\[ .*? \] /, ""),
+    name: tooltipName(el.getAttribute("data-tooltip")),
     amount: el.querySelector(".amount")?.textContent?.trim() || "",
   };
 }
@@ -62,19 +65,19 @@ export function readSkills(components) {
 
 /** What the client keeps for a filled slot: `{isSkill, id}`, or null. The slot itself draws
  * skills and items alike, so this asks for what a drag from it would carry. */
-export function readHeld(components, index) {
+export function readSlotContent(components, index) {
   const icon = slotElement(components, index)?.querySelector(".icon");
   const data = icon ? dragData(icon) : null;
   return data ? { isSkill: Boolean(data.isSkill), id: data.ID } : null;
 }
 
-/** The level choice for a slot, or null. `held` is what `readHeld` says is in it. `down` and
+/** The level choice for a slot, or null. `content` is what `readSlotContent` says is in it. `down` and
  * `up` are the nearest levels no other slot in its Shortcut Row holds for the skill, or null:
  * the client empties any slot in the row that holds the same skill at the level written. */
-export function levelControl(slots, index, skills, held) {
+export function levelControl(slots, index, skills, content) {
   const slot = slots[index];
-  if (!slot?.image || !held?.isSkill) return null;
-  const skill = skills.find((entry) => entry.selectable && entry.id === held.id);
+  if (!slot?.image || !content?.isSkill) return null;
+  const skill = skills.find((entry) => entry.selectable && entry.id === content.id);
   if (!skill) return null;
   const level = Number(slot.amount);
   const taken = new Set(slots
@@ -111,21 +114,6 @@ const ITEM_KINDS = new Map([
   [0, "use"], [2, "use"], [11, "use"], [18, "use"],
   [4, "equip"], [5, "equip"], [7, "equip"], [8, "equip"], [12, "equip"],
 ]);
-
-/** The client hands an item's own data to whatever is dragged, and exposes it no other way. */
-function dragData(el) {
-  let payload = "";
-  const fire = (type) => {
-    const event = new Event(type, { bubbles: true, cancelable: true });
-    Object.defineProperty(event, "dataTransfer", {
-      value: { setData: (_, value) => { payload = value; }, setDragImage: () => {} },
-    });
-    el.dispatchEvent(event);
-  };
-  fire("dragstart");
-  fire("dragend");
-  return payload ? JSON.parse(payload).data : null;
-}
 
 /** The Bag tab the client saved last, for when the Bag itself does not show which is open: no
  * tab is highlighted until the player taps one (ADR 0005). */
@@ -174,8 +162,8 @@ function readBagTabs(root, rememberedTab) {
 
 const bagRoot = (components) => (components.get("InventoryV3") || components.get("Inventory"))?.root;
 
-/** What can go in a slot from the Bag: `{use, equip}`, one `{id, index, count, unidentified}`
- * per item type, where `index` is the Bag item to place. Worn equipment is not in the Bag. */
+/** What can go in a slot from the Bag: `{use, equip}`, one `{id, bagIndex, count, unidentified}`
+ * per item type, where `bagIndex` is the Bag item to place. Worn equipment is not in the Bag. */
 export function readBag(components, rememberedTab = savedBagTab()) {
   const types = new Map();
   for (const item of readBagTabs(bagRoot(components), rememberedTab)) {
@@ -184,11 +172,11 @@ export function readBag(components, rememberedTab = savedBagTab()) {
     const unidentified = !item.IsIdentified;
     const entry = types.get(item.ITID);
     if (!entry) {
-      types.set(item.ITID, { kind, id: item.ITID, index: item.index, count: item.count || 1, unidentified });
+      types.set(item.ITID, { kind, id: item.ITID, bagIndex: item.index, count: item.count || 1, unidentified });
       continue;
     }
     entry.count += item.count || 1;
-    if (entry.unidentified && !unidentified) Object.assign(entry, { index: item.index, unidentified });
+    if (entry.unidentified && !unidentified) Object.assign(entry, { bagIndex: item.index, unidentified });
   }
   const of = (wanted) => [...types.values()]
     .filter((entry) => entry.kind === wanted)
@@ -215,7 +203,7 @@ export function holdItem(el) {
   const item = el ? dragData(el) : null;
   const kind = item && ITEM_KINDS.get(item.type);
   if (!kind || (item.WearState && kind === "equip")) return null;
-  return { kind: "item", id: item.ITID, index: item.index, count: item.count || 1, unidentified: !item.IsIdentified };
+  return { kind: "item", id: item.ITID, bagIndex: item.index, count: item.count || 1, unidentified: !item.IsIdentified };
 }
 
 /** The entry to hold for a skill, or null unless it is a learned active skill. */
@@ -229,11 +217,11 @@ export function findHeld(components, held) {
   if (held.kind === "skill") return held;
   const { use, equip } = readBag(components);
   const item = [...use, ...equip].find((entry) => entry.id === held.id);
-  return item ? { ...held, index: item.index } : null;
+  return item ? { ...held, bagIndex: item.bagIndex } : null;
 }
 
 /** Places what the player holds, from the Skill Tree or the Bag: `{kind: "skill", id}` or
- * `{kind: "item", index}` with the item's place in the Bag. */
+ * `{kind: "item", id, bagIndex}` with the item type and its place in the Bag. */
 export function placeHeld(api, slot, held) {
-  return held.kind === "skill" ? placeSkill(api, slot, held.id) : placeItem(api, slot, held.index);
+  return held.kind === "skill" ? placeSkill(api, slot, held.id) : placeItem(api, slot, held.bagIndex);
 }

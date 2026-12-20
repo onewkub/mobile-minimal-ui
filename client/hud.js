@@ -2,7 +2,7 @@ import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost } from "./windows.js";
 import { arrangeWindows, isCharacterWindowOpen, toggleCharacterWindow } from "./window-arrangement.js";
 import { createMenuDrawer } from "./win-menu.js";
 import { createShortcutSlotsWindow } from "./win-shortcut-slots.js";
-import { readSlot } from "./shortcut-slots.js";
+import { readSlot, slotElement, slotIndex } from "./shortcut-slots.js";
 import { bindFullscreenButton } from "./fullscreen.js";
 import { isEnemy, isGone, planCast, readSkillIds, skillKind } from "./skill-cast.js";
 
@@ -1082,9 +1082,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   function tapSlot(slotIdx) {
     const tap = ++tapCount;
     ensureTouchTargeting();
-    const index = activeRow * 9 + slotIdx;
+    const index = slotIndex(activeRow, slotIdx);
     const cast = () => api.actions.perform("shortcut", { index });
-    const slot = components.get("ShortCut")?.root?.querySelector(`.container[data-index="${index}"]`);
+    const slot = slotElement(components, index);
     const kind = skillKind(slot?.getAttribute("data-tooltip"), readSkillIds(components));
     const snapshot = api.snapshot?.() || {};
     let plan = planCast(kind, snapshot.target, snapshot.player?.id);
@@ -1118,7 +1118,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       e.preventDefault();
       btn.setPointerCapture(e.pointerId);
       endHold();
-      const index = activeRow * 9 + slotIdx;
+      const index = slotIndex(activeRow, slotIdx);
       if (!readSlot(components, index).image) {
         holdTimer = setTimeout(() => {
           state = null;
@@ -1152,7 +1152,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
           state.restoreTouchTargeting = true;
           getTouchTargetBtn()?.click();
         }
-        api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
+        api.actions.perform("shortcut", { index: slotIndex(activeRow, slotIdx) });
       }
       if (state.aiming) {
         const cx = window.innerWidth / 2;
@@ -1417,8 +1417,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     const rowChanged = activeRow !== lastShortcutRow;
     lastShortcutRow = activeRow;
     for (const { el: btn, slotIdx, lblEl } of slotBtns) {
-      const index = activeRow * 9 + slotIdx;
-      const slot = shortcuts.root.querySelector(`.container[data-index="${index}"]`);
+      const slot = slotElement(components, slotIndex(activeRow, slotIdx));
       const image = slot?.querySelector(".img")?.style.backgroundImage || "";
       const tip = image ? slot?.getAttribute("data-tooltip") || "" : "";
       if (!rowChanged && image === lastSlotImages[slotIdx] && tip === lastSlotTips[slotIdx]) {

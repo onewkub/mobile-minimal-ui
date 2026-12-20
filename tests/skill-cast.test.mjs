@@ -12,6 +12,8 @@ test("a slot's tooltip leads to the skill's target type", () => {
   assert.equal(skillKind("[ F1 ] Heal", ids), "support");
   assert.equal(skillKind("[ F2 ] Bash", ids), "attack");
   assert.equal(skillKind("Hiding", ids), "self");
+  // The key bound to the slot can be the closing bracket itself.
+  assert.equal(skillKind("[ ] ] Heal", ids), "support");
   assert.equal(skillKind("[ F4 ] Sanctuary", ids), "ground");
   assert.equal(skillKind("[ F4 ] Resurrection", ids), "others");
   assert.equal(skillKind("[ F5 ] Red Potion", ids), "other");

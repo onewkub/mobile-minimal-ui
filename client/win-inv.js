@@ -321,13 +321,13 @@ export function buildInvCss(icons) {
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
       display: none !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-toggle {
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-quick-slot {
       margin-left: auto !important;
       background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-accent-deep-24)) !important;
       border: 1px solid var(--moba-c-accent-line-52) !important;
       color: var(--moba-c-control-text) !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide] .moba-qs-toggle {
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide] .moba-quick-slot {
       display: none !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar output {
@@ -371,7 +371,7 @@ export function attachInvToolbarEnhancer(root, api, listen, components, holdForS
     pick: () => holdItem(root.querySelector(".item.ro-mobile-selected")),
     onPick: (entry) => holdForSlot?.(entry),
   };
-  // Etc items cannot go in a slot, so their tab offers no Quick Slot.
+  // Etc items cannot go in a slot, so their tab offers no `Quick Slot` button.
   const updateTabContext = (toolbar) => {
     const tabs = [...root.querySelectorAll("#InventoryV3 .tabs button")];
     const highlighted = tabs.findIndex((tab) => tab.classList.contains("selected"));

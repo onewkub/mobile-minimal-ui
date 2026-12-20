@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  clearSlot, levelControl, placeItem, placeSkill, readBag, readHeld, readSkills, readSlots, setSlotLevel,
+  clearSlot, levelControl, placeItem, placeSkill, readBag, readSlotContent, readSkills, readSlots, setSlotLevel,
 } from "../client/shortcut-slots.js";
 
 /** The shortcut bar as the running client draws it: a filled slot holds `.img` and `.amount`,
@@ -155,10 +155,10 @@ test("asks the shortcut bar whether a filled slot holds a skill or an item, and 
     0: { image: 'url("bolt.png")', held: { isSkill: true, ID: 19, count: 3 } },
     1: { image: 'url("potion.png")', held: { isSkill: false, ID: 501, count: 28 } },
   });
-  assert.deepEqual(readHeld(components, 0), { isSkill: true, id: 19 });
-  assert.deepEqual(readHeld(components, 1), { isSkill: false, id: 501 });
-  assert.equal(readHeld(components, 2), null);
-  assert.equal(readHeld(new Map(), 0), null);
+  assert.deepEqual(readSlotContent(components, 0), { isSkill: true, id: 19 });
+  assert.deepEqual(readSlotContent(components, 1), { isSkill: false, id: 501 });
+  assert.equal(readSlotContent(components, 2), null);
+  assert.equal(readSlotContent(new Map(), 0), null);
 });
 
 test("placing a skill goes through the bridge's assign action, which takes no level", () => {
@@ -248,13 +248,13 @@ const favouriteCard = item(9, 4001, CARD, { PlaceETCTab: 2 });
 const bag = [[redPotion, flyWing], [knife, refinedKnife], [jellopy], [favouriteShirt, favouriteTicket, favouriteCard]];
 
 const useList = [
-  { id: 501, index: 2, count: 28, unidentified: false },
-  { id: 601, index: 3, count: 5, unidentified: false },
-  { id: 12210, index: 7, count: 2, unidentified: false },
+  { id: 501, bagIndex: 2, count: 28, unidentified: false },
+  { id: 601, bagIndex: 3, count: 5, unidentified: false },
+  { id: 12210, bagIndex: 7, count: 2, unidentified: false },
 ];
 const equipList = [
-  { id: 1201, index: 4, count: 2, unidentified: false },
-  { id: 2301, index: 6, count: 1, unidentified: false },
+  { id: 1201, bagIndex: 4, count: 2, unidentified: false },
+  { id: 2301, bagIndex: 6, count: 1, unidentified: false },
 ];
 
 test("lists everything usable and equippable in the Bag, favourites included, once per item type", () => {
@@ -300,7 +300,7 @@ test("leaves worn equipment out, and marks a type the character has not identifi
   const worn = item(4, 1201, WEAPON, { WearState: 2 });
   const unknown = item(6, 2301, ARMOR, { IsIdentified: 0 });
   const { components } = fakeBag([[], [worn, unknown], [], []]);
-  assert.deepEqual(readBag(components).equip, [{ id: 2301, index: 6, count: 1, unidentified: true }]);
+  assert.deepEqual(readBag(components).equip, [{ id: 2301, bagIndex: 6, count: 1, unidentified: true }]);
 });
 
 test("lists nothing before the client has a Bag", () => {

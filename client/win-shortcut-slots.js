@@ -3,7 +3,7 @@
  * Skill Tree or the Bag), it shows only the slots, and one tap places it and closes. */
 import {
   ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, findHeld, levelControl, placeHeld, placeItem, placeSkill, readBag,
-  readHeld, readSkills, readSlots, setSlotLevel,
+  readSlotContent, readSkills, readSlots, rowOf, setSlotLevel, slotIndex,
 } from "./shortcut-slots.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
@@ -17,7 +17,7 @@ const EMPTY_LIST = {
   equip: "No equipment in the Bag",
 };
 
-const slotName = (index) => `Row ${Math.floor(index / ROW_SIZE) + 1} · F${(index % ROW_SIZE) + 1}`;
+const slotName = (index) => `Row ${rowOf(index) + 1} · F${(index % ROW_SIZE) + 1}`;
 
 export const SHORTCUT_SLOTS_CSS = `
   :host {
@@ -237,7 +237,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     ...Array.from({ length: ROW_COUNT }, (_, row) =>
       `<span class="ss-row" data-row="${row}">${row + 1}</span>` +
       spaced(columns.map((column) =>
-        `<button type="button" class="ss-slot${column < 4 ? " orb" : ""}" data-index="${row * ROW_SIZE + column}">` +
+        `<button type="button" class="ss-slot${column < 4 ? " orb" : ""}" data-index="${slotIndex(row, column)}">` +
         `<span class="ss-icon"></span><span class="ss-amount"></span></button>`)),
     ),
   ].join("");
@@ -301,7 +301,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   let bag = null; // the Bag as last read, or null to read it again
   let bagSeen = "";
   let bagReadAt = 0;
-  let content = { seen: "", held: null }; // what is in the selected slot, as last read
+  let lastRead = { seen: "", content: null }; // what is in the selected slot, as last read
   const icons = new Map(); // item type -> promise of its icon URL
 
   // Runs on every HUD sync, so the DOM is only written where something changed.
@@ -373,8 +373,8 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   const contentOf = (slot) => {
     if (!slot?.image) return null;
     const seen = [slot.index, slot.image, slot.name, slot.amount].join("|");
-    if (seen !== content.seen) content = { seen, held: readHeld(components, slot.index) };
-    return content.held;
+    if (seen !== lastRead.seen) lastRead = { seen, content: readSlotContent(components, slot.index) };
+    return lastRead.content;
   };
 
   const render = () => {
@@ -390,7 +390,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
         icon.style.backgroundImage = image;
       }
       setText(button.lastElementChild, amount);
-      button.classList.toggle("current", Math.floor(index / ROW_SIZE) === activeRow);
+      button.classList.toggle("current", rowOf(index) === activeRow);
       button.classList.toggle("selected", index === selected);
       button.setAttribute("aria-pressed", String(index === selected));
       const label = `${slotName(index)}: ${name || "empty"}`;
@@ -435,7 +435,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     selected = index;
     holding = entry;
     bag = null;
-    content = { seen: "", held: null };
+    lastRead = { seen: "", content: null };
     windowEl.hidden = false;
     showHeld();
     render();
@@ -471,7 +471,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
       // Read afresh: the item may have been used up, or moved in the Bag, since it was listed.
       bag = readBag(components);
       const item = bag[tab].find((candidate) => candidate.id === id);
-      if (item) placeItem(api, selected, item.index);
+      if (item) placeItem(api, selected, item.bagIndex);
     }
     render();
   });

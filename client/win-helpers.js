@@ -496,10 +496,10 @@ export function enhanceQuickSlotToolbar(root, listen, { pick, onPick }) {
     if (/^Set\s*F\d+$/i.test((btn.textContent || "").trim())) btn.dataset.mobaQsItem = "1";
   }
 
-  if (toolbar.querySelector("[data-moba-qs-item]") && !toolbar.querySelector(".moba-qs-toggle")) {
+  if (toolbar.querySelector("[data-moba-qs-item]") && !toolbar.querySelector(".moba-quick-slot")) {
     const quickSlot = document.createElement("button");
     quickSlot.type = "button";
-    quickSlot.className = "moba-qs-toggle";
+    quickSlot.className = "moba-quick-slot";
     quickSlot.textContent = "Quick Slot";
     listen(quickSlot, "click", (e) => {
       e.stopPropagation();
@@ -518,6 +518,22 @@ export function escapeHtml(text) {
     ">": "&gt;",
     '"': "&quot;",
   }[c]));
+}
+
+/** What a drag from a client element would carry. The client hands its own data to whatever is
+ * dragged and exposes it no other way, so the drag is started and ended at once. */
+export function dragData(el) {
+  let payload = "";
+  const fire = (type) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "dataTransfer", {
+      value: { setData: (_, value) => { payload = value; }, setDragImage: () => {} },
+    });
+    el.dispatchEvent(event);
+  };
+  fire("dragstart");
+  fire("dragend");
+  return payload ? JSON.parse(payload).data : null;
 }
 
 /** Drops a payload on a client element that takes drops, as a finished drag would. */
