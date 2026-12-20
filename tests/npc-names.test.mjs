@@ -184,3 +184,25 @@ test("turning names off hands the labels back to the client", () => {
   assert.equal(actors[0].display.render, Display.prototype.render);
   dispose(page);
 });
+
+test("an NPC's sign gives way to its name, and a room that can be joined stays under it", () => {
+  const room = (limit) => ({ display: true, limit, node: { ui: [{ style: {} }] } });
+  const actors = [actor(1), actor(2)];
+  actors[0].room = room(0);
+  actors[1].room = room(20);
+  const stored = {};
+  const { page, api } = setup({ actors, stored });
+  const names = mountNpcNames({ api });
+  names.refresh();
+  page.draw();
+  names.refresh();
+
+  const shown = () => actors.map((a) => a.room.node.ui[0].style.visibility);
+  assert.deepEqual(shown(), ["hidden", ""]);
+  assert.deepEqual(page.popups().map((p) => "stacked" in p.dataset), [false, true]);
+
+  stored.npcNames = false;
+  names.refresh();
+  assert.deepEqual(shown(), ["", ""]);
+  dispose(page);
+});
