@@ -1566,7 +1566,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       targetEl.hidden = targetHidden;
     }
     if (!targetHidden) {
-      const nextTargetName = state.target.name;
+      // The game hides what follows "#" in a name, such as Zonda Teleportation#pro.
+      const nextTargetName = String(state.target.name ?? "").split("#")[0];
       if (nextTargetName !== prevHud.targetName) {
         prevHud.targetName = nextTargetName;
         targetNameEl.textContent = nextTargetName;
