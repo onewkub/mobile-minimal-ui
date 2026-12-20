@@ -182,7 +182,9 @@
             if (sc && skillEl) {
               const src = skillEl.querySelector(".icon img")?.getAttribute("src") || "";
               const name = skillEl.querySelector(".name")?.childNodes?.[0]?.textContent?.trim() || `Skill #${args.id}`;
-              fillSlot(args.slot, { isSkill: true, ID: args.id, count: 1, name, image: src ? `url("${src}")` : "" });
+              const count = Number(skillEl.querySelector(".level .current")?.textContent) || 1;
+              removeFromRow(args.slot, { isSkill: true, ID: args.id, count });
+              fillSlot(args.slot, { isSkill: true, ID: args.id, count, name, image: src ? `url("${src}")` : "" });
               api.emit("ui:append", sc);
             }
           } else if (action === "target") {
@@ -586,6 +588,15 @@
       el.querySelector(".amount").textContent = String(count);
       el.setAttribute("data-tooltip", `[ ${slotKeys[idx]} ] ${name}`);
     }
+    function removeFromRow(idx, next) {
+      const row = Math.floor(idx / 9);
+      for (let other = row * 9; other < row * 9 + 9; other++) {
+        const held = slotContents[other];
+        if (held?.ID && held.isSkill === next.isSkill && held.ID === next.ID && (!next.isSkill || held.count === next.count)) {
+          fillSlot(other, { isSkill: false, ID: 0, count: 0 });
+        }
+      }
+    }
     // As the client: clearing leaves the tooltip behind, and only the same row loses a duplicate.
     for (let idx = 0; idx < 36; idx++) {
       const column = idx % 9;
@@ -615,15 +626,10 @@
         : drag.from === "ShortCut" ? { isSkill: data.isSkill, ID: data.ID, count: data.count }
         : null;
       if (!next) return;
-      const row = Math.floor(idx / 9);
-      for (let other = row * 9; other < row * 9 + 9; other++) {
-        const held = slotContents[other];
-        if (held?.ID && held.isSkill === next.isSkill && held.ID === next.ID && (!next.isSkill || held.count === next.count)) {
-          fillSlot(other, { isSkill: false, ID: 0, count: 0 });
-        }
-      }
-      // An empty ID draws nothing. Naming anything else is beyond what the mock needs.
-      fillSlot(idx, { ...next, name: `#${next.ID}`, image: next.ID ? (next.isSkill ? sampleSkillSvg : samplePotionSvg) : "" });
+      removeFromRow(idx, next);
+      // An empty ID draws nothing.
+      const name = (next.isSkill && mockSkills.find((s) => s.id === next.ID)?.name) || `#${next.ID}`;
+      fillSlot(idx, { ...next, name, image: next.ID ? (next.isSkill ? sampleSkillSvg : samplePotionSvg) : "" });
       updateTelemetry(`shortcutDrop(${idx},${next.ID},${next.count})`);
     });
 
@@ -631,6 +637,7 @@
       `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="6" fill="${bg}"/><text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff">${label}</text></svg>`)}`;
 
     let mockSkillPoints = 8;
+    const mockSelectable = [5];
     const mockSkills = [
       // Tab 1: Novice
       { tab: 1, id: 1, row: 0, col: 0, name: "Basic Skill", lv: 9, max: 9, type: "Passive", prereq: "", color: "#0284c7", abbr: "BS" },
@@ -661,9 +668,9 @@
           } else {
             html += `
               <td data-row="${r}" data-col="${c}">
-                <div class="skill" data-index="${s.id}" data-prereq="${s.prereq}" data-max-level="${s.max}">
+                <div class="skill${mockState(s)}" data-index="${s.id}" data-prereq="${s.prereq}" data-max-level="${s.max}">
                   <div class="icon"><img src="${makeIconSvg(s.color, s.abbr)}" alt="${s.name}" /></div>
-                  <div class="name">${s.name}<span class="level">${s.lv}/${s.max}</span></div>
+                  <div class="name">${s.name}${mockLevel(s)}</div>
                   <span class="type">${s.type}</span>
                   <div class="levelupcontainer"><button type="button" class="increase">+</button></div>
                 </div>
@@ -676,6 +683,12 @@
       return html;
     };
 
+    // As the client: learned skills are marked, and only some let the player choose a level.
+    const mockState = (s) => (!s.lv ? " disabled" : s.type === "Active" ? " active" : " passive");
+    const mockLevel = (s) =>
+      `<span class="level"><span class="current">${s.lv}</span>/<span class="max">${s.max}</span></span>` +
+      (mockSelectable.includes(s.id) ? '<button type="button" class="currentUp" hidden></button>' : "");
+
     const renderMiniList = (tabNum) => {
       const tabSkills = mockSkills.filter((s) => s.tab === tabNum);
       return `<table><tbody>${tabSkills
@@ -683,9 +696,9 @@
           (s) => `
           <tr>
             <td>
-              <div class="skill" data-index="${s.id}">
+              <div class="skill${mockState(s)}" data-index="${s.id}">
                 <div class="icon"><img src="${makeIconSvg(s.color, s.abbr)}" alt="${s.name}" /></div>
-                <td class="selectable"><div class="name">${s.name} <span class="level">${s.lv}/${s.max}</span></div></td>
+                <td class="selectable"><div class="name">${s.name} ${mockLevel(s)}</div></td>
                 <td class="type">${s.type}</td>
               </div>
             </td>
