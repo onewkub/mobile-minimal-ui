@@ -12,6 +12,7 @@ const TILE_SVGS = {
   achievements: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>`,
   chatroom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2a4 4 0 0 0 4 4h1v3l3-3h4a4 4 0 0 0 4-4z"/><path d="M17 7h2a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-1v3l-3-3h-1"/></svg>`,
   target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>`,
+  "shortcut-slots": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
 };
 
@@ -59,6 +60,7 @@ export const MENU_TILES = [
     basicSelector: ".chat, .chatroom, [data-ui='ChatRoomCreate']",
     altKey: { key: "c", code: "KeyC", keyCode: 67 },
   },
+  { id: "shortcut-slots", label: "Shortcut Slots", action: "shortcut-slots" },
   { id: "target", label: "Target", action: "target" },
   {
     id: "settings",
@@ -83,8 +85,12 @@ function defaultDispatchAltKey(altKey) {
   window.dispatchEvent(new KeyboardEvent("keyup", opts));
 }
 
-export function triggerMenuTile(tile, { api, components, onChatOpen, dispatchAltKey = defaultDispatchAltKey } = {}) {
+export function triggerMenuTile(tile, { api, components, onChatOpen, onShortcutSlotsOpen, dispatchAltKey = defaultDispatchAltKey } = {}) {
   if (!tile) return false;
+  if (tile.action === "shortcut-slots") {
+    onShortcutSlotsOpen?.();
+    return true;
+  }
   if (tile.action === "chat") {
     const chat = components?.get("ChatBox");
     if (chat?.host) {
@@ -258,7 +264,7 @@ export const MENU_DRAWER_CSS = `
   }
 `;
 
-export function createMenuDrawer({ api, components, menuBtn, listen, onChatOpen }) {
+export function createMenuDrawer({ api, components, menuBtn, listen, onChatOpen, onShortcutSlotsOpen }) {
   const host = document.createElement("div");
   host.id = "ro-moba-menu-drawer";
   const root = host.attachShadow({ mode: "open" });
@@ -308,7 +314,7 @@ export function createMenuDrawer({ api, components, menuBtn, listen, onChatOpen 
     listen(btn, "click", () => {
       const tile = MENU_TILES.find((t) => t.id === btn.dataset.tileId);
       close();
-      triggerMenuTile(tile, { api, components, onChatOpen });
+      triggerMenuTile(tile, { api, components, onChatOpen, onShortcutSlotsOpen });
     });
   }
 

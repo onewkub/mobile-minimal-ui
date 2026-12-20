@@ -178,13 +178,11 @@
             return true;
           } else if (action === "shortcut:assign" && typeof args?.slot === "number") {
             const sc = components.get("ShortCut");
-            const slotImg = sc?.root?.querySelector(`.container[data-index="${args.slot}"] .img`);
             const skillEl = components.get("SkillListV2")?.root?.querySelector(`.skill[data-index="${args.id}"]`);
-            if (slotImg && skillEl) {
+            if (sc && skillEl) {
               const src = skillEl.querySelector(".icon img")?.getAttribute("src") || "";
               const name = skillEl.querySelector(".name")?.childNodes?.[0]?.textContent?.trim() || `Skill #${args.id}`;
-              slotImg.style.backgroundImage = src ? `url("${src}")` : "";
-              slotImg.setAttribute("data-tooltip", name);
+              fillSlot(args.slot, { isSkill: true, ID: args.id, count: 1, name, image: src ? `url("${src}")` : "" });
               api.emit("ui:append", sc);
             }
           } else if (action === "target") {
@@ -565,20 +563,69 @@
     // 6. ShortCut & SkillListV2 mock (mix of filled and empty slots to test placeholders & icons)
     const samplePotionSvg = `url("data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="18" r="9" fill="#ef4444" stroke="#fecaca" stroke-width="2"/><rect x="13" y="5" width="6" height="5" rx="1" fill="#cbd5e1"/></svg>`)}")`;
     const sampleSkillSvg = `url("data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><polygon points="16,3 29,16 16,29 3,16" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/></svg>`)}")`;
-    const shortcutHtml = Array.from({ length: 36 }, (_, idx) => {
-      const slot = idx % 9;
-      const hasIcon = slot === 2 || slot === 3 || slot === 4 || slot === 5;
-      const bg = hasIcon ? (slot < 4 ? sampleSkillSvg : samplePotionSvg) : "";
-      // Names from the mock skill list, so the orbs act like an attack skill and a self skill.
-      const tip = slot === 2 ? "Bash" : slot === 3 ? "Endure" : `Slot ${slot + 1}`;
-      return `<div class="container" data-index="${idx}" data-tooltip="${tip}"><div class="img" style='${bg ? `background-image:${bg}` : ""}'></div></div>`;
-    }).join("");
+    // The bar as the client draws it: a filled slot holds .icon > .img + .amount under a
+    // "[ key ] Name" tooltip, and an empty one is bare.
+    const slotKeys = ["F1","F2","F3","F4","F5","F6","F7","F8","F9", ..."123456789", ..."QWERTYUIO", ..."ASDFGHJKL"];
+    const slotContents = [];
+    const shortcutHtml = Array.from({ length: 36 }, (_, idx) =>
+      `<div class="container" data-index="${idx}" data-tooltip="${slotKeys[idx]}"></div>`).join("");
     const shortcutComp = createShadowComp("ShortCut", `
       <div id="ShortCut" class="ui-component-root" style="display:none;">
         ${shortcutHtml}
       </div>
     `);
     shortcutComp.host.style.display = "none";
+
+    const slotEl = (idx) => shortcutComp.root.querySelector(`.container[data-index="${idx}"]`);
+    function fillSlot(idx, { isSkill, ID, count, name, image }) {
+      const el = slotEl(idx);
+      slotContents[idx] = { isSkill, ID, count };
+      el.innerHTML = image ? '<div draggable="true" class="icon"><div class="img"></div><div class="amount"></div></div>' : "";
+      if (!image) return;
+      el.querySelector(".img").style.backgroundImage = image;
+      el.querySelector(".amount").textContent = String(count);
+      el.setAttribute("data-tooltip", `[ ${slotKeys[idx]} ] ${name}`);
+    }
+    // As the client: clearing leaves the tooltip behind, and only the same row loses a duplicate.
+    for (let idx = 0; idx < 36; idx++) {
+      const column = idx % 9;
+      if (column < 2 || column > 5) continue;
+      const isSkill = column < 4;
+      fillSlot(idx, {
+        isSkill,
+        ID: isSkill ? (column === 2 ? 5 : 8) : 501 + column,
+        count: isSkill ? 5 : 28,
+        // Names from the mock skill list, so the orbs act like an attack skill and a self skill.
+        name: column === 2 ? "Bash" : column === 3 ? "Endure" : "Red Potion",
+        image: isSkill ? sampleSkillSvg : samplePotionSvg,
+      });
+    }
+    shortcutComp.root.addEventListener("drop", (event) => {
+      const target = event.target.closest?.(".container");
+      if (!target) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      let drag;
+      try { drag = JSON.parse(event.dataTransfer.getData("Text")); } catch { return; }
+      const data = drag?.data;
+      if (!data || (drag.type !== "item" && drag.type !== "skill")) return;
+      const idx = Number(target.dataset.index);
+      const next = drag.from === "SkillList" ? { isSkill: true, ID: data.SKID, count: data.selectedLevel || data.level }
+        : drag.from === "Inventory" ? { isSkill: false, ID: data.ITID, count: 0 }
+        : drag.from === "ShortCut" ? { isSkill: data.isSkill, ID: data.ID, count: data.count }
+        : null;
+      if (!next) return;
+      const row = Math.floor(idx / 9);
+      for (let other = row * 9; other < row * 9 + 9; other++) {
+        const held = slotContents[other];
+        if (held?.ID && held.isSkill === next.isSkill && held.ID === next.ID && (!next.isSkill || held.count === next.count)) {
+          fillSlot(other, { isSkill: false, ID: 0, count: 0 });
+        }
+      }
+      // An empty ID draws nothing. Naming anything else is beyond what the mock needs.
+      fillSlot(idx, { ...next, name: `#${next.ID}`, image: next.ID ? (next.isSkill ? sampleSkillSvg : samplePotionSvg) : "" });
+      updateTelemetry(`shortcutDrop(${idx},${next.ID},${next.count})`);
+    });
 
     const makeIconSvg = (bg, label) =>
       `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="6" fill="${bg}"/><text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff">${label}</text></svg>`)}`;
