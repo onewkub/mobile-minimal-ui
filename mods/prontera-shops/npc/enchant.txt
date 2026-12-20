@@ -1,0 +1,51 @@
+function	script	F_PS_Enchant	{
+	mes "[Upgrade Master]";
+	mes "Select an Episode Enchant or Grade Enhancement:";
+	next;
+	switch(select(
+		"Grade Enhancement (D -> C -> B -> A)",
+		"EP19 Glacier Weapon Enchant",
+		"EP19 Dim Glacier Weapon Enchant",
+		"EP19 Snow Flower Gear Enchant",
+		"EP18 Gray Wolf Gear Enchant",
+		"EP17.1-17.2 Illusion & Automatic Enchant",
+		"Class 4 Dimensions & Time Gap Enchant",
+		"Cancel"
+	)) {
+	case 1:
+		close2;
+		enchantgradeui();
+		end;
+	case 2:
+		close2;
+		item_enchant(31);
+		end;
+	case 3:
+		close2;
+		item_enchant(47);
+		end;
+	case 4:
+		.@slot = select("Armor / Robe", "Garment", "Shoes", "Accessory (Right)", "Accessory (Left)");
+		close2;
+		item_enchant(25 + .@slot);
+		end;
+	case 5:
+		.@slot = select("Armor / Robe", "Garment", "Shoes", "Accessory (Right)", "Accessory (Left)");
+		close2;
+		item_enchant(.@slot);
+		end;
+	case 6:
+		.@id = select("Illusion Armor (34)", "Illusion Engine (39)", "Illusion Leg (40)", "Illusion Booster R (42)", "Illusion Booster L (43)", "Auto Armor (44)", "Auto Engine (45)", "Auto Leg (46)", "Auto Booster R (41)", "Auto Booster L (35)");
+		setarray .@ids[1], 34, 39, 40, 42, 43, 44, 45, 46, 41, 35;
+		close2;
+		item_enchant(.@ids[.@id]);
+		end;
+	case 7:
+		.@id = select("Dimensions Weapon (133)", "Time Gap Weapon (150)");
+		close2;
+		item_enchant(.@id == 1 ? 133 : 150);
+		end;
+	default:
+		close;
+	}
+}

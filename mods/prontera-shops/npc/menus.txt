@@ -1,0 +1,43 @@
+// The shops themselves are floating NPCs in the other files.
+
+prontera,147,174,6	script	Upgrade Master#ps	851,{
+	.@s = select("Refine with a ticket:Enchant / Grade");
+	if (.@s == 1) callfunc "F_PS_RefineTicket";
+	if (.@s == 2) callfunc "F_PS_Enchant";
+	end;
+OnInit:
+	waitingroom "Refine & Enchant", 0;
+	end;
+}
+
+prontera,147,168,6	script	OCP Shop#ps	4_M_ALCHE_A,{
+	.@class = select("Class 2-2:Class 3");
+	.@job = select("General:Swordsman:Mage:Archer:Acolyte:Thief:Merchant:Expanded");
+	if (.@class == 1)
+		setarray .@shop$[1],"OCP General Shop","OCP Swordsman","OCP Mage","OCP Archer","OCP Acolyte","OCP Thief","OCP Merchant","OCP Expanded";
+	else
+		setarray .@shop$[1],"OCP3 General Shop","OCP3 Swordsman","OCP3 Mage","OCP3 Archer","OCP3 Acolyte","OCP3 Thief","OCP3 Merchant","OCP3 Expanded";
+	callshop .@shop$[.@job];
+	end;
+}
+
+prontera,164,174,2	script	Costume & Headgear#ps	4_F_FAIRYKID2,{
+	setarray .@shop$[1],"Headgear Shop","Quest Headgear Shop","Costume Top Shop","Costume Mid-Low-Wing";
+	.@s = select("Headgear (Zeny):Quest Headgear:Costume Top:Costume Mid / Low / Wing");
+	callshop .@shop$[.@s];
+	end;
+}
+
+prontera,164,171,2	script	EP Weapons#ps	4_M_KNIGHT_SILVER,{
+	setarray .@shop$[1],"EP17 OS & Illusion","EP18 Fides & Wolf","EP19 Glacier & Snow";
+	.@s = select("EP17 OS & Illusion:EP18 Fides & Wolf:EP19 Glacier & Snow");
+	callshop .@shop$[.@s];
+	end;
+}
+
+prontera,164,168,2	script	Supplies#ps	4_M_ALCHE_E,{
+	setarray .@shop$[1],"Class Supplies Shop","Class3 Supplies Shop","EP & Grade Materials";
+	.@s = select("Class Supplies:Class 3 Supplies:EP & Grade Materials");
+	callshop .@shop$[.@s];
+	end;
+}

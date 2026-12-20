@@ -1,0 +1,11 @@
+{
+  "name": "prontera-hub",
+  "version": "1.0.0",
+  "author": "me",
+  "description": "Prontera center row (y=188): Buff & Heal, Kafra, and one Prontera Services NPC (stat/skill reset, Cash Point exchange, platinum skills). Also tidies the fountain area and lines up the Job Master and Warper from common-npcs.",
+  "default": "on",
+  "requires": {
+    "app": ">=1.8.0",
+    "era": "any"
+  }
+}

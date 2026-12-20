@@ -1,0 +1,113 @@
+// One NPC for the services that are only used now and then.
+
+prontera,150,188,4	script	Prontera Services	4_EP17_ELYUMINA,{
+	.@s = select("Reset stats / skills:Exchange Cash Points for Zeny:Learn platinum skills:Cancel");
+	if (.@s == 1) callfunc "F_PH_Reset";
+	if (.@s == 2) callfunc "F_PH_CashExchange";
+	if (.@s == 3) callfunc "F_PH_Platinum";
+	end;
+OnInit:
+	waitingroom "Prontera Services", 0;
+	end;
+}
+
+function	script	F_PH_Reset	{
+	//	 		Skills,	Stats,	Both,	Limit
+	setarray .@Reset,	5000,	5000,	9000,	0;
+	mes "[Prontera Services]";
+	if(.@Reset[3] && reset_limit > .@Reset[3]) {
+		mes "Sorry you can only reset "+callfunc("F_InsertPlural",.@Reset[3],"time")+" in your life.";
+		close;
+	}
+	mes "I can reset your stats and skills.";
+	mes "Reset Stats: "+ callfunc("F_InsertComma",.@Reset[1]) +"z";
+	mes "Reset Skills: "+ callfunc("F_InsertComma",.@Reset[0]) +"z";
+	mes "Reset Both: "+ callfunc("F_InsertComma",.@Reset[2]) +"z";
+	if(.@Reset[3]) mes "You may only reset "+callfunc("F_InsertPlural",.@Reset[3],"time")+", so use "+((.@Reset[3]>1)?"them":"it")+" wisely.";
+	mes "Please select the service you want:";
+	next;
+	set .@i,(select("^FF3355Reset Skills:Reset Stats:Reset Both^000000:Cancel"));
+	if(.@i > 3) close;
+	mes "[Prontera Services]";
+	if (Zeny < .@Reset[.@i-1]) {
+		mes "Sorry, you don't have enough Zeny.";
+		close;
+	}
+	if(.@Reset[3]){
+		mes "You can only reset "+callfunc("F_InsertPlural",.@Reset[3],"time")+" in your life, are you sure?";
+		if(select("Let me think:That's fine") == 1) close;
+	}
+	set Zeny, Zeny-.@Reset[.@i-1];
+	if(.@i&1){
+		sc_end_class;
+		ResetSkill;
+	}
+	if(.@i&2) ResetStatus;
+	mes "There you go!";
+	if(.@Reset[3]) set reset_limit,reset_limit + 1;
+	close;
+}
+
+function	script	F_PH_CashExchange	{
+	.@rate = 1000;
+	.@maxzeny = 2147483647;
+	mes "[Cash Exchanger]";
+	mes "I trade Cash Points for Zeny.";
+	mes "Rate: ^0000FF1 CP = " + .@rate + "z^000000";
+	mes "Your Cash Points: ^FF0000" + #CASHPOINTS + "^000000";
+	next;
+	switch (select("Exchange 10 CP:Exchange 100 CP:Exchange 1000 CP:Exchange a custom amount:Exchange all:Cancel")) {
+	case 1: .@cp = 10; break;
+	case 2: .@cp = 100; break;
+	case 3: .@cp = 1000; break;
+	case 4:
+		mes "[Cash Exchanger]";
+		mes "How many Cash Points?";
+		input .@cp;
+		break;
+	case 5: .@cp = #CASHPOINTS; break;
+	default: close;
+	}
+	mes "[Cash Exchanger]";
+	if (.@cp <= 0) {
+		mes "That is not a valid amount.";
+		close;
+	}
+	if (.@cp > #CASHPOINTS) {
+		mes "You only have " + #CASHPOINTS + " Cash Points.";
+		close;
+	}
+	// Zeny is capped; keep the player from losing points to overflow.
+	if (.@cp > (.@maxzeny - Zeny) / .@rate) {
+		.@cp = (.@maxzeny - Zeny) / .@rate;
+		if (.@cp <= 0) {
+			mes "Your pockets are too full to carry more Zeny.";
+			close;
+		}
+		mes "Capped to " + .@cp + " CP so you can carry the Zeny.";
+		next;
+		mes "[Cash Exchanger]";
+	}
+	mes "Exchange ^FF0000" + .@cp + " CP^000000 for ^0000FF" + (.@cp * .@rate) + "z^000000?";
+	if (select("Yes:No") != 1) close;
+	if (.@cp > #CASHPOINTS) close;
+	// Take first, pay second.
+	set #CASHPOINTS, #CASHPOINTS - .@cp;
+	set Zeny, Zeny + (.@cp * .@rate);
+	mes "[Cash Exchanger]";
+	mes "Done! You received " + (.@cp * .@rate) + "z.";
+	mes "Remaining Cash Points: " + #CASHPOINTS;
+	close;
+}
+
+function	script	F_PH_Platinum	{
+	mes "[Prontera Services]";
+	mes "I can give you the special skills available to your job.";
+	mes "Would you like these skills now?";
+	next;
+	if (select("Yes Please:No") == 2) close;
+	callfunc "F_GetPlatinumSkills";
+	mes "[Prontera Services]";
+	mes "There you go!";
+	close;
+}

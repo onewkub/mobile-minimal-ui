@@ -1,0 +1,12 @@
+// The bot vendors are not NPCs, so their area keeps its signboard.
+
+prontera,155,131,4	script	Zone: Bot Vending Market	4_BOARD3,{
+	mes "[Zone: Bot Vending Market]";
+	mes "Bot Vending Stalls (x=149..162, y=128..89):";
+	mes "• ^0055FFField / Dungeon / Boss / MVP / Refine^000000";
+	mes "• ^0055FFClass 2-2 Meta Gear & Card Combos^000000";
+	close;
+OnInit:
+	waitingroom "[ZONE: Bot Vending Market]", 0;
+	end;
+}

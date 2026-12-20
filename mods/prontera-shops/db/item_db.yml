@@ -1,0 +1,59 @@
+Header:
+  Type: ITEM_DB
+  Version: 3
+
+Body:
+  - Id: 50101
+    AegisName: C_Wing_Of_Butterfly
+    Name: Infinite Butterfly Wing
+    Type: Usable
+    Weight: 0
+    Flags:
+      NoConsume: true
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoStorage: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true
+    Script: |
+      itemskill "AL_TELEPORT",3;
+  - Id: 50102
+    AegisName: C_Wing_Of_Butterfly_1D_Box
+    Name: Unlimited Butterfly Wing 1 Day Box
+    Type: Cash
+    Buy: 20
+    Weight: 10
+    Flags:
+      Container: true
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true
+    Script: |
+      rentitem 50101,86400;
+  - Id: 50103
+    AegisName: C_Wing_Of_Butterfly_7D_Box
+    Name: Unlimited Butterfly Wing 7 Day Box
+    Type: Cash
+    Buy: 20
+    Weight: 10
+    Flags:
+      Container: true
+    Trade:
+      NoDrop: true
+      NoTrade: true
+      NoSell: true
+      NoCart: true
+      NoGuildStorage: true
+      NoMail: true
+      NoAuction: true
+    Script: |
+      rentitem 50101,604800;

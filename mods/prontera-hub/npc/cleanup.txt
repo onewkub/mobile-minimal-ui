@@ -1,0 +1,28 @@
+// Clean Prontera center fountain and align utility NPCs in a row (y=188).
+
+-	script	prontera_hub_cleanup	-1,{
+	end;
+OnInit:
+	disablenpc "Kriemhild#15";
+	disablenpc "Swanhild#17";
+	disablenpc "Fadhgridh#15";
+	disablenpc "Skoegul#15";
+	disablenpc "Gondul#13";
+	disablenpc "Guild Warehouse Manager#prontera";
+	disablenpc "Smile Assistance#prt";
+	disablenpc "Ash-Vacuum Warper";
+	disablenpc "Shopping Board#prt1";
+	disablenpc "GuideProntera";
+	disablenpc "Guide#01prontera";
+	disablenpc "Prontera Bulletin#Prt2";
+	disablenpc "Man from Morocc";
+	disablenpc "Healer#prt";
+	sleep 500;
+	if (getnpcid(0, "Job Master") > 0) {
+		movenpc "Job Master", 152, 188, 4;
+		setnpcdisplay "Job Master", 4_M_KNIGHT_GOLD;
+	}
+	if (getnpcid(0, "Warper#prt") > 0)
+		movenpc "Warper#prt", 154, 188, 4;
+	end;
+}
