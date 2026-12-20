@@ -12,6 +12,7 @@ import { mountPreGameFullscreenButton } from "./fullscreen.js";
 import { mountNpcNames } from "./npc-names.js";
 import { ensureAppHook } from "./app-hook.js";
 import { cacheViewportSize } from "./viewport-size.js";
+import { mountShopSigns } from "./shop-signs.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -42,6 +43,7 @@ export default function mobileMinimalUI(_params, api) {
   disableSpriteBatching();
   ensureAppHook();
   api.cleanup(cacheViewportSize());
+  mountShopSigns({ api });
   const npcNames = mountNpcNames({ api });
   applyTheme();
   applyHudTheme();
