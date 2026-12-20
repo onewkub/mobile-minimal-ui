@@ -1,0 +1,32 @@
+prontera,158,188,4	script	Buff & Heal	4_F_ARUNA_POP,{
+	.@time = 1800000; // 30 minutes in milliseconds
+
+	percentheal 100, 100;
+	repairall;
+
+	sc_start SC_BLESSING, .@time, 10;
+	sc_start SC_INCREASEAGI, .@time, 10;
+	sc_start SC_ANGELUS, .@time, 10;
+	sc_start SC_IMPOSITIO, .@time, 5;
+	sc_start SC_MAGNIFICAT, .@time, 5;
+	sc_start SC_GLORIA, .@time, 5;
+	sc_start SC_ASSUMPTIO, .@time, 5;
+	sc_start SC_WINDWALK, .@time, 10;
+
+	// +10 Stat Food buffs (30 minutes)
+	sc_start SC_STRFOOD, .@time, 10;
+	sc_start SC_AGIFOOD, .@time, 10;
+	sc_start SC_VITFOOD, .@time, 10;
+	sc_start SC_INTFOOD, .@time, 10;
+	sc_start SC_DEXFOOD, .@time, 10;
+	sc_start SC_LUKFOOD, .@time, 10;
+
+	specialeffect2 EF_HEAL2;
+	specialeffect2 EF_BLESSING;
+	specialeffect2 EF_INCAGILITY;
+	dispbottom "Buff & Heal: Full HP/SP, repaired equipment, and 30-minute buffs applied!", 0x00FF80;
+	end;
+OnInit:
+	waitingroom "Buff & Heal (30m)", 0;
+	end;
+}

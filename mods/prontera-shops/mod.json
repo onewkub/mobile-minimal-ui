@@ -1,0 +1,11 @@
+{
+  "name": "prontera-shops",
+  "version": "1.0.0",
+  "author": "me",
+  "description": "Six shop NPCs in Prontera: OCP Shop, Costume & Headgear, EP Weapons, Supplies, Upgrade Master (ticket refine, enchant, grade) and the Essential Cash Shop. Also keeps the Cash Shop window entries, the Shop Street and the card remover.",
+  "default": "on",
+  "requires": {
+    "app": ">=1.8.0",
+    "era": "renewal"
+  }
+}

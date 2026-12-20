@@ -1,0 +1,633 @@
+Header:
+  Type: ITEM_CASH_DB
+  Version: 1
+
+Body:
+  - Tab: Hot
+    Items:
+      - Item: Battle_Manual_X3 # (14545)
+        Price: 30
+      - Item: HE_Bubble_Gum # (12412)
+        Price: 30
+      - Item: Battle_Manual_Box # (12900)
+        Price: 100
+      - Item: Bubble_Gum_Box # (12902)
+        Price: 100
+      - Item: Token_Of_Siegfried # (7621)
+        Price: 10
+      - Item: Token_Of_Siegfried_Box # (12922)
+        Price: 50
+      - Item: Kafra_Card # (12211)
+        Price: 10
+      - Item: Kafra_Card_Box # (12909)
+        Price: 50
+      - Item: Boarding_Halter # (12622)
+        Price: 100
+      - Item: Max_Weight_Up_Scroll # (7776)
+        Price: 50
+      - Item: C_Wing_Of_Fly_1Day_Box # (17314)
+        Price: 50
+      - Item: C_Wing_Of_Fly_Box # (17229)
+        Price: 200
+      - Item: C_Giant_Fly_1Day_Box # (17608)
+        Price: 100
+      - Item: C_Wing_Of_Butterfly_1D_Box # (50102)
+        Price: 50
+      - Item: C_Wing_Of_Butterfly_7D_Box # (50103)
+        Price: 200
+      - Item: Giant_Fly_Wing_Box # (12910)
+        Price: 50
+
+  - Tab: Consumables
+    Items:
+      - Item: White_Slim_Potion_Box # (12529)
+        Price: 20
+      - Item: Blue_Potion_Box # (13810)
+        Price: 20
+      - Item: Royal_Jelly # (526)
+        Price: 2
+      - Item: Yggdrasilberry # (607)
+        Price: 30
+      - Item: Seed_Of_Yggdrasil # (608)
+        Price: 20
+      - Item: Panacea # (525)
+        Price: 10
+      - Item: HP_Increase_PotionL # (12424)
+        Price: 5
+      - Item: SP_Increase_PotionL # (12427)
+        Price: 5
+      - Item: Small_Life_Potion # (14534)
+        Price: 20
+      - Item: Med_Life_Potion # (14535)
+        Price: 30
+      - Item: Small_Mana_Potion # (23203)
+        Price: 20
+      - Item: Vitata500 # (12436)
+        Price: 20
+      - Item: Mental_Potion # (14600)
+        Price: 30
+      - Item: Abrasive # (14536)
+        Price: 20
+      - Item: Guyak_Pudding # (12710)
+        Price: 20
+      - Item: Str_Dish_Box # (12903)
+        Price: 50
+      - Item: Agi_Dish_Box # (12904)
+        Price: 50
+      - Item: Int_Dish_Box # (12905)
+        Price: 50
+      - Item: Dex_Dish_Box # (12906)
+        Price: 50
+      - Item: Luk_Dish_Box # (12907)
+        Price: 50
+      - Item: Vit_Dish_Box # (12908)
+        Price: 50
+      - Item: Neuralizer # (12213)
+        Price: 20
+      - Item: Neuralizer_Box # (12911)
+        Price: 100
+      - Item: Insurance_Package # (12901)
+        Price: 50
+      - Item: Convex_Mirror # (12214)
+        Price: 20
+      - Item: Megaphone_ # (12221)
+        Price: 10
+      - Item: Old_Card_Album # (616)
+        Price: 100
+
+  - Tab: Scrolls
+    Items:
+      - Item: Guarantee_Weapon_5Up # (6456)
+        Price: 100
+      - Item: Guarantee_Armor_5Up # (6457)
+        Price: 100
+      - Item: Guarantee_Weapon_7Up # (6230)
+        Price: 200
+      - Item: Guarantee_Armor_7Up # (6234)
+        Price: 200
+      - Item: Guarantee_Weapon_9Up # (6228)
+        Price: 400
+      - Item: Guarantee_Armor_9Up # (6232)
+        Price: 400
+      - Item: Guarantee_Weapon_10Up # (6993)
+        Price: 500
+      - Item: Guarantee_Armor_10Up # (6994)
+        Price: 500
+      - Item: Guarantee_Weapon_11Up # (6238)
+        Price: 600
+      - Item: Guarantee_Armor_11Up # (6239)
+        Price: 600
+      - Item: Guarantee_Weapon_12Up # (6584)
+        Price: 700
+      - Item: Guarantee_Armor_12Up # (6585)
+        Price: 700
+      - Item: Guarantee_Weapon_13Up # (6870)
+        Price: 900
+      - Item: Guarantee_Armor_13Up # (6876)
+        Price: 900
+      - Item: Guarantee_Weapon_14Up # (6871)
+        Price: 1100
+      - Item: Guarantee_Armor_14Up # (6877)
+        Price: 1100
+      - Item: Guarantee_Weapon_15Up # (6872)
+        Price: 1300
+      - Item: Guarantee_Armor_15Up # (6878)
+        Price: 1300
+      - Item: Guarantee_Weapon_16Up # (6873)
+        Price: 1500
+      - Item: Guarantee_Armor_16Up # (6879)
+        Price: 1500
+      - Item: Guarantee_Weapon_17Up # (6874)
+        Price: 1700
+      - Item: Guarantee_Armor_17Up # (6880)
+        Price: 1700
+      - Item: Guarantee_Weapon_18Up # (6875)
+        Price: 1900
+      - Item: Guarantee_Armor_18Up # (6881)
+        Price: 1900
+      - Item: Guarantee_Weapon_19Up # (6864)
+        Price: 2200
+      - Item: Guarantee_Armor_19Up # (6865)
+        Price: 2200
+      - Item: Blacksmith_Blessing # (6635)
+        Price: 50
+      - Item: HD_Oridecon # (6240)
+        Price: 50
+      - Item: HD_Elunium # (6241)
+        Price: 50
+      - Item: Enriched_Oridecon # (7620)
+        Price: 50
+      - Item: Enriched_Elunium # (7619)
+        Price: 50
+      - Item: Dun_Tele_Scroll1_Box # (13553)
+        Price: 50
+      - Item: Blessing_10_Scroll_Box # (12913)
+        Price: 50
+      - Item: Inc_Agi_10_Scroll_Box # (12914)
+        Price: 50
+      - Item: Aspersio_5_Scroll_Box # (12915)
+        Price: 50
+      - Item: Assumptio_5_Scroll_Box # (12916)
+        Price: 50
+      - Item: Wind_Walk_10_Scroll_Box # (12917)
+        Price: 50
+      - Item: Adrenaline_Scroll_Box # (12918)
+        Price: 50
+  - Tab: Permanent
+    Items:
+      - Item: House_Auger # Ice Pick (1230)
+        Price: 100
+      - Item: Gelerdria # Gelerdria (1414)
+        Price: 100
+      - Item: Skewer # Brocca (1415)
+        Price: 100
+      - Item: Quadrille # Quadrille (1527)
+        Price: 100
+      - Item: Nemesis # Nemesis (1541)
+        Price: 100
+      - Item: Piercing_Staff # Piercing Staff (1626)
+        Price: 100
+      - Item: Safety_Rod # Safety Rod (1672)
+        Price: 100
+      - Item: Spartacus # Spartacus (1835)
+        Price: 100
+      - Item: Iron_nail # Iron Nail (1837)
+        Price: 100
+      - Item: Sol_Shield # Sol Shield (2165)
+        Price: 100
+      - Item: Bunker_Shield # Bunker Shield (2184)
+        Price: 100
+      - Item: Solomon_Key # Solomon's Key (2191)
+        Price: 100
+      - Item: Sunglasses # Sunglasses (2201)
+        Price: 100
+      - Item: Cloak_Of_Survival_C # Cloak Of Survival (2535)
+        Price: 100
+      - Item: Bravery_Bag # Adventurer's Backpack (2576)
+        Price: 100
+      - Item: Fallen_Angel_Wing # Fallen Angel Wing (2589)
+        Price: 100
+      - Item: Sharel_Manteau # Sharel Manteau (2596)
+        Price: 100
+      - Item: Shinobi's_Sash # Shinobi Sash (2654)
+        Price: 100
+      - Item: Bison_Horn # Bison Horn (2702)
+        Price: 100
+      - Item: Thief_Handcuff # Thief Handcuff (2913)
+        Price: 100
+      - Item: Demon_Wing # Demon Wing (2948)
+        Price: 100
+      - Item: Limnil_Glove # Glove Save Rimnil (2984)
+        Price: 100
+      - Item: Gyges_Ring # Gyges's Ring (2985)
+        Price: 100
+      - Item: Water_Crystal_Stone # Water Crystal Stone (2994)
+        Price: 100
+      - Item: Reactor_A_ASPD # ASPD Supplement Reactor (4991)
+        Price: 100
+      - Item: Gang_Scarf # Gangster Scarf (5361)
+        Price: 100
+      - Item: Jasper_Crest # Jasper Crest (5396)
+        Price: 100
+      - Item: Black_Glasses # Black Frame Glasses (5401)
+        Price: 100
+      - Item: Icecream_Hat # Icecream Hat (5500)
+        Price: 100
+      - Item: B_Dragon_Hat # Baby Dragon Hat (5531)
+        Price: 100
+      - Item: Octopus_Hat # Octopus Hat (5554)
+        Price: 100
+      - Item: Crown_Of_Deceit # Crown of Deceit (5564)
+        Price: 100
+      - Item: Br_Twin_Ribbon # Brazil Twin Ribbon (5600)
+        Price: 100
+      - Item: Miracle_Blue_Rose # Miracle Blue Rose (5878)
+        Price: 100
+      - Item: Yellow_Scarf # Yellow Scarf (5917)
+        Price: 100
+      - Item: DragonKnight_Eyepatch # Dragon Knight Eye Patch (5924)
+        Price: 100
+      - Item: Niflheim_Bunny_Hat # Niflheim Bunny Hat (5931)
+        Price: 100
+      - Item: Heaven_Cage # Paradise Bird Cage (5932)
+        Price: 100
+      - Item: Crow_Tengu_Mask # Crow Tengu Mask (5933)
+        Price: 100
+      - Item: Happy_Balloon_J # Happy Balloon (5934)
+        Price: 100
+      - Item: Flying_Helmet # Flying Helmet (5937)
+        Price: 100
+      - Item: Boitata_Hat_J # Boitata Hat (5940)
+        Price: 100
+      - Item: Red_Pencil_Mouth # Well-Chewed Pencil (Red) (5945)
+        Price: 100
+      - Item: Drama_Clockwork # Drama Clockwork (5946)
+        Price: 100
+      - Item: Wing_Headphone # Wing Headphone (5963)
+        Price: 100
+      - Item: KarduiEar # Kardui Ear (5966)
+        Price: 100
+      - Item: DVAngelNurseCap # Clergy Nurse Cap (5968)
+        Price: 100
+      - Item: Chatty_Parrot # Chatty Parrot (5972)
+        Price: 100
+      - Item: Zherlthsh_Doll # Zealotus Doll (5975)
+        Price: 100
+      - Item: Toy_Syringe # Toy Syringe (5978)
+        Price: 100
+      - Item: Volcano_Knife # Volcano Knife (13085)
+        Price: 100
+      - Item: Krishnagar # Krishnagar (13088)
+        Price: 100
+      - Item: Twin_Edge_B # Twin Edge of Naght Sieger (13412)
+        Price: 100
+      - Item: Valkyrie_Robe # Valkyrian Robe (15071)
+        Price: 100
+      - Item: Nectar_Suit # Nectar Suit (15072)
+        Price: 100
+      - Item: White_Tiger_Armor # White Tiger Armor (15099)
+        Price: 100
+      - Item: Hunter_Mail # Hunter Mail (15102)
+        Price: 100
+      - Item: Kirin_Armor # Kirin Armor (15103)
+        Price: 100
+      - Item: Engineer_Mail # Engineer Mail (15106)
+        Price: 100
+      - Item: Entomologist_Mail # Entomologist Mail (15107)
+        Price: 100
+      - Item: VenomInsect_Armor # Venomous Insect Armor (15108)
+        Price: 100
+      - Item: Military_Mail # Military Mail (15112)
+        Price: 100
+      - Item: Botany_Mail # Botany Mail (15122)
+        Price: 100
+      - Item: Father_Mail # Holy Father Mail (15124)
+        Price: 100
+      - Item: FemaleDiver_Clothe # Female Diver's Suit (15125)
+        Price: 100
+      - Item: Dragon_Mail # Dragon Mail (15130)
+        Price: 100
+      - Item: Vicious_Cloth # Vicious Cloth (15134)
+        Price: 100
+      - Item: Dragon_Cloth # Dragon Cloth (15135)
+        Price: 100
+      - Item: Shepherd_Cloth # Shepherd Clothes (15139)
+        Price: 100
+      - Item: Natural_Cloth # Natural Cloth (15140)
+        Price: 100
+      - Item: Vermin_Cloth # Vermin Cloth (15143)
+        Price: 100
+      - Item: Agricul_Cloth # Agriculture Clothes (15144)
+        Price: 100
+      - Item: EvilDragon_Armor # Evil Dragon Armor (15145)
+        Price: 100
+      - Item: PureWhite_Marching_Hat # Pure White Marching Hat (15165)
+        Price: 100
+      - Item: Necklace_Rosary # Rosary Necklace (15166)
+        Price: 100
+      - Item: Abyss_Dress # Abyss Dress (15204)
+        Price: 100
+      - Item: Nature_Dress # Nature Dress (15352)
+        Price: 100
+      - Item: lunar_eclipse_Armor_ # Lunar Eclipse Armor (15374)
+        Price: 100
+      - Item: Witchs_Hat # Witchs Hat (18543)
+        Price: 100
+      - Item: Love_Piece # Love Piece (18564)
+        Price: 100
+      - Item: Black_Devil_Mask # Black Devil Mask (18599)
+        Price: 100
+      - Item: Black_Musang_Hat # Black Musang Hat (18613)
+        Price: 100
+      - Item: Long_Tongue # Long Tongue (18616)
+        Price: 100
+      - Item: Wit_Pumpkin_Hat # Witch's Pumpkin Hat (18656)
+        Price: 100
+      - Item: Pegasus_Wing_Ears # Pegasus Wing Ears (18657)
+        Price: 100
+      - Item: CD_In_Mouth # CD In Mouth (18666)
+        Price: 100
+      - Item: Hankie_In_Mouth # Hankie In Mouth (18670)
+        Price: 100
+      - Item: Magical_Booster # Magical Booster (18720)
+        Price: 100
+      - Item: White_Boys_Hat # Boys White Hat (18738)
+        Price: 100
+      - Item: Chilly_Breath # Chilly Breath (18746)
+        Price: 100
+      - Item: Goal_Tender_Mask # Goal Tender Mask (18787)
+        Price: 100
+      - Item: Nero_Mask # Nero Mask (18799)
+        Price: 100
+      - Item: Thornbush_Hairband # Thornbush Hairband (18804)
+        Price: 100
+      - Item: New_Wave_Sunglasses # New Wave Sunglasses (18813)
+        Price: 100
+      - Item: Imperial_Feather # Imperial Feather (18823)
+        Price: 100
+      - Item: Armor_Chiu_J # Chiu Armor (18862)
+        Price: 100
+      - Item: Baron_Evil_Eye # Baron's Evil Eye (18877)
+        Price: 100
+      - Item: Aqua_Bunny_Band # Aqua Bunny Band (18887)
+        Price: 100
+      - Item: Rainbow_Star # Rainbow Star (18894)
+        Price: 100
+      - Item: Man_Medal # Man's Pride (18904)
+        Price: 100
+      - Item: Bear_Balloon # Bear Balloon (18916)
+        Price: 100
+      - Item: There_Is_Something # There is Something (18935)
+        Price: 100
+      - Item: Memories_Of_Lovers # Memory of Lovers (18937)
+        Price: 100
+      - Item: Old_Pink_Poo_Hat # Old Pink Poo Hat (18959)
+        Price: 100
+      - Item: Jinn_Marin_Balloon # Demon Blue Poring Bubble (18968)
+        Price: 100
+      - Item: Falconer_Flute # Falconer Flute (18985)
+        Price: 100
+      - Item: Gravekeeper_Blinker # Gravekeeper's Blinker (19014)
+        Price: 100
+      - Item: Protect_Feathers # Protect Feathers (19024)
+        Price: 100
+      - Item: Maneater_Flower_Hairpin # Maneater Flower Hairpin (19042)
+        Price: 100
+      - Item: Angeling_KnitCap # Angeling Knit Cap (19047)
+        Price: 100
+      - Item: Elemental_Clothe # Elemental Tights (19048)
+        Price: 100
+      - Item: CelestialWoman_Flower # Celestial Woman's Flower (19079)
+        Price: 100
+      - Item: Faceworm_Egg_Shell # Faceworm Egg Shell (19081)
+        Price: 100
+      - Item: Bio_Protector # Bio Protector (19082)
+        Price: 100
+      - Item: Mask_of_Hero # Mask of Hero (19083)
+        Price: 100
+      - Item: Pale_Moon_Hat # Pale Moon Hat (19102)
+        Price: 100
+      - Item: YDragon_SkyWing # Dragon Emperor's Wing (19104)
+        Price: 100
+      - Item: Wild_Poring_Rider # Wild Poring Rider (19108)
+        Price: 100
+      - Item: Tengu_Scroll # Tengu Scroll (19112)
+        Price: 100
+      - Item: Sting_Silk_Ribbon # Sting Silk Ribbon (19114)
+        Price: 100
+      - Item: SeraphimCoronet # Seraphim Coronet (19138)
+        Price: 100
+      - Item: SurviveOrb # Survivor's Orb (19139)
+        Price: 100
+      - Item: Lunar_Rainbow # Lunar Rainbow (19156)
+        Price: 100
+      - Item: CatharinaPawnBrad60 # Catherina Von Blood (19163)
+        Price: 100
+      - Item: Magician_Knithat # Magician Knit Hat (19171)
+        Price: 100
+      - Item: Luwmin_Ice # Floating Ice (19173)
+        Price: 100
+      - Item: Royalguard_Necklace # Royal Guard Necklace (19246)
+        Price: 100
+      - Item: Survive_Circlet_K # Survivor's Circlet (19266)
+        Price: 100
+      - Item: Angel_Of_Happiness_J # Happy Flapping Angel Wings (19269)
+        Price: 100
+      - Item: OpenAir_Headset # Open Air Headset (19274)
+        Price: 100
+      - Item: Tree_Of_Sprout_JP # Tree Sprout (19299)
+        Price: 100
+      - Item: Heart_Card_In_Mouth # Heart Card in Mouth (19306)
+        Price: 100
+      - Item: Royal_Mantle # Royal Mantle (19314)
+        Price: 100
+      - Item: Feather_Of_Seraphim # Seraphim Feather (19327)
+        Price: 100
+      - Item: Hat_of_Goggle # Goggle Hat (19337)
+        Price: 100
+      - Item: Protect_cloth # Cloth of Protection (19381)
+        Price: 100
+      - Item: Exa_Goat_Cap # Experimental Goat Cap (19387)
+        Price: 100
+      - Item: CitrusRibbon # Citrus Ribbon (19498)
+        Price: 100
+      - Item: FortunetellinSealed # Fortunetelling Sealed (19499)
+        Price: 100
+      - Item: Sol_Manteau # Sol Manteau (20701)
+        Price: 100
+      - Item: Kirin_Wing # Kirin Wing (20707)
+        Price: 100
+      - Item: Valkyrie_Cape # Valkyrie Cape (20712)
+        Price: 100
+      - Item: Assassin_Muffler # Assassin's Muffler (20714)
+        Price: 100
+      - Item: Fire_Dragon_Coat # Fire Dragon's Coat (20726)
+        Price: 100
+      - Item: Water_Dragon_Coat # Water Dragon Coat (20728)
+        Price: 100
+      - Item: Wind_Dragon_Coat # Wind Dragon Coat (20729)
+        Price: 100
+      - Item: Cutoff_Manteau # King of Void's Garment (20774)
+        Price: 100
+      - Item: RedLotus_Stole # Red Lotus Stole (20778)
+        Price: 100
+      - Item: Hero_Cape # Hero Manteau (20783)
+        Price: 100
+      - Item: Medical_Cape # Medical Cape (20854)
+        Price: 100
+      - Item: BattleSurcoat # Battle Surcoat (20860)
+        Price: 100
+      - Item: FullForce # Full Force (21053)
+        Price: 100
+      - Item: Assassin_Shoes # Assassin's Shoes (22016)
+        Price: 100
+      - Item: Fisherman_Shoes # Fisherman's Shoes (22017)
+        Price: 100
+      - Item: Shoes_Of_Exorcism # Exorcist's Shoes (22032)
+        Price: 100
+      - Item: Talaria_Shoes # Talaria Shoes (22042)
+        Price: 100
+      - Item: Sol_Shoes # Sol Shoes (22049)
+        Price: 100
+      - Item: Gardener_Shoes # Gardener Shoes (22050)
+        Price: 100
+      - Item: Gravekeepr_Shoes # Gravekeeper Shoes (22052)
+        Price: 100
+      - Item: Sharel_Shoes # Sharel Shoes (22055)
+        Price: 100
+      - Item: Fallen_Angel_Shoes # Fallen Angel Shoes (22056)
+        Price: 100
+      - Item: Flow_Shoes # Flow Shoes (22057)
+        Price: 100
+      - Item: DragonTrainer_Shoes # Dragon Trainer Shoes (22058)
+        Price: 100
+      - Item: Poison_Shoes # Poison Shoes (22065)
+        Price: 100
+      - Item: Applause_Sandal_ # Applause Sandal (22071)
+        Price: 100
+      - Item: Mechanic_Shoes_ # Mechanic Shoes (22099)
+        Price: 100
+      - Item: Scaraba_High_Heels # Scaraba High Heels (22174)
+        Price: 100
+      - Item: Anony_Sm_Shoes # Nameless Swordsman's Boots (22178)
+        Price: 100
+      - Item: Space_shoes_JP # Special Environment Boots (22203)
+        Price: 100
+      - Item: Hollow_Shoes # Hollow Shoes (22212)
+        Price: 100
+      - Item: Assassin_Acc # Assassin's Despair (28320)
+        Price: 100
+      - Item: Critical_Anklet # Critical Anklet (28342)
+        Price: 100
+      - Item: Imperial_Ring # Imperial Ring (28372)
+        Price: 100
+      - Item: Magical_Ring # Magical Ring (28377)
+        Price: 100
+      - Item: Emerald_Earring # Emerald Earrings (28411)
+        Price: 100
+      - Item: Archpriest_Ring # Arch Bishop Ring (28430)
+        Price: 100
+      - Item: Luminous_Blue_Stone # Luminous Blue Stone (28433)
+        Price: 100
+      - Item: ArchPriest_Glove # Hibram's Gloves (28437)
+        Price: 100
+      - Item: Fairy_Leaf_Powder # Fairy Leaf Powder (28438)
+        Price: 100
+      - Item: Matagi_Swordaxe # Hunting Knife (28491)
+        Price: 100
+      - Item: Horn_Of_Kirin # Kirin Horn (28501)
+        Price: 100
+      - Item: StormStone # Storm Stone (28506)
+        Price: 100
+      - Item: Glove_Of_Wizard # Magician's Gloves (28507)
+        Price: 100
+      - Item: Giant_Protection # Giant's Protection (28521)
+        Price: 100
+      - Item: Glove_Of_Smith # Blacksmith's Gloves (28531)
+        Price: 100
+      - Item: YinYang_Talisman # Yin Yang Talisman (28560)
+        Price: 100
+      - Item: Perverse_Demon_Mask # Perverse Demon Mask (28565)
+        Price: 100
+      - Item: Verus_Core # Verus Core (28575)
+        Price: 100
+      - Item: Valkyrie_Knife # Valkyrie Knife (28717)
+        Price: 100
+      - Item: Scutum # Scutum (28903)
+        Price: 100
+      - Item: Gaia_Shield # Gaia Shield (28916)
+        Price: 100
+      - Item: Shield_Of_Chaos # Shield of Chaos (28918)
+        Price: 100
+      - Item: Anemos_Shield # Anemos Shield (28921)
+        Price: 100
+      - Item: HappyShield # Happy Shield (28929)
+        Price: 100
+      - Item: Nero_Shield # Nero Shield (28951)
+        Price: 100
+      - Item: Victory_Wing_Ear # Victory Wing Ears (400001)
+        Price: 100
+      - Item: EXP_Processor # EXP Advisor (410012)
+        Price: 100
+      - Item: Ear_OF_Spirit # Spirit Ears (410215)
+        Price: 100
+      - Item: Ear_OF_Abyss # Abyss Ears (410216)
+        Price: 100
+      - Item: Mask_Of_Orochimaru_C # Ninja's Blue Mask (420031)
+        Price: 100
+      - Item: Einherial_Mantle # Einherjar Manteau (420093)
+        Price: 100
+      - Item: Ghost_Fire # Phantom Fireball (420199)
+        Price: 100
+      - Item: MoonGod_Lapel_US # Moon God Lapel (420245)
+        Price: 100
+      - Item: Arbitrator_Shawl_US # Arbitrator Shawl (420246)
+        Price: 100
+      - Item: Moaning_of_EvilSpirits # Moaning of Evil Spirits (470112)
+        Price: 100
+      - Item: Copy_Book_Concen # Book of Copying - Concentration Chapter (490234)
+        Price: 100
+      - Item: Eroded_Necklace_US # Eroded Necklace (490500)
+        Price: 100
+  - Tab: Consumables
+    Items:
+      - Item: Bloody_Dead_Branch # Bloody Branch (12103)
+        Price: 10
+      - Item: Battle_Manual # Battle Manual (12208)
+        Price: 10
+      - Item: HE_Battle_Manual # HE Battle Manual (12411)
+        Price: 10
+      - Item: HE_Bubble_Gum # HE Bubble Gum (12412)
+        Price: 10
+      - Item: Lucky_Egg_C10 # Lucky Egg C10 (12673)
+        Price: 10
+      - Item: Pet_Egg_Scroll8 # Party Hard Pack (12991)
+        Price: 10
+      - Item: Battle_Manual_X3 # Field Manual 300% (14545)
+        Price: 10
+      - Item: Job_Manual50 # JOB Battle Manual (14592)
+        Price: 10
+      - Item: Wing_Of_Baalzebub # Beelzebub Wing (14645)
+        Price: 10
+      - Item: Wing_Of_Baalzebub_Box # Beelzebub Wing Box (17289)
+        Price: 10
+      - Item: G_Almighty # True Almighty (22819)
+        Price: 10
+      - Item: Rose_Bundle_A # Rose Bundle A (23251)
+        Price: 10
+      - Item: Orleans_Bundle_A # Orleans's Bundle A (23252)
+        Price: 10
+      - Item: Black_Shiba_Bundle_A # Black Shiba Inu Bundle A (23253)
+        Price: 10
+      - Item: Valkyrie_Bundle_A # Valkyrie Bundle A (23254)
+        Price: 10
+      - Item: Kardui_Bundle_A # Kardui Bundle A (23255)
+        Price: 10
+      - Item: Sprint_Bundle_A # Sprint Bundle A (23265)
+        Price: 10
+      - Item: Etran_Bundle_A # Etran Bundle A (23266)
+        Price: 10
+      - Item: Pororoca_Shoes_Bundle_A # Pororoca Shoes Bundle A (23294)
+        Price: 10
+      - Item: Lian_Bundle_B # Lian Bundle A (23295)
+        Price: 10
