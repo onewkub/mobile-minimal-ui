@@ -246,10 +246,16 @@ export function buildNpcBoxCss(icons) {
       box-shadow: 0 4px 14px var(--moba-c-primary-glow-36) !important;
     }
 
-    @media (max-height: 560px) {
+    /* A short screen has no room for both above the HUD: the menu drops to the bottom edge
+       and the question takes what is left over it. */
+    @media (max-height: 700px) {
       :host([data-moba-win="1"][data-moba-split="npcbox"]) {
-        bottom: calc(env(safe-area-inset-bottom) + 96px + var(--moba-npc-menu-h, -8px) + 8px) !important;
-        max-height: calc(var(--ro-view-height, 100dvh) - 140px) !important;
+        bottom: calc(env(safe-area-inset-bottom) + var(--moba-npc-menu-h, 88px) + 16px) !important;
+        max-height: calc(var(--ro-view-height, 100dvh) - var(--moba-npc-menu-h, 88px) - 24px) !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="npcbox"]) #NpcBox .content {
+        min-height: 40px !important;
+        max-height: max(40px, calc(var(--ro-view-height, 100dvh) - var(--moba-npc-menu-h, 88px) - 150px)) !important;
       }
     }
   `;
@@ -443,10 +449,13 @@ export function buildNpcMenuCss(icons) {
       color: var(--moba-c-on-primary);
     }
 
-    @media (max-height: 560px) {
+    @media (max-height: 700px) {
       :host([data-moba-win="1"][data-moba-split="npcmenu"]) {
-        bottom: calc(env(safe-area-inset-bottom) + 96px) !important;
-        max-height: calc(var(--ro-view-height, 100dvh) - 140px) !important;
+        bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
+        max-height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .middle {
+        max-height: clamp(96px, calc(var(--ro-view-height, 100dvh) - 420px), 240px) !important;
       }
     }
   `;
