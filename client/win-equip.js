@@ -81,6 +81,9 @@ export function buildEquipCss(icons) {
       gap: clamp(3px, 0.9cqi, 6px) !important;
     }
     :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a span {
+      /* A long name such as Damage Control takes a second line instead of being cut. */
+      white-space: normal !important;
+      line-height: 1.15 !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
       text-align: center !important;
@@ -95,6 +98,39 @@ export function buildEquipCss(icons) {
       background-position: center;
       background-size: contain;
     }
+    /* The client cuts a long tab name itself and keeps the whole one on the element: lay the
+       whole name over the cut one, on two lines. */
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a span.truncated[data-full-text] {
+      position: relative !important;
+      visibility: hidden !important;
+      overflow: visible !important;
+      min-height: 2.3em;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a span.truncated[data-full-text]::after {
+      content: attr(data-full-text);
+      visibility: visible;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* The client draws these two as tiny bitmaps: make them buttons a finger can hit. */
+    :host([data-moba-win="1"][data-moba-split="equip"]) .attachment-control :is(.removeOption, .cartitems) {
+      width: auto !important;
+      height: 30px !important;
+      padding: 0 12px !important;
+      background-image: none !important;
+      background-color: var(--moba-c-well-92) !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      border-radius: 8px !important;
+      color: var(--moba-c-text) !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) .attachment-control .removeOption::after { content: "Remove"; }
+    :host([data-moba-win="1"][data-moba-split="equip"]) .attachment-control .cartitems::after { content: "Open"; }
     @container equiproot (max-width: 340px) {
       #EquipmentV4 .tab a::before { display: none !important; }
     }
