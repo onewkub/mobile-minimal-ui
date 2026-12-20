@@ -220,6 +220,44 @@ export function buildInvCss(icons) {
       line-height: 1.15 !important;
       text-shadow: none !important;
     }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      flex-shrink: 0 !important;
+      padding: 0 4px !important;
+      font-size: clamp(11px, 2.2cqi, 12.5px) !important;
+      font-weight: 600 !important;
+      line-height: 1.2 !important;
+      font-variant-numeric: tabular-nums !important;
+      white-space: nowrap !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight-bar {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      height: 8px !important;
+      border-radius: 5px !important;
+      overflow: hidden !important;
+      background: var(--moba-c-well-55) !important;
+      border: 1px solid var(--moba-c-line-25) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight-fill {
+      display: block !important;
+      height: 100% !important;
+      background: var(--moba-c-accent) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight[data-level="warn"] .moba-weight-fill {
+      background: var(--moba-c-warning) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight[data-level="warn"] .moba-weight-value {
+      color: var(--moba-c-warning) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight[data-level="over"] .moba-weight-fill {
+      background: var(--moba-c-danger-solid) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight[data-level="over"] .moba-weight-value {
+      color: var(--moba-c-danger-text) !important;
+    }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer {
       position: relative !important;
       min-height: clamp(34px, 5.2dvh, 42px) !important;
@@ -336,7 +374,52 @@ export function buildInvCss(icons) {
   `;
 }
 
+// The HUD replaces Basic Info, the only window that shows the carried weight, so
+// the bag repeats it from there.
+function attachWeightMeter(root, api, components) {
+  let basicRoot = null;
+
+  const sync = () => {
+    const found = [...(components?.values() ?? [])].find((c) => /^BasicInfo/.test(c?.name || ""))?.root;
+    if (found && found !== basicRoot) {
+      basicRoot = found;
+      basicObs.disconnect();
+      basicObs.observe(found, { childList: true, subtree: true, characterData: true });
+    }
+
+    const read = (selector) => Number(basicRoot?.querySelector(selector)?.textContent || NaN);
+    const weight = read(".weight_value");
+    const max = read(".weight_total");
+    const footer = root.querySelector("#InventoryV3 .footer");
+    if (!footer || !Number.isFinite(weight) || !(max > 0)) return;
+
+    let meter = root.querySelector(".moba-weight");
+    if (!meter) {
+      meter = document.createElement("div");
+      meter.className = "moba-weight";
+      meter.innerHTML =
+        '<span>Weight</span><span class="moba-weight-bar"><span class="moba-weight-fill"></span></span><span class="moba-weight-value"></span>';
+      footer.before(meter);
+    }
+
+    const percent = Math.floor((weight * 100) / max);
+    const text = `${weight.toLocaleString("en-US")} / ${max.toLocaleString("en-US")} (${percent}%)`;
+    const value = meter.querySelector(".moba-weight-value");
+    // Writing only on a change keeps the bag's own observer from looping.
+    if (value.textContent === text) return;
+    value.textContent = text;
+    meter.querySelector(".moba-weight-fill").style.width = `${Math.min(100, percent)}%`;
+    // The client turns its own figure red at 50%; at 90% the character can no longer attack.
+    meter.dataset.level = percent >= 90 ? "over" : percent >= 50 ? "warn" : "ok";
+  };
+
+  const basicObs = new MutationObserver(sync);
+  api.cleanup(() => basicObs.disconnect());
+  return sync;
+}
+
 export function attachInvToolbarEnhancer(root, api, listen, components, holdForSlot) {
+  const syncWeight = attachWeightMeter(root, api, components);
   const tappedItem = (e) => e.target?.closest?.("#InventoryV3 .content .item");
 
   // One tap puts the item in the open item window. Long press and scrolling
@@ -380,6 +463,7 @@ export function attachInvToolbarEnhancer(root, api, listen, components, holdForS
   };
 
   const syncToolbar = () => {
+    syncWeight();
     const toolbar = enhanceQuickSlotToolbar(root, listen, quickSlot);
     if (!toolbar) return;
 

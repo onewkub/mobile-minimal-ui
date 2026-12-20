@@ -436,6 +436,13 @@
       </div>
     `);
 
+    // The client keeps the carried weight only in Basic Info, which the HUD hides.
+    createShadowComp("BasicInfoV5", `
+      <div id="BasicInfoV5" class="ui-component-root" style="display:none;">
+        <span class="weight">Weight : <span class="weight_value">1240</span> / <span class="weight_total">4350</span></span>
+      </div>
+    `);
+
     // 4. InventoryV3
     const invComp = createShadowComp("InventoryV3", `
       <div id="InventoryV3" class="ui-component-root">
