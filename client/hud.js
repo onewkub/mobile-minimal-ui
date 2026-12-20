@@ -9,6 +9,24 @@ import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from ".
 const LONG_PRESS_MS = 500;
 const CAST_HINT_MS = 1600;
 
+/**
+ * Copies the last three chat lines of the client's ChatBox into the HUD preview. Other players
+ * type them, so they go in as text and are never parsed as HTML.
+ */
+export function renderChatPreview(chatLogEl, contentEl) {
+  const texts = [...contentEl.querySelectorAll("div, p")].slice(-3).map((node) => node.textContent || "");
+  if (!texts.length) return;
+  const key = JSON.stringify(texts);
+  if (chatLogEl.dataset.lastLines === key) return;
+  chatLogEl.dataset.lastLines = key;
+  chatLogEl.replaceChildren(...texts.map((text) => {
+    const line = document.createElement("div");
+    line.className = "chat-line";
+    line.textContent = text;
+    return line;
+  }));
+}
+
 export function mountMobaHud({ api, listen, components, icons, settingsHub, onVisibilityChange }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
   const imageCache = new Map();
@@ -1470,15 +1488,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     lastChatChildCount = count;
     lastChatTailText = tailText;
 
-    const lines = [...contentEl.querySelectorAll("div, p")].slice(-3);
-    if (!lines.length) return;
-    const html = lines
-      .map((node) => `<div class="chat-line">${node.textContent || ""}</div>`)
-      .join("");
-    if (chatLogEl.dataset.lastHtml !== html) {
-      chatLogEl.dataset.lastHtml = html;
-      chatLogEl.innerHTML = html;
-    }
+    renderChatPreview(chatLogEl, contentEl);
   }
 
   const syncWindowStates = () => {
