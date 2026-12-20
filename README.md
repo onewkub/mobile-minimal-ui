@@ -16,6 +16,9 @@ Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a *
   - Styled modals, item info / card illustration viewer, skill tree, storage, and login screen
 - **Custom Pregame Views (`client/char-select.js`, `client/char-create.js`)**:
   - Character selection and character creation screens in either Theme
+- **Login & Loading Screens (`data/`)**:
+  - AI-generated Prontera login background and 10 Midgard loading screens (1024×768), the same in either Theme and on every device
+  - Formerly the separate `custom-screens` mod, which can be switched off in Settings → Mods
 
 ## Themes
 
@@ -33,6 +36,7 @@ moba-minimal-ui/
 ├── mod.json            # Mod metadata (name, version, app >=1.8.0, era: any)
 ├── sync-to-app.ps1     # Syntax-checks client/*.js and copies files to Ragnarok Offline state
 ├── CLAUDE.md           # Local development notes
+├── data/texture/       # Login background and loading screens (keep the Korean folder name as is)
 └── client/
     ├── index.js        # Entry point, viewport vars, cursor handling, lifecycle hooks
     ├── hud.js          # MOBA touch HUD & skill orbs
@@ -47,7 +51,7 @@ moba-minimal-ui/
 
 ## Development & Sync Workflow
 
-1. Edit files under `client/` in this repository.
+1. Edit files under `client/` or `data/` in this repository.
 2. Run the sync script from PowerShell:
    ```powershell
    .\sync-to-app.ps1
@@ -55,6 +59,8 @@ moba-minimal-ui/
    This runs `node --check` on every `client/*.js` file and copies the mod to:
    - `%APPDATA%\Ragnarok Offline\state\mods\moba-minimal-ui\`
    - `%APPDATA%\Ragnarok Offline\state\assets\plugins\moba-minimal-ui\`
+
+   `data/` goes to the `mods\moba-minimal-ui\` folder only.
 3. Click **Apply & restart** in the Ragnarok Offline desktop app so `robrowser-remoteclient` reloads the updated assets.
 
 ## Layout Activation
