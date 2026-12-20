@@ -1,3 +1,4 @@
+import { translateCaution } from "./enchant-caution.js";
 import { itemWindowFrameCss } from "./win-helpers.js";
 
 const H = `:host([data-moba-win="1"][data-moba-split="enchant"])`;
@@ -318,7 +319,7 @@ export const ENCHANT_CSS = `
     color: var(--moba-c-danger-text-soft) !important;
   }
   ${H} #Enchant .status { order: 7 !important; }
-  ${H} #Enchant .caution { order: 9 !important; }
+  ${H} #Enchant .caution { order: 9 !important; white-space: pre-line !important; }
   ${H} #Enchant .status:empty,
   ${H} #Enchant .caution:empty { display: none !important; }
 
@@ -607,6 +608,18 @@ export function attachEnchantEnhancer(root, api, listen, components) {
       showResultCard(done, readItem(components, done.index));
     }, 250);
   };
+
+  const caution = $(".caution");
+  if (caution) {
+    const translate = () => {
+      const text = translateCaution(caution.textContent);
+      if (text !== caution.textContent) caution.textContent = text;
+    };
+    const cautionObs = new MutationObserver(translate);
+    cautionObs.observe(caution, { childList: true, characterData: true, subtree: true });
+    translate();
+    api.cleanup(() => cautionObs.disconnect());
+  }
 
   // The client unlocks the close button as it closes the window.
   const obs = new MutationObserver(() => {
