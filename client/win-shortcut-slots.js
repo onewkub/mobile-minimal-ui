@@ -1,8 +1,9 @@
 /** The Shortcut Slots window: all four Shortcut Rows, the skills and Bag items that can go in
- * them, and Clear and level choice for the selected slot. */
+ * them, and Clear and level choice for the selected slot. Opened holding a skill or item (from the
+ * Skill Tree or the Bag), it shows only the slots, and one tap places it and closes. */
 import {
-  ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, levelControl, placeItem, placeSkill, readBag, readHeld,
-  readSkills, readSlots, setSlotLevel,
+  ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, levelControl, placeHeld, placeItem, placeSkill, readBag,
+  readHeld, readSkills, readSlots, setSlotLevel,
 } from "./shortcut-slots.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
@@ -92,6 +93,7 @@ export const SHORTCUT_SLOTS_CSS = `
     min-height: 0;
     border-left: 1px solid var(--moba-c-line-16);
   }
+  .ss-list[hidden], .ss-actions[hidden] { display: none; }
   .ss-tabs { display: flex; gap: 6px; padding: 10px 12px 8px; flex: none; }
   .ss-tab {
     flex: 1;
@@ -200,6 +202,9 @@ export const SHORTCUT_SLOTS_CSS = `
   }
   .ss-amount:empty { display: none; }
   .ss-footer { border-top: 1px solid var(--moba-c-line-16); }
+  .ss-held { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; }
+  .ss-held img { width: 26px; height: 26px; flex: none; image-rendering: pixelated; }
+  .ss-held img[hidden] { display: none; }
   .ss-selected { font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-actions { display: flex; align-items: center; gap: 10px; flex: none; }
   .ss-level { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
@@ -263,7 +268,10 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
         </div>
       </div>
       <div class="ss-footer">
-        <span class="ss-selected" aria-live="polite"></span>
+        <div class="ss-held">
+          <img class="ss-held-icon" alt="" hidden>
+          <span class="ss-selected" aria-live="polite"></span>
+        </div>
         <div class="ss-actions">
           <span class="ss-level" hidden>
             <button type="button" class="ss-minus" aria-label="Lower skill level">−</button>
@@ -280,6 +288,9 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
 
   const windowEl = root.querySelector(".ss-window");
   const selectedEl = root.querySelector(".ss-selected");
+  const heldIcon = root.querySelector(".ss-held-icon");
+  const listEl = root.querySelector(".ss-list");
+  const actionsEl = root.querySelector(".ss-actions");
   const clearBtn = root.querySelector(".ss-clear");
   const slotButtons = [...root.querySelectorAll(".ss-slot")];
   const rowLabels = [...root.querySelectorAll(".ss-row")];
@@ -290,6 +301,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   const minusBtn = root.querySelector(".ss-minus");
   const plusBtn = root.querySelector(".ss-plus");
   let selected = null;
+  let holding = null; // what the Skill Tree or the Bag opened the window with
   let level = null; // the selected slot's level choice, or null when it has none
   let listed = null;
   let tab = "skill";
@@ -377,6 +389,9 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
       const label = `${slotName(index)}: ${name || "empty"}`;
       if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
     });
+    listEl.hidden = actionsEl.hidden = Boolean(holding);
+    // The list stays unread: reading the Bag redraws it behind the window.
+    if (holding) return;
     setText(
       selectedEl,
       selected === null ? "Tap a slot to select it" : `${slotName(selected)} — ${slots[selected].name || "empty"}`,
@@ -395,13 +410,31 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     }
   };
 
-  const open = (index = null) => {
+  const showHeld = () => {
+    heldIcon.hidden = true;
+    if (!holding) return;
+    const entry = holding.kind === "skill"
+      ? readSkills(components).find((skill) => skill.id === holding.id)
+      : itemEntry(holding);
+    setText(selectedEl, `Tap a slot to place ${entry?.name || "the skill"}`);
+    const current = holding;
+    Promise.resolve(entry?.icon).then((url) => {
+      if (!url || holding !== current) return;
+      heldIcon.src = url;
+      heldIcon.hidden = false;
+    });
+  };
+
+  const open = (index = null, entry = null) => {
     selected = index;
+    holding = entry;
     bag = null;
     windowEl.hidden = false;
+    showHeld();
     render();
   };
   const close = () => {
+    holding = null;
     windowEl.hidden = true;
   };
 
@@ -444,6 +477,11 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   listen(plusBtn, "click", () => changeLevel(1));
   for (const button of slotButtons) {
     listen(button, "click", () => {
+      if (holding) {
+        placeHeld(api, Number(button.dataset.index), holding);
+        close();
+        return;
+      }
       selected = Number(button.dataset.index);
       render();
     });

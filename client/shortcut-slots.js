@@ -178,3 +178,22 @@ export function bagStamp(components) {
 export function placeItem(api, index, bagIndex) {
   return Boolean(api?.actions?.perform?.("shortcut:assign", { slot: index, kind: "item", id: bagIndex }));
 }
+
+/** The entry to hold for a Bag item element, or null for one that cannot go in a slot. */
+export function holdItem(el) {
+  const item = el ? dragData(el) : null;
+  const kind = item && ITEM_KINDS.get(item.type);
+  if (!kind || (item.WearState && kind === "equip")) return null;
+  return { kind: "item", id: item.ITID, index: item.index, count: item.count || 1, unidentified: !item.IsIdentified };
+}
+
+/** The entry to hold for a skill, or null unless it is a learned active skill. */
+export function holdSkill(components, id) {
+  return readSkills(components).some((skill) => skill.id === id) ? { kind: "skill", id } : null;
+}
+
+/** Places what the player holds, from the Skill Tree or the Bag: `{kind: "skill", id}` or
+ * `{kind: "item", index}` with the item's place in the Bag. */
+export function placeHeld(api, slot, held) {
+  return held.kind === "skill" ? placeSkill(api, slot, held.id) : placeItem(api, slot, held.index);
+}

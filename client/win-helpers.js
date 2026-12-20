@@ -485,36 +485,28 @@ export const PAIR_VARS_CSS = `
 `;
 
 /**
- * Collapse raw `Set F1`..`Set F4` buttons inside `.ro-mobile-toolbar` into a single `Quick Slot ▾` toggle.
+ * Stands one Quick Slot button in for the app's `Set F1`..`Set F4` in `.ro-mobile-toolbar`: a tap
+ * hands `onPick` what `pick` says is selected.
  */
-export function enhanceQuickSlotToolbar(root, listen) {
+export function enhanceQuickSlotToolbar(root, listen, { pick, onPick }) {
   const toolbar = root.querySelector(".ro-mobile-toolbar");
   if (!toolbar) return null;
 
-  const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
-    /^Set\s*F\d+$/i.test((b.textContent || "").trim()),
-  );
-  for (const btn of setBtns) {
-    if (btn.dataset.mobaQsItem !== "1") {
-      btn.dataset.mobaQsItem = "1";
-      listen(btn, "click", () => toolbar.removeAttribute("data-moba-qs-open"));
-    }
+  for (const btn of toolbar.querySelectorAll("button")) {
+    if (/^Set\s*F\d+$/i.test((btn.textContent || "").trim())) btn.dataset.mobaQsItem = "1";
   }
 
-  if (setBtns.length && !toolbar.querySelector(".moba-qs-toggle")) {
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "moba-qs-toggle";
-    toggle.textContent = "Quick Slot ▾";
-    listen(toggle, "click", (e) => {
+  if (toolbar.querySelector("[data-moba-qs-item]") && !toolbar.querySelector(".moba-qs-toggle")) {
+    const quickSlot = document.createElement("button");
+    quickSlot.type = "button";
+    quickSlot.className = "moba-qs-toggle";
+    quickSlot.textContent = "Quick Slot";
+    listen(quickSlot, "click", (e) => {
       e.stopPropagation();
-      if (toolbar.getAttribute("data-moba-qs-open") === "1") {
-        toolbar.removeAttribute("data-moba-qs-open");
-      } else {
-        toolbar.setAttribute("data-moba-qs-open", "1");
-      }
+      const entry = pick();
+      if (entry) onPick(entry);
     });
-    toolbar.appendChild(toggle);
+    toolbar.appendChild(quickSlot);
   }
   return toolbar;
 }
