@@ -1,5 +1,6 @@
 // NPC names that stay on screen, as popups over their heads like a Chat Room's. The client
-// shows a name only under the pointer, which a finger cannot hover.
+// shows a name only under the pointer, which a finger cannot hover. An NPC's sign, a Chat Room
+// with no seats, is hidden while its name is up: the two cover each other.
 //
 // The mod API lists no entities. They are reached through the app's hook (app-hook.js); an app
 // without it keeps the client's hover-only names.
@@ -47,7 +48,7 @@ const CSS = `
     border-right: 1px solid var(--moba-c-line-38);
     border-bottom: 1px solid var(--moba-c-line-38);
   }
-  /* An NPC with a Chat Room of its own: stand above that popup. */
+  /* An NPC with a Chat Room to walk into: stand above that popup. */
   .moba-npc-name[data-stacked] { transform: translate(-50%, calc(-100% - 6px)); }
 `;
 
@@ -70,6 +71,12 @@ function headOnScreen(m) {
     x: halfWidth + Math.round(halfWidth * (m[4] * HEAD_HEIGHT + m[12]) * scale),
     y: halfHeight - Math.round(halfHeight * (m[5] * HEAD_HEIGHT + m[13]) * scale),
   };
+}
+
+/** Shows or hides the Chat Room popup the client has over an actor, if any. */
+function showRoom(entity, shown) {
+  const host = entity.room?.node?.ui?.[0];
+  if (host) host.style.visibility = shown ? "" : "hidden";
 }
 
 export function mountNpcNames({ api }) {
@@ -117,6 +124,7 @@ export function mountNpcNames({ api }) {
     popups.delete(entity);
     entry.popup.remove();
     delete entity.display.render; // back to the client's own
+    showRoom(entity, true);
   };
 
   const hide = () => {
@@ -179,7 +187,10 @@ export function mountNpcNames({ api }) {
       const { popup, label } = popups.get(entity) || createPopup(entity);
       if (label.textContent !== name) label.textContent = name;
       popup.style.display = entity.culled ? "none" : "";
-      if (entity.room?.display) popup.dataset.stacked = "";
+      // A room with seats is one to walk into, such as a quest's queue, so it stays.
+      const seats = entity.room?.limit > 0;
+      showRoom(entity, seats);
+      if (seats && entity.room.display) popup.dataset.stacked = "";
       else delete popup.dataset.stacked;
       // Again after the pointer leaves an NPC: the client stops drawing its label then.
       if (!display.display) display.add();

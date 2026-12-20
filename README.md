@@ -23,7 +23,7 @@ Taken from the dev harness, so every item, skill and map is a stand-in and no Gr
   - Top-left HP / SP player frame and top-right MiniMap + Buff icons
   - Quick toolbar (`Bag`, `Equip`, `Skills`, `Quest`, `Shop`, `Menu`)
 - **NPC names (`client/npc-names.js`)**:
-  - Every nearby NPC has a name popup over its head, like a Chat Room's, since a finger cannot hover; tap the popup to talk. Switch it under **Display & Scale → NPC Names**
+  - Every nearby NPC has a name popup over its head, like a Chat Room's, since a finger cannot hover; tap the popup to talk. An NPC's sign (a waiting room with no seats) is hidden while its name is up; a room that can be joined stays, under the name. Switch it under **Display & Scale → NPC Names**
 - **Walk marker (`client/walk-marker.js`)**:
   - A tap on the ground puts a thin ring on the cell the character is walking to, until it gets there
   - While a finger is in use, the client's green corners are hidden (`client/ground-selector.js`): they stay where the finger was on screen, not on the ground
