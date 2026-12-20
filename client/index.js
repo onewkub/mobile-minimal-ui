@@ -10,6 +10,7 @@ import { mountSettingsHub } from "./win-settings.js";
 import { registerSettingsTabs } from "./win-settings-tabs.js";
 import { mountPreGameFullscreenButton } from "./fullscreen.js";
 import { mountNpcNames } from "./npc-names.js";
+import { ensureAppHook } from "./app-hook.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -38,6 +39,7 @@ function disableSpriteBatching() {
 export default function mobileMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
   disableSpriteBatching();
+  ensureAppHook();
   const npcNames = mountNpcNames({ api });
   applyTheme();
   applyHudTheme();
