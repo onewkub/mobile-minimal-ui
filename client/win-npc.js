@@ -102,7 +102,8 @@ export function buildNpcBoxCss(icons) {
       position: fixed !important;
       left: 50% !important;
       top: auto !important;
-      bottom: calc(env(safe-area-inset-bottom) + clamp(142px, 20dvh, 178px)) !important;
+      /* Above the choice menu while it is open, at the menu's own place otherwise. */
+      bottom: calc(env(safe-area-inset-bottom) + clamp(142px, 20dvh, 178px) + var(--moba-npc-menu-h, -8px) + 8px) !important;
       transform: translateX(-50%) !important;
       width: min(640px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
       height: auto !important;
@@ -247,7 +248,7 @@ export function buildNpcBoxCss(icons) {
 
     @media (max-height: 560px) {
       :host([data-moba-win="1"][data-moba-split="npcbox"]) {
-        bottom: calc(env(safe-area-inset-bottom) + 96px) !important;
+        bottom: calc(env(safe-area-inset-bottom) + 96px + var(--moba-npc-menu-h, -8px) + 8px) !important;
         max-height: calc(var(--ro-view-height, 100dvh) - 140px) !important;
       }
     }
@@ -322,7 +323,7 @@ export function buildNpcMenuCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .middle {
       width: 100% !important;
-      max-height: clamp(180px, 38dvh, 320px) !important;
+      max-height: clamp(150px, 30dvh, 260px) !important;
       padding: 14px 16px 8px !important;
       box-sizing: border-box !important;
       overflow-y: auto !important;
@@ -884,7 +885,7 @@ export function attachNpcBoxEnhancer(root, api, listen) {
   });
 }
 
-export function attachNpcMenuEnhancer(root, _api, listen) {
+export function attachNpcMenuEnhancer(root, api, listen) {
   const npcMenu = root?.querySelector("#NpcMenu");
   const container = npcMenu?.querySelector(".container");
   const middle = npcMenu?.querySelector(".middle");
@@ -908,6 +909,20 @@ export function attachNpcMenuEnhancer(root, _api, listen) {
     if (okBtn) actions.appendChild(okBtn);
     container.appendChild(actions);
   }
+
+  // The dialogue box holds the question, so it stands above the menu. The size is
+  // zero once the menu is hidden or removed.
+  const rootStyle = document.documentElement.style;
+  const observer = new ResizeObserver(() => {
+    const height = root.host.getBoundingClientRect().height;
+    if (height > 0) rootStyle.setProperty("--moba-npc-menu-h", `${height}px`);
+    else rootStyle.removeProperty("--moba-npc-menu-h");
+  });
+  observer.observe(root.host);
+  api.cleanup(() => {
+    observer.disconnect();
+    rootStyle.removeProperty("--moba-npc-menu-h");
+  });
 
   // Allow tapping an option row on touch devices to select it cleanly
   listen(content, "click", (e) => {
