@@ -1,4 +1,5 @@
-// Holding a skill or item: the Skill Tree and the Bag open Shortcut Slots with it, and one tap places it.
+// The Shortcut Slots window. Holding a skill or item: the Skill Tree and the Bag open it with one,
+// and one tap places it. Also what the window reads from the client while it is open.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { holdItem, holdSkill } from "../client/shortcut-slots.js";
@@ -21,7 +22,7 @@ function fakeElement() {
 }
 
 /** The window over a fake page, with a bridge that records what is written. */
-function mountWindow() {
+function mountWindow(components = new Map()) {
   const parts = new Map();
   const part = (selector) => {
     if (!parts.has(selector)) parts.set(selector, fakeElement());
@@ -49,7 +50,7 @@ function mountWindow() {
   };
   const window = createShortcutSlotsWindow({
     api,
-    components: new Map(),
+    components,
     listen: (node, type, fn) => node.addEventListener(type, fn),
     getActiveRow: () => 0,
   });
@@ -90,6 +91,35 @@ test("closing while holding writes nothing, and the entry is not held the next t
   tapSlot(4);
   assert.deepEqual(writes, []);
   assert.equal(isOpen(), true);
+});
+
+test("a selected slot is dragged to be read only when it changes, not on every sync", () => {
+  const shown = { amount: "3" };
+  let drags = 0;
+  const icon = { dispatchEvent: (event) => {
+    if (event.type !== "dragstart") return true;
+    drags += 1;
+    event.dataTransfer.setData("Text", JSON.stringify({ data: { isSkill: true, ID: 19 } }));
+    return true;
+  } };
+  const slot = {
+    getAttribute: () => "[ F5 ] Fire Bolt",
+    querySelector: (selector) => ({
+      ".img": { style: { backgroundImage: 'url("bolt.png")' } },
+      ".amount": { textContent: shown.amount },
+      ".icon": icon,
+    })[selector] || null,
+  };
+  const root = { querySelector: (selector) => (selector.includes('data-index="4"') ? slot : null) };
+  const { window } = mountWindow(new Map([["ShortCut", { root }]]));
+  window.open(4);
+  window.sync();
+  window.sync();
+  assert.equal(drags, 1);
+  shown.amount = "4";
+  window.sync();
+  window.sync();
+  assert.equal(drags, 2);
 });
 
 /** A Bag item element: dragging it hands over the client's own item data. */

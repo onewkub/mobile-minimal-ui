@@ -307,6 +307,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   let tab = "skill";
   let bag = null; // the Bag as last read, or null to read it again
   let bagSeen = "";
+  let content = { seen: "", held: null }; // what is in the selected slot, as last read
   const icons = new Map(); // item type -> promise of its icon URL
 
   // Runs on every HUD sync, so the DOM is only written where something changed.
@@ -370,6 +371,15 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     return bag;
   };
 
+  // Reading a slot's content drags it, which would end a drag the player is making, so it is
+  // read again only when the slot shows a change.
+  const contentOf = (slot) => {
+    if (!slot?.image) return null;
+    const seen = [slot.index, slot.image, slot.name, slot.amount].join("|");
+    if (seen !== content.seen) content = { seen, held: readHeld(components, slot.index) };
+    return content.held;
+  };
+
   const render = () => {
     if (windowEl.hidden) return;
     const slots = readSlots(components);
@@ -400,8 +410,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     const skills = readSkills(components);
     for (const button of tabButtons) button.setAttribute("aria-selected", String(button.dataset.tab === tab));
     renderList(tab === "skill" ? skills.map(skillEntry) : bagItems(slots)[tab].map(itemEntry));
-    const held = slots[selected]?.image ? readHeld(components, selected) : null;
-    level = levelControl(slots, selected, skills, held);
+    level = levelControl(slots, selected, skills, contentOf(slots[selected]));
     levelEl.hidden = !level;
     if (level) {
       setText(levelText, `Lv ${level.level}`);
@@ -429,6 +438,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     selected = index;
     holding = entry;
     bag = null;
+    content = { seen: "", held: null };
     windowEl.hidden = false;
     showHeld();
     render();
