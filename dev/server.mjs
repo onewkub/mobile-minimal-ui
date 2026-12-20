@@ -47,8 +47,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // 2. Intercept moba-minimal-ui mod files and serve live from ./client/
-  const modMatch = urlPath.match(/\/moba-minimal-ui\/([^/]+)$/);
+  // 2. Intercept mobile-minimal-ui mod files and serve live from ./client/
+  const modMatch = urlPath.match(/\/mobile-minimal-ui\/([^/]+)$/);
   if (modMatch) {
     const fileName = decodeURIComponent(modMatch[1]);
     const localFile = path.resolve(clientDir, fileName);
@@ -106,6 +106,6 @@ server.on("upgrade", (req, socket, head) => {
 server.listen(port, "127.0.0.1", () => {
   console.log(`Live Game Proxy  : http://127.0.0.1:${port}/`);
   console.log(`Proxying to      : ${targetUrl.origin}`);
-  console.log(`Live Mod Override: /moba-minimal-ui/* -> ${clientDir}`);
+  console.log(`Live Mod Override: /mobile-minimal-ui/* -> ${clientDir}`);
   console.log(`UI Harness       : http://127.0.0.1:${port}/dev/harness.html`);
 });

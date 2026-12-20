@@ -1,4 +1,4 @@
-# MOBA Minimal UI
+# Mobile Minimal UI
 
 A mobile-first MOBA-style HUD and window skin mod for Ragnarok Offline (`roBrowserLegacy`).
 

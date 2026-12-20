@@ -17,7 +17,7 @@ See [CLAUDE.md](./CLAUDE.md) for the full mod development and sync workflow.
 
 - `dev/server.mjs` is a local live-reload dev proxy and UI harness server (`node dev/server.mjs`).
 - Listens on `http://127.0.0.1:4173/` (override with `PORT`) and proxies HTTP + WebSocket game traffic to Ragnarok Offline at `http://127.0.0.1:3338` (override with `TARGET`).
-- Intercepts `/moba-minimal-ui/*` requests and serves them live from `./client/` with `Cache-Control: no-store`, allowing instant UI testing in the browser without running `sync-to-app.ps1` + **Apply & restart** on every edit.
+- Intercepts `/mobile-minimal-ui/*` requests and serves them live from `./client/` with `Cache-Control: no-store`, allowing instant UI testing in the browser without running `sync-to-app.ps1` + **Apply & restart** on every edit.
 - Also serves `/dev/*` and `/client/*` directly (including the standalone UI harness at `http://127.0.0.1:4173/dev/harness.html`).
 
 ## Verification Before Handoff

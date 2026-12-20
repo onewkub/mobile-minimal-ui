@@ -24,7 +24,7 @@ function isMobileLayout() {
   );
 }
 
-export default function mobaMinimalUI(_params, api) {
+export default function mobileMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
   applyTheme();
   applyHudTheme();

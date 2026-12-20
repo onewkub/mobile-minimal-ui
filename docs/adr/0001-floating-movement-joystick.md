@@ -1,4 +1,4 @@
-# Floating Movement Joystick in MOBA Minimal UI
+# Floating Movement Joystick in Mobile Minimal UI
 
 Status: accepted
 
@@ -8,14 +8,14 @@ The base `mobile-ui` mod (in the read-only `ragnarokoffline.app` reference) moun
 
 ## Decision
 
-Implement a floating (dynamic-origin) **Movement Joystick** inside `moba-minimal-ui` rather than modifying `PointerJoystick.mjs` or keeping a fixed-only inset. When idle, the joystick rests visibly at a reduced opacity at the tablet-tuned **Edge Inset**; touching anywhere inside a bounded bottom-left touch zone centers the joystick under the thumb and returns it to the resting inset on release.
+Implement a floating (dynamic-origin) **Movement Joystick** inside `mobile-minimal-ui` rather than modifying `PointerJoystick.mjs` or keeping a fixed-only inset. When idle, the joystick rests visibly at a reduced opacity at the tablet-tuned **Edge Inset**; touching anywhere inside a bounded bottom-left touch zone centers the joystick under the thumb and returns it to the resting inset on release.
 
 ## Considered Options
 
 - **Fixed Comfort Inset only**: Simpler CSS-only override, zero pointer-capture risk, but still requires the thumb to land on a single fixed circle on large tablet screens.
-- **Modify `PointerJoystick.mjs` upstream**: Rejected because `ragnarokoffline.app` is a read-only reference and `moba-minimal-ui` owns its own HUD UX layer.
+- **Modify `PointerJoystick.mjs` upstream**: Rejected because `ragnarokoffline.app` is a read-only reference and `mobile-minimal-ui` owns its own HUD UX layer.
 
 ## Consequences
 
-- `moba-minimal-ui` must coordinate pointer/touch handoff with `#joystickBase` without breaking `PointerJoystick.mjs` pointer capture or leaking gestures to the game canvas camera/walk handler.
+- `mobile-minimal-ui` must coordinate pointer/touch handoff with `#joystickBase` without breaking `PointerJoystick.mjs` pointer capture or leaking gestures to the game canvas camera/walk handler.
 - The bottom-left touch zone must remain bounded (below the Vitals Card, ~32–36% width × ~45% height) so tap-to-walk and camera drag continue to work in the rest of the viewport.

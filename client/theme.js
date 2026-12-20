@@ -3,13 +3,18 @@
 import { THEME_TOKENS } from "./theme-tokens.js";
 import { HUD_TOKENS } from "./hud-tokens.js";
 
-export const THEME_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:theme";
+export const THEME_STORAGE_KEY = "ragnarok:plugin:mobile-minimal-ui:theme";
 export const THEMES = Object.freeze(["light", "dark"]);
 export const DEFAULT_THEME = "light";
 
+// The mod was called moba-minimal-ui before; a choice saved under that name still counts.
+function readStored(key) {
+  return localStorage.getItem(key) ?? localStorage.getItem(key.replace(":mobile-minimal-ui:", ":moba-minimal-ui:"));
+}
+
 function readChoice(key, fallback) {
   try {
-    const stored = localStorage.getItem(key);
+    const stored = readStored(key);
     return THEMES.includes(stored) ? stored : fallback;
   } catch {
     return fallback;
@@ -63,7 +68,7 @@ export function chooseTheme(theme) {
 
 // The HUD Theme is chosen apart from the Theme. It starts Dark, so an update never turns a
 // player's HUD light by itself.
-export const HUD_THEME_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:hud-theme";
+export const HUD_THEME_STORAGE_KEY = "ragnarok:plugin:mobile-minimal-ui:hud-theme";
 export const DEFAULT_HUD_THEME = "dark";
 
 export function readHudThemePref() {
@@ -93,11 +98,11 @@ export function chooseHudTheme(theme) {
   applyHudTheme(theme);
 }
 
-export const GLASS_BLUR_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:glass-blur";
+export const GLASS_BLUR_STORAGE_KEY = "ragnarok:plugin:mobile-minimal-ui:glass-blur";
 
 export function readGlassBlurPref() {
   try {
-    return localStorage.getItem(GLASS_BLUR_STORAGE_KEY) === "1";
+    return readStored(GLASS_BLUR_STORAGE_KEY) === "1";
   } catch {
     return false;
   }
