@@ -23,7 +23,7 @@ import {
   QUEST_TRACKER_CSS,
   buildJoystickCss,
 } from "./hud-css.js";
-import { ITEM_INFO_CSS } from "./win-item-info.js";
+import { ITEM_INFO_CSS, attachGradeFrame } from "./win-item-info.js";
 import { arrangeWindows } from "./window-arrangement.js";
 import { buildEquipCss, attachEquipActionRow } from "./win-equip.js";
 import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
@@ -464,6 +464,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       attachOverlayPropagationGuard(root, listen);
       if (!isWorldMap) attachCheckboxStyler(root, api, listen);
       if (COLOR_FIX_RE.test(name)) attachColorFixer(root, api);
+      if (/^(ItemInfo|ItemCompare)/.test(name)) attachGradeFrame(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
 
       if (isEquip || isInv || isStorage || isRefine || /^Enchant/.test(name) || isStats || isQuest || isQuestHelper) {

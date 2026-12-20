@@ -1,3 +1,21 @@
+/** True for a card title with a grade tag, such as "+11 [D] Rabbit Pattern Shirt". */
+export function isGradedTitle(title) {
+  return /^\s*(\+\d+\s+)?\[[DCBA]\]\s/.test(String(title ?? ""));
+}
+
+export function attachGradeFrame(root, api) {
+  const mark = () => {
+    for (const card of root.querySelectorAll(".ItemInfo, .ItemCompare")) {
+      card.classList.toggle("moba-graded", isGradedTitle(card.querySelector(".title")?.textContent));
+    }
+  };
+  mark();
+  // The client rewrites the title when the card shows another item.
+  const obs = new MutationObserver(mark);
+  obs.observe(root, { childList: true, subtree: true, characterData: true });
+  api.cleanup(() => obs.disconnect());
+}
+
 export const ITEM_INFO_CSS = `
   :host([data-moba-win="1"][data-moba-split="iteminfo"]),
   :host([data-moba-win="1"][data-moba-split="itemcompare"]) {
@@ -68,6 +86,11 @@ export const ITEM_INFO_CSS = `
     background-image: linear-gradient(165deg, var(--moba-c-card-top-60), var(--moba-c-card-bottom-82)) !important;
     border: 1px solid var(--moba-c-line-30) !important;
     box-shadow: inset 0 1px 0 var(--moba-c-glint-18) !important;
+  }
+  /* The client shows a grade by its card art, which the frost card covers. */
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare).moba-graded .container {
+    border: 2px solid var(--moba-c-warning) !important;
+    box-shadow: 0 0 14px var(--moba-c-warning-tint-20) !important;
   }
   :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .collection {
     position: relative !important;
