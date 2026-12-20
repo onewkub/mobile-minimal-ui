@@ -12,9 +12,13 @@ Status: accepted
 ## Decision
 
 - **Tablet Camera Drag**: Intercept single-finger pointer drags (`>= 10px` movement) on the empty game canvas outside HUD zones and translate horizontal delta into `api.actions.rotateCamera(degrees)` calls, leaving short taps (`< 10px`) for tap-to-walk/interact and multi-touch gestures for pinch-zoom.
-- **Skill Orb Auto-Target & Aiming**: Enable `TouchTargeting` on HUD mount (`api.actions.perform("target")` if inactive) so single-target skills cast immediately on the locked target. On a quick tap of a Skill Orb (`F1`–`F4`) when no `state.target` is locked, trigger `api.actions.perform("attack")` to lock the nearest mob into `focusEntity` before executing the shortcut; on a press-and-drag (`> 14px`), enter `SkillTargetSelection` and drive the **Aim Reticle** with a tether line from screen center for manual single-target or AoE ground placement.
+- **Skill Orb Auto-Target & Aiming**: Enable `TouchTargeting` on HUD mount so single-target skills cast immediately on the locked target. A quick tap picks the target from the skill's type (`client/skill-targets.js`, generated from the server's `skill_db.yml`): an attack skill with no living monster focused locks the nearest one; a support skill goes on a focused ally and otherwise on the caster; a support skill that cannot go on its caster waits for a tap; self, ground and item slots are used as they are. A press-and-drag (`> 14px`) enters `SkillTargetSelection` and drives the **Aim Reticle** with a tether line from screen center for manual single-target or AoE ground placement.
+- **Canvas presses**: the client resolves the cell and actor under the pointer while drawing a frame, so the HUD moves the pointer, waits for a frame, then presses.
 
 ## Consequences
 
 - Camera rotation on tablets is yaw-only (matching `api.actions.rotateCamera` indoor/outdoor limits); pitch remains controlled via upstream gestures if unzoomed.
-- Quick-tapping an offensive Skill Orb with no target locks the nearest mob first, which briefly queues an attack/approach before the skill packet overrides it; buffs or heals without a target should be dragged or cast after selecting an ally.
+- Quick-tapping an offensive Skill Orb with no target locks the nearest mob first, which briefly queues an attack/approach before the skill packet overrides it.
+- Offensive use of a support skill, such as Heal on the undead, needs a drag onto the monster.
+- Casting a support skill on the caster presses the canvas where the camera keeps the character, because `ExtensionBridge` offers no self-target call.
+- A skill the table does not know (a server's own skill) is used as it is, with no auto-lock.
