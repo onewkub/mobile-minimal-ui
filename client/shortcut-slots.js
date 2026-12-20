@@ -127,6 +127,17 @@ function dragData(el) {
   return payload ? JSON.parse(payload).data : null;
 }
 
+/** The Bag tab the client saved last, for when the Bag itself does not show which is open: no
+ * tab is highlighted until the player taps one (ADR 0005). */
+export function savedBagTab() {
+  try {
+    const saved = localStorage.getItem("InventoryV3") || localStorage.getItem("ragnarok:phone:InventoryV3");
+    return JSON.parse(saved)?.tab;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The items of every Bag tab. The client draws only the open tab, so each tab is opened in
  * turn and the player's is opened again, all before the screen is next painted. The elements
  * shown before are then put back, so whatever marks one as selected still holds it.
@@ -165,7 +176,7 @@ const bagRoot = (components) => (components.get("InventoryV3") || components.get
 
 /** What can go in a slot from the Bag: `{use, equip}`, one `{id, index, count, unidentified}`
  * per item type, where `index` is the Bag item to place. Worn equipment is not in the Bag. */
-export function readBag(components, rememberedTab) {
+export function readBag(components, rememberedTab = savedBagTab()) {
   const types = new Map();
   for (const item of readBagTabs(bagRoot(components), rememberedTab)) {
     const kind = ITEM_KINDS.get(item.type);
@@ -214,9 +225,9 @@ export function holdSkill(components, id) {
 
 /** What the player holds, as it can be placed now, or null if the Bag no longer has that item
  * type. The Bag may have changed since the pick, so the item's place in it is found again. */
-export function findHeld(components, held, rememberedTab) {
+export function findHeld(components, held) {
   if (held.kind === "skill") return held;
-  const { use, equip } = readBag(components, rememberedTab);
+  const { use, equip } = readBag(components);
   const item = [...use, ...equip].find((entry) => entry.id === held.id);
   return item ? { ...held, index: item.index } : null;
 }

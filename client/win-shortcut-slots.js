@@ -14,16 +14,6 @@ const EMPTY_LIST = {
   equip: "No equipment in the Bag",
 };
 
-/** The Bag tab the client saved last, for when the Bag itself does not show which is open. */
-function savedBagTab() {
-  try {
-    const saved = localStorage.getItem("InventoryV3") || localStorage.getItem("ragnarok:phone:InventoryV3");
-    return JSON.parse(saved)?.tab;
-  } catch {
-    return undefined;
-  }
-}
-
 const slotName = (index) => `Row ${Math.floor(index / ROW_SIZE) + 1} · F${(index % ROW_SIZE) + 1}`;
 
 export const SHORTCUT_SLOTS_CSS = `
@@ -365,7 +355,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   const bagItems = (slots) => {
     const seen = `${bagStamp(components)}|${slots.map((slot) => slot.amount).join()}`;
     if (!bag || seen !== bagSeen) {
-      bag = readBag(components, savedBagTab());
+      bag = readBag(components);
       bagSeen = seen;
     }
     return bag;
@@ -472,7 +462,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
       placeSkill(api, selected, id);
     } else {
       // Read afresh: the item may have been used up, or moved in the Bag, since it was listed.
-      bag = readBag(components, savedBagTab());
+      bag = readBag(components);
       const item = bag[tab].find((candidate) => candidate.id === id);
       if (item) placeItem(api, selected, item.index);
     }
@@ -488,7 +478,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   for (const button of slotButtons) {
     listen(button, "click", () => {
       if (holding) {
-        const current = findHeld(components, holding, savedBagTab());
+        const current = findHeld(components, holding);
         if (!current) {
           setText(selectedEl, `${itemEntry(holding).name} is no longer in the Bag`);
           return;

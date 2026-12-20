@@ -1,4 +1,4 @@
-import { holdItem } from "./shortcut-slots.js";
+import { holdItem, savedBagTab } from "./shortcut-slots.js";
 import { PAIR_VARS_CSS, dragItemOnto, enhanceQuickSlotToolbar } from "./win-helpers.js";
 import { findItemWindow, placeTappedItem } from "./window-arrangement.js";
 import { placeInRefine } from "./win-refine.js";
@@ -374,8 +374,9 @@ export function attachInvToolbarEnhancer(root, api, listen, components, holdForS
   // Etc items cannot go in a slot, so their tab offers no Quick Slot.
   const updateTabContext = (toolbar) => {
     const tabs = [...root.querySelectorAll("#InventoryV3 .tabs button")];
-    const etc = tabs.findIndex((tab) => tab.classList.contains("selected")) === 2;
-    toolbar.toggleAttribute("data-moba-qs-hide", etc);
+    const highlighted = tabs.findIndex((tab) => tab.classList.contains("selected"));
+    const open = highlighted < 0 ? savedBagTab() : highlighted;
+    toolbar.toggleAttribute("data-moba-qs-hide", open === 2);
   };
 
   const syncToolbar = () => {

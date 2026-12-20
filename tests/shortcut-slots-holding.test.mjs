@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { holdItem, holdSkill } from "../client/shortcut-slots.js";
 import { enhanceQuickSlotToolbar } from "../client/win-helpers.js";
+import { attachInvToolbarEnhancer } from "../client/win-inv.js";
 import { createShortcutSlotsWindow } from "../client/win-shortcut-slots.js";
 
 /** Just enough of an element for the window: what it shows, and the taps it hears. */
@@ -229,4 +230,34 @@ test("one Quick Slot button replaces the app's F1-F4 buttons and hands over the 
   selected = { kind: "skill", id: 19 };
   rest.at(-1).tap();
   assert.deepEqual(handed, [{ kind: "skill", id: 19 }]);
+});
+
+/** Whether the Bag's Quick Slot button is hidden when the Bag appears: `saved` is the tab the
+ * client remembers, `highlighted` the tab the player has tapped, if any. */
+function quickSlotHidden({ saved, highlighted = -1 }) {
+  const toolbar = fakeToolbar();
+  const attributes = new Set();
+  toolbar.toggleAttribute = (name, on) => (on ? attributes.add(name) : attributes.delete(name));
+  const tabs = [0, 1, 2, 3].map((index) => ({ classList: { contains: () => index === highlighted } }));
+  const root = Object.assign(fakeElement(), {
+    querySelector: (selector) => (selector === ".ro-mobile-toolbar" ? toolbar : null),
+    querySelectorAll: (selector) => (selector === "#InventoryV3 .tabs button" ? tabs : []),
+  });
+  globalThis.document = { createElement: fakeElement };
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key) => (key === "InventoryV3" ? JSON.stringify({ tab: saved }) : null) },
+  });
+  const listen = (node, type, fn) => node.addEventListener(type, fn);
+  attachInvToolbarEnhancer(root, { cleanup: () => {} }, listen, new Map());
+  return attributes.has("data-moba-qs-hide");
+}
+
+test("no Quick Slot button on the Etc tab, also when the Bag opens straight on it", () => {
+  assert.equal(quickSlotHidden({ saved: 2 }), true);
+  assert.equal(quickSlotHidden({ saved: 0 }), false);
+  // A tapped tab is highlighted, and says more than what was saved.
+  assert.equal(quickSlotHidden({ saved: 2, highlighted: 0 }), false);
+  assert.equal(quickSlotHidden({ saved: 0, highlighted: 2 }), true);
 });
