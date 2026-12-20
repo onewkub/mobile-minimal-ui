@@ -13,6 +13,7 @@ import {
   chooseTheme,
 } from "./theme.js";
 import { TOUCH_PREFS, readTouchPref, writeTouchPref } from "./touch-prefs.js";
+import { readNpcNamesPref, writeNpcNamesPref } from "./npc-names.js";
 
 export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
@@ -795,6 +796,9 @@ export function mountSettingsHub({ api, listen, components }) {
     const theme = activeTheme();
     const hudTheme = activeHudTheme();
     const needsReload = layout.mode !== initialLayoutMode;
+    const npcNames = readNpcNamesPref(api);
+    // The app installs what the names need only while it loads.
+    const npcNamesNeedReload = npcNames && !window.roAgent;
 
     displayPane.innerHTML = `
       <div class="setting-section-title">Tablet Layout &amp; Control Size</div>
@@ -836,6 +840,19 @@ export function mountSettingsHub({ api, listen, components }) {
           <div class="s-desc">How far the camera turns when you drag the screen</div>
         </div>
         ${touchRange("turnSpeed", (v) => `${Math.round(v * 100)}%`, "Camera turn speed")}
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">NPC Names</div>
+          <div class="s-desc">Name popups over NPCs; tap one to talk${npcNamesNeedReload ? " (reload to apply)" : ""}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="seg-group" role="group" aria-label="NPC names">
+            <button type="button" class="seg-btn${!npcNames ? " active" : ""}" data-npc-names="0">Off</button>
+            <button type="button" class="seg-btn${npcNames ? " active" : ""}" data-npc-names="1">On</button>
+          </div>
+          ${npcNamesNeedReload ? `<button type="button" class="btn-fantasy primary sm" data-display-reload="1">Reload</button>` : ""}
+        </div>
       </div>
       <div class="setting-row">
         <div class="s-meta">
@@ -908,6 +925,12 @@ export function mountSettingsHub({ api, listen, components }) {
     const hudThemeBtn = e.target.closest("[data-hud-theme-choice]");
     if (hudThemeBtn) {
       chooseHudTheme(hudThemeBtn.dataset.hudThemeChoice);
+      renderDisplay();
+      return;
+    }
+    const npcNamesBtn = e.target.closest("[data-npc-names]");
+    if (npcNamesBtn) {
+      writeNpcNamesPref(api, npcNamesBtn.dataset.npcNames === "1");
       renderDisplay();
       return;
     }

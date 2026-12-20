@@ -9,6 +9,7 @@ import { mountCharCreateScreen } from "./char-create.js";
 import { mountSettingsHub } from "./win-settings.js";
 import { registerSettingsTabs } from "./win-settings-tabs.js";
 import { mountPreGameFullscreenButton } from "./fullscreen.js";
+import { mountNpcNames } from "./npc-names.js";
 
 function isMobileLayout() {
   let mode = "auto";
@@ -26,6 +27,7 @@ function isMobileLayout() {
 
 export default function mobileMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
+  const npcNames = mountNpcNames({ api });
   applyTheme();
   applyHudTheme();
   applyGlassBlurPref();
@@ -275,6 +277,7 @@ export default function mobileMinimalUI(_params, api) {
     components,
     icons: ICONS,
     settingsHub,
+    tapNpcName: npcNames.tapAt,
     onVisibilityChange: (hudVisible) => preGameFs.setSuppressed(hudVisible),
   });
   const timer = setInterval(syncHud, 180);
