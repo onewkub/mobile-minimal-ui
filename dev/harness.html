@@ -117,6 +117,27 @@
       api.emit("state", api.snapshot());
     });
 
+    // The Bag. `tab` is where the client draws an item: Use, Equip, Etc, Favourite.
+    const itemIconUrl = (color, label) =>
+      `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14" fill="${color}"/><text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#fff">${label}</text></svg>`)}`;
+    const bagItem = (index, ITID, type, tab, count, name, color, extra = {}) =>
+      ({ index, ITID, type, tab, count, name, IsIdentified: 1, WearState: 0,
+         icon: itemIconUrl(color, name.split(" ").map((word) => word[0]).join("")), ...extra });
+    const mockBag = [
+      bagItem(2, 501, 0, 0, 28, "Red Potion", "#dc2626"),
+      bagItem(3, 505, 0, 0, 12, "Blue Potion", "#2563eb"),
+      bagItem(4, 506, 0, 0, 7, "Green Potion", "#16a34a"),
+      bagItem(5, 601, 2, 0, 150, "Fly Wing", "#7c3aed"),
+      bagItem(6, 1201, 5, 1, 1, "Knife", "#64748b"),
+      bagItem(7, 1201, 5, 1, 1, "Knife", "#64748b"),
+      bagItem(8, 2301, 4, 1, 1, "Cotton Shirt", "#b45309"),
+      bagItem(9, 5009, 4, 1, 1, "Wizard Hat", "#4f46e5", { IsIdentified: 0 }),
+      bagItem(10, 909, 3, 2, 90, "Jellopy", "#0d9488"),
+      bagItem(11, 12210, 18, 3, 2, "Bubble Gum", "#db2777"),
+    ];
+    // For checks that need the Bag to change, such as an item leaving it.
+    window.mockBag = mockBag;
+
     let mockScaleGlobal = 1;
     const mockScaleWindows = new Map([["BasicInfo", 1], ["ChatBox", 1], ["ShortCut", 1]]);
     const api = {
@@ -144,6 +165,13 @@
       },
       cleanup(fn) {
         cleanups.push(fn);
+      },
+      items: {
+        get: (id) => {
+          const found = mockBag.find((item) => item.ITID === id);
+          return found ? { id, name: found.name } : null;
+        },
+        icon: (id) => Promise.resolve(mockBag.find((item) => item.ITID === id)?.icon || null),
       },
       preferences: {
         get: (_k, d) => d,
@@ -178,13 +206,22 @@
             return true;
           } else if (action === "shortcut:assign" && typeof args?.slot === "number") {
             const sc = components.get("ShortCut");
-            const slotImg = sc?.root?.querySelector(`.container[data-index="${args.slot}"] .img`);
             const skillEl = components.get("SkillListV2")?.root?.querySelector(`.skill[data-index="${args.id}"]`);
-            if (slotImg && skillEl) {
+            const bagged = args.kind === "item" && mockBag.find((item) => item.index === args.id);
+            if (sc && bagged) {
+              const equipment = bagged.type === 4 || bagged.type === 5;
+              const next = { isSkill: false, ID: bagged.ITID, count: equipment ? 1 : bagged.count };
+              removeFromRow(args.slot, next);
+              fillSlot(args.slot, { ...next, name: bagged.name, image: `url("${bagged.icon.replace(/"/g, "%22")}")` });
+              api.emit("ui:append", sc);
+              updateTelemetry(`shortcutAssign(${args.slot},item ${bagged.ITID})`);
+            }
+            if (sc && args.kind === "skill" && skillEl) {
               const src = skillEl.querySelector(".icon img")?.getAttribute("src") || "";
               const name = skillEl.querySelector(".name")?.childNodes?.[0]?.textContent?.trim() || `Skill #${args.id}`;
-              slotImg.style.backgroundImage = src ? `url("${src}")` : "";
-              slotImg.setAttribute("data-tooltip", name);
+              const count = Number(skillEl.querySelector(".level .current")?.textContent) || 1;
+              removeFromRow(args.slot, { isSkill: true, ID: args.id, count });
+              fillSlot(args.slot, { isSkill: true, ID: args.id, count, name, image: src ? `url("${src}")` : "" });
               api.emit("ui:append", sc);
             }
           } else if (action === "target") {
@@ -405,15 +442,13 @@
         <div class="titlebar"><span class="text">Inventory</span><button class="close" type="button"></button></div>
         <div class="panel">
           <div class="tabs">
-            <div class="tab selected" data-tab="0">Use</div>
-            <div class="tab" data-tab="1">Eqp</div>
-            <div class="tab" data-tab="2">Etc</div>
-            <div class="tab" data-tab="3">Fav</div>
+            <button type="button" class="tab" data-tab="0">Use</button>
+            <button type="button" class="tab" data-tab="1">Eqp</button>
+            <button type="button" class="tab" data-tab="2">Etc</button>
+            <button type="button" class="tab" data-tab="3">Fav</button>
           </div>
           <div class="container">
-            <div class="content" style="display:grid;grid-template-columns:repeat(6, 48px);gap:6px;">
-              ${Array.from({ length: 12 }).map((_, i) => `<div class="item" style="width:44px;height:44px;"><div class="icon" style="width:24px;height:24px;background:${i % 3 ? "#2563eb" : "#dc2626"};border-radius:6px;"></div>${i < 3 ? '<div class="grade" style="position:absolute;top:3px;left:3px;width:12px;height:12px;background:#7c3aed;border-radius:3px;color:#fff;font:700 9px/12px sans-serif;text-align:center;">D</div>' : ""}<span class="amount">${i + 1}</span></div>`).join("")}
-            </div>
+            <div class="content" style="display:grid;grid-template-columns:repeat(6, 48px);gap:6px;"></div>
           </div>
           <div class="footer">
             <div class="expand"><span class="item_expansion"></span> 50 / 100</div>
@@ -433,13 +468,40 @@
       </div>
     `);
 
-    // Make Inventory tabs clickable in harness
-    const invTabs = invComp.root.querySelectorAll(".tabs .tab");
-    invTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
+    // As the client: only the open tab's items are drawn, tabs answer mousedown, a tab is
+    // highlighted once tapped, and dragging an item hands over its data.
+    const invTabs = [...invComp.root.querySelectorAll(".tabs .tab")];
+    const invContent = invComp.root.querySelector(".container .content");
+    const renderBag = (tab) => {
+      invContent.innerHTML = mockBag.filter((item) => item.tab === tab).map((item, i) =>
+        `<div class="item" data-index="${item.index}" draggable="true" style="width:44px;height:44px;"><div class="icon" style="width:24px;height:24px;background:center / contain url(&quot;${item.icon.replace(/"/g, "&quot;")}&quot;);"></div>${i < 3 ? '<div class="grade" style="position:absolute;top:3px;left:3px;width:12px;height:12px;background:#7c3aed;border-radius:3px;color:#fff;font:700 9px/12px sans-serif;text-align:center;">D</div>' : ""}<span class="amount"><span class="count">${item.count}</span></span></div>`).join("");
+    };
+    invTabs.forEach((button, tab) => {
+      button.addEventListener("mousedown", () => {
+        renderBag(tab);
         invTabs.forEach((t) => t.classList.remove("selected"));
-        tab.classList.add("selected");
+        button.classList.add("selected");
       });
+      button.addEventListener("click", () => button.dispatchEvent(new Event("mousedown")));
+    });
+    // It opens on the tab the client saved last, without highlighting it.
+    renderBag(JSON.parse(localStorage.getItem("InventoryV3"))?.tab || 0);
+    // As the app's mobile-ui mod: the tapped entry is marked, for the toolbar to act on.
+    const markSelected = (root, selector) => root.addEventListener("click", (event) => {
+      const entry = event.target.closest?.(selector);
+      if (!entry) return;
+      root.querySelectorAll(".ro-mobile-selected").forEach((old) => {
+        old.classList.remove("ro-mobile-selected");
+        old.style.outline = "";
+      });
+      entry.classList.add("ro-mobile-selected");
+      entry.style.outline = "2px solid #38bdf8";
+    });
+    markSelected(invComp.root, ".item[data-index]");
+    invContent.addEventListener("dragstart", (event) => {
+      const index = Number(event.target.closest(".item")?.dataset.index);
+      const data = mockBag.find((item) => item.index === index);
+      if (data) event.dataTransfer.setData("Text", JSON.stringify({ type: "item", from: "Inventory", data }));
     });
 
     function toggleWindow(name, forceOpen) {
@@ -565,14 +627,12 @@
     // 6. ShortCut & SkillListV2 mock (mix of filled and empty slots to test placeholders & icons)
     const samplePotionSvg = `url("data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="18" r="9" fill="#ef4444" stroke="#fecaca" stroke-width="2"/><rect x="13" y="5" width="6" height="5" rx="1" fill="#cbd5e1"/></svg>`)}")`;
     const sampleSkillSvg = `url("data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><polygon points="16,3 29,16 16,29 3,16" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/></svg>`)}")`;
-    const shortcutHtml = Array.from({ length: 36 }, (_, idx) => {
-      const slot = idx % 9;
-      const hasIcon = slot === 2 || slot === 3 || slot === 4 || slot === 5;
-      const bg = hasIcon ? (slot < 4 ? sampleSkillSvg : samplePotionSvg) : "";
-      // Names from the mock skill list, so the orbs act like an attack skill and a self skill.
-      const tip = slot === 2 ? "Bash" : slot === 3 ? "Endure" : `Slot ${slot + 1}`;
-      return `<div class="container" data-index="${idx}" data-tooltip="${tip}"><div class="img" style='${bg ? `background-image:${bg}` : ""}'></div></div>`;
-    }).join("");
+    // The bar as the client draws it: a filled slot holds .icon > .img + .amount under a
+    // "[ key ] Name" tooltip, and an empty one is bare.
+    const slotKeys = ["F1","F2","F3","F4","F5","F6","F7","F8","F9", ..."123456789", ..."QWERTYUIO", ..."ASDFGHJKL"];
+    const slotContents = [];
+    const shortcutHtml = Array.from({ length: 36 }, (_, idx) =>
+      `<div class="container" data-index="${idx}" data-tooltip="${slotKeys[idx]}"></div>`).join("");
     const shortcutComp = createShadowComp("ShortCut", `
       <div id="ShortCut" class="ui-component-root" style="display:none;">
         ${shortcutHtml}
@@ -580,10 +640,70 @@
     `);
     shortcutComp.host.style.display = "none";
 
+    const slotEl = (idx) => shortcutComp.root.querySelector(`.container[data-index="${idx}"]`);
+    function fillSlot(idx, { isSkill, ID, count, name, image }) {
+      const el = slotEl(idx);
+      slotContents[idx] = { isSkill, ID, count };
+      el.innerHTML = image ? '<div draggable="true" class="icon"><div class="img"></div><div class="amount"></div></div>' : "";
+      if (!image) return;
+      el.querySelector(".img").style.backgroundImage = image;
+      el.querySelector(".amount").textContent = String(count);
+      el.setAttribute("data-tooltip", `[ ${slotKeys[idx]} ] ${name}`);
+    }
+    function removeFromRow(idx, next) {
+      const row = Math.floor(idx / 9);
+      for (let other = row * 9; other < row * 9 + 9; other++) {
+        const held = slotContents[other];
+        if (held?.ID && held.isSkill === next.isSkill && held.ID === next.ID && (!next.isSkill || held.count === next.count)) {
+          fillSlot(other, { isSkill: false, ID: 0, count: 0 });
+        }
+      }
+    }
+    // As the client: clearing leaves the tooltip behind, and only the same row loses a duplicate.
+    for (let idx = 0; idx < 36; idx++) {
+      const column = idx % 9;
+      if (column < 2 || column > 5) continue;
+      const isSkill = column < 4;
+      fillSlot(idx, {
+        isSkill,
+        ID: isSkill ? (column === 2 ? 5 : 8) : 501 + column,
+        count: isSkill ? 5 : column === 4 ? 12 : 7,
+        // Names from the mock skill list, so the orbs act like an attack skill and a self skill.
+        name: column === 2 ? "Bash" : column === 3 ? "Endure" : column === 4 ? "Blue Potion" : "Green Potion",
+        image: isSkill ? sampleSkillSvg : samplePotionSvg,
+      });
+    }
+    shortcutComp.root.addEventListener("dragstart", (event) => {
+      const held = slotContents[Number(event.target.closest(".container")?.dataset.index)];
+      if (held) event.dataTransfer.setData("Text", JSON.stringify({ type: held.isSkill ? "skill" : "item", from: "ShortCut", data: held }));
+    });
+    shortcutComp.root.addEventListener("drop", (event) => {
+      const target = event.target.closest?.(".container");
+      if (!target) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      let drag;
+      try { drag = JSON.parse(event.dataTransfer.getData("Text")); } catch { return; }
+      const data = drag?.data;
+      if (!data || (drag.type !== "item" && drag.type !== "skill")) return;
+      const idx = Number(target.dataset.index);
+      const next = drag.from === "SkillList" ? { isSkill: true, ID: data.SKID, count: data.selectedLevel || data.level }
+        : drag.from === "Inventory" ? { isSkill: false, ID: data.ITID, count: 0 }
+        : drag.from === "ShortCut" ? { isSkill: data.isSkill, ID: data.ID, count: data.count }
+        : null;
+      if (!next) return;
+      removeFromRow(idx, next);
+      // An empty ID draws nothing.
+      const name = (next.isSkill && mockSkills.find((s) => s.id === next.ID)?.name) || `#${next.ID}`;
+      fillSlot(idx, { ...next, name, image: next.ID ? (next.isSkill ? sampleSkillSvg : samplePotionSvg) : "" });
+      updateTelemetry(`shortcutDrop(${idx},${next.ID},${next.count})`);
+    });
+
     const makeIconSvg = (bg, label) =>
       `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="6" fill="${bg}"/><text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff">${label}</text></svg>`)}`;
 
     let mockSkillPoints = 8;
+    const mockSelectable = [5];
     const mockSkills = [
       // Tab 1: Novice
       { tab: 1, id: 1, row: 0, col: 0, name: "Basic Skill", lv: 9, max: 9, type: "Passive", prereq: "", color: "#0284c7", abbr: "BS" },
@@ -614,9 +734,9 @@
           } else {
             html += `
               <td data-row="${r}" data-col="${c}">
-                <div class="skill" data-index="${s.id}" data-prereq="${s.prereq}" data-max-level="${s.max}">
+                <div class="skill${mockState(s)}" data-index="${s.id}" data-prereq="${s.prereq}" data-max-level="${s.max}">
                   <div class="icon"><img src="${makeIconSvg(s.color, s.abbr)}" alt="${s.name}" /></div>
-                  <div class="name">${s.name}<span class="level">${s.lv}/${s.max}</span></div>
+                  <div class="name">${s.name}${mockLevel(s)}</div>
                   <span class="type">${s.type}</span>
                   <div class="levelupcontainer"><button type="button" class="increase">+</button></div>
                 </div>
@@ -629,6 +749,12 @@
       return html;
     };
 
+    // As the client: learned skills are marked, and only some let the player choose a level.
+    const mockState = (s) => (!s.lv ? " disabled" : s.type === "Active" ? " active" : " passive");
+    const mockLevel = (s) =>
+      `<span class="level"><span class="current">${s.lv}</span>/<span class="max">${mockSelectable.includes(s.id) ? s.lv : s.max}</span></span>` +
+      (mockSelectable.includes(s.id) ? '<button type="button" class="currentUp" hidden></button>' : "");
+
     const renderMiniList = (tabNum) => {
       const tabSkills = mockSkills.filter((s) => s.tab === tabNum);
       return `<table><tbody>${tabSkills
@@ -636,10 +762,10 @@
           (s) => `
           <tr>
             <td>
-              <div class="skill" data-index="${s.id}">
+              <div class="skill${mockState(s)}" data-index="${s.id}">
                 <div class="icon"><img src="${makeIconSvg(s.color, s.abbr)}" alt="${s.name}" /></div>
-                <td class="selectable"><div class="name">${s.name} <span class="level">${s.lv}/${s.max}</span></div></td>
-                <td class="type">${s.type}</td>
+                <div class="name">${s.name} ${mockLevel(s)}</div>
+                <span class="type">${s.type}</span>
               </div>
             </td>
           </tr>`,
@@ -696,6 +822,13 @@
       </div>
     `);
     skillComp.host.style.display = "none";
+    skillComp.root.querySelector("#SkillListV2").insertAdjacentHTML("beforeend", `
+      <div class="ro-mobile-toolbar">
+        <button type="button">Use skill</button>
+        <button type="button">Info</button>
+        ${[1, 2, 3, 4].map((n) => `<button type="button">Set F${n}</button>`).join("")}
+      </div>`);
+    markSelected(skillComp.root, ".skill[data-index]");
 
     // Wire interactive SkillListV2 mock actions
     skillComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("SkillListV2", false));

@@ -1,8 +1,13 @@
 import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost } from "./windows.js";
 import { arrangeWindows, isCharacterWindowOpen, toggleCharacterWindow } from "./window-arrangement.js";
 import { createMenuDrawer } from "./win-menu.js";
+import { createShortcutSlotsWindow } from "./win-shortcut-slots.js";
+import { readSlot, slotElement, slotIndex } from "./shortcut-slots.js";
 import { bindFullscreenButton } from "./fullscreen.js";
-import { isEnemy, isGone, planCast, readSkillIds, skillKind } from "./skill-cast.js";
+import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from "./skill-cast.js";
+
+const LONG_PRESS_MS = 500;
+const CAST_HINT_MS = 1600;
 
 export function mountMobaHud({ api, listen, components, icons, settingsHub, onVisibilityChange }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
@@ -536,6 +541,21 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         backdrop-filter: var(--moba-blur-sm, none);
       }
       .cancel-zone[hidden] { display: none; }
+      .cast-hint {
+        position: absolute;
+        right: 6px;
+        bottom: 256px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.86);
+        border: 1px solid rgba(147, 197, 253, 0.75);
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .cast-hint[hidden] { display: none; }
       .cancel-zone.hot { transform: scale(1.1); background: rgba(239, 68, 68, 0.94); }
 
       .aim-tether {
@@ -699,6 +719,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
           <span class="row-badge" id="moba-row-num">1</span>
         </button>
         <div class="cancel-zone" id="moba-cancel" hidden>✕ Cancel</div>
+        <div class="cast-hint" id="moba-cast-hint" role="status" hidden>Drag to place</div>
       </div>
       <svg class="aim-tether" id="moba-aim-tether" hidden>
         <line id="moba-aim-line" x1="0" y1="0" x2="0" y2="0" />
@@ -722,6 +743,14 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   const aimLineEl = shadow.querySelector("#moba-aim-line");
   const reticleEl = shadow.querySelector("#moba-reticle");
   const cancelEl = shadow.querySelector("#moba-cancel");
+  const castHintEl = shadow.querySelector("#moba-cast-hint");
+  let castHintTimer = 0;
+  const showCastHint = (visible) => {
+    clearTimeout(castHintTimer);
+    castHintEl.hidden = !visible;
+    if (visible) castHintTimer = setTimeout(() => showCastHint(false), CAST_HINT_MS);
+  };
+  api.cleanup(() => clearTimeout(castHintTimer));
   const rowBtn = shadow.querySelector("#moba-row-btn");
   const rowNum = shadow.querySelector("#moba-row-num");
   rowNum.textContent = String(activeRow + 1);
@@ -843,6 +872,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     api.preferences.set("row", activeRow);
     rowNum.textContent = String(activeRow + 1);
     syncShortcuts();
+    shortcutSlots.sync();
   });
 
   // Player card tap -> open or close the Character Window
@@ -864,6 +894,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   // Fullscreen toggle (for tablet/mobile/desktop browsers supporting Fullscreen API)
   bindFullscreenButton(shadow.querySelector("#moba-fullscreen-btn"), listen);
 
+  const shortcutSlots = createShortcutSlotsWindow({ api, components, listen, getActiveRow: () => activeRow });
+
   // Menu Drawer -> toggle 3-column tablet tile grid
   const menuDrawer = createMenuDrawer({
     api,
@@ -871,6 +903,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     menuBtn: shadow.querySelector("#moba-menu-btn"),
     listen,
     onChatOpen: () => syncChatPreview(),
+    onShortcutSlotsOpen: () => shortcutSlots.open(),
   });
   bindTap(shadow.querySelector("#moba-menu-btn"), () => {
     menuDrawer.toggle();
@@ -1052,35 +1085,21 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     if (wasAuto) autoBtn.click();
   };
 
-  // Focus the nearest monster and start attacking it. Returns false when there is none.
-  const lockEnemy = () => {
-    const snapshot = () => api.snapshot?.() || {};
-    const { target } = snapshot();
-    // A monster that left the screen is focused and alive as far as the client knows,
-    // so it would be kept. Flipping auto targeting twice lets it go.
-    if (target && target.hp !== 0 && target.id <= 0) {
-      api.actions.perform("target");
-      api.actions.perform("target");
-      if (snapshot().target?.id <= 0) return false;
-    }
-    if (api.actions.attackNearest) api.actions.attackNearest();
-    else api.actions.perform("attack");
-    return isEnemy(snapshot().target, snapshot().player?.id);
-  };
-
   const isSelectingTarget = () => Boolean(components.get("SkillTargetSelection")?.host?.isConnected);
 
   let tapCount = 0;
   function tapSlot(slotIdx) {
     const tap = ++tapCount;
     ensureTouchTargeting();
-    const index = activeRow * 9 + slotIdx;
+    const index = slotIndex(activeRow, slotIdx);
     const cast = () => api.actions.perform("shortcut", { index });
-    const slot = components.get("ShortCut")?.root?.querySelector(`.container[data-index="${index}"]`);
+    const slot = slotElement(components, index);
     const kind = skillKind(slot?.getAttribute("data-tooltip"), readSkillIds(components));
     const snapshot = api.snapshot?.() || {};
     let plan = planCast(kind, snapshot.target, snapshot.player?.id);
-    if (plan === "lock") plan = lockEnemy() ? "cast" : "pick";
+    showCastHint(plan === "aim");
+    if (plan === "aim") return;
+    if (plan === "lock") plan = isTouchTargetingOn() && lockEnemy(api) ? "cast" : "pick";
     if (plan === "cast") {
       cast();
       return;
@@ -1100,9 +1119,23 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     const slotIdx = Number(btn.dataset.slot);
     let state = null;
 
+    // Holding an empty slot opens Shortcut Slots on it. A tap still opens nothing, so
+    // tapping a used-up potion in a fight does not cover the screen.
+    let holdTimer = 0;
+    const endHold = () => clearTimeout(holdTimer);
+    listen(btn, "contextmenu", (e) => e.preventDefault());
+
     listen(btn, "pointerdown", (e) => {
       e.preventDefault();
       btn.setPointerCapture(e.pointerId);
+      endHold();
+      const index = slotIndex(activeRow, slotIdx);
+      if (!readSlot(components, index).image) {
+        holdTimer = setTimeout(() => {
+          state = null;
+          shortcutSlots.open(index);
+        }, LONG_PRESS_MS);
+      }
       state = {
         id: e.pointerId,
         startX: e.clientX,
@@ -1119,7 +1152,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       const dy = e.clientY - state.startY;
       if (!state.aiming && Math.hypot(dx, dy) > 14) {
         state.aiming = true;
+        endHold();
         btn.classList.add("aiming");
+        showCastHint(false);
         cancelEl.hidden = false;
         aimTetherEl.removeAttribute("hidden");
         reticleEl.hidden = false;
@@ -1129,7 +1164,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
           state.restoreTouchTargeting = true;
           getTouchTargetBtn()?.click();
         }
-        api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
+        api.actions.perform("shortcut", { index: slotIndex(activeRow, slotIdx) });
       }
       if (state.aiming) {
         const cx = window.innerWidth / 2;
@@ -1158,6 +1193,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     });
 
     const finish = (e, cancelled) => {
+      endHold();
       if (!state || e.pointerId !== state.id) return;
       const { aiming: wasAiming, aimX, aimY, restoreTouchTargeting } = state;
       const inCancel = cancelEl.classList.contains("hot");
@@ -1393,8 +1429,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     const rowChanged = activeRow !== lastShortcutRow;
     lastShortcutRow = activeRow;
     for (const { el: btn, slotIdx, lblEl } of slotBtns) {
-      const index = activeRow * 9 + slotIdx;
-      const slot = shortcuts.root.querySelector(`.container[data-index="${index}"]`);
+      const slot = slotElement(components, slotIndex(activeRow, slotIdx));
       const image = slot?.querySelector(".img")?.style.backgroundImage || "";
       const tip = image ? slot?.getAttribute("data-tooltip") || "" : "";
       if (!rowChanged && image === lastSlotImages[slotIdx] && tip === lastSlotTips[slotIdx]) {
@@ -1545,6 +1580,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     }
     if (!show) {
       if (menuDrawer.isOpen()) menuDrawer.close();
+      shortcutSlots.close();
       return;
     }
     ensureTouchTargeting();
@@ -1671,9 +1707,11 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     }
 
     syncShortcuts();
+    shortcutSlots.sync();
     syncChatPreview();
   }
 
   syncHud.syncWindowStates = syncWindowStates;
+  syncHud.holdForSlot = (entry) => shortcutSlots.open(null, entry);
   return syncHud;
 }

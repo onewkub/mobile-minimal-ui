@@ -1,6 +1,7 @@
 // Decides who a tapped Skill Orb should cast on. The client's touch targeting
 // sends every targeted skill to whatever is focused, so a Heal would land on a
 // monster and a dead one would swallow the next skill.
+import { tooltipName } from "./shortcut-slots.js";
 import { SKILL_TARGETS } from "./skill-targets.js";
 
 const KIND_BY_ID = new Map(
@@ -36,16 +37,28 @@ export function readSkillIds(components) {
 
 // "other" covers items, empty slots and skills the table does not know.
 export function skillKind(tooltip, ids) {
-  const name = String(tooltip || "").replace(/^\[[^\]]*\]\s*/, "").trim();
-  return KIND_BY_ID.get(ids.get(name)) || "other";
+  return KIND_BY_ID.get(ids.get(tooltipName(tooltip))) || "other";
+}
+
+// Focus the nearest monster without attacking it: attacking would walk a caster
+// into melee. Flipping auto targeting twice does that, lets go of a monster that
+// left the screen, and leaves the setting as it was. Only with touch targeting
+// on: without it, focusing a monster attacks it. False when there is none.
+export function lockEnemy(api) {
+  api.actions.perform("target");
+  api.actions.perform("target");
+  const { target, player } = api.snapshot?.() || {};
+  return isEnemy(target, player?.id);
 }
 
 // "cast": use the slot as it is. "lock": focus a monster first. "self": put it
-// on the caster. "pick": let the player tap the target.
+// on the caster. "pick": let the player tap the target. "aim": only a drag
+// places it, so a tap does not leave the client waiting for one.
 export function planCast(kind, target, playerId) {
   if (kind === "attack") return isEnemy(target, playerId) ? "cast" : "lock";
   if (kind === "support") return isAlly(target, playerId) ? "cast" : "self";
   if (kind === "others") return isAlly(target, playerId) ? "cast" : "pick";
   if (kind === "trap") return "pick";
+  if (kind === "ground") return "aim";
   return "cast";
 }

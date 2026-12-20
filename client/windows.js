@@ -57,7 +57,7 @@ import {
 import { buildRodexCss, attachRodexEnhancer } from "./win-rodex.js";
 import { buildTradeCss, attachTradeEnhancer, buildBankCss, attachBankEnhancer } from "./win-trade-bank.js";
 
-export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs }) {
+export function createWindowStyler({ api, listen, icons, components, settingsHub, settingsTabs, holdForSlot }) {
   const styledRoots = new WeakSet();
   const windowSurfaceCss = buildWindowSurfaceCss(icons);
   const secondaryDialogsCss = buildSecondaryDialogsCss();
@@ -336,7 +336,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         attachCashShopEnhancer(root, api, listen, comp);
       }
       if (isSkill) {
-        attachSkillTree(root, api, listen, comp);
+        attachSkillTree(root, api, listen, comp, components, holdForSlot);
       }
       if (isWorldMap) {
         attachWorldMapEnhancer(root, api, listen);
@@ -481,7 +481,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         });
       }
       if (isInv) {
-        attachInvToolbarEnhancer(root, api, listen, components);
+        attachInvToolbarEnhancer(root, api, listen, components, holdForSlot);
       }
       if (isRefine) {
         attachRefineEnhancer(root, api, listen);

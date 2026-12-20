@@ -4,6 +4,7 @@
  * and renders a touch-first Skill Tree with SVG connectors and a Skill Detail Bar.
  */
 
+import { holdSkill } from "./shortcut-slots.js";
 import { enhanceQuickSlotToolbar } from "./win-helpers.js";
 import { SKILL_META } from "./skill-prereqs.js";
 
@@ -260,15 +261,18 @@ function computeNodeState(node, byId, skillPoints, allSkillsById = byId) {
  * Attach the interactive Skill Tree overlay & Skill Detail Bar to `#SkillListV2`.
  * Leaves legacy `#SkillList` untouched as a flat-card fallback.
  */
-export function attachSkillTree(root, api, listen, comp) {
+export function attachSkillTree(root, api, listen, comp, components, holdForSlot) {
   const winEl = root.querySelector("#SkillListV2");
   if (!winEl) return;
 
+  // The list view's toolbar, where the app marks the tapped row.
+  const quickSlot = {
+    pick: () => holdSkill(components, Number(root.querySelector(".skill.ro-mobile-selected")?.getAttribute("data-index"))),
+    onPick: (entry) => holdForSlot?.(entry),
+  };
   let viewMode = "tree"; // "tree" | "list"
   let activeTabIndex = -1;
   let selectedSkillId = null;
-  let assignOpen = false;
-  let assignNotice = "";
   let syncing = false;
   let rafSync = 0;
   const maxLevelById = new Map();
@@ -484,18 +488,6 @@ export function attachSkillTree(root, api, listen, comp) {
         </div>`
       : "";
 
-    const assignHtml =
-      assignOpen && canUseOrAssign
-        ? `<div class="moba-st-orb-picker">
-            <span>Bind to Skill Orb:</span>
-            ${[0, 1, 2, 3]
-              .map((slot) => `<button type="button" class="moba-st-orb-btn" data-orb-slot="${slot}">F${slot + 1}</button>`)
-              .join("")}
-          </div>`
-        : assignNotice
-          ? `<div class="moba-st-orb-notice">${assignNotice}</div>`
-          : "";
-
     const descText = descById.get(node.id) || node.desc || "";
     const allPrereqSummary = node.prereqs.length
       ? node.prereqs
@@ -540,11 +532,10 @@ export function attachSkillTree(root, api, listen, comp) {
         ${
           !node.isPassive
             ? `<button type="button" class="moba-st-btn" data-act="use" ${canUseOrAssign ? "" : "disabled"}>Use</button>
-               <button type="button" class="moba-st-btn ${assignOpen ? "is-active" : ""}" data-act="assign" ${canUseOrAssign ? "" : "disabled"}>Assign</button>`
+               <button type="button" class="moba-st-btn" data-act="assign" ${canUseOrAssign ? "" : "disabled"}>Assign</button>`
             : ""
         }
       </div>
-      ${assignHtml}
       ${descHtml}
     `;
 
@@ -569,8 +560,6 @@ export function attachSkillTree(root, api, listen, comp) {
           activeTabIndex = targetInfo.tabIndex;
         }
         selectedSkillId = jumpId;
-        assignOpen = false;
-        assignNotice = "";
         renderAll();
       });
     });
@@ -612,18 +601,7 @@ export function attachSkillTree(root, api, listen, comp) {
     });
 
     detailEl.querySelector('[data-act="assign"]')?.addEventListener("click", () => {
-      assignOpen = !assignOpen;
-      renderDetailBar(tree, skillPoints, allSkillsById);
-    });
-
-    detailEl.querySelectorAll("[data-orb-slot]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const slot = Number(btn.dataset.orbSlot);
-        api?.actions?.perform?.("shortcut:assign", { slot, kind: "skill", id: node.id });
-        assignOpen = false;
-        assignNotice = `Assigned to Skill Orb F${slot + 1} ✓`;
-        renderDetailBar(tree, skillPoints, allSkillsById);
-      });
+      holdForSlot?.({ kind: "skill", id: node.id });
     });
   };
 
@@ -634,7 +612,7 @@ export function attachSkillTree(root, api, listen, comp) {
       syncModeClasses();
       syncFooterControls();
       syncListDraftButtons();
-      enhanceQuickSlotToolbar(root, listen);
+      enhanceQuickSlotToolbar(root, listen, quickSlot);
 
       // Normalize mini radio group name so list mode works cleanly when toggled
       for (const r of winEl.querySelectorAll(".tab-switch-mini")) {
@@ -664,7 +642,6 @@ export function attachSkillTree(root, api, listen, comp) {
         btn.addEventListener("click", () => {
           activeTabIndex = idx;
           selectedSkillId = null;
-          assignOpen = false;
           const radio = tabEl.querySelector(".tab-switch, .tab-switch-mini");
           if (radio) radio.click();
           renderAll();
@@ -696,7 +673,6 @@ export function attachSkillTree(root, api, listen, comp) {
       // Keep selection valid for active tab
       if (selectedSkillId && !tree.byId.has(selectedSkillId)) {
         selectedSkillId = null;
-        assignOpen = false;
       }
 
       const canvasW = PAD_X * 2 + (tree.cols - 1) * NODE_STEP_X + NODE_W;
@@ -772,8 +748,6 @@ export function attachSkillTree(root, api, listen, comp) {
 
         btn.addEventListener("click", () => {
           selectedSkillId = node.id;
-          assignOpen = false;
-          assignNotice = "";
           renderAll();
           if (!descById.has(node.id) && !node.desc) {
             pendingDescSkillId = node.id;

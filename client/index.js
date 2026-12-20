@@ -143,7 +143,10 @@ export default function mobaMinimalUI(_params, api) {
 
   const settingsHub = mountSettingsHub({ api, listen, components });
   const settingsTabs = registerSettingsTabs({ api, settingsHub, listen, components });
-  const styleComponent = createWindowStyler({ api, listen, icons: ICONS, components, settingsHub, settingsTabs });
+  const styleComponent = createWindowStyler({
+    api, listen, icons: ICONS, components, settingsHub, settingsTabs,
+    holdForSlot: (entry) => syncHud?.holdForSlot(entry),
+  });
 
   const PAIRED_OR_QUICK_RE =
     /^(Equipment|Inventory|Storage|Refine|Enchant|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape|Trade|Rodex)/i;

@@ -485,36 +485,28 @@ export const PAIR_VARS_CSS = `
 `;
 
 /**
- * Collapse raw `Set F1`..`Set F4` buttons inside `.ro-mobile-toolbar` into a single `Quick Slot ▾` toggle.
+ * Stands one Quick Slot button in for the app's `Set F1`..`Set F4` in `.ro-mobile-toolbar`: a tap
+ * hands `onPick` what `pick` says is selected.
  */
-export function enhanceQuickSlotToolbar(root, listen) {
+export function enhanceQuickSlotToolbar(root, listen, { pick, onPick }) {
   const toolbar = root.querySelector(".ro-mobile-toolbar");
   if (!toolbar) return null;
 
-  const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
-    /^Set\s*F\d+$/i.test((b.textContent || "").trim()),
-  );
-  for (const btn of setBtns) {
-    if (btn.dataset.mobaQsItem !== "1") {
-      btn.dataset.mobaQsItem = "1";
-      listen(btn, "click", () => toolbar.removeAttribute("data-moba-qs-open"));
-    }
+  for (const btn of toolbar.querySelectorAll("button")) {
+    if (/^Set\s*F\d+$/i.test((btn.textContent || "").trim())) btn.dataset.mobaQsItem = "1";
   }
 
-  if (setBtns.length && !toolbar.querySelector(".moba-qs-toggle")) {
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "moba-qs-toggle";
-    toggle.textContent = "Quick Slot ▾";
-    listen(toggle, "click", (e) => {
+  if (toolbar.querySelector("[data-moba-qs-item]") && !toolbar.querySelector(".moba-quick-slot")) {
+    const quickSlot = document.createElement("button");
+    quickSlot.type = "button";
+    quickSlot.className = "moba-quick-slot";
+    quickSlot.textContent = "Quick Slot";
+    listen(quickSlot, "click", (e) => {
       e.stopPropagation();
-      if (toolbar.getAttribute("data-moba-qs-open") === "1") {
-        toolbar.removeAttribute("data-moba-qs-open");
-      } else {
-        toolbar.setAttribute("data-moba-qs-open", "1");
-      }
+      const entry = pick();
+      if (entry) onPick(entry);
     });
-    toolbar.appendChild(toggle);
+    toolbar.appendChild(quickSlot);
   }
   return toolbar;
 }
@@ -528,13 +520,39 @@ export function escapeHtml(text) {
   }[c]));
 }
 
-/** Puts an Inventory item into a client window that takes items by drop. */
-export function dropInventoryItem(target, index) {
-  if (!target) return;
-  const payload = JSON.stringify({ type: "item", from: "Inventory", data: { index } });
+/** What a drag from a client element would carry. The client hands its own data to whatever is
+ * dragged and exposes it no other way, so the drag is started and ended at once. Its handlers
+ * record the drag in `window._OBJ_DRAG_`, which decides where a drag may drop, so the record of
+ * a drag the player is making is put back. */
+export function dragData(el) {
+  const dragging = globalThis._OBJ_DRAG_;
+  let payload = "";
+  const fire = (type) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "dataTransfer", {
+      value: { setData: (_, value) => { payload = value; }, setDragImage: () => {} },
+    });
+    el.dispatchEvent(event);
+  };
+  fire("dragstart");
+  fire("dragend");
+  if (dragging) globalThis._OBJ_DRAG_ = dragging;
+  return payload ? JSON.parse(payload).data : null;
+}
+
+/** Drops a payload on a client element that takes drops, as a finished drag would. */
+export function dropPayload(target, data) {
+  if (!target) return false;
+  const payload = JSON.stringify(data);
   const drop = new Event("drop", { bubbles: true, cancelable: true });
   Object.defineProperty(drop, "dataTransfer", { value: { getData: () => payload } });
   target.dispatchEvent(drop);
+  return true;
+}
+
+/** Puts an Inventory item into a client window that takes items by drop. */
+export function dropInventoryItem(target, index) {
+  dropPayload(target, { type: "item", from: "Inventory", data: { index } });
 }
 
 /** Moves an item between the client's windows the way a drag does, so the client

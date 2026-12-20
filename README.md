@@ -12,7 +12,7 @@ Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a *
   - **54% / 46% Split Layout** with top HUD clearance so windows never overlap the HP/SP frame or top-right toolbar
   - **Live Character + Stat View**: Open `Equip` (53% top-left) + `Status` (47% bottom-left) + `Inventory` (right) simultaneously to see Base Stats and Combat Stats update live while swapping gear
   - **Readable Status Panel**: `13.5px` tabular typography, larger `+` upgrade buttons, and compact rows
-  - **Clean Context-Aware Inventory Footer**: Collapses `Set F1–F4` into a single `Quick Slot ▾` popover on `Use` / `Fav` tabs and hides it on `Eqp` / `Etc` tabs
+  - **Clean Context-Aware Inventory Footer**: One `Quick Slot` button (hidden on the `Etc` tab) opens **Shortcut Slots** holding the picked item, and one tap places it in any of the 36 slots; **Assign** in the Skill Tree does the same for a skill
   - Styled modals, item info / card illustration viewer, skill tree, storage, and login screen
 - **Custom Pregame Views (`client/char-select.js`, `client/char-create.js`)**:
   - Character selection and character creation screens in either Theme

@@ -397,31 +397,18 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
     display: none !important;
   }
-  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
-    display: inline-flex !important;
-    background: linear-gradient(170deg, var(--moba-c-surface-top-96), var(--moba-c-menu-bottom-98)) !important;
-    border: 1px solid var(--moba-c-line-50) !important;
-    padding: 0 10px !important;
-    font-size: 12px !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-qs-toggle {
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-quick-slot {
     margin-left: auto !important;
+    min-height: 39px !important;
+    padding: 0 14px !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
     background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-accent-deep-24)) !important;
     border: 1px solid var(--moba-c-accent-line-52) !important;
     color: var(--moba-c-control-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar output {
     display: none !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-notice {
-    padding: 6px 10px !important;
-    border-radius: 8px !important;
-    background: var(--moba-c-notice-fill-18) !important;
-    border: 1px solid var(--moba-c-success-line-50) !important;
-    color: var(--moba-c-success-soft-text) !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    text-align: center !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-desc {
     flex: 1 1 auto !important;
@@ -796,29 +783,6 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn.is-primary:disabled {
     color: var(--moba-c-primary-disabled-text) !important;
     border-color: var(--moba-c-primary-disabled-line) !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-picker {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 6px !important;
-    padding: 8px !important;
-    border-radius: 9px !important;
-    background: var(--moba-c-picker-bg) !important;
-    border: 1px solid var(--moba-c-accent-35) !important;
-    font-size: 11.5px !important;
-    color: var(--moba-c-text-info) !important;
-  }
-  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-btn {
-    height: 32px !important;
-    min-width: 42px !important;
-    border-radius: 8px !important;
-    border: 1px solid var(--moba-c-accent-line-65) !important;
-    background: var(--moba-c-accent-22) !important;
-    color: var(--moba-c-text-selected) !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-footer-actions {
     margin-left: auto !important;

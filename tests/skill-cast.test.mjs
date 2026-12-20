@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isEnemy, isGone, planCast, skillKind } from "../client/skill-cast.js";
+import { isEnemy, isGone, lockEnemy, planCast, skillKind } from "../client/skill-cast.js";
 
 const ME = 2000003;
 const poring = { id: 110001, class: 1002, hp: -1 };
@@ -12,6 +12,8 @@ test("a slot's tooltip leads to the skill's target type", () => {
   assert.equal(skillKind("[ F1 ] Heal", ids), "support");
   assert.equal(skillKind("[ F2 ] Bash", ids), "attack");
   assert.equal(skillKind("Hiding", ids), "self");
+  // The key bound to the slot can be the closing bracket itself.
+  assert.equal(skillKind("[ ] ] Heal", ids), "support");
   assert.equal(skillKind("[ F4 ] Sanctuary", ids), "ground");
   assert.equal(skillKind("[ F4 ] Resurrection", ids), "others");
   assert.equal(skillKind("[ F5 ] Red Potion", ids), "other");
@@ -52,9 +54,36 @@ test("skills that cannot go on their caster ask the player to pick", () => {
   assert.equal(planCast("trap", poring, ME), "pick");
 });
 
-test("self, ground and item slots are used as they are, whatever is targeted", () => {
-  for (const kind of ["self", "ground", "other"]) {
+test("a ground skill is placed by dragging, never by a tap", () => {
+  assert.equal(planCast("ground", null, ME), "aim");
+  assert.equal(planCast("ground", poring, ME), "aim");
+});
+
+test("self skills and item slots are used as they are, whatever is targeted", () => {
+  for (const kind of ["self", "other"]) {
     assert.equal(planCast(kind, null, ME), "cast");
     assert.equal(planCast(kind, poring, ME), "cast");
   }
+});
+
+test("locking a monster focuses it without attacking or walking to it", () => {
+  const calls = [];
+  let target = { id: -1, class: 1002, hp: -1 };
+  const api = {
+    actions: {
+      perform: (name) => {
+        calls.push(name);
+        if (calls.length === 1) target = poring;
+      },
+      attackNearest: () => calls.push("attackNearest"),
+    },
+    snapshot: () => ({ target, player: { id: ME } }),
+  };
+  assert.equal(lockEnemy(api), true);
+  assert.deepEqual(calls, ["target", "target"]);
+});
+
+test("locking reports when there is no monster", () => {
+  const api = { actions: { perform: () => {} }, snapshot: () => ({ target: null, player: { id: ME } }) };
+  assert.equal(lockEnemy(api), false);
 });

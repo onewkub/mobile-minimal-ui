@@ -1,4 +1,5 @@
-import { PAIR_VARS_CSS, dragItemOnto } from "./win-helpers.js";
+import { holdItem, savedBagTab } from "./shortcut-slots.js";
+import { PAIR_VARS_CSS, dragItemOnto, enhanceQuickSlotToolbar } from "./win-helpers.js";
 import { findItemWindow, placeTappedItem } from "./window-arrangement.js";
 import { placeInRefine } from "./win-refine.js";
 import { placeInGrade } from "./win-grade.js";
@@ -320,21 +321,13 @@ export function buildInvCss(icons) {
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button[data-moba-qs-item="1"] {
       display: none !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
-      display: inline-flex !important;
-      background: linear-gradient(170deg, var(--moba-c-surface-top-96), var(--moba-c-menu-bottom-98)) !important;
-      border: 1px solid var(--moba-c-line-50) !important;
-      padding: 0 10px !important;
-      font-size: 12px !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-toggle {
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-quick-slot {
       margin-left: auto !important;
       background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-accent-deep-24)) !important;
       border: 1px solid var(--moba-c-accent-line-52) !important;
       color: var(--moba-c-control-text) !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] .moba-qs-toggle,
-    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] button[data-moba-qs-item="1"] {
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide] .moba-quick-slot {
       display: none !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar output {
@@ -343,7 +336,7 @@ export function buildInvCss(icons) {
   `;
 }
 
-export function attachInvToolbarEnhancer(root, api, listen, components) {
+export function attachInvToolbarEnhancer(root, api, listen, components, holdForSlot) {
   const tappedItem = (e) => e.target?.closest?.("#InventoryV3 .content .item");
 
   // One tap puts the item in the open item window. Long press and scrolling
@@ -374,58 +367,21 @@ export function attachInvToolbarEnhancer(root, api, listen, components) {
     { capture: true },
   );
 
+  const quickSlot = {
+    pick: () => holdItem(root.querySelector(".item.ro-mobile-selected")),
+    onPick: (entry) => holdForSlot?.(entry),
+  };
+  // Etc items cannot go in a slot, so their tab offers no `Quick Slot` button.
   const updateTabContext = (toolbar) => {
-    if (!toolbar) return;
-    const tabs = Array.from(root.querySelectorAll("#InventoryV3 .tabs .tab"));
-    if (!tabs.length) {
-      toolbar.removeAttribute("data-moba-qs-hide");
-      return;
-    }
-    const activeIdx = tabs.findIndex(
-      (t) =>
-        t.classList.contains("selected") ||
-        t.classList.contains("on") ||
-        t.classList.contains("active") ||
-        t.getAttribute("aria-selected") === "true"
-    );
-    const hideQuickSlot = activeIdx === 1 || activeIdx === 2;
-    if (hideQuickSlot) {
-      toolbar.setAttribute("data-moba-qs-hide", "1");
-      toolbar.removeAttribute("data-moba-qs-open");
-    } else {
-      toolbar.removeAttribute("data-moba-qs-hide");
-    }
+    const tabs = [...root.querySelectorAll("#InventoryV3 .tabs button")];
+    const highlighted = tabs.findIndex((tab) => tab.classList.contains("selected"));
+    const open = highlighted < 0 ? savedBagTab() : highlighted;
+    toolbar.toggleAttribute("data-moba-qs-hide", open === 2);
   };
 
   const syncToolbar = () => {
-    const toolbar = root.querySelector(".ro-mobile-toolbar");
+    const toolbar = enhanceQuickSlotToolbar(root, listen, quickSlot);
     if (!toolbar) return;
-
-    const setBtns = Array.from(toolbar.querySelectorAll("button")).filter((b) =>
-      /^Set\s*F\d+$/i.test((b.textContent || "").trim())
-    );
-    for (const btn of setBtns) {
-      if (btn.dataset.mobaQsItem !== "1") {
-        btn.dataset.mobaQsItem = "1";
-        listen(btn, "click", () => toolbar.removeAttribute("data-moba-qs-open"));
-      }
-    }
-
-    if (setBtns.length && !toolbar.querySelector(".moba-qs-toggle")) {
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "moba-qs-toggle";
-      toggle.textContent = "Quick Slot ▾";
-      listen(toggle, "click", (e) => {
-        e.stopPropagation();
-        if (toolbar.getAttribute("data-moba-qs-open") === "1") {
-          toolbar.removeAttribute("data-moba-qs-open");
-        } else {
-          toolbar.setAttribute("data-moba-qs-open", "1");
-        }
-      });
-      toolbar.appendChild(toggle);
-    }
 
     const tabsEl = root.querySelector("#InventoryV3 .tabs");
     if (tabsEl && tabsEl.dataset.mobaTabWired !== "1") {
