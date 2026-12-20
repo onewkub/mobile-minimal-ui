@@ -4,7 +4,7 @@ import {
   WIN_RE,
   HOLD_INFO_RE,
   classifyWindow,
-  buildDarkSurfaceCss,
+  buildWindowSurfaceCss,
   buildWinLoginBackgroundCss,
   buildSecondaryDialogsCss,
 } from "../client/theme.js";
@@ -90,10 +90,10 @@ test("buildWinLoginBackgroundCss enforces full-bleed 100vw x 100dvh cover fill w
   assert.match(css, /background-position:\s*center/i);
 });
 
-test("buildDarkSurfaceCss and buildSecondaryDialogsCss theme ShortCuts, VendingShop, Vending, BuyingStore, and CartItems", () => {
-  const surfaceCss = buildDarkSurfaceCss({ close: "close.svg" });
+test("buildWindowSurfaceCss and buildSecondaryDialogsCss theme ShortCuts, VendingShop, Vending, BuyingStore, and CartItems", () => {
+  const surfaceCss = buildWindowSurfaceCss({ close: "close.svg" });
   for (const sel of ["#ShortCuts", "#vendingshop", "#vending > div", "#cartitems"]) {
-    assert.ok(surfaceCss.includes(sel), `buildDarkSurfaceCss should include ${sel}`);
+    assert.ok(surfaceCss.includes(sel), `buildWindowSurfaceCss should include ${sel}`);
   }
 
   const secondaryCss = buildSecondaryDialogsCss();

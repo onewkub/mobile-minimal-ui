@@ -14,7 +14,7 @@ Tablet/Mobile MOBA Minimal Frost + Dark Fantasy RPG UI mod for Ragnarok Offline.
 ## Testing in the Live Game
 
 - This is a test server: the local GM test account may use any GM command when a check needs a specific place, item or character state, including changing class and raising levels (e.g. `@warp`, `@item`, `@refineui`, `@jobchange`, `@blvl`, `@jlvl`).
-- Test accounts and the live proxy (`node dev/server.mjs`) are described in `AGENTS.md`.
+- Test accounts and the live proxy (`node dev/server.mjs`) are described in `AGENTS.md`; their passwords are in `AGENTS.local.md` at the main checkout (ignored by git).
 
 ## Reference Contracts (Read-Only)
 

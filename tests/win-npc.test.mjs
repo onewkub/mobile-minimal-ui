@@ -7,7 +7,9 @@ import {
   normalizeNpcStoreMode,
   resolveNpcDialogueTapAction,
   isInteractiveDialogueTarget,
+  findStoreItemByName,
 } from "../client/win-npc.js";
+import { dragItemOnto } from "../client/win-helpers.js";
 
 test("clampStoreQuantity clamps numeric and string inputs to 0..maxQty", () => {
   assert.equal(clampStoreQuantity(0, 10), 0);
@@ -116,4 +118,30 @@ test("isInteractiveDialogueTarget detects item-link, navi-link, buttons, and inp
   assert.equal(isInteractiveDialogueTarget(mkTarget(["button"])), true);
   assert.equal(isInteractiveDialogueTarget(mkTarget([])), false);
   assert.equal(isInteractiveDialogueTarget(null), false);
+});
+
+// The client counts its own double click from `click` events, so a synthetic
+// `dblclick` never moved an item and Buy sent nothing.
+test("dragItemOnto drags an item onto the other store window", () => {
+  const log = [];
+  const node = (name) => ({ dispatchEvent: (e) => log.push([name, e.type, e.dataTransfer]) });
+  const saved = { DataTransfer: globalThis.DataTransfer, DragEvent: globalThis.DragEvent };
+  globalThis.DataTransfer = class {};
+  globalThis.DragEvent = class { constructor(type, init) { this.type = type; this.dataTransfer = init.dataTransfer; } };
+  try {
+    dragItemOnto(node("item"), node("window"));
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+  assert.deepEqual(log.map(([name, type]) => `${name}:${type}`), ["item:dragstart", "window:drop", "item:dragend"]);
+  assert.equal(new Set(log.map(([, , data]) => data)).size, 1);
+});
+
+test("findStoreItemByName matches the item a Buying Store row asks for", () => {
+  const item = (name) => ({ querySelector: () => ({ textContent: name }) });
+  const items = [item("Apple"), item("Jellopy")];
+  const container = { querySelectorAll: () => items };
+  assert.equal(findStoreItemByName(container, "Jellopy"), items[1]);
+  assert.equal(findStoreItemByName(container, "Empty Bottle"), null);
+  assert.equal(findStoreItemByName(null, "Jellopy"), null);
 });

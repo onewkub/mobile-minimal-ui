@@ -26,7 +26,7 @@ export const GRADE_CSS = `
     touch-action: pan-y !important;
     overscroll-behavior: contain !important;
     scrollbar-width: thin !important;
-    scrollbar-color: rgba(148, 197, 255, 0.5) rgba(15, 23, 42, 0.4) !important;
+    scrollbar-color: var(--moba-c-line-50) var(--moba-c-well-40) !important;
   }
   ${H} #EnchantGrade .container > ui-image,
   ${H} #EnchantGrade .enchant_drop_proxy,
@@ -53,21 +53,21 @@ export const GRADE_CSS = `
     justify-content: space-between !important;
     padding: 2px 8px 2px 14px !important;
     box-sizing: border-box !important;
-    background: linear-gradient(90deg, rgba(30, 48, 82, 0.98), rgba(19, 30, 52, 0.98)) !important;
+    background: var(--moba-t-titlebar-solid-fill) !important;
   }
   ${H} #EnchantGrade .titlebar::before {
     content: "Grade Enhancement";
     font-size: 16px;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--moba-c-text-strong);
   }
   ${H} #EnchantGrade .close_btn {
     position: static !important;
     width: 44px !important;
     height: 44px !important;
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(148, 197, 255, 0.42) !important;
+    background: var(--moba-c-close-btn-bg) !important;
+    border: 1px solid var(--moba-c-line-42) !important;
     cursor: pointer !important;
   }
   ${H} #EnchantGrade .close_btn::after {
@@ -76,7 +76,7 @@ export const GRADE_CSS = `
     text-align: center;
     line-height: 42px;
     font-size: 16px;
-    color: #f8fafc;
+    color: var(--moba-c-grade-close-glyph);
   }
 
   /* Item and success chance, on the client's own tank and wheel animation. */
@@ -98,7 +98,7 @@ export const GRADE_CSS = `
   ${H} #EnchantGrade:not(:has(.enchant_container .item)) .grade_tank_container {
     height: 120px !important;
     background-image: none !important;
-    border: 2px dashed rgba(125, 211, 252, 0.6) !important;
+    border: 2px dashed var(--moba-c-accent-line-60) !important;
     border-radius: 16px !important;
   }
   ${H} #EnchantGrade:not(:has(.enchant_container .item)) .grade_tank_container::after {
@@ -110,7 +110,7 @@ export const GRADE_CSS = `
     justify-content: center;
     font-size: 13px;
     font-weight: 700;
-    color: rgba(186, 230, 253, 0.9);
+    color: var(--moba-c-text-info-90);
   }
   ${H} #EnchantGrade .probability {
     margin: 8px 0 0 !important;
@@ -118,8 +118,16 @@ export const GRADE_CSS = `
     height: auto !important;
     font-size: 18px !important;
     font-weight: 800 !important;
-    color: #7dd3fc !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+    color: var(--moba-c-text-highlight) !important;
+    text-shadow: 0 1px 3px var(--moba-c-probability-shadow) !important;
+  }
+  /* The chance sits on the tank artwork, which is pale in both Themes. */
+  ${H} #EnchantGrade .probability:not(:empty) {
+    align-self: center !important;
+    width: auto !important;
+    padding: 2px 12px !important;
+    border-radius: 999px !important;
+    background: var(--moba-c-well-92) !important;
   }
   ${H} #EnchantGrade .enchant_container {
     visibility: visible !important;
@@ -179,12 +187,16 @@ export const GRADE_CSS = `
     padding: 6px 8px !important;
     box-sizing: border-box !important;
     border-radius: 10px !important;
-    background: rgba(2, 6, 23, 0.6) !important;
-    border: 1px solid rgba(148, 197, 255, 0.22) !important;
-    color: #e2e8f0 !important;
+    background: var(--moba-c-notice-bg) !important;
+    border: 1px solid var(--moba-c-line-22) !important;
+    color: var(--moba-c-text-soft) !important;
   }
-  ${H} #EnchantGrade .notification_container span[style*="#de0808"] {
-    color: #fca5a5 !important;
+  ${H} #EnchantGrade .notification_container span[style*="de0808"] {
+    color: var(--moba-c-danger-text-soft) !important;
+  }
+  /* The client's green for a safe attempt is unreadable on white. */
+  ${H} #EnchantGrade .notification_container span[style*="00ef5a"] {
+    color: var(--moba-c-server-good) !important;
   }
   ${H} #EnchantGrade .notification_container div {
     width: auto !important;
@@ -214,9 +226,9 @@ export const GRADE_CSS = `
     gap: 2px !important;
     padding: 4px !important;
     border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.24) !important;
-    color: #e2e8f0 !important;
+    background: var(--moba-c-fill-06) !important;
+    border: 1.5px solid var(--moba-c-line-24) !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     line-height: 1.2 !important;
@@ -229,9 +241,9 @@ export const GRADE_CSS = `
     pointer-events: none !important;
   }
   ${H} #EnchantGrade .material_slot[data-moba-selected="1"] {
-    border-color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.22) !important;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.3) !important;
+    border-color: var(--moba-c-accent) !important;
+    background: var(--moba-c-accent-22) !important;
+    box-shadow: 0 0 14px var(--moba-c-accent-30) !important;
   }
   ${H} #EnchantGrade .material_slot .item {
     position: relative !important;
@@ -247,12 +259,12 @@ export const GRADE_CSS = `
   ${H} #EnchantGrade .material_slot[data-breakable="1"]::before {
     content: "May destroy";
     order: 1;
-    color: #fca5a5;
+    color: var(--moba-c-danger-text-soft);
   }
   ${H} #EnchantGrade .material_slot[data-downgrade="1"]::after {
     content: "May downgrade";
     order: 2;
-    color: #fdba74;
+    color: var(--moba-c-downgrade-text);
   }
 
   /* Blessing − / + */
@@ -288,12 +300,12 @@ export const GRADE_CSS = `
     align-items: center !important;
     justify-content: center !important;
     border-radius: 10px !important;
-    background: rgba(56, 82, 128, 0.5) !important;
-    border: 1px solid rgba(148, 197, 255, 0.4) !important;
+    background: var(--moba-c-control-bg-50) !important;
+    border: 1px solid var(--moba-c-line-40) !important;
     cursor: pointer !important;
   }
-  ${H} #EnchantGrade .add_material_btn::after { content: "+"; font-size: 22px; font-weight: 700; color: #f8fafc; }
-  ${H} #EnchantGrade .remove_material_btn::after { content: "−"; font-size: 22px; font-weight: 700; color: #f8fafc; }
+  ${H} #EnchantGrade .add_material_btn::after { content: "+"; font-size: 22px; font-weight: 700; color: var(--moba-c-text-strong); }
+  ${H} #EnchantGrade .remove_material_btn::after { content: "−"; font-size: 22px; font-weight: 700; color: var(--moba-c-text-strong); }
   ${H} #EnchantGrade .BED_container {
     order: 1 !important;
     position: static !important;
@@ -305,7 +317,7 @@ export const GRADE_CSS = `
     align-items: center !important;
     font-size: 12.5px !important;
     font-weight: 700 !important;
-    color: #fde68a !important;
+    color: var(--moba-c-blessing-text) !important;
   }
   ${H} #EnchantGrade .BED_container .item {
     position: relative !important;
@@ -318,7 +330,7 @@ export const GRADE_CSS = `
     align-items: center !important;
     justify-content: center !important;
     border-radius: 10px !important;
-    border: 1px solid rgba(251, 191, 36, 0.45) !important;
+    border: 1px solid var(--moba-c-warning-line-45) !important;
   }
 
   ${H} #EnchantGrade .zeny_cost_container {
@@ -328,7 +340,7 @@ export const GRADE_CSS = `
     height: auto !important;
     flex-shrink: 0 !important;
     text-align: center !important;
-    color: #fde68a !important;
+    color: var(--moba-c-text-cost) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
   }
@@ -345,9 +357,9 @@ export const GRADE_CSS = `
     flex-shrink: 0 !important;
     margin: auto 0 8px !important;
     border-radius: 12px !important;
-    background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-    border: 1px solid rgba(125, 211, 252, 0.8) !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+    border: 1px solid var(--moba-c-accent-line-80) !important;
+    color: var(--moba-c-on-primary) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
@@ -356,9 +368,9 @@ export const GRADE_CSS = `
     content: "Enhance Grade";
   }
   ${H} #EnchantGrade:not([data-moba-ready="1"]) .start_grade {
-    background: #334155 !important;
-    border-color: rgba(148, 163, 184, 0.4) !important;
-    color: #94a3b8 !important;
+    background: var(--moba-c-disabled-solid-bg) !important;
+    border-color: var(--moba-c-disabled-line-40) !important;
+    color: var(--moba-c-disabled-label) !important;
     pointer-events: none !important;
   }
 `;

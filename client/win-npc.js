@@ -1,4 +1,4 @@
-import { isElVisible } from "./win-helpers.js";
+import { isElVisible, dragItemOnto } from "./win-helpers.js";
 
 export const MAX_STORE_QTY = 9999;
 
@@ -102,7 +102,8 @@ export function buildNpcBoxCss(icons) {
       position: fixed !important;
       left: 50% !important;
       top: auto !important;
-      bottom: calc(env(safe-area-inset-bottom) + clamp(142px, 20dvh, 178px)) !important;
+      /* Above the choice menu while it is open, at the menu's own place otherwise. */
+      bottom: calc(env(safe-area-inset-bottom) + clamp(142px, 20dvh, 178px) + var(--moba-npc-menu-h, -8px) + 8px) !important;
       transform: translateX(-50%) !important;
       width: min(640px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
       height: auto !important;
@@ -141,15 +142,15 @@ export function buildNpcBoxCss(icons) {
       justify-content: space-between;
       gap: 10px;
       padding: 10px 16px 10px 40px;
-      background-color: rgba(24, 38, 64, 0.85);
-      background-image: ${icons?.talk ? `url("${icons.talk}"), ` : ""}linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86));
+      background-color: var(--moba-c-titlebar-base-85);
+      background-image: ${icons?.talk ? `url("${icons.talk}"), ` : ""}var(--moba-t-header-fill-78);
       background-repeat: no-repeat, no-repeat;
       background-size: 18px 18px, 100% 100%;
       background-position: 14px center, 0 0;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18);
+      border-bottom: 1px solid var(--moba-c-line-18);
       font-size: 14px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-titlebar-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcbox"]) .moba-npc-badge {
@@ -157,9 +158,9 @@ export function buildNpcBoxCss(icons) {
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--moba-c-accent-icon);
+      background: var(--moba-c-header-badge-fill);
+      border: 1px solid var(--moba-c-accent-32);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcbox"]) #NpcBox .content {
@@ -170,8 +171,8 @@ export function buildNpcBoxCss(icons) {
       padding: 16px 18px !important;
       margin: 0 !important;
       box-sizing: border-box !important;
-      background: rgba(8, 13, 25, 0.42) !important;
-      color: #f1f5f9 !important;
+      background: var(--moba-c-dialogue-bg) !important;
+      color: var(--moba-c-text) !important;
       font-size: 15px !important;
       line-height: 1.6 !important;
       overflow-y: auto !important;
@@ -188,14 +189,14 @@ export function buildNpcBoxCss(icons) {
       gap: 10px !important;
       width: 100% !important;
       padding: 10px 16px 14px !important;
-      background: rgba(8, 13, 25, 0.42) !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.12) !important;
+      background: var(--moba-c-dialogue-bg) !important;
+      border-top: 1px solid var(--moba-c-line-12) !important;
       box-sizing: border-box !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcbox"]) .moba-npc-hint {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       margin-right: auto;
       user-select: none;
     }
@@ -224,31 +225,37 @@ export function buildNpcBoxCss(icons) {
       content: "Next ▸";
       font-size: 14px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--moba-c-on-primary);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcbox"]) #NpcBox .btn.close::after {
       content: "Close";
       font-size: 14px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--moba-c-text-soft);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcbox"]) #NpcBox .btn.close {
-      background: rgba(255, 255, 255, 0.1) !important;
-      border: 1px solid rgba(148, 197, 255, 0.32) !important;
+      background: var(--moba-c-fill-10) !important;
+      border: 1px solid var(--moba-c-line-32) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcbox"]) #NpcBox .btn.next {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-      border: 1px solid rgba(125, 211, 252, 0.85) !important;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.36) !important;
+      background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+      border: 1px solid var(--moba-c-accent-line-85) !important;
+      box-shadow: 0 4px 14px var(--moba-c-primary-glow-36) !important;
     }
 
-    @media (max-height: 560px) {
+    /* A short screen has no room for both above the HUD: the menu drops to the bottom edge
+       and the question takes what is left over it. */
+    @media (max-height: 700px) {
       :host([data-moba-win="1"][data-moba-split="npcbox"]) {
-        bottom: calc(env(safe-area-inset-bottom) + 96px) !important;
-        max-height: calc(var(--ro-view-height, 100dvh) - 140px) !important;
+        bottom: calc(env(safe-area-inset-bottom) + var(--moba-npc-menu-h, 88px) + 16px) !important;
+        max-height: calc(var(--ro-view-height, 100dvh) - var(--moba-npc-menu-h, 88px) - 24px) !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="npcbox"]) #NpcBox .content {
+        min-height: 40px !important;
+        max-height: max(40px, calc(var(--ro-view-height, 100dvh) - var(--moba-npc-menu-h, 88px) - 150px)) !important;
       }
     }
   `;
@@ -299,15 +306,15 @@ export function buildNpcMenuCss(icons) {
       justify-content: space-between;
       gap: 10px;
       padding: 10px 16px 10px 40px;
-      background-color: rgba(24, 38, 64, 0.85);
-      background-image: ${icons?.talk ? `url("${icons.talk}"), ` : ""}linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86));
+      background-color: var(--moba-c-titlebar-base-85);
+      background-image: ${icons?.talk ? `url("${icons.talk}"), ` : ""}var(--moba-t-header-fill-78);
       background-repeat: no-repeat, no-repeat;
       background-size: 18px 18px, 100% 100%;
       background-position: 14px center, 0 0;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18);
+      border-bottom: 1px solid var(--moba-c-line-18);
       font-size: 14px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-titlebar-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) .moba-npc-badge {
@@ -315,19 +322,19 @@ export function buildNpcMenuCss(icons) {
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--moba-c-accent-icon);
+      background: var(--moba-c-header-badge-fill);
+      border: 1px solid var(--moba-c-accent-32);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .middle {
       width: 100% !important;
-      max-height: clamp(180px, 38dvh, 320px) !important;
+      max-height: clamp(150px, 30dvh, 260px) !important;
       padding: 14px 16px 8px !important;
       box-sizing: border-box !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      background: rgba(8, 13, 25, 0.42) !important;
+      background: var(--moba-c-dialogue-bg) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .title {
@@ -335,7 +342,7 @@ export function buildNpcMenuCss(icons) {
       padding: 0 2px 10px !important;
       font-size: 13.5px !important;
       font-weight: 700 !important;
-      color: #bae6fd !important;
+      color: var(--moba-c-text-info) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .title:empty {
@@ -361,9 +368,9 @@ export function buildNpcMenuCss(icons) {
       padding: 10px 16px !important;
       box-sizing: border-box !important;
       border-radius: 999px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      background: rgba(19, 30, 52, 0.72) !important;
-      color: #f1f5f9 !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      background: var(--moba-c-cell-bg-72) !important;
+      color: var(--moba-c-text) !important;
       font-size: 14px !important;
       font-weight: 600 !important;
       display: flex !important;
@@ -375,21 +382,21 @@ export function buildNpcMenuCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .content div[data-index]::after {
       content: "▸";
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       font-size: 13px;
       margin-left: 10px;
       flex-shrink: 0;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .content div[data-index].selected {
-      border-color: #38bdf8 !important;
-      background: rgba(56, 189, 248, 0.24) !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22) !important;
+      border-color: var(--moba-c-accent) !important;
+      background: var(--moba-c-accent-24) !important;
+      color: var(--moba-c-text-selected) !important;
+      box-shadow: 0 0 14px var(--moba-c-accent-22) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .content div[data-index].selected::after {
-      color: #e0f2fe;
+      color: var(--moba-c-control-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) .moba-npc-actions {
@@ -398,8 +405,8 @@ export function buildNpcMenuCss(icons) {
       align-items: center;
       gap: 10px;
       padding: 10px 16px 14px;
-      background: rgba(8, 13, 25, 0.42);
-      border-top: 1px solid rgba(148, 197, 255, 0.12);
+      background: var(--moba-c-dialogue-bg);
+      border-top: 1px solid var(--moba-c-line-12);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .btn {
@@ -418,34 +425,37 @@ export function buildNpcMenuCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .btn.cancel {
-      background: rgba(255, 255, 255, 0.09) !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
+      background: var(--moba-c-fill-09) !important;
+      border: 1px solid var(--moba-c-line-30) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .btn.cancel::after {
       content: "Cancel";
       font-size: 14px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--moba-c-text-soft);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .btn.ok {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-      border: 1px solid rgba(125, 211, 252, 0.85) !important;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.36) !important;
+      background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+      border: 1px solid var(--moba-c-accent-line-85) !important;
+      box-shadow: 0 4px 14px var(--moba-c-primary-glow-36) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .btn.ok::after {
       content: "Confirm";
       font-size: 14px;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--moba-c-on-primary);
     }
 
-    @media (max-height: 560px) {
+    @media (max-height: 700px) {
       :host([data-moba-win="1"][data-moba-split="npcmenu"]) {
-        bottom: calc(env(safe-area-inset-bottom) + 96px) !important;
-        max-height: calc(var(--ro-view-height, 100dvh) - 140px) !important;
+        bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
+        max-height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+      }
+      :host([data-moba-win="1"][data-moba-split="npcmenu"]) #NpcMenu .middle {
+        max-height: clamp(96px, calc(var(--ro-view-height, 100dvh) - 420px), 240px) !important;
       }
     }
   `;
@@ -488,9 +498,9 @@ export function buildNpcStoreCss(icons) {
       box-sizing: border-box !important;
       border-radius: 16px !important;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.95), rgba(10, 14, 24, 0.97)) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+        linear-gradient(170deg, var(--moba-c-surface-top-95), var(--moba-c-surface-bottom-97)) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
       overflow: hidden !important;
     }
 
@@ -502,19 +512,27 @@ export function buildNpcStoreCss(icons) {
       height: 44px;
       min-height: 44px;
       padding: 0 12px 0 40px;
-      background-color: rgba(24, 38, 64, 0.85);
-      background-image: ${icons?.shop ? `url("${icons.shop}"), ` : ""}linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86));
+      background-color: var(--moba-c-titlebar-base-85);
+      background-image: ${icons?.shop ? `url("${icons.shop}"), ` : ""}var(--moba-t-header-fill-78);
       background-repeat: no-repeat, no-repeat;
       background-size: 18px 18px, 100% 100%;
       background-position: 14px center, 0 0;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18);
+      border-bottom: 1px solid var(--moba-c-line-18);
       flex-shrink: 0;
+    }
+
+    /* The shared surface rule paints every direct child of #NpcStore, this header included. On
+       Light it is a title bar again; on Dark the fallback is that same surface. */
+    :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > .moba-store-header {
+      background-image: var(--moba-t-store-header-image,
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+        linear-gradient(170deg, var(--moba-c-surface-top-94), var(--moba-c-surface-bottom-96))) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-store-title {
       font-size: 15px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-titlebar-text);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -525,21 +543,21 @@ export function buildNpcStoreCss(icons) {
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      color: #fde047;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.32);
+      color: var(--moba-c-text-zeny);
+      background: var(--moba-c-zeny-badge-fill);
+      border: 1px solid var(--moba-c-zeny-badge-line);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-store-close {
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background-color: rgba(255, 255, 255, 0.08);
+      background-color: var(--moba-c-close-btn-bg-08);
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"};
       background-position: center;
       background-repeat: no-repeat;
       background-size: 14px 14px;
-      border: 1px solid rgba(148, 197, 255, 0.25);
+      border: 1px solid var(--moba-c-line-25);
       cursor: pointer;
     }
 
@@ -547,8 +565,8 @@ export function buildNpcStoreCss(icons) {
       display: flex;
       gap: 8px;
       padding: 8px 14px;
-      background: rgba(8, 13, 25, 0.42);
-      border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      background: var(--moba-c-rail-bg-42);
+      border-bottom: 1px solid var(--moba-c-line-12);
       flex-shrink: 0;
     }
 
@@ -559,9 +577,9 @@ export function buildNpcStoreCss(icons) {
       align-items: center;
       justify-content: center;
       border-radius: 10px;
-      border: 1px solid rgba(148, 197, 255, 0.22);
-      background: rgba(19, 30, 52, 0.55);
-      color: #94a3b8;
+      border: 1px solid var(--moba-c-line-22);
+      background: var(--moba-c-cell-bg-55);
+      color: var(--moba-c-text-muted);
       font-size: 13px;
       font-weight: 700;
       pointer-events: none;
@@ -569,9 +587,9 @@ export function buildNpcStoreCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-store-tab.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: #38bdf8;
-      color: #ffffff;
+      background: var(--moba-c-accent-22);
+      border-color: var(--moba-c-accent);
+      color: var(--moba-c-text-selected);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore > .moba-store-body {
@@ -606,14 +624,14 @@ export function buildNpcStoreCss(icons) {
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .InputWindow {
       display: flex !important;
       flex-direction: column !important;
-      border-right: 1px solid rgba(148, 197, 255, 0.14) !important;
+      border-right: 1px solid var(--moba-c-line-14) !important;
       min-height: 0 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .OutputWindow {
       display: flex !important;
       flex-direction: column !important;
-      background: rgba(8, 13, 25, 0.45) !important;
+      background: var(--moba-c-rail-bg-45) !important;
       min-height: 0 !important;
     }
 
@@ -660,8 +678,8 @@ export function buildNpcStoreCss(icons) {
       padding: 8px 10px !important;
       box-sizing: border-box !important;
       border-radius: 12px !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
-      background: rgba(19, 30, 52, 0.72) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
+      background: var(--moba-c-cell-bg-72) !important;
       display: grid !important;
       grid-template-columns: 32px minmax(0, 1fr) auto !important;
       align-items: center !important;
@@ -684,7 +702,7 @@ export function buildNpcStoreCss(icons) {
       grid-row: 1;
       font-size: 13.5px !important;
       font-weight: 700 !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -698,7 +716,7 @@ export function buildNpcStoreCss(icons) {
       grid-row: 2;
       font-size: 12px !important;
       font-weight: 600 !important;
-      color: #fde047 !important;
+      color: var(--moba-c-text-zeny) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .InputWindow .item .amount,
@@ -719,9 +737,9 @@ export function buildNpcStoreCss(icons) {
       height: 34px;
       padding: 0 8px;
       border-radius: 8px;
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      background: rgba(30, 48, 82, 0.72);
-      color: #f8fafc;
+      border: 1px solid var(--moba-c-line-28);
+      background: var(--moba-c-button-bg-72);
+      color: var(--moba-c-text-strong);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -729,8 +747,8 @@ export function buildNpcStoreCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-step-btn.max {
       font-size: 11px;
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.38);
+      color: var(--moba-c-accent-icon);
+      border-color: var(--moba-c-accent-38);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-step-input {
@@ -738,9 +756,9 @@ export function buildNpcStoreCss(icons) {
       height: 34px;
       text-align: center;
       border-radius: 8px;
-      border: 1px solid rgba(148, 197, 255, 0.26);
-      background: rgba(10, 16, 30, 0.9);
-      color: #ffffff;
+      border: 1px solid var(--moba-c-line-26);
+      background: var(--moba-c-input-bg-90);
+      color: var(--moba-c-text-bright);
       font-size: 13px;
       font-weight: 700;
       padding: 0 4px;
@@ -751,10 +769,10 @@ export function buildNpcStoreCss(icons) {
       padding: 10px 12px 6px;
       font-size: 12px;
       font-weight: 700;
-      color: #bae6fd;
+      color: var(--moba-c-text-info);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      border-bottom: 1px solid var(--moba-c-line-12);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-cart-summary {
@@ -762,8 +780,8 @@ export function buildNpcStoreCss(icons) {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      border-top: 1px solid rgba(148, 197, 255, 0.14);
-      background: rgba(15, 23, 42, 0.65);
+      border-top: 1px solid var(--moba-c-line-14);
+      background: var(--moba-c-well-65);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-cart-row {
@@ -771,20 +789,21 @@ export function buildNpcStoreCss(icons) {
       justify-content: space-between;
       align-items: center;
       font-size: 12.5px;
-      color: #cbd5e1;
+      color: var(--moba-c-text-dim);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) .moba-cart-total-val {
       font-size: 14px;
       font-weight: 800;
-      color: #fde047;
+      color: var(--moba-c-text-zeny);
     }
 
     :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .OutputWindow .footer {
       padding: 10px 12px !important;
       gap: 8px !important;
-      background: rgba(15, 23, 42, 0.75) !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-footer-bg-75) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
       display: flex !important;
       flex-wrap: wrap !important;
       justify-content: flex-end !important;
@@ -807,7 +826,7 @@ export function buildNpcStoreCss(icons) {
       }
       :host([data-moba-win="1"][data-moba-split="npcstore"]) #NpcStore .InputWindow {
         border-right: none !important;
-        border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
+        border-bottom: 1px solid var(--moba-c-line-14) !important;
       }
     }
   `;
@@ -875,7 +894,7 @@ export function attachNpcBoxEnhancer(root, api, listen) {
   });
 }
 
-export function attachNpcMenuEnhancer(root, _api, listen) {
+export function attachNpcMenuEnhancer(root, api, listen) {
   const npcMenu = root?.querySelector("#NpcMenu");
   const container = npcMenu?.querySelector(".container");
   const middle = npcMenu?.querySelector(".middle");
@@ -900,6 +919,20 @@ export function attachNpcMenuEnhancer(root, _api, listen) {
     container.appendChild(actions);
   }
 
+  // The dialogue box holds the question, so it stands above the menu. The size is
+  // zero once the menu is hidden or removed.
+  const rootStyle = document.documentElement.style;
+  const observer = new ResizeObserver(() => {
+    const height = root.host.getBoundingClientRect().height;
+    if (height > 0) rootStyle.setProperty("--moba-npc-menu-h", `${height}px`);
+    else rootStyle.removeProperty("--moba-npc-menu-h");
+  });
+  observer.observe(root.host);
+  api.cleanup(() => {
+    observer.disconnect();
+    rootStyle.removeProperty("--moba-npc-menu-h");
+  });
+
   // Allow tapping an option row on touch devices to select it cleanly
   listen(content, "click", (e) => {
     const item = e.target?.closest?.("div[data-index]");
@@ -907,6 +940,11 @@ export function attachNpcMenuEnhancer(root, _api, listen) {
     content.querySelectorAll("div[data-index]").forEach((el) => el.classList.remove("selected"));
     item.classList.add("selected");
   });
+}
+
+export function findStoreItemByName(container, name) {
+  const items = [...(container?.querySelectorAll(".item[data-index]") || [])];
+  return items.find((el) => el.querySelector(".nameOverlay, .name")?.textContent === name) || null;
 }
 
 export function attachNpcStoreEnhancer(root, api, listen, components) {
@@ -999,6 +1037,26 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
     return Number.isFinite(num) && num > 0 ? num : MAX_STORE_QTY;
   };
 
+  // A Buying Store lists what the buyer wants. What the player can move sits in the
+  // "Available items" row under its own inventory index, and only drops back there.
+  const availableWin = npcStore.querySelector(".AvailableItemsWindow");
+  const resolveRow = (rowEl) => {
+    if (!detectModeTokens().includes("WinBuyingStore")) {
+      return { idx: rowEl.getAttribute("data-index"), source: rowEl, returnTo: inputWin };
+    }
+    const name = rowEl.querySelector(".name")?.textContent;
+    const source = findStoreItemByName(availableWin, name);
+    const held = source || findStoreItemByName(outputContent, name);
+    return { idx: held?.getAttribute("data-index") ?? null, source, returnTo: availableWin };
+  };
+
+  const rowMaxQty = (rowEl) => {
+    const listed = parseMaxQty(rowEl);
+    if (!detectModeTokens().includes("WinBuyingStore")) return listed;
+    const { idx, source } = resolveRow(rowEl);
+    return Math.min(listed, (source ? parseMaxQty(source) : 0) + (qtyState.get(idx) || 0));
+  };
+
   const syncCartSummary = () => {
     const modeInfo = normalizeNpcStoreMode(detectModeTokens());
     header.querySelector(".moba-store-title-text").textContent = modeInfo.label;
@@ -1010,12 +1068,12 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
 
     const items = [];
     inputContent.querySelectorAll(".item[data-index]").forEach((el) => {
-      const idx = el.getAttribute("data-index");
+      const { idx } = resolveRow(el);
       items.push({
         index: idx,
         name: el.querySelector(".name")?.textContent || "Item",
         price: parsePrice(el),
-        maxQty: parseMaxQty(el),
+        maxQty: rowMaxQty(el),
         qty: qtyState.get(idx) || 0,
       });
     });
@@ -1028,8 +1086,9 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
   };
 
   const applyQtyChange = (itemEl, nextQty) => {
-    const idx = itemEl.getAttribute("data-index");
-    const maxQty = parseMaxQty(itemEl);
+    const { idx, source, returnTo } = resolveRow(itemEl);
+    if (idx === null) return;
+    const maxQty = rowMaxQty(itemEl);
     const prevQty = qtyState.get(idx) || 0;
     const clamped = clampStoreQuantity(nextQty, maxQty);
     qtyState.set(idx, clamped);
@@ -1042,11 +1101,11 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
     const delta = clamped - prevQty;
     if (delta !== 0) {
       const targetEl = delta > 0
-        ? itemEl
+        ? source
         : outputContent.querySelector(`.item[data-index="${idx}"]`);
       if (targetEl) {
         pendingInputBox = { amount: Math.abs(delta), expires: Date.now() + 800 };
-        targetEl.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
+        dragItemOnto(targetEl, delta > 0 ? outputWin : returnTo);
       }
     }
     syncCartSummary();
@@ -1055,7 +1114,11 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
   const decorateItems = () => {
     inputContent.querySelectorAll(".item[data-index]").forEach((itemEl) => {
       if (itemEl.querySelector(".moba-store-stepper")) return;
-      const idx = itemEl.getAttribute("data-index");
+      const { idx } = resolveRow(itemEl);
+      if (idx === null) return; // the player holds none of what this buyer wants
+      // A freshly rendered item with nothing in the cart starts from zero, whatever
+      // the last store left behind.
+      if (!outputContent.querySelector(`.item[data-index="${idx}"]`)) qtyState.delete(idx);
       const currentQty = qtyState.get(idx) || 0;
       const stepper = document.createElement("div");
       stepper.className = "moba-store-stepper";
@@ -1072,7 +1135,8 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
         e.stopPropagation();
         const btn = e.target?.closest?.("[data-step]");
         if (!btn) return;
-        const next = stepStoreQuantity(qtyState.get(idx) || 0, btn.dataset.step, parseMaxQty(itemEl));
+        const held = qtyState.get(resolveRow(itemEl).idx) || 0;
+        const next = stepStoreQuantity(held, btn.dataset.step, rowMaxQty(itemEl));
         applyQtyChange(itemEl, next);
       });
       listen(inputEl, "change", () => {
@@ -1109,13 +1173,17 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
       }
       const { amount } = pendingInputBox;
       pendingInputBox = null;
-      const inp = comp.root?.querySelector("input");
-      const okBtn = comp.root?.querySelector("ui-button, .btn.ok");
-      if (inp) {
-        inp.value = String(amount);
-        inp.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-      okBtn?.click();
+      // The client sets the box up (value, submit handler, backdrop) after
+      // appending it, so answering here would leave the backdrop over the store.
+      setTimeout(() => {
+        const inp = comp.root?.querySelector("input");
+        const okBtn = comp.root?.querySelector("ui-button, .btn.ok");
+        if (inp) {
+          inp.value = String(amount);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        okBtn?.click();
+      }, 0);
     });
     api.cleanup(offInputBox);
   }

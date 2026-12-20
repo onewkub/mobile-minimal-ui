@@ -6,6 +6,7 @@ import {
   CHAT_SEND_CHANNELS,
   classifyChatMessage,
   matchesChatFilter,
+  pickChatLog,
   matchChannelOptionText,
   isContextMenuSuppressed,
 } from "../client/win-chat.js";
@@ -40,6 +41,16 @@ test("matchesChatFilter filters messages according to active tab", () => {
   assert.equal(matchesChatFilter("public", "Battle"), false);
   assert.equal(matchesChatFilter("whisper", "Whisper"), true);
   assert.equal(matchesChatFilter("party", "Whisper"), false);
+});
+
+test("pickChatLog reads the Battle log for the Battle filter and the active log otherwise", () => {
+  const log = (content, active) => ({ dataset: { content }, classList: { contains: () => active } });
+  const logs = [log("0", true), log("1", false)];
+  assert.equal(pickChatLog(logs, "All"), logs[0]);
+  assert.equal(pickChatLog(logs, "Party"), logs[0]);
+  assert.equal(pickChatLog(logs, "Battle"), logs[1]);
+  assert.equal(pickChatLog([logs[0]], "Battle"), logs[0]);
+  assert.equal(pickChatLog([], "All"), null);
 });
 
 test("matchChannelOptionText maps native ContextMenu labels to canonical channels", () => {

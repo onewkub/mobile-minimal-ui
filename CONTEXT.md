@@ -127,3 +127,19 @@ _Avoid_: card compounding, refine
 **Grade Enhancement**:
 Raising an item's grade (D, C, B, A).
 _Avoid_: enchant, refine
+
+**Theme**:
+The player's chosen color appearance, Light or Dark, for every **Window** and **Pregame Screen**. It does not change the **HUD**.
+_Avoid_: skin, color mode
+
+**HUD**:
+The controls and readouts that float over the game world during play, such as the **Movement Joystick**, the **Action Cluster** and the HP/SP frame. It looks the same in either **Theme**.
+_Avoid_: overlay, game UI
+
+**Window**:
+A panel the player opens over the game world and closes again, such as the **Character Window**, the **Settings Hub** or an **NPC Dialogue**.
+_Avoid_: modal, popup
+
+**Pregame Screen**:
+A screen shown before entering the game world: login, character selection and character creation.
+_Avoid_: auth screen, title screen

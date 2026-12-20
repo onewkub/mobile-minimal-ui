@@ -1,5 +1,3 @@
-const TROPHY_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9H4.5a2.5 2.5 0 0 1 0-5H6'/%3E%3Cpath d='M18 9h1.5a2.5 2.5 0 0 0 0-5H18'/%3E%3Cpath d='M4 22h16'/%3E%3Cpath d='M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22'/%3E%3Cpath d='M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22'/%3E%3Cpath d='M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/svg%3E")`;
-
 export const ACHIEVEMENT_FILTERS = ["all", "complete", "incomplete"];
 
 export function normalizeAchievementFilter(filter) {
@@ -50,11 +48,11 @@ export function buildAchievementCss(icons) {
       overflow: hidden !important;
       border-radius: 16px !important;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96)) !important;
-      border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
-      color: #f1f5f9 !important;
-      backdrop-filter: var(--moba-blur-lg, none) !important;
+        radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+        linear-gradient(170deg, var(--moba-c-surface-top-94), var(--moba-c-surface-bottom-96)) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
+      color: var(--moba-c-text) !important;
+      backdrop-filter: var(--moba-t-win-blur-lg, none) !important;
     }
 
     /* Hide legacy bitmap decorations */
@@ -79,12 +77,12 @@ export function buildAchievementCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: rgba(24, 38, 64, 0.85) !important;
-      background-image: ${TROPHY_SVG}, linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86)) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-achievement-trophy-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 14px center, 0 0 !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18) !important;
+      border-bottom: 1px solid var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
     }
 
@@ -92,7 +90,7 @@ export function buildAchievementCss(icons) {
       position: static !important;
       font-size: 15px !important;
       font-weight: 700 !important;
-      color: #e0f2fe !important;
+      color: var(--moba-c-titlebar-text) !important;
       letter-spacing: 0.01em !important;
     }
 
@@ -103,14 +101,18 @@ export function buildAchievementCss(icons) {
       min-width: 34px !important;
       min-height: 34px !important;
       border-radius: 999px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
       background-size: 15px 15px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
       cursor: pointer !important;
       margin-left: auto !important;
+    }
+    /* The cross is this button's own background; the shared one would add a second, squeezed. */
+    :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .titlebar .btn-right.close::after {
+      content: none;
     }
 
     /* Header Summary & Filters */
@@ -127,8 +129,8 @@ export function buildAchievementCss(icons) {
       flex-wrap: wrap !important;
       align-items: center !important;
       gap: 12px !important;
-      background: rgba(8, 13, 25, 0.48) !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
+      background: var(--moba-c-rail-bg) !important;
+      border-bottom: 1px solid var(--moba-c-line-14) !important;
       box-sizing: border-box !important;
     }
 
@@ -139,9 +141,9 @@ export function buildAchievementCss(icons) {
       height: auto !important;
       padding: 4px 10px !important;
       border-radius: 999px !important;
-      background: rgba(251, 191, 36, 0.16) !important;
-      border: 1px solid rgba(251, 191, 36, 0.42) !important;
-      color: #fde68a !important;
+      background: var(--moba-c-gold-fill-16) !important;
+      border: 1px solid var(--moba-c-gold-line-42) !important;
+      color: var(--moba-c-gold-text) !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       line-height: 1.3 !important;
@@ -149,13 +151,13 @@ export function buildAchievementCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header .rank-badge::before {
       content: "Rank ";
-      color: #cbd5e1;
+      color: var(--moba-c-text-dim);
       font-weight: 600;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header .overall-points::after {
       content: " pts";
-      color: #cbd5e1;
+      color: var(--moba-c-text-dim);
       font-weight: 600;
     }
 
@@ -167,13 +169,13 @@ export function buildAchievementCss(icons) {
       display: flex !important;
       align-items: center !important;
       gap: 8px !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
       font-size: 11px !important;
       font-weight: 600 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header :is(.rank-progress, .cat-progress) * {
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header .cat-progress[style*="display: none"],
@@ -189,7 +191,7 @@ export function buildAchievementCss(icons) {
       flex: 1 !important;
       height: 8px !important;
       border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.1) !important;
+      background: var(--moba-c-track-bg) !important;
       border: none !important;
       overflow: hidden !important;
     }
@@ -197,7 +199,7 @@ export function buildAchievementCss(icons) {
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header .bar-fill,
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .pane-overview .bar-fill {
       height: 100% !important;
-      background: linear-gradient(90deg, #38bdf8, #4ade80) !important;
+      background: linear-gradient(90deg, var(--moba-c-progress-from), var(--moba-c-progress-to)) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .header .filter-group {
@@ -215,9 +217,9 @@ export function buildAchievementCss(icons) {
       min-height: 32px !important;
       padding: 0 10px !important;
       border-radius: 999px !important;
-      background: rgba(19, 30, 52, 0.65) !important;
-      border: 1px solid rgba(148, 197, 255, 0.22) !important;
-      color: #e2e8f0 !important;
+      background: var(--moba-c-filter-bg) !important;
+      border: 1px solid var(--moba-c-line-22) !important;
+      color: var(--moba-c-text-soft) !important;
       font-size: 12px !important;
       cursor: pointer !important;
     }
@@ -234,8 +236,8 @@ export function buildAchievementCss(icons) {
       padding: 8px !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      background: rgba(8, 13, 25, 0.42) !important;
-      border-right: 1px solid rgba(148, 197, 255, 0.14) !important;
+      background: var(--moba-c-rail-bg-42) !important;
+      border-right: 1px solid var(--moba-c-line-14) !important;
       box-sizing: border-box !important;
       display: flex !important;
       flex-direction: column !important;
@@ -251,8 +253,8 @@ export function buildAchievementCss(icons) {
       padding: 6px 10px !important;
       border-radius: 10px !important;
       border: 1px solid transparent !important;
-      background: rgba(19, 30, 52, 0.5) !important;
-      color: #cbd5e1 !important;
+      background: var(--moba-c-side-tab-bg) !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
@@ -261,9 +263,9 @@ export function buildAchievementCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .sidebar .major-tab.active {
-      background: rgba(56, 189, 248, 0.22) !important;
-      border-color: #38bdf8 !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-22) !important;
+      border-color: var(--moba-c-accent) !important;
+      color: var(--moba-c-text-selected) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .sidebar .tab-bg {
@@ -284,7 +286,7 @@ export function buildAchievementCss(icons) {
       min-height: 30px !important;
       border-radius: 8px !important;
       border: none !important;
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       font-size: 11px !important;
       display: flex !important;
       align-items: center !important;
@@ -292,8 +294,8 @@ export function buildAchievementCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .sidebar .minor-tab.active,
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .sidebar .minor-tab:hover {
-      background: rgba(56, 189, 248, 0.14) !important;
-      color: #e0f2fe !important;
+      background: var(--moba-c-accent-14) !important;
+      color: var(--moba-c-control-text) !important;
     }
 
     /* Overview & List/Detail Panes */
@@ -330,8 +332,8 @@ export function buildAchievementCss(icons) {
       width: 100% !important;
       padding: 10px 12px !important;
       border-radius: 12px !important;
-      background: rgba(19, 30, 52, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-card-bg) !important;
+      border: 1px solid var(--moba-c-line-16) !important;
       box-sizing: border-box !important;
     }
 
@@ -342,13 +344,13 @@ export function buildAchievementCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .pane-overview .name {
       margin: 0 !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 12px !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .pane-overview .progress-text,
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .pane-overview .recent-title {
-      color: #7dd3fc !important;
+      color: var(--moba-c-text-accent) !important;
       font-size: 11px !important;
       font-weight: 700 !important;
     }
@@ -387,8 +389,8 @@ export function buildAchievementCss(icons) {
       min-height: 60px !important;
       padding: 10px 12px !important;
       border-radius: 12px !important;
-      background: rgba(19, 30, 52, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-card-bg) !important;
+      border: 1px solid var(--moba-c-line-16) !important;
       box-sizing: border-box !important;
       display: flex !important;
       flex-direction: column !important;
@@ -396,26 +398,26 @@ export function buildAchievementCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .ach-item.selected {
-      background: rgba(56, 189, 248, 0.18) !important;
-      border-color: #38bdf8 !important;
+      background: var(--moba-c-accent-18) !important;
+      border-color: var(--moba-c-accent) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .ach-item :is(.icon, .title, .desc, .reward-icon, .reward-pts, .date-completed) {
       position: static !important;
       width: auto !important;
       height: auto !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .ach-item .title {
       font-size: 13px !important;
       font-weight: 700 !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .ach-item .desc {
       font-size: 11px !important;
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       white-space: normal !important;
     }
 
@@ -427,9 +429,9 @@ export function buildAchievementCss(icons) {
       min-height: 0 !important;
       padding: 12px !important;
       border-radius: 12px !important;
-      background: rgba(15, 23, 42, 0.72) !important;
+      background: var(--moba-c-well-72) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.18) !important;
+      border: 1px solid var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
       overflow-y: auto !important;
       display: flex !important;
@@ -441,13 +443,13 @@ export function buildAchievementCss(icons) {
       position: static !important;
       width: auto !important;
       height: auto !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .detail-view .d-title {
       font-size: 14px !important;
       font-weight: 700 !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root .detail-view .d-claim-btn {
@@ -456,10 +458,10 @@ export function buildAchievementCss(icons) {
       min-height: 40px !important;
       padding: 0 14px !important;
       border-radius: 10px !important;
-      border: 1px solid #38bdf8 !important;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.55)) !important;
+      border: 1px solid var(--moba-c-accent) !important;
+      background-color: var(--moba-c-claim-bg) !important;
       background-image: none !important;
-      color: #ffffff !important;
+      color: var(--moba-c-on-primary) !important;
       font-size: 13px !important;
       font-weight: 700 !important;
       display: inline-flex !important;
@@ -489,7 +491,7 @@ export function buildAchievementCss(icons) {
         overflow-x: auto !important;
         overflow-y: hidden !important;
         border-right: none !important;
-        border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
+        border-bottom: 1px solid var(--moba-c-line-14) !important;
       }
       :host([data-moba-win="1"][data-moba-split="achievement"]) .ui-component-root :is(.pane-overview, .pane-listd) {
         grid-column: 1 !important;

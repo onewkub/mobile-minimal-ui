@@ -1,10 +1,12 @@
 // The one place that decides which windows are open and how they are arranged.
 // The Character Window is the client's Equipment and Status windows side by side.
-// The item windows (Refine, Grade Enhancement, Enchant) sit beside Inventory
-// and take the item tapped there.
+// The item windows (Refine, Grade Enhancement, Enchant, Trade) sit beside Inventory
+// and take the item tapped there. Mail does the same while a message is being written.
 
 const CHARACTER_WINDOWS = ["Equipment", "WinStats"];
-const ITEM_WINDOWS = ["refine", "grade", "enchant"];
+const ITEM_WINDOWS = ["refine", "grade", "enchant", "trade"];
+// Mail never opens Inventory by itself: most visits only read messages.
+const TAP_WINDOWS = [...ITEM_WINDOWS, "mail"];
 
 export function isWindowVisible(comp) {
   const host = comp?.host;
@@ -39,6 +41,8 @@ const KINDS = [
   ["refine", /^Refine/],
   ["grade", /^EnchantGrade/],
   ["enchant", /^Enchant$/],
+  ["trade", /^Trade$/],
+  ["mail", /^Rodex$/],
   ["stats", /^WinStats/],
   ["itemInfo", /^ItemInfo/],
   ["itemCompare", /^ItemCompare/],
@@ -52,7 +56,9 @@ function findVisible(components, isVisible) {
   for (const comp of components.values()) {
     const name = comp?.name || "";
     const kind = KINDS.find(([, re]) => re.test(name))?.[0];
-    if (kind && !found[kind] && isVisible(comp)) found[kind] = comp;
+    if (!kind || found[kind] || !isVisible(comp)) continue;
+    if (kind === "mail" && !comp.root?.querySelector(".moba-rodex-compose.open")) continue;
+    found[kind] = comp;
   }
   return found;
 }
@@ -60,26 +66,33 @@ function findVisible(components, isVisible) {
 /** Marks every visible window with its place. Returns the arrangement in front. */
 export function arrangeWindows(components, isVisible = isWindowVisible) {
   const found = findVisible(components, isVisible);
-  const { equip, inv, storage, refine, grade, enchant, stats, itemInfo, itemCompare, quest, questHelper } = found;
+  const { equip, inv, storage, stats, itemInfo, itemCompare, quest, questHelper } = found;
   const place = (comp, where) => setAttrIfChanged(comp?.host, "data-moba-paired", where);
+
+  // A mail back on its inbox is no longer one of the windows below, so put it back.
+  if (!found.mail) {
+    for (const comp of components.values()) {
+      if (/^Rodex$/.test(comp?.name || "")) place(comp, "solo");
+    }
+  }
 
   place(itemInfo, itemCompare ? "pair" : "solo");
   place(quest, questHelper ? "pair" : "solo");
   place(questHelper, quest ? "pair" : "solo");
 
-  const itemKind = ITEM_WINDOWS.find((kind) => found[kind]);
+  const itemKind = TAP_WINDOWS.find((kind) => found[kind]);
   const dock = inv ? found[itemKind] || storage : null;
   const character = Boolean(equip && stats);
 
   if (dock) {
-    for (const comp of [refine, grade, enchant, storage]) place(comp, comp === dock ? "pair" : "solo");
+    for (const kind of [...TAP_WINDOWS, "storage"]) place(found[kind], found[kind] === dock ? "pair" : "solo");
     place(inv, "pair");
     place(equip, character ? "character" : "solo");
     place(stats, character ? "character" : "solo");
     return dock === storage ? "storage" : itemKind;
   }
 
-  for (const comp of [storage, refine, grade, enchant]) place(comp, "solo");
+  for (const kind of [...TAP_WINDOWS, "storage"]) place(found[kind], "solo");
 
   if (equip && inv) {
     place(equip, "pair");
@@ -123,13 +136,13 @@ function closeCharacterWindow(components, perform, isVisible) {
 // Inventory belonging to Storage or an item window is left alone.
 function isInventoryBeside(components, isVisible) {
   const found = findVisible(components, isVisible);
-  return Boolean(found.inv && !found.storage && !ITEM_WINDOWS.some((kind) => found[kind]));
+  return Boolean(found.inv && !found.storage && !TAP_WINDOWS.some((kind) => found[kind]));
 }
 
 /** The item window that takes a tap in Inventory, or null. */
 export function findItemWindow(components, isVisible = isWindowVisible) {
   const found = findVisible(components, isVisible);
-  const kind = ITEM_WINDOWS.find((k) => found[k]);
+  const kind = TAP_WINDOWS.find((k) => found[k]);
   return kind ? { kind, comp: found[kind] } : null;
 }
 

@@ -148,16 +148,16 @@ const TABS_EXTRA_CSS = `
     min-height: 36px;
     padding: 0 12px;
     border-radius: 9px;
-    border: 1px solid rgba(148, 197, 255, 0.34);
-    background: rgba(15, 23, 42, 0.92);
-    color: #f1f5f9;
+    border: 1px solid var(--moba-c-line-34);
+    background: var(--moba-c-well-92);
+    color: var(--moba-c-text);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     outline: none;
   }
   .hub-select:focus {
-    border-color: rgba(56, 189, 248, 0.78);
+    border-color: var(--moba-c-accent-78);
   }
   .inline-controls {
     display: flex;
@@ -193,17 +193,17 @@ const TABS_EXTRA_CSS = `
     min-height: 46px;
     padding: 8px 12px;
     border-radius: 10px;
-    background: rgba(15, 23, 42, 0.62);
-    border: 1px solid rgba(148, 197, 255, 0.14);
+    background: var(--moba-c-well-62);
+    border: 1px solid var(--moba-c-line-14);
   }
   .shortcut-item .s-label {
     font-size: 13px;
     line-height: 1.25;
   }
   .key-pill.changed {
-    border-color: rgba(56, 189, 248, 0.78);
-    background: rgba(14, 116, 144, 0.42);
-    color: #ffffff;
+    border-color: var(--moba-c-accent-78);
+    background: var(--moba-c-accent-deep-42);
+    color: var(--moba-c-text-selected);
   }
   @media (max-width: 720px) {
     .shortcut-grid {

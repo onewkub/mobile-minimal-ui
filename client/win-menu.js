@@ -140,7 +140,7 @@ export const MENU_DRAWER_CSS = `
     pointer-events: none;
     z-index: 5350;
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: #f1f5f9;
+    color: var(--moba-c-text);
     user-select: none;
     -webkit-user-select: none;
   }
@@ -152,12 +152,12 @@ export const MENU_DRAWER_CSS = `
     pointer-events: auto;
     border-radius: 16px;
     background:
-      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
-      linear-gradient(170deg, rgba(20, 29, 48, 0.94), rgba(10, 14, 24, 0.96));
-    border: 1.5px solid rgba(148, 197, 255, 0.34);
-    box-shadow: 0 22px 55px rgba(4, 8, 18, 0.78), 0 0 24px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(224, 242, 254, 0.22);
-    backdrop-filter: var(--moba-blur-lg, none);
-    color: #f1f5f9;
+      radial-gradient(circle at 50% 0%, var(--moba-c-accent-14), transparent 60%),
+      linear-gradient(170deg, var(--moba-c-surface-top-94), var(--moba-c-surface-bottom-96));
+    border: 1.5px solid var(--moba-c-line-34);
+    box-shadow: 0 22px 55px var(--moba-c-drop-78), 0 0 24px var(--moba-c-accent-12), inset 0 1px 0 var(--moba-c-glint-22);
+    backdrop-filter: var(--moba-t-win-blur-lg, none);
+    color: var(--moba-c-text);
     overflow: hidden;
   }
   .menu-drawer[hidden] { display: none !important; }
@@ -166,22 +166,23 @@ export const MENU_DRAWER_CSS = `
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    border-bottom: 1px solid rgba(148, 197, 255, 0.16);
-    background: rgba(12, 18, 32, 0.55);
+    border-bottom: 1px solid var(--moba-c-line-16);
+    background-color: var(--moba-c-drawer-titlebar-bg);
+    background-image: var(--moba-t-titlebar-image, none);
   }
   .menu-drawer-title {
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.3px;
-    color: #e0f2fe;
+    color: var(--moba-c-titlebar-text);
   }
   .menu-drawer-close {
     width: 30px;
     height: 30px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 197, 255, 0.28);
-    background: rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
+    border: 1px solid var(--moba-c-line-28);
+    background: var(--moba-c-close-btn-bg-08);
+    color: var(--moba-c-close-glyph);
     font-size: 14px;
     line-height: 1;
     display: flex;
@@ -191,8 +192,8 @@ export const MENU_DRAWER_CSS = `
     padding: 0;
   }
   .menu-drawer-close:active {
-    background: rgba(56, 189, 248, 0.24);
-    border-color: #7dd3fc;
+    background: var(--moba-c-accent-24);
+    border-color: var(--moba-c-accent-line-100);
   }
   .menu-grid {
     display: grid;
@@ -203,9 +204,9 @@ export const MENU_DRAWER_CSS = `
   .menu-tile {
     min-height: 76px;
     border-radius: 12px;
-    background: linear-gradient(180deg, rgba(56, 82, 128, 0.28), rgba(19, 30, 52, 0.72));
-    border: 1px solid rgba(148, 197, 255, 0.2);
-    color: #f1f5f9;
+    background: linear-gradient(180deg, var(--moba-c-tile-top), var(--moba-c-tile-bottom));
+    border: 1px solid var(--moba-c-line-20);
+    color: var(--moba-c-text);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -217,8 +218,8 @@ export const MENU_DRAWER_CSS = `
     font-family: inherit;
   }
   .menu-tile:hover, .menu-tile:active {
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(24, 38, 66, 0.85));
-    border-color: #7dd3fc;
+    background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-tile-hover-bottom));
+    border-color: var(--moba-c-accent-line-100);
     transform: translateY(-1px);
   }
   .menu-tile .t-ico {
@@ -227,7 +228,7 @@ export const MENU_DRAWER_CSS = `
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #bae6fd;
+    color: var(--moba-c-text-info);
   }
   .menu-tile .t-ico svg {
     width: 22px;
@@ -245,15 +246,15 @@ export const MENU_DRAWER_CSS = `
     flex-direction: row;
     gap: 10px;
     padding: 10px 14px;
-    border-color: rgba(251, 191, 36, 0.48);
-    background: linear-gradient(160deg, rgba(251, 191, 36, 0.16), rgba(19, 30, 52, 0.82));
+    border-color: var(--moba-c-gold-line-48);
+    background: linear-gradient(160deg, var(--moba-c-gold-fill-16), var(--moba-c-tile-gold-bottom));
   }
   .menu-tile.highlight .t-ico {
-    color: #fde68a;
+    color: var(--moba-c-gold-text);
   }
   .menu-tile.highlight:hover, .menu-tile.highlight:active {
-    border-color: #fbbf24;
-    background: linear-gradient(160deg, rgba(251, 191, 36, 0.28), rgba(24, 38, 66, 0.9));
+    border-color: var(--moba-c-gold);
+    background: linear-gradient(160deg, var(--moba-c-gold-fill-28), var(--moba-c-tile-gold-hover-bottom));
   }
 `;
 

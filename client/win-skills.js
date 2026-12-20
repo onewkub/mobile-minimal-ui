@@ -128,12 +128,12 @@ export const SKILL_TREE_CSS = `
     content: none !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .tab-label-mini {
-    background: rgba(255, 255, 255, 0.08) !important;
-    background-color: rgba(255, 255, 255, 0.08) !important;
+    background: var(--moba-c-fill-08) !important;
+    background-color: var(--moba-c-fill-08) !important;
     background-image: none !important;
-    border: 1px solid rgba(148, 197, 255, 0.28) !important;
+    border: 1px solid var(--moba-c-line-28) !important;
     border-radius: 10px !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
     min-width: 88px !important;
     height: 40px !important;
     padding: 0 16px !important;
@@ -145,9 +145,9 @@ export const SKILL_TREE_CSS = `
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .tab-switch-mini:checked + .tab-label-mini {
-    background: rgba(56, 189, 248, 0.26) !important;
-    border-color: rgba(125, 211, 252, 0.75) !important;
-    color: #ffffff !important;
+    background: var(--moba-c-accent-26) !important;
+    border-color: var(--moba-c-accent-line-75) !important;
+    color: var(--moba-c-text-selected) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .tab-content-mini {
     display: none !important;
@@ -162,8 +162,8 @@ export const SKILL_TREE_CSS = `
     overflow-x: hidden !important;
     padding: 8px !important;
     box-sizing: border-box !important;
-    background: rgba(8, 13, 25, 0.42) !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    background: var(--moba-c-tree-bg-42) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     border-radius: 12px !important;
     pointer-events: none !important;
   }
@@ -200,16 +200,16 @@ export const SKILL_TREE_CSS = `
     height: auto !important;
     padding: 8px 12px !important;
     border-radius: 12px !important;
-    background: linear-gradient(165deg, rgba(30, 46, 76, 0.52), rgba(15, 23, 42, 0.72)) !important;
-    border: 1px solid rgba(148, 197, 255, 0.24) !important;
+    background: linear-gradient(165deg, var(--moba-c-item-top-52), var(--moba-c-item-bottom-72)) !important;
+    border: 1px solid var(--moba-c-line-24) !important;
     box-sizing: border-box !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill.ro-mobile-selected,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .skill.ro-mobile-selected {
-    background: rgba(56, 189, 248, 0.22) !important;
-    border-color: rgba(125, 211, 252, 0.85) !important;
-    outline: 2px solid #38bdf8 !important;
+    background: var(--moba-c-accent-22) !important;
+    border-color: var(--moba-c-accent-line-85) !important;
+    outline: 2px solid var(--moba-c-accent) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill.ro-mobile-selected .selectable,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill.selected .selectable,
@@ -217,7 +217,7 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .skill td.selectable {
     background: transparent !important;
     background-color: transparent !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .icon,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .icon {
@@ -229,8 +229,8 @@ export const SKILL_TREE_CSS = `
     width: 38px !important;
     height: 38px !important;
     border-radius: 9px !important;
-    background: rgba(10, 15, 28, 0.72) !important;
-    border: 1px solid rgba(148, 197, 255, 0.24) !important;
+    background: var(--moba-c-icon-bg-72) !important;
+    border: 1px solid var(--moba-c-line-24) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .icon img,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .icon img {
@@ -273,10 +273,10 @@ export const SKILL_TREE_CSS = `
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 8px !important;
-    border: 1px solid rgba(56, 189, 248, 0.75) !important;
-    background: linear-gradient(180deg, rgba(14, 165, 233, 0.36), rgba(2, 132, 199, 0.28)) !important;
-    background-image: linear-gradient(180deg, rgba(14, 165, 233, 0.36), rgba(2, 132, 199, 0.28)) !important;
-    color: #e0f2fe !important;
+    border: 1px solid var(--moba-c-accent-75) !important;
+    background: linear-gradient(180deg, var(--moba-c-primary-fill-36), var(--moba-c-primary-deep-28)) !important;
+    background-image: linear-gradient(180deg, var(--moba-c-primary-fill-36), var(--moba-c-primary-deep-28)) !important;
+    color: var(--moba-c-control-text) !important;
     font-size: 15px !important;
     font-weight: 800 !important;
     line-height: 1 !important;
@@ -284,7 +284,7 @@ export const SKILL_TREE_CSS = `
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    box-shadow: 0 2px 6px rgba(2, 6, 23, 0.4) !important;
+    box-shadow: 0 2px 6px var(--moba-c-lift-40) !important;
     position: relative !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer .btn.levelup:empty::after,
@@ -295,7 +295,7 @@ export const SKILL_TREE_CSS = `
     font-size: 18px !important;
     font-weight: 800 !important;
     line-height: 1 !important;
-    color: #e0f2fe !important;
+    color: var(--moba-c-control-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .levelupcontainer button:disabled,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .levelupcontainer button:disabled {
@@ -328,14 +328,14 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content div.name .level {
     font-size: 11.5px !important;
     font-weight: 500 !important;
-    color: #93c5fd !important;
+    color: var(--moba-c-text-label) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content td.type,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content td.type {
     flex-shrink: 0 !important;
     margin-left: auto !important;
     font-size: 11.5px !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .footer {
@@ -366,18 +366,18 @@ export const SKILL_TREE_CSS = `
     min-width: 68px !important;
     padding: 0 14px !important;
     border-radius: 8px !important;
-    border: 1px solid rgba(148, 197, 255, 0.35) !important;
-    background: rgba(30, 41, 59, 0.85) !important;
+    border: 1px solid var(--moba-c-line-35) !important;
+    background: var(--moba-c-button-bg-slate) !important;
     background-image: none !important;
-    color: #e2e8f0 !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply {
-    background: rgba(16, 185, 129, 0.28) !important;
-    border-color: rgba(52, 211, 153, 0.75) !important;
-    color: #d1fae5 !important;
+    background: var(--moba-c-success-fill-28) !important;
+    border-color: var(--moba-c-success-line-75) !important;
+    color: var(--moba-c-success-button-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.reset:empty::after {
     content: "Reset" !important;
@@ -399,16 +399,16 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
     display: inline-flex !important;
-    background: linear-gradient(170deg, rgba(20, 29, 48, 0.96), rgba(10, 15, 26, 0.98)) !important;
-    border: 1px solid rgba(148, 197, 255, 0.5) !important;
+    background: linear-gradient(170deg, var(--moba-c-surface-top-96), var(--moba-c-menu-bottom-98)) !important;
+    border: 1px solid var(--moba-c-line-50) !important;
     padding: 0 10px !important;
     font-size: 12px !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-qs-toggle {
     margin-left: auto !important;
-    background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 116, 144, 0.24)) !important;
-    border: 1px solid rgba(125, 211, 252, 0.52) !important;
-    color: #e0f2fe !important;
+    background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-accent-deep-24)) !important;
+    border: 1px solid var(--moba-c-accent-line-52) !important;
+    color: var(--moba-c-control-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar output {
     display: none !important;
@@ -416,9 +416,9 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-notice {
     padding: 6px 10px !important;
     border-radius: 8px !important;
-    background: rgba(16, 185, 129, 0.18) !important;
-    border: 1px solid rgba(52, 211, 153, 0.5) !important;
-    color: #a7f3d0 !important;
+    background: var(--moba-c-notice-fill-18) !important;
+    border: 1px solid var(--moba-c-success-line-50) !important;
+    color: var(--moba-c-success-soft-text) !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     text-align: center !important;
@@ -431,8 +431,8 @@ export const SKILL_TREE_CSS = `
     gap: 6px !important;
     padding: 10px !important;
     border-radius: 10px !important;
-    background: rgba(8, 13, 25, 0.56) !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    background: var(--moba-c-tree-bg-56) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     overflow-y: auto !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-title {
@@ -440,7 +440,7 @@ export const SKILL_TREE_CSS = `
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
-    color: #7dd3fc !important;
+    color: var(--moba-c-text-accent) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-reqs {
     display: flex !important;
@@ -449,22 +449,22 @@ export const SKILL_TREE_CSS = `
     font-size: 11.5px !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-req.is-met {
-    color: #86efac !important;
+    color: var(--moba-c-text-met) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-req.is-unmet {
-    color: #fde68a !important;
+    color: var(--moba-c-text-unmet) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-body {
     margin-top: 4px !important;
     font-size: 12px !important;
     line-height: 1.45 !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
     white-space: pre-wrap !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-desc-hint {
     margin-top: 4px !important;
     font-size: 11.5px !important;
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] ~ .ro-mobile-toolbar,
   :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="tree"] .ro-mobile-toolbar {
@@ -494,9 +494,9 @@ export const SKILL_TREE_CSS = `
     padding: 0 12px !important;
     margin-right: 8px !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(125, 211, 252, 0.55) !important;
-    background: rgba(56, 189, 248, 0.18) !important;
-    color: #e0f2fe !important;
+    border: 1px solid var(--moba-c-accent-line-55) !important;
+    background: var(--moba-c-accent-18) !important;
+    color: var(--moba-c-control-text) !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
@@ -524,17 +524,17 @@ export const SKILL_TREE_CSS = `
     height: 36px !important;
     padding: 0 14px !important;
     border-radius: 10px !important;
-    border: 1px solid rgba(148, 197, 255, 0.25) !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #cbd5e1 !important;
+    border: 1px solid var(--moba-c-line-25) !important;
+    background: var(--moba-c-fill-06) !important;
+    color: var(--moba-c-text-dim) !important;
     font-size: 12.5px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-tab.is-active {
-    background: rgba(56, 189, 248, 0.24) !important;
-    border-color: rgba(125, 211, 252, 0.8) !important;
-    color: #ffffff !important;
+    background: var(--moba-c-accent-24) !important;
+    border-color: var(--moba-c-accent-line-80) !important;
+    color: var(--moba-c-text-selected) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-workspace {
     flex: 1 1 auto !important;
@@ -551,8 +551,8 @@ export const SKILL_TREE_CSS = `
     overflow: auto !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-x pan-y !important;
-    background: rgba(8, 13, 25, 0.46) !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    background: var(--moba-c-tree-bg-46) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     border-radius: 12px !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-canvas {
@@ -571,17 +571,17 @@ export const SKILL_TREE_CSS = `
     stroke-linejoin: round !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-edge.is-locked {
-    stroke: rgba(148, 163, 184, 0.35) !important;
+    stroke: var(--moba-c-edge-locked) !important;
     stroke-dasharray: 4 4 !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-edge.is-met {
-    stroke: rgba(56, 189, 248, 0.72) !important;
+    stroke: var(--moba-c-accent-72) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-edge.is-highlighted {
-    stroke: #fbbf24 !important;
+    stroke: var(--moba-c-edge-path) !important;
     stroke-width: 3.5px !important;
     stroke-dasharray: none !important;
-    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65)) !important;
+    filter: drop-shadow(0 0 6px var(--moba-c-edge-path-glow)) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-nodes {
     position: relative !important;
@@ -596,31 +596,34 @@ export const SKILL_TREE_CSS = `
     justify-content: center !important;
     padding: 4px !important;
     border-radius: 12px !important;
-    background: linear-gradient(165deg, rgba(30, 46, 76, 0.8), rgba(15, 23, 42, 0.92)) !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.32) !important;
+    background: var(--moba-t-node-learned-fill) !important;
+    border: 1.5px solid var(--moba-c-line-32) !important;
     box-sizing: border-box !important;
     cursor: pointer !important;
     transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node.is-locked {
-    opacity: 0.56 !important;
+    opacity: var(--moba-t-node-locked-opacity) !important;
     filter: grayscale(0.75) !important;
     border-style: dashed !important;
-    border-color: rgba(148, 163, 184, 0.4) !important;
+    border-color: var(--moba-c-node-locked-line) !important;
+    background: var(--moba-t-node-locked-fill) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node.is-unlockable {
-    border-color: rgba(56, 189, 248, 0.9) !important;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.32) !important;
+    border-color: var(--moba-c-node-unlockable-line) !important;
+    background: var(--moba-t-node-unlockable-fill) !important;
+    box-shadow: 0 0 12px var(--moba-c-accent-32) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node.is-learned {
-    border-color: rgba(148, 197, 255, 0.65) !important;
+    border-color: var(--moba-c-node-learned-line) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node.is-maxed {
-    border-color: rgba(251, 191, 36, 0.9) !important;
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.25) !important;
+    border-color: var(--moba-c-node-maxed-line) !important;
+    background: var(--moba-t-node-maxed-fill) !important;
+    box-shadow: 0 0 10px var(--moba-c-node-maxed-glow) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node.is-selected {
-    outline: 2.5px solid #ffffff !important;
+    outline: 2.5px solid var(--moba-c-select-outline) !important;
     transform: scale(1.05) !important;
     z-index: 3 !important;
     opacity: 1 !important;
@@ -645,14 +648,14 @@ export const SKILL_TREE_CSS = `
     margin-top: 2px !important;
     padding: 1px 6px !important;
     border-radius: 999px !important;
-    background: rgba(2, 6, 23, 0.82) !important;
-    color: #e2e8f0 !important;
+    background: var(--moba-c-badge-bg-82) !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: 10.5px !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node.is-maxed .moba-st-node-lvl {
-    color: #fde68a !important;
+    color: var(--moba-c-text-maxed) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-node-lock {
     position: absolute !important;
@@ -669,15 +672,15 @@ export const SKILL_TREE_CSS = `
     gap: 10px !important;
     padding: 12px !important;
     border-radius: 12px !important;
-    background: rgba(15, 23, 42, 0.82) !important;
-    border: 1px solid rgba(148, 197, 255, 0.22) !important;
+    background: var(--moba-c-detail-bg) !important;
+    border: 1px solid var(--moba-c-line-22) !important;
     box-sizing: border-box !important;
     overflow-y: auto !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-empty {
     margin: auto 0 !important;
     text-align: center !important;
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
     font-size: 12.5px !important;
     line-height: 1.45 !important;
   }
@@ -691,8 +694,8 @@ export const SKILL_TREE_CSS = `
     height: 42px !important;
     flex-shrink: 0 !important;
     border-radius: 10px !important;
-    background: rgba(10, 15, 28, 0.85) !important;
-    border: 1px solid rgba(148, 197, 255, 0.28) !important;
+    background: var(--moba-c-skill-icon-bg-85) !important;
+    border: 1px solid var(--moba-c-line-28) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -712,7 +715,7 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-name {
     font-size: 14px !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     line-height: 1.25 !important;
     word-break: break-word !important;
   }
@@ -723,23 +726,23 @@ export const SKILL_TREE_CSS = `
     gap: 6px !important;
     margin-top: 4px !important;
     font-size: 11.5px !important;
-    color: #93c5fd !important;
+    color: var(--moba-c-text-label) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-state-pill {
     padding: 1px 6px !important;
     border-radius: 6px !important;
     font-size: 10px !important;
     font-weight: 700 !important;
-    background: rgba(148, 163, 184, 0.2) !important;
-    color: #cbd5e1 !important;
+    background: var(--moba-c-state-pill-bg) !important;
+    color: var(--moba-c-text-dim) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-state-pill.is-unlockable {
-    background: rgba(56, 189, 248, 0.25) !important;
-    color: #7dd3fc !important;
+    background: var(--moba-c-accent-25) !important;
+    color: var(--moba-c-text-accent) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-state-pill.is-maxed {
-    background: rgba(251, 191, 36, 0.22) !important;
-    color: #fde68a !important;
+    background: var(--moba-c-maxed-fill-22) !important;
+    color: var(--moba-c-text-maxed) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-prereqs {
     display: flex !important;
@@ -750,9 +753,9 @@ export const SKILL_TREE_CSS = `
     text-align: left !important;
     padding: 6px 9px !important;
     border-radius: 8px !important;
-    border: 1px solid rgba(251, 191, 36, 0.45) !important;
-    background: rgba(251, 191, 36, 0.12) !important;
-    color: #fde68a !important;
+    border: 1px solid var(--moba-c-warning-line-45) !important;
+    background: var(--moba-c-warning-fill-12) !important;
+    color: var(--moba-c-text-unmet) !important;
     font-size: 11.5px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
@@ -765,25 +768,34 @@ export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn {
     height: 38px !important;
     border-radius: 9px !important;
-    border: 1px solid rgba(148, 197, 255, 0.3) !important;
-    background: rgba(30, 41, 59, 0.85) !important;
-    color: #e2e8f0 !important;
+    border: 1px solid var(--moba-c-line-30) !important;
+    background: var(--moba-c-button-bg-slate) !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: 12.5px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn.is-primary {
-    background: rgba(14, 165, 233, 0.32) !important;
-    border-color: rgba(56, 189, 248, 0.8) !important;
-    color: #ffffff !important;
+    background: var(--moba-c-primary-fill-32) !important;
+    border-color: var(--moba-c-accent-80) !important;
+    color: var(--moba-c-on-primary) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn.is-active {
-    background: rgba(56, 189, 248, 0.25) !important;
-    border-color: #38bdf8 !important;
+    background: var(--moba-c-accent-25) !important;
+    border-color: var(--moba-c-accent) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn:disabled {
-    opacity: 0.4 !important;
+    opacity: var(--moba-t-button-disabled-opacity) !important;
     cursor: default !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn:disabled {
+    color: var(--moba-c-button-disabled-text) !important;
+    border-color: var(--moba-c-button-disabled-line) !important;
+    background-image: var(--moba-t-disabled-cover, none) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn.is-primary:disabled {
+    color: var(--moba-c-primary-disabled-text) !important;
+    border-color: var(--moba-c-primary-disabled-line) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-picker {
     display: flex !important;
@@ -792,18 +804,18 @@ export const SKILL_TREE_CSS = `
     gap: 6px !important;
     padding: 8px !important;
     border-radius: 9px !important;
-    background: rgba(2, 6, 23, 0.55) !important;
-    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    background: var(--moba-c-picker-bg) !important;
+    border: 1px solid var(--moba-c-accent-35) !important;
     font-size: 11.5px !important;
-    color: #bae6fd !important;
+    color: var(--moba-c-text-info) !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-orb-btn {
     height: 32px !important;
     min-width: 42px !important;
     border-radius: 8px !important;
-    border: 1px solid rgba(125, 211, 252, 0.65) !important;
-    background: rgba(56, 189, 248, 0.22) !important;
-    color: #ffffff !important;
+    border: 1px solid var(--moba-c-accent-line-65) !important;
+    background: var(--moba-c-accent-22) !important;
+    color: var(--moba-c-text-selected) !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
@@ -818,17 +830,17 @@ export const SKILL_TREE_CSS = `
     height: 32px !important;
     padding: 0 14px !important;
     border-radius: 8px !important;
-    border: 1px solid rgba(148, 197, 255, 0.35) !important;
-    background: rgba(30, 41, 59, 0.85) !important;
-    color: #e2e8f0 !important;
+    border: 1px solid var(--moba-c-line-35) !important;
+    background: var(--moba-c-button-bg-slate) !important;
+    color: var(--moba-c-text-soft) !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-footer-btn.moba-st-apply {
-    background: rgba(16, 185, 129, 0.28) !important;
-    border-color: rgba(52, 211, 153, 0.75) !important;
-    color: #d1fae5 !important;
+    background: var(--moba-c-success-fill-28) !important;
+    border-color: var(--moba-c-success-line-75) !important;
+    color: var(--moba-c-success-button-text) !important;
   }
   @media (max-width: 739px), (orientation: portrait) {
     :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-workspace {

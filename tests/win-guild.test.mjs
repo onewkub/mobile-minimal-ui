@@ -5,6 +5,7 @@ import {
   normalizeGuildTab,
   formatGuildTitle,
   formatGuildMemberSummary,
+  buildGuildCss,
 } from "../client/win-guild.js";
 
 test("GUILD_TABS exposes all 6 roBrowser guild tabs in order", () => {
@@ -39,4 +40,18 @@ test("formatGuildMemberSummary formats online, total, and max member counts", ()
   assert.equal(formatGuildMemberSummary(7, 18, 36), "18 / 36 (7 online)");
   assert.equal(formatGuildMemberSummary(0, 12, 24), "12 / 24");
   assert.equal(formatGuildMemberSummary("", "", ""), "0 / 0");
+});
+
+test("footer buttons the client hides stay hidden, and the shown ones are named", () => {
+  const css = buildGuildCss({});
+
+  assert.doesNotMatch(css, /#Guild \.footer (> )?ui-button,/);
+  assert.match(css, /\.footer > ui-button:not\(\[style\*="display: none"\]\)/);
+  for (const [button, label] of [["btn_disband", "Disband"], ["btn_ok", "OK"], ["btn_use", "Use"]]) {
+    assert.match(css, new RegExp(`ui-button\\.${button}::after \\{\\s*content: "${label}"`));
+  }
+});
+
+test("an online member's row is painted by the Theme, not the game's pale green", () => {
+  assert.match(buildGuildCss({}), /tr\.online td \{\s*background-color: var\(--moba-c-guild-online-bg\) !important/);
 });

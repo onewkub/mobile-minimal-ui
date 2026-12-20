@@ -1,3 +1,5 @@
+import { buildOffStateCss } from "./theme.js";
+
 function parsePoints(text) {
   const m = String(text || "").replace(/,/g, "").match(/-?\d+/);
   return m ? parseInt(m[0], 10) : 0;
@@ -51,19 +53,19 @@ export function buildCashShopCss(icons) {
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .titlebar .text {
       font-size: 14px !important;
       font-weight: 700 !important;
-      color: #e0f2fe !important;
+      color: var(--moba-c-titlebar-text) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .titlebar .close {
       width: 28px !important;
       height: 28px !important;
       border-radius: 8px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
       background-size: 14px 14px !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
+      border: 1px solid var(--moba-c-line-25) !important;
       cursor: pointer !important;
     }
 
@@ -118,9 +120,9 @@ export function buildCashShopCss(icons) {
       height: 36px !important;
       padding: 0 12px !important;
       border-radius: 10px !important;
-      background: rgba(15, 23, 42, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.3) !important;
-      color: #f1f5f9 !important;
+      background: var(--moba-c-input-bg-72) !important;
+      border: 1px solid var(--moba-c-line-30) !important;
+      color: var(--moba-c-text) !important;
       font-size: 13px !important;
       outline: none !important;
       box-sizing: border-box !important;
@@ -130,9 +132,9 @@ export function buildCashShopCss(icons) {
       height: 36px;
       padding: 0 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(148, 197, 255, 0.25);
-      color: #cbd5e1;
+      background: var(--moba-c-fill-08);
+      border: 1px solid var(--moba-c-line-25);
+      color: var(--moba-c-text-dim);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -166,10 +168,10 @@ export function buildCashShopCss(icons) {
       height: 34px !important;
       padding: 0 12px !important;
       border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
+      background: var(--moba-c-fill-08) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
-      color: #cbd5e1 !important;
+      border: 1px solid var(--moba-c-line-25) !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 12px !important;
       font-weight: 600 !important;
       white-space: nowrap !important;
@@ -180,10 +182,10 @@ export function buildCashShopCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-menu .tab.active {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.28)) !important;
-      border-color: rgba(125, 211, 252, 0.78) !important;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(224, 242, 254, 0.35) !important;
-      color: #ffffff !important;
+      background: linear-gradient(180deg, var(--moba-c-accent-34), var(--moba-c-accent-deep-28)) !important;
+      border-color: var(--moba-c-accent-line-78) !important;
+      box-shadow: 0 0 12px var(--moba-c-accent-22), inset 0 1px 0 var(--moba-c-glint-35) !important;
+      color: var(--moba-c-text-selected) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-menu .tab[data-moba-empty="1"] {
@@ -214,9 +216,9 @@ export function buildCashShopCss(icons) {
       min-height: 92px !important;
       padding: 8px !important;
       border-radius: 12px !important;
-      background: rgba(15, 23, 42, 0.68) !important;
+      background: var(--moba-c-card-bg-68) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      border: 1px solid var(--moba-c-line-22) !important;
       box-sizing: border-box !important;
       display: flex !important;
       flex-direction: column !important;
@@ -235,7 +237,7 @@ export function buildCashShopCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item:active {
       transform: scale(0.98);
-      border-color: rgba(125, 211, 252, 0.65) !important;
+      border-color: var(--moba-c-accent-line-65) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .top-con {
@@ -246,7 +248,7 @@ export function buildCashShopCss(icons) {
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-name {
       font-size: 12px !important;
       font-weight: 600 !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       line-height: 1.25 !important;
       display: -webkit-box !important;
       -webkit-line-clamp: 2 !important;
@@ -266,7 +268,7 @@ export function buildCashShopCss(icons) {
       height: 36px !important;
       flex-shrink: 0 !important;
       border-radius: 8px !important;
-      background-color: rgba(30, 41, 59, 0.75) !important;
+      background-color: var(--moba-c-icon-bg-75) !important;
       background-size: contain !important;
       background-repeat: no-repeat !important;
       background-position: center !important;
@@ -284,23 +286,23 @@ export function buildCashShopCss(icons) {
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-desc-price span {
       font-size: 12.5px !important;
       font-weight: 700 !important;
-      color: #7dd3fc !important;
+      color: var(--moba-c-accent-icon) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-desc-price span::after {
       content: " C";
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .add-to-cart {
       min-height: 28px !important;
       padding: 3px 10px !important;
       border-radius: 8px !important;
-      background: rgba(56, 189, 248, 0.22) !important;
+      background: var(--moba-c-accent-22) !important;
       background-image: none !important;
-      border: 1px solid rgba(125, 211, 252, 0.45) !important;
-      color: #e0f2fe !important;
+      border: 1px solid var(--moba-c-accent-line-45) !important;
+      color: var(--moba-c-control-text) !important;
       font-size: 11px !important;
       font-weight: 600 !important;
       cursor: pointer !important;
@@ -310,7 +312,7 @@ export function buildCashShopCss(icons) {
       grid-column: 1 / -1;
       text-align: center;
       padding: 24px 12px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
       font-size: 13px;
     }
 
@@ -325,7 +327,7 @@ export function buildCashShopCss(icons) {
       width: 100% !important;
       height: auto !important;
       background: none !important;
-      color: #cbd5e1 !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 12px !important;
     }
 
@@ -333,10 +335,10 @@ export function buildCashShopCss(icons) {
       min-width: 32px !important;
       min-height: 30px !important;
       border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
+      background: var(--moba-c-fill-08) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
-      color: #e2e8f0 !important;
+      border: 1px solid var(--moba-c-line-25) !important;
+      color: var(--moba-c-text-soft) !important;
       font-size: 13px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
@@ -358,8 +360,8 @@ export function buildCashShopCss(icons) {
       gap: 8px !important;
       padding: 10px !important;
       border-radius: 12px !important;
-      background: rgba(10, 16, 30, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      background: var(--moba-c-cart-bg) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
     }
@@ -377,14 +379,16 @@ export function buildCashShopCss(icons) {
       width: 100% !important;
       height: auto !important;
       padding-bottom: 6px !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.16) !important;
+      border-bottom: 1px solid var(--moba-c-line-16) !important;
       background: none !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-header-title {
       font-size: 13.5px !important;
       font-weight: 700 !important;
-      color: #e0f2fe !important;
+      color: var(--moba-c-titlebar-text) !important;
+      /* The game shadows this title in black for its own dark header. */
+      text-shadow: var(--moba-t-cart-title-shadow) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-charging-view {
@@ -396,21 +400,21 @@ export function buildCashShopCss(icons) {
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cashpoint.view-cash-point span {
       font-size: 13px !important;
       font-weight: 700 !important;
-      color: #7dd3fc !important;
+      color: var(--moba-c-accent-icon) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cashpoint.view-cash-point span::after {
       content: " C";
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--moba-c-text-muted);
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-charge-btn {
       padding: 3px 8px !important;
       border-radius: 6px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
-      color: #cbd5e1 !important;
+      background: var(--moba-c-fill-08) !important;
+      border: 1px solid var(--moba-c-line-25) !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 11px !important;
       cursor: pointer !important;
     }
@@ -442,9 +446,9 @@ export function buildCashShopCss(icons) {
       height: auto !important;
       padding: 8px !important;
       border-radius: 10px !important;
-      background: rgba(15, 23, 42, 0.72) !important;
+      background: var(--moba-c-card-bg-72) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       box-sizing: border-box !important;
       margin: 0 !important;
     }
@@ -462,7 +466,7 @@ export function buildCashShopCss(icons) {
       height: 32px !important;
       flex-shrink: 0 !important;
       border-radius: 6px !important;
-      background-color: rgba(30, 41, 59, 0.75) !important;
+      background-color: var(--moba-c-icon-bg-75) !important;
       background-size: contain !important;
       background-repeat: no-repeat !important;
       background-position: center !important;
@@ -480,7 +484,7 @@ export function buildCashShopCss(icons) {
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-desc-top {
       font-size: 12px !important;
       font-weight: 600 !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -506,10 +510,10 @@ export function buildCashShopCss(icons) {
       width: 32px !important;
       height: 30px !important;
       border-radius: 8px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
+      background: var(--moba-c-fill-08) !important;
       background-image: none !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
-      color: #f1f5f9 !important;
+      border: 1px solid var(--moba-c-line-25) !important;
+      color: var(--moba-c-text) !important;
       font-size: 15px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
@@ -530,7 +534,7 @@ export function buildCashShopCss(icons) {
       text-align: center !important;
       font-size: 13px !important;
       font-weight: 700 !important;
-      color: #ffffff !important;
+      color: var(--moba-c-text-bright) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-cnt-up {
@@ -543,7 +547,7 @@ export function buildCashShopCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cart-list .items .item-desc-price {
       font-size: 11.5px !important;
-      color: #7dd3fc !important;
+      color: var(--moba-c-accent-icon) !important;
       font-weight: 600 !important;
     }
 
@@ -553,10 +557,10 @@ export function buildCashShopCss(icons) {
       height: 30px !important;
       flex-shrink: 0 !important;
       border-radius: 8px !important;
-      background: rgba(239, 68, 68, 0.18) !important;
+      background: var(--moba-c-danger-tint-18) !important;
       background-image: none !important;
-      border: 1px solid rgba(248, 113, 113, 0.35) !important;
-      color: #fca5a5 !important;
+      border: 1px solid var(--moba-c-danger-line-35) !important;
+      color: var(--moba-c-danger-text-soft) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -575,7 +579,7 @@ export function buildCashShopCss(icons) {
       flex-direction: column !important;
       gap: 6px !important;
       padding-top: 8px !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
       background: none !important;
       width: 100% !important;
       height: auto !important;
@@ -588,13 +592,13 @@ export function buildCashShopCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-footer td.txt {
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       padding: 2px 0 !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-footer td.value {
       text-align: right !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       font-weight: 600 !important;
       padding: 2px 0 !important;
     }
@@ -604,9 +608,9 @@ export function buildCashShopCss(icons) {
       height: 28px !important;
       padding: 0 6px !important;
       border-radius: 6px !important;
-      background: rgba(15, 23, 42, 0.85) !important;
-      border: 1px solid rgba(148, 197, 255, 0.35) !important;
-      color: #f1f5f9 !important;
+      background: var(--moba-c-input-bg-85) !important;
+      border: 1px solid var(--moba-c-line-35) !important;
+      color: var(--moba-c-text) !important;
       font-size: 12px !important;
       text-align: right !important;
       box-sizing: border-box !important;
@@ -617,26 +621,26 @@ export function buildCashShopCss(icons) {
       height: 28px;
       padding: 0 8px;
       border-radius: 6px;
-      background: rgba(56, 189, 248, 0.22);
-      border: 1px solid rgba(125, 211, 252, 0.5);
-      color: #e0f2fe;
+      background: var(--moba-c-accent-22);
+      border: 1px solid var(--moba-c-accent-line-50);
+      color: var(--moba-c-control-text);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-max-free-points-btn[aria-pressed="true"] {
-      background: rgba(56, 189, 248, 0.45);
-      border-color: #7dd3fc;
-      color: #ffffff;
+      background: var(--moba-c-accent-45);
+      border-color: var(--moba-c-accent-icon);
+      color: var(--moba-c-text-selected);
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-cart-warning {
       font-size: 11.5px;
       font-weight: 600;
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--moba-c-danger-text-soft);
+      background: var(--moba-c-danger-tint-14);
+      border: 1px solid var(--moba-c-danger-line-35);
       border-radius: 8px;
       padding: 5px 8px;
       display: none;
@@ -657,7 +661,7 @@ export function buildCashShopCss(icons) {
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .total-price span {
       font-size: 15px !important;
       font-weight: 800 !important;
-      color: #7dd3fc !important;
+      color: var(--moba-c-accent-icon) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #purchase-btn {
@@ -665,19 +669,18 @@ export function buildCashShopCss(icons) {
       min-height: 40px !important;
       padding: 0 14px !important;
       border-radius: 10px !important;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(14, 116, 144, 0.45)) !important;
-      background-image: none !important;
-      border: 1px solid rgba(125, 211, 252, 0.8) !important;
-      color: #ffffff !important;
+      background: var(--moba-t-action-image, none) !important;
+      border: 1px solid var(--moba-c-accent-line-80) !important;
+      color: var(--moba-c-on-primary) !important;
       font-size: 13.5px !important;
       font-weight: 700 !important;
       cursor: pointer !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #purchase-btn:disabled {
-      opacity: 0.45 !important;
+      ${buildOffStateCss({ opacity: 0.45, fill: "none", text: "var(--moba-c-on-primary)", important: " !important" })}
       cursor: not-allowed !important;
-      filter: grayscale(0.6) !important;
+      filter: var(--moba-t-off-filter, grayscale(0.6)) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-shop-toast {
@@ -688,12 +691,12 @@ export function buildCashShopCss(icons) {
       z-index: 40;
       padding: 8px 14px;
       border-radius: 10px;
-      background: rgba(127, 29, 29, 0.94);
-      border: 1px solid rgba(248, 113, 113, 0.65);
-      color: #fee2e2;
+      background: var(--moba-c-toast-danger-bg);
+      border: 1px solid var(--moba-c-danger-line-65);
+      color: var(--moba-c-on-danger);
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 24px var(--moba-c-shade-55);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.18s ease;
@@ -707,8 +710,8 @@ export function buildCashShopCss(icons) {
       position: absolute;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 8, 18, 0.72);
-      backdrop-filter: var(--moba-blur-sm, none);
+      background: var(--moba-c-scrim);
+      backdrop-filter: var(--moba-t-win-blur-sm, none);
       display: none;
       align-items: center;
       justify-content: center;
@@ -723,19 +726,19 @@ export function buildCashShopCss(icons) {
       width: min(320px, 100%);
       padding: 16px;
       border-radius: 14px;
-      background: linear-gradient(170deg, rgba(20, 29, 48, 0.98), rgba(10, 14, 24, 0.98));
-      border: 1px solid rgba(148, 197, 255, 0.4);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(170deg, var(--moba-c-surface-top-98), var(--moba-c-surface-bottom-98));
+      border: 1px solid var(--moba-c-line-40);
+      box-shadow: 0 18px 42px var(--moba-c-shade-65);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      color: #f1f5f9;
+      color: var(--moba-c-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-confirm-title {
       font-size: 15px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: var(--moba-c-titlebar-text);
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-confirm-rows {
@@ -743,11 +746,11 @@ export function buildCashShopCss(icons) {
       flex-direction: column;
       gap: 4px;
       font-size: 13px;
-      color: #cbd5e1;
+      color: var(--moba-c-text-dim);
       padding: 8px 10px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(148, 197, 255, 0.16);
+      background: var(--moba-c-well-75);
+      border: 1px solid var(--moba-c-line-16);
     }
 
     :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-confirm-row {
@@ -765,9 +768,9 @@ export function buildCashShopCss(icons) {
       flex: 1;
       min-height: 38px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(148, 197, 255, 0.25);
-      color: #e2e8f0;
+      background: var(--moba-c-fill-08);
+      border: 1px solid var(--moba-c-line-25);
+      color: var(--moba-c-text-soft);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -777,9 +780,9 @@ export function buildCashShopCss(icons) {
       flex: 1.3;
       min-height: 38px;
       border-radius: 10px;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.5), rgba(14, 116, 144, 0.5));
-      border: 1px solid rgba(125, 211, 252, 0.85);
-      color: #ffffff;
+      background: linear-gradient(180deg, var(--moba-c-action-from-50), var(--moba-c-action-to-50));
+      border: 1px solid var(--moba-c-accent-line-85);
+      color: var(--moba-c-on-primary);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -821,7 +824,7 @@ export function buildCashShopCss(icons) {
         gap: 8px;
         font-size: 13px;
         font-weight: 700;
-        color: #e0f2fe;
+        color: var(--moba-c-control-text);
       }
 
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-right {
@@ -833,15 +836,15 @@ export function buildCashShopCss(icons) {
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-total {
         font-size: 13.5px;
         font-weight: 800;
-        color: #7dd3fc;
+        color: var(--moba-c-accent-icon);
       }
 
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-toggle {
         padding: 4px 10px;
         border-radius: 8px;
-        background: rgba(56, 189, 248, 0.2);
-        border: 1px solid rgba(125, 211, 252, 0.45);
-        color: #e0f2fe;
+        background: var(--moba-c-accent-20);
+        border: 1px solid var(--moba-c-accent-line-45);
+        color: var(--moba-c-control-text);
         font-size: 11.5px;
         font-weight: 700;
         cursor: pointer;
@@ -851,18 +854,19 @@ export function buildCashShopCss(icons) {
         padding: 4px 12px;
         min-height: 28px;
         border-radius: 8px;
-        background: linear-gradient(180deg, rgba(56, 189, 248, 0.48), rgba(14, 116, 144, 0.48));
-        border: 1px solid rgba(125, 211, 252, 0.8);
-        color: #ffffff;
+        --moba-summary-buy-bg: linear-gradient(180deg, var(--moba-c-action-from-48), var(--moba-c-action-to-48));
+        background: var(--moba-summary-buy-bg);
+        border: 1px solid var(--moba-c-accent-line-80);
+        color: var(--moba-c-on-primary);
         font-size: 11.5px;
         font-weight: 700;
         cursor: pointer;
       }
 
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-summary-buy:disabled {
-        opacity: 0.45;
+        ${buildOffStateCss({ opacity: 0.45, fill: "var(--moba-summary-buy-bg)", text: "var(--moba-c-on-primary)" })}
         cursor: not-allowed;
-        filter: grayscale(0.6);
+        filter: var(--moba-t-off-filter, grayscale(0.6));
       }
 
       :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop:not([data-moba-cart-open="1"]) .panel-cart-header,

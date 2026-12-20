@@ -164,7 +164,7 @@ export const WORLD_MAP_CSS = `
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-wm-title {
     font-size: 15px !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
+    color: var(--moba-c-text-strong) !important;
     letter-spacing: 0.02em !important;
     white-space: nowrap !important;
   }
@@ -172,9 +172,9 @@ export const WORLD_MAP_CSS = `
     min-height: 34px !important;
     padding: 0 10px !important;
     border-radius: 10px !important;
-    border: 1px solid rgba(148, 197, 255, 0.34) !important;
-    background: rgba(15, 23, 42, 0.78) !important;
-    color: #f8fafc !important;
+    border: 1px solid var(--moba-c-line-34) !important;
+    background: var(--moba-c-well-78) !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 12.5px !important;
     font-weight: 600 !important;
     outline: none !important;
@@ -201,10 +201,10 @@ export const WORLD_MAP_CSS = `
     text-indent: 0 !important;
     overflow: visible !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(148, 197, 255, 0.34) !important;
-    background: rgba(19, 30, 52, 0.72) !important;
+    border: 1px solid var(--moba-c-line-34) !important;
+    background: var(--moba-c-toggle-bg-72) !important;
     background-image: none !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
     font-size: 12px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
@@ -216,10 +216,10 @@ export const WORLD_MAP_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap button.showlvl.on,
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap button.togglemaps.on {
-    border-color: rgba(251, 191, 36, 0.85) !important;
-    background: rgba(251, 191, 36, 0.18) !important;
-    color: #fde68a !important;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.2) !important;
+    border-color: var(--moba-c-gold-line-85) !important;
+    background: var(--moba-c-gold-fill-18) !important;
+    color: var(--moba-c-gold-text) !important;
+    box-shadow: 0 0 12px var(--moba-c-gold-fill-20) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .titlebar .close {
     position: static !important;
@@ -242,7 +242,7 @@ export const WORLD_MAP_CSS = `
     }
     :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .map {
       border-right: none !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.16) !important;
+      border-bottom: 1px solid var(--moba-c-line-16) !important;
     }
     :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-map-inspector {
       max-height: 210px !important;
@@ -259,10 +259,10 @@ export const WORLD_MAP_CSS = `
     padding: 0 !important;
     overflow: hidden !important;
     background:
-      radial-gradient(circle at 42% 45%, rgba(120, 90, 45, 0.28), transparent 55%),
-      radial-gradient(circle at 72% 30%, rgba(56, 189, 248, 0.14), transparent 45%),
-      linear-gradient(155deg, #1b2838 0%, #16202e 45%, #0e1624 100%) !important;
-    border-right: 1px solid rgba(148, 197, 255, 0.16) !important;
+      radial-gradient(circle at 42% 45%, var(--moba-c-map-land-tint), transparent 55%),
+      radial-gradient(circle at 72% 30%, var(--moba-c-accent-14), transparent 45%),
+      linear-gradient(155deg, var(--moba-c-map-sea-top) 0%, var(--moba-c-map-sea-mid) 45%, var(--moba-c-map-sea-bottom) 100%) !important;
+    border-right: 1px solid var(--moba-c-line-16) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .map > .content {
     position: relative !important;
@@ -294,8 +294,8 @@ export const WORLD_MAP_CSS = `
     transition: box-shadow 0.14s ease, outline-color 0.14s ease !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .worldmap .section[data-moba-selected="1"] {
-    outline: 2px solid #fbbf24 !important;
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.55) !important;
+    outline: 2px solid var(--moba-c-map-marker) !important;
+    box-shadow: 0 0 14px var(--moba-c-map-marker-glow) !important;
     z-index: 5 !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .worldmap:not(.show-lvls) :is(.level-range-text, .mob-badge) {
@@ -323,20 +323,20 @@ export const WORLD_MAP_CSS = `
     min-width: 36px !important;
     padding: 0 12px !important;
     border-radius: 10px !important;
-    border: 1px solid rgba(148, 197, 255, 0.36) !important;
-    background: linear-gradient(180deg, rgba(30, 48, 82, 0.88), rgba(15, 23, 42, 0.94)) !important;
-    color: #f8fafc !important;
+    border: 1px solid var(--moba-c-line-36) !important;
+    background: linear-gradient(180deg, var(--moba-c-overlay-btn-top), var(--moba-c-overlay-btn-bottom)) !important;
+    color: var(--moba-c-text-strong) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
-    box-shadow: 0 6px 16px rgba(4, 8, 18, 0.5) !important;
+    box-shadow: 0 6px 16px var(--moba-c-drop-50) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-map-inspector {
     padding: 16px !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
-    background: rgba(9, 14, 27, 0.72) !important;
+    background: var(--moba-c-inspector-bg) !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     min-height: 0 !important;
@@ -345,9 +345,9 @@ export const WORLD_MAP_CSS = `
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-preview {
     min-height: 112px !important;
     border-radius: 12px !important;
-    border: 1px solid rgba(148, 197, 255, 0.3) !important;
-    background-color: rgba(15, 23, 42, 0.92) !important;
-    background-image: radial-gradient(circle at 50% 38%, rgba(56, 189, 248, 0.24), rgba(15, 23, 42, 0.96)) !important;
+    border: 1px solid var(--moba-c-line-30) !important;
+    background-color: var(--moba-c-well-92) !important;
+    background-image: radial-gradient(circle at 50% 38%, var(--moba-c-accent-24), var(--moba-c-well-96)) !important;
     background-size: cover !important;
     background-position: center !important;
     display: flex !important;
@@ -364,7 +364,7 @@ export const WORLD_MAP_CSS = `
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(10, 14, 24, 0.35), rgba(10, 14, 24, 0.82));
+    background: linear-gradient(180deg, var(--moba-c-preview-scrim-top), var(--moba-c-preview-scrim-bottom));
     pointer-events: none;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-preview > * {
@@ -374,12 +374,12 @@ export const WORLD_MAP_CSS = `
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-name {
     font-size: 15px !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
+    color: var(--moba-c-text-strong) !important;
+    text-shadow: 0 1px 4px var(--moba-c-text-shadow-85) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-id {
     font-size: 12px !important;
-    color: #93c5fd !important;
+    color: var(--moba-c-text-label) !important;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-badges {
@@ -394,26 +394,26 @@ export const WORLD_MAP_CSS = `
     font-weight: 700 !important;
     padding: 2px 8px !important;
     border-radius: 999px !important;
-    background: rgba(56, 189, 248, 0.2) !important;
-    border: 1px solid rgba(125, 211, 252, 0.45) !important;
-    color: #e0f2fe !important;
+    background: var(--moba-c-badge-bg) !important;
+    border: 1px solid var(--moba-c-badge-line) !important;
+    color: var(--moba-c-badge-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-badge.dungeon {
-    background: rgba(239, 68, 68, 0.22) !important;
-    border-color: rgba(248, 113, 113, 0.48) !important;
-    color: #fecaca !important;
+    background: var(--moba-c-badge-danger-bg) !important;
+    border-color: var(--moba-c-danger-line-48) !important;
+    color: var(--moba-c-danger-text) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-desc {
     font-size: 12.5px !important;
     line-height: 1.45 !important;
-    color: #cbd5e1 !important;
+    color: var(--moba-c-text-dim) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-section-title {
     font-size: 11px !important;
     font-weight: 700 !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
-    color: #94a3b8 !important;
+    color: var(--moba-c-text-muted) !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-insp-mobs {
     display: flex !important;
@@ -423,17 +423,17 @@ export const WORLD_MAP_CSS = `
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-mob-chip {
     padding: 8px 10px !important;
     border-radius: 10px !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(148, 197, 255, 0.16) !important;
+    background: var(--moba-c-fill-06) !important;
+    border: 1px solid var(--moba-c-line-16) !important;
     font-size: 12px !important;
-    color: #f1f5f9 !important;
+    color: var(--moba-c-text) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
   }
   :host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap .moba-mob-lvl {
-    color: #4ade80 !important;
+    color: var(--moba-c-success-text) !important;
     font-weight: 700 !important;
     font-variant-numeric: tabular-nums !important;
     white-space: nowrap !important;
@@ -552,10 +552,11 @@ export function attachWorldMapEnhancer(root, api, listen) {
     descEl.textContent = info.description;
 
     if (info.previewBg && info.previewBg !== "none") {
-      previewEl.style.backgroundImage = info.previewBg;
+      // Inline !important: the stylesheet's placeholder art is !important too.
+      previewEl.style.setProperty("background-image", info.previewBg, "important");
       previewEl.classList.add("has-img");
     } else {
-      previewEl.style.backgroundImage = "";
+      previewEl.style.removeProperty("background-image");
       previewEl.classList.remove("has-img");
     }
 
@@ -604,6 +605,18 @@ export function attachWorldMapEnhancer(root, api, listen) {
   };
 
   let selectedSection = null;
+
+  // The game loads the preview file after the hover, so it lands after the inspector is drawn.
+  const tooltipImg = tooltipEl?.querySelector(".tooltip-img");
+  if (tooltipImg && typeof MutationObserver === "function") {
+    const previewObs = new MutationObserver(() => {
+      const shown = tooltipEl.querySelector(".tooltip-mapid")?.textContent?.trim();
+      if (tooltipImg.style.backgroundImage && selectedSection?.id === shown) renderInspector(selectedSection);
+    });
+    previewObs.observe(tooltipImg, { attributes: true, attributeFilter: ["style"] });
+    api?.cleanup?.(() => previewObs.disconnect());
+  }
+
   const selectSection = (sectionEl) => {
     if (!sectionEl) return;
     if (selectedSection && selectedSection !== sectionEl) {

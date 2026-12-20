@@ -93,9 +93,9 @@ export function mountPreGameFullscreenButton({ listen }) {
         gap: 3px;
         padding: 4px 6px;
         border-radius: 12px;
-        background: transparent;
-        border: 1px solid transparent;
-        color: #f8fafc;
+        background: var(--moba-c-pregame-fs-frame);
+        border: 1px solid var(--moba-c-pregame-fs-frame-line);
+        color: var(--moba-c-text-strong);
         font-family: inherit;
         cursor: pointer;
         touch-action: manipulation;
@@ -107,33 +107,34 @@ export function mountPreGameFullscreenButton({ listen }) {
         width: clamp(32px, 3.8vw, 38px);
         height: clamp(32px, 3.8vw, 38px);
         border-radius: 11px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76));
-        border: 1.5px solid rgba(191, 219, 254, 0.36);
-        backdrop-filter: var(--moba-blur-md, none);
+        background: linear-gradient(180deg, var(--moba-c-pregame-backing-86), var(--moba-c-pregame-backing-76));
+        border: 1.5px solid var(--moba-c-pregame-fs-line);
+        backdrop-filter: var(--moba-t-win-blur-md, none);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 12px rgba(8, 13, 24, 0.36);
+        box-shadow: 0 4px 12px var(--moba-c-pregame-drop-36);
         transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
       }
       .q-float-ico svg {
         width: 18px;
         height: 18px;
-        color: #f1f5f9;
+        color: var(--moba-c-text);
         pointer-events: none;
       }
       .q-float-lbl {
         font-size: 10px;
         font-weight: 700;
         line-height: 1;
-        color: #f8fafc;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 5px rgba(0, 0, 0, 0.65);
+        color: var(--moba-c-text-strong);
+        text-shadow: 0 1px 3px var(--moba-c-text-shadow-92), 0 0 5px var(--moba-c-text-shadow-65);
       }
       .q-float.active .q-float-ico {
-        background: linear-gradient(180deg, rgba(96, 165, 250, 0.52), rgba(37, 99, 235, 0.68));
-        border-color: #ffffff;
-        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.45), 0 6px 16px rgba(37, 99, 235, 0.42);
+        background: var(--moba-t-pregame-fs-active);
+        border-color: var(--moba-c-pregame-selected-line);
+        box-shadow: 0 0 0 2px var(--moba-c-pregame-ring-45), 0 6px 16px var(--moba-c-pregame-glow-42);
       }
+      .q-float.active .q-float-ico svg { color: var(--moba-c-pregame-fs-active-ink); }
     </style>
     <button class="q-float" id="moba-pregame-fs-btn" aria-label="Fullscreen" aria-pressed="false" title="Toggle Fullscreen">
       <span class="q-float-ico">${FS_ENTER_SVG}</span>

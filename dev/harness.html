@@ -60,6 +60,10 @@
     <button type="button" data-toggle="EquipmentV4">Equip</button>
     <button type="button" data-toggle="WinStats">Status</button>
     <button type="button" data-toggle="InventoryV3">Inventory</button>
+    <button type="button" data-toggle="Storage" class="off">Storage</button>
+    <button type="button" data-toggle="ItemInfo" class="off">ItemInfo</button>
+    <button type="button" data-toggle="ItemCompare" class="off">ItemCompare</button>
+    <button type="button" data-toggle="SkillDescription" class="off">SkillDescription</button>
     <button type="button" data-toggle="Quest" class="off">Quest</button>
     <button type="button" data-toggle="QuestHelper" class="off">QuestInfo</button>
     <button type="button" data-toggle="SkillListV2" class="off">Skills</button>
@@ -408,7 +412,7 @@
           </div>
           <div class="container">
             <div class="content" style="display:grid;grid-template-columns:repeat(6, 48px);gap:6px;">
-              ${Array.from({ length: 12 }).map((_, i) => `<div class="item" style="width:44px;height:44px;"><button style="width:100%;height:100%;"></button><span class="amount">${i + 1}</span></div>`).join("")}
+              ${Array.from({ length: 12 }).map((_, i) => `<div class="item" style="width:44px;height:44px;"><div class="icon" style="width:24px;height:24px;background:${i % 3 ? "#2563eb" : "#dc2626"};border-radius:6px;"></div>${i < 3 ? '<div class="grade" style="position:absolute;top:3px;left:3px;width:12px;height:12px;background:#7c3aed;border-radius:3px;color:#fff;font:700 9px/12px sans-serif;text-align:center;">D</div>' : ""}<span class="amount">${i + 1}</span></div>`).join("")}
             </div>
           </div>
           <div class="footer">
@@ -1199,6 +1203,8 @@
     guildComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("Guild", false));
     toggleWindow("Guild", false);
 
+    createShadowComp("GuildCompanion", `<div id="GuildCompanion" class="ui-component-root"><div class="titlebar"><span class="title">Guild</span><div class="right"><button class="btn_x"></button></div></div><div class="win"><div class="body">You do not belong to a guild.<input class="guildname" type="text" placeholder="Guild name"><div class="btns"><ui-button class="btn_create"></ui-button><ui-button class="btn_close"></ui-button></div></div></div></div>`).host.style.display = "none";
+
     // 8c. Achievement (Alt+K) - No #Achievement wrapper ID!
     const achComp = createShadowComp("Achievement", `
       <div class="ui-component-root">
@@ -1294,6 +1300,7 @@
             <div class="messages resize">
               <div><strong>[Leonard]:</strong> Need 1 Arch Bishop for ET!</div>
               <div><strong>[Aria_HP]:</strong> On my way to Prontera!</div>
+              <div style="color:#ffff00;">Kaito_RK has joined the room.</div>
             </div>
             <div class="members resize">
               <div><strong>Leonard</strong></div>
@@ -1550,6 +1557,10 @@
                 <div style="color:#cbd5e1;">[Battle] You dealt 1,240 damage to Poring.</div>
                 <div style="color:#f9a8d4;">From Aria_HP: meet me at Prontera south gate!</div>
                 <div style="color:#f8fafc;">[Public] Leonard: Testing tablet chat drawer layout!</div>
+                <div style="color:#00ff00;">Leonard : hello (own public line)</div>
+                <div style="color:#ffffff;">Aria_HP : hi there (other public line)</div>
+                <div style="color:#ffff00;">( From Kaito_RK ) : buy potions please</div>
+                <div style="color:#ff0000;">You cannot use this skill here.</div>
               </div>
             </div>
           </div>
@@ -1749,6 +1760,166 @@
       }
     });
     toggleWindow("Emoticons", false);
+
+    // 15. Confirmation prompts and input box (start hidden)
+    for (const [name, html] of [
+      ["WinPopup", `<div id="win_popup"><div class="text">Are you sure you want to drop this item?</div><div class="btns"><button class="btn ok">OK</button><button class="btn cancel">Cancel</button></div></div>`],
+      ["WinPrompt", `<div id="win_prompt"><p class="text">Exit to the character selection screen?</p><button class="btn ok">OK</button><button class="btn cancel">Cancel</button></div>`],
+      ["InputBox", `<div id="inputbox"><div class="border"><p class="text">How many?</p><input type="number" value="10"><input type="text" placeholder="Note (optional)"><label><input type="checkbox" checked> Remember</label><button class="btn ok">OK</button></div></div>`],
+    ]) {
+      createShadowComp(name, html).host.style.display = "none";
+    }
+
+    // 16. HUD pieces the client owns (they stay dark in either Theme)
+    // Storage, item info, item comparison and skill description, with the client's own light colors.
+    const artSvg = (bg, label) => "url('data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect x="4" y="4" width="24" height="24" rx="5" fill="' + bg + '"/><text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#fff">' + label + '</text></svg>') + "')";
+    const storageComp = createShadowComp("Storage", `
+      <style>#Storage .tabs, #Storage .container, #Storage .titlebar { background: white; } #Storage table { width: 100%; }
+        #Storage .content .item { display: flex; align-items: center; gap: 8px; position: relative; }
+        #Storage .content .item .icon { width: 24px; height: 24px; }</style>
+      <div id="Storage" class="ui-component-root">
+        <div class="titlebar"><div class="left"><span class="text">Storage</span></div></div>
+        <div class="panel"><table><tbody><tr><td class="container"><div class="content">
+          ${["+9 Explosive Slash Katar [2]", "Yggdrasil Berry", "Blue Potion", "Elunium"].map((name, i) => `<div class="item"><div class="icon" style="background-image:${artSvg(["#dc2626", "#059669", "#2563eb", "#7c3aed"][i], "I" + i)}"></div><span class="amount">${i + 1}</span><span class="name">${name}</span></div>`).join("")}
+        </div></td></tr></tbody><tfoot class="footer"><tr><td class="filter-buttons">
+          <select class="storage-order-by"><option>Base</option></select>
+          <span class="item_num_display"><span class="current">4</span><span class="divider">/</span><span class="limit">600</span></span>
+          <input type="text" class="search-input" placeholder="Search" />
+        </td></tr></tfoot></table></div>
+      </div>
+    `);
+    const itemInfoHtml = (cls, title, damaged) => `
+      <style>.${cls} .container, .${cls} .cardlist, .${cls} .optionlist, .${cls} .description { background: white; }
+        .${cls} .title { text-shadow: 1px 1px 0 white; }</style>
+      <div class="ui-component-root"><div class="${cls}">
+        <div class="container">
+          <div class="collection" style="background-image:${artSvg("#64748b", "ART")}"></div>
+          <div class="preview-action"><button class="btn_mounting" type="button">Preview</button></div>
+          <div class="title${damaged ? " damaged" : ""}">${title}</div>
+          <button class="close" type="button"></button>
+          <div class="description"><div class="description-inner">A katar that never stays in its sheath.<hr><span style="color:#000000">Black server text</span> / <span style="color:#777777">gray</span> / <span style="color:#c00000">red</span> / <span style="color:#0000ff">blue</span>
+Attack +10% on Demi-Human.
+Class : <font color="#777777">Katar</font>
+Weight : <font color="#777777">120</font></div></div>
+        </div>
+        <div class="option-container"><div class="optionlist"><div class="border">ATK +12</div></div></div>
+        <div class="cardlist"><div class="border"><div class="item"><div class="icon" style="background-image:${artSvg("#b45309", "C")}"></div><span class="name">Hydra Card</span></div></div></div>
+      </div></div>
+    `;
+    createShadowComp("ItemInfo", itemInfoHtml("ItemInfo", "+9 Explosive Slash Katar [2]", false));
+    createShadowComp("ItemCompare", itemInfoHtml("ItemCompare", "+7 Broken Katar [1]", true));
+    createShadowComp("SkillDescription", `
+      <style>#SkillDescription .content { background: white; width: 278px; }</style>
+      <div id="SkillDescription" class="ui-component-root"><button class="close" type="button"></button>
+        <div class="content"><span style="color:#000000">Bash</span><br>Max Level: <span style="color:#777777">10</span><br><span style="color:#0000ff">Active</span><br><span style="color:#000000">Strikes an enemy with great force.</span></div>
+      </div>
+    `);
+    for (const name of ["Storage", "ItemInfo", "ItemCompare", "SkillDescription"]) {
+      const { host } = components.get(name);
+      host.style.cssText = "position:fixed;display:none;left:300px;top:120px;";
+      components.get(name).root.querySelector(".close")?.addEventListener("click", () => toggleWindow(name, false));
+    }
+
+    createShadowComp("Announce", `<div id="announce">[Server] War of Emperium starts in 10 minutes.</div>`)
+      .host.style.cssText = "position:fixed;left:300px;top:120px;";
+    createShadowComp("StatusIcons", `<div id="StatusIcons"><div class="state">B</div><div class="state">A</div></div>`);
+    createShadowComp("QuestWindow", `<div id="QuestWindow"><ul class="quest-window-ul"><li class="quest-window-li"><div class="quest-window-li-title">Poring Hunt</div><div class="quest-window-li-summary">Defeat 10 Porings</div><div class="quest-window-li-monster">Poring 3/10</div></li></ul></div>`);
+
+    // 17. Pregame Screens: a mock api.screens for character selection and creation, and the
+    // client's login window. window.devPregame("login" | "charSelect" | "charCreate") shows one.
+    const pregameHooks = new Map();
+    let pregameLayer = null;
+    api.screens = {
+      supported: () => true,
+      image: async () => null,
+      replace: (screen, hook) => pregameHooks.set(screen, hook),
+      stage(canvas) {
+        const ctx = canvas.getContext("2d");
+        const clear = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return {
+          add() {
+            const x = canvas.width / 2, y = canvas.height * 0.62, r = canvas.height * 0.11;
+            ctx.fillStyle = "#e0b07a";
+            ctx.beginPath(); ctx.arc(x, y - r, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#7a3b55";
+            ctx.fillRect(x - r * 0.8, y, r * 1.6, r * 1.9);
+            return { place() {} };
+          },
+          clear,
+          dispose: clear,
+        };
+      },
+    };
+    const mockCharacter = (slot, name, extra) => ({
+      slot, id: slot + 1, name, level: 102, job: 4059, jobName: "Guillotine Cross", jobLevel: 60,
+      hp: 18000, maxHp: 22232, sp: 410, maxSp: 636, look: { slot }, map: "prontera", deletePending: false,
+      stats: { str: 57, agi: 95, vit: 25, int: 2, dex: 1, luk: 80 }, ...extra,
+    });
+    const mockPregameView = {
+      charSelect(root, index = 0) {
+        const characters = [mockCharacter(0, "Leonard"), mockCharacter(1, "Aria_HP", { level: 36, deletePending: true })];
+        return {
+          root, characters, maxSlots: 9, index, enabled: true,
+          selected: characters.find((c) => c.slot === index) || null,
+          select: (slot) => pregameHooks.get("charSelect").update(mockPregameView.charSelect(root, slot)),
+          create() {}, play() {}, exit() {}, requestDelete() {}, confirmDelete() {}, cancelDelete() {},
+        };
+      },
+      charCreate: (root) => ({
+        root, sex: 1, chooseSex: true, hasStats: true, create() {}, exit() {},
+        races: [
+          { job: 0, name: "Novice", hair: { min: 1, max: 19 }, hairColor: { min: 0, max: 8 } },
+          { job: 4218, name: "Summoner", hair: { min: 1, max: 6 }, hairColor: { min: 0, max: 8 } },
+        ],
+      }),
+    };
+    window.devPregame = (screen, index) => {
+      // Bright stand-in for the client's background art, and no HUD: there is no map yet.
+      document.body.style.background =
+        "linear-gradient(180deg, #7fb4e8 0%, #cfe6f7 38%, #d9c9a5 62%, #8d8168 100%)";
+      document.getElementById("mock-canvas").style.display = "none";
+      // The in-game mocks do not exist this early; the client dialogs do.
+      for (const host of document.querySelectorAll("[data-mock-comp]")) {
+        if (/^Win/.test(host.dataset.mockComp)) host.style.display = "none";
+        else host.remove();
+      }
+      mobileHost.style.display = "none";
+      api.snapshot = () => ({ map: "", player: null, target: null });
+      if (screen === "login") {
+        // The layout rules are mobile-ui's, which the mod styles on top of.
+        const login = createShadowComp("WinLogin", `
+          <style>
+            #WinLogin { background:#fff9ecef; border:1px solid #b4a27e; box-sizing:border-box; padding:16px; }
+            #WinLogin .win_login { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+            #WinLogin input.user, #WinLogin input.pass { grid-column:1/-1; min-height:44px; }
+            #WinLogin .connect { grid-column:1/-1; }
+            .ro-mobile-title { grid-column:1/-1; font:600 22px system-ui; }
+          </style>
+          <div id="WinLogin">
+            <div class="win_login">
+              <div class="ro-mobile-title">Ragnarok Offline</div>
+              <input class="user" type="text" value="tester" />
+              <input class="pass" type="password" placeholder="Password" />
+              <button class="btn connect">Log in</button>
+              <button class="btn signup">Sign up</button>
+              <button class="btn replay">Replay</button>
+            </div>
+          </div>
+        `);
+        api.emit("ui:append", login);
+        return;
+      }
+      pregameLayer?.remove();
+      pregameLayer = document.createElement("div");
+      pregameLayer.className = "ro-plugin-screen";
+      pregameLayer.style.cssText = "position:fixed;inset:0;z-index:40;";
+      document.body.appendChild(pregameLayer);
+      const root = pregameLayer.attachShadow({ mode: "open" });
+      pregameHooks.get(screen).show(mockPregameView[screen](root, index));
+    };
+
+    // 18. NPC and commerce Windows (start hidden)
+    (await import("./mocks-commerce.js")).mountCommerceMocks({ createShadowComp, toggleWindow });
 
     // Load the real mod!
     const { default: mobaMinimalUI } = await import("../client/index.js");

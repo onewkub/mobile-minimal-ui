@@ -1,3 +1,5 @@
+import { activeTheme, onThemeChange } from "./theme.js";
+
 const checkboxUrlCache = new Map();
 const touchScrollRoots = new WeakSet();
 const guardedRoots = new WeakSet();
@@ -304,30 +306,115 @@ export function attachCheckboxStyler(root, api, listen) {
   api.cleanup(() => obs.disconnect());
 }
 
-export function attachColorFixer(root, api) {
-  const fixColors = () => {
-    for (const el of root.querySelectorAll("span, font, p, div, td, th")) {
-      if (el.children.length > 0 && !el.getAttribute("style") && !el.getAttribute("color")) continue;
-      const cs = getComputedStyle(el).color;
-      const m = cs.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (!m) continue;
-      let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25) {
-        el.style.setProperty("color", "#f1f5f9", "important");
-      } else if (lum < 165) {
-        const lift = 0.58;
-        r = Math.round(r + (255 - r) * lift);
-        g = Math.round(g + (255 - g) * lift);
-        b = Math.round(b + (255 - b) * lift);
-        el.style.setProperty("color", `rgb(${r}, ${g}, ${b})`, "important");
-      }
-    }
+// What the adjustment changed, kept on the element so that copies made with innerHTML keep it too.
+const ORIGINAL_COLOR = "data-moba-server-color";
+const ADJUSTED_COLOR = "data-moba-adjusted-color";
+
+/** True while the element still shows the adjusted color; the game may have set another since. */
+const isAdjusted = (el) => {
+  const adjusted = el.getAttribute(ADJUSTED_COLOR);
+  return adjusted !== null && el.style.getPropertyValue("color") === adjusted;
+};
+
+function liftForDark(el) {
+  if (isAdjusted(el)) return;
+  if (el.children.length > 0 && !el.getAttribute("style") && !el.getAttribute("color")) return;
+  const m = getComputedStyle(el).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) return;
+  let r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+  const nearBlack = Math.max(r, g, b) < 60 && Math.max(r, g, b) - Math.min(r, g, b) < 25;
+  if (!nearBlack && 0.299 * r + 0.587 * g + 0.114 * b >= 165) return;
+  const lift = (channel) => Math.round(channel + (255 - channel) * 0.58);
+  overrideColor(el, nearBlack ? "var(--moba-c-text)" : `rgb(${lift(r)}, ${lift(g)}, ${lift(b)})`);
+}
+
+/** Shows `color` on the element and remembers what was there, for restoreOriginal. */
+function overrideColor(el, color) {
+  const original = [el.style.getPropertyValue("color"), el.style.getPropertyPriority("color")];
+  el.setAttribute(ORIGINAL_COLOR, original.join("|"));
+  el.style.setProperty("color", color, "important");
+  el.setAttribute(ADJUSTED_COLOR, el.style.getPropertyValue("color"));
+}
+
+/** WCAG contrast of an opaque color against white, the Light chat log. */
+function contrastOnWhite(channels) {
+  const [r, g, b] = channels.map((channel) => {
+    const s = channel / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+
+// The game picks chat colors for a dark log. Near-white and gray lines become body text; a tint
+// loses the same amount from each channel, which keeps its hue without washing it out.
+function darkenForLight(el) {
+  // Only the game's own colors: anything else follows the stylesheet, which may not be in yet.
+  if (!el.style.getPropertyValue("color") && !el.getAttribute("color")) return;
+  if (isAdjusted(el)) return;
+  const m = getComputedStyle(el).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) return;
+  let channels = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (contrastOnWhite(channels) >= 4.5) return;
+  if (Math.max(...channels) - Math.min(...channels) < 40) return overrideColor(el, "var(--moba-c-text)");
+  while (contrastOnWhite(channels) < 4.5) channels = channels.map((channel) => Math.max(0, channel - 5));
+  overrideColor(el, `rgb(${channels.join(", ")})`);
+}
+
+function restoreOriginal(el) {
+  if (el.getAttribute(ADJUSTED_COLOR) === null) return;
+  if (isAdjusted(el)) {
+    const [value, priority] = el.getAttribute(ORIGINAL_COLOR).split("|");
+    if (value) el.style.setProperty("color", value, priority);
+    else el.style.removeProperty("color");
+  }
+  el.removeAttribute(ORIGINAL_COLOR);
+  el.removeAttribute(ADJUSTED_COLOR);
+}
+
+/**
+ * Keeps colored text from the game server readable: lightened on Dark, in its own colors on Light,
+ * including text already on screen when the Theme changes. Returns the function that stops it.
+ */
+export function watchServerTextColors(root) {
+  return watchTextColors(root, "span, font, p, div, td, th", { dark: liftForDark, light: restoreOriginal });
+}
+
+/** The same for chat lines, which are pale: their own colors on Dark, darkened on Light. */
+export function watchChatColors(root) {
+  return watchTextColors(root, "#chatbox .content *, #ChatRoom .messages *", { dark: restoreOriginal, light: darkenForLight });
+}
+
+// The watchers of each shadow root, for repaintTextColors.
+const repainters = new WeakMap();
+
+/**
+ * Reads a Window's text colors again. For a Window put back on the page: while it was away a Theme
+ * switch could not read them, and coming back changes nothing inside it for the watcher to see.
+ */
+export function repaintTextColors(root) {
+  for (const repaint of repainters.get(root) ?? []) repaint();
+}
+
+function watchTextColors(root, selector, adjustments) {
+  const repaint = () => {
+    const adjust = adjustments[activeTheme()];
+    for (const el of root.querySelectorAll(selector)) adjust(el);
   };
-  fixColors();
-  const obs = new MutationObserver(fixColors);
+  repaint();
+  const obs = new MutationObserver(repaint);
   obs.observe(root, { childList: true, subtree: true });
-  api.cleanup(() => obs.disconnect());
+  const offTheme = onThemeChange(repaint);
+  if (!repainters.has(root)) repainters.set(root, new Set());
+  repainters.get(root).add(repaint);
+  return () => {
+    obs.disconnect();
+    offTheme();
+    repainters.get(root)?.delete(repaint);
+  };
+}
+
+export function attachColorFixer(root, api) {
+  api.cleanup(watchServerTextColors(root));
 }
 
 export function attachLongPressInfo(root, isSkill, listen) {
@@ -450,6 +537,41 @@ export function dropInventoryItem(target, index) {
   target.dispatchEvent(drop);
 }
 
+/** Moves an item between the client's windows the way a drag does, so the client
+ * hands over its own item data and asks for a quantity when it needs one. */
+export function dragItemOnto(itemEl, target) {
+  if (!itemEl || !target) return;
+  const dataTransfer = new DataTransfer();
+  const fire = (el, type) =>
+    el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer }));
+  fire(itemEl, "dragstart");
+  fire(target, "drop");
+  fire(itemEl, "dragend");
+}
+
+/** Trade and Mail stand left of Inventory while the player picks items for them. */
+export function besideInventoryCss(key) {
+  const paired = `:host([data-moba-win="1"][data-moba-split="${key}"][data-moba-paired="pair"])`;
+  return `
+  ${PAIR_VARS_CSS}
+  ${paired} {
+    left: var(--moba-pair-left) !important;
+    top: var(--moba-pair-top) !important;
+    width: calc(var(--moba-pair-w) * var(--moba-left-ratio) - var(--moba-gap) / 2) !important;
+    height: var(--moba-pair-h) !important;
+    transform: none !important;
+  }
+  @media (max-width: 660px), ((orientation: portrait) and (max-width: 960px)) {
+    ${paired} {
+      left: var(--moba-pad-x) !important;
+      top: calc(var(--moba-vtop) + 8px) !important;
+      width: calc(var(--ro-view-width, 100vw) - var(--moba-pad-x) * 2) !important;
+      height: calc((var(--ro-view-height, 100dvh) - 22px) * 0.46) !important;
+    }
+  }
+`;
+}
+
 /** Frame of an item window: left of Inventory, or alone and centred. */
 export function itemWindowFrameCss(key) {
   const host = `:host([data-moba-win="1"][data-moba-split="${key}"])`;
@@ -470,9 +592,9 @@ export function itemWindowFrameCss(key) {
   }
   ${host} :is(#EnchantGrade, #Enchant) {
     background:
-      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-      linear-gradient(170deg, rgba(20, 29, 48, 0.98), rgba(10, 14, 24, 0.99)) !important;
-    border: 1.5px solid rgba(148, 197, 255, 0.34) !important;
+      radial-gradient(circle at 50% 0%, var(--moba-c-accent-12), transparent 55%),
+      linear-gradient(170deg, var(--moba-c-surface-top-98), var(--moba-c-surface-bottom-99)) !important;
+    border: 1.5px solid var(--moba-c-line-34) !important;
     border-radius: 16px !important;
     box-sizing: border-box !important;
     overflow: hidden !important;

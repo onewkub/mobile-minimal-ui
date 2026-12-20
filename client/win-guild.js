@@ -1,5 +1,3 @@
-const GUILD_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E")`;
-
 export const GUILD_TABS = [
   { flag: "0", key: "info", label: "Info" },
   { flag: "1", key: "members", label: "Members" },
@@ -78,12 +76,12 @@ export function buildGuildCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
-      background-color: rgba(24, 38, 64, 0.85) !important;
-      background-image: ${GUILD_SVG}, linear-gradient(90deg, rgba(30, 48, 82, 0.78), rgba(19, 30, 52, 0.86)) !important;
+      background-color: var(--moba-c-titlebar-dense-base) !important;
+      background-image: var(--moba-t-guild-title-image), var(--moba-t-titlebar-dense-fill) !important;
       background-repeat: no-repeat, no-repeat !important;
       background-size: 18px 18px, 100% 100% !important;
       background-position: 14px center, 0 0 !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18) !important;
+      border-bottom: 1px solid var(--moba-c-line-18) !important;
       box-sizing: border-box !important;
     }
 
@@ -96,7 +94,7 @@ export function buildGuildCss(icons) {
     :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .titlebar .title {
       font-size: 15px !important;
       font-weight: 700 !important;
-      color: #e0f2fe !important;
+      color: var(--moba-c-titlebar-text) !important;
       letter-spacing: 0.01em !important;
       white-space: nowrap !important;
       overflow: hidden !important;
@@ -118,12 +116,12 @@ export function buildGuildCss(icons) {
       min-width: 34px !important;
       min-height: 34px !important;
       border-radius: 999px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
+      background-color: var(--moba-c-close-btn-bg-08) !important;
       background-image: ${icons?.close ? `url("${icons.close}")` : "none"} !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
       background-size: 15px 15px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
+      border: 1px solid var(--moba-c-line-28) !important;
       cursor: pointer !important;
       margin: 0 !important;
       font-size: 0 !important;
@@ -139,8 +137,8 @@ export function buildGuildCss(icons) {
       padding: 9px 14px !important;
       width: 100% !important;
       height: auto !important;
-      background: rgba(8, 13, 25, 0.45) !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
+      background: var(--moba-c-rail-bg-45) !important;
+      border-bottom: 1px solid var(--moba-c-line-14) !important;
       overflow-x: auto !important;
       flex-shrink: 0 !important;
       box-sizing: border-box !important;
@@ -157,9 +155,9 @@ export function buildGuildCss(icons) {
       margin: 0 !important;
       border-radius: 10px !important;
       border: 1px solid transparent !important;
-      background: rgba(19, 30, 52, 0.55) !important;
+      background: var(--moba-c-tab-idle-bg) !important;
       background-image: none !important;
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       font-size: 12px !important;
       font-weight: 700 !important;
       white-space: nowrap !important;
@@ -169,9 +167,9 @@ export function buildGuildCss(icons) {
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .tabs button.active,
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .tabs button.selected {
-      background: rgba(56, 189, 248, 0.22) !important;
-      border-color: #38bdf8 !important;
-      color: #ffffff !important;
+      background: var(--moba-c-accent-22) !important;
+      border-color: var(--moba-c-accent) !important;
+      color: var(--moba-c-text-selected) !important;
     }
 
     /* Panel Container */
@@ -200,7 +198,7 @@ export function buildGuildCss(icons) {
       margin: 0 !important;
       padding: 0 !important;
       background: transparent !important;
-      color: #f1f5f9 !important;
+      color: var(--moba-c-text) !important;
       box-sizing: border-box !important;
     }
 
@@ -220,9 +218,9 @@ export function buildGuildCss(icons) {
       margin: 0 !important;
       padding: 10px 12px !important;
       border-radius: 12px !important;
-      background: rgba(19, 30, 52, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.16) !important;
-      color: #cbd5e1 !important;
+      background: var(--moba-c-card-bg) !important;
+      border: 1px solid var(--moba-c-line-16) !important;
+      color: var(--moba-c-text-dim) !important;
       font-size: 13px !important;
       display: flex !important;
       align-items: center !important;
@@ -234,7 +232,7 @@ export function buildGuildCss(icons) {
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .value,
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .numMember,
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .maxMember {
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-weight: 700 !important;
     }
 
@@ -242,6 +240,11 @@ export function buildGuildCss(icons) {
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .ally_list,
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .hostile_list {
       grid-column: span 2 !important;
+    }
+
+    /* The tendency graph is placed absolutely; without a height it covers the cells below. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .tendency {
+      min-height: 140px !important;
     }
 
     /* Tables (Members, Positions, History) */
@@ -258,38 +261,43 @@ export function buildGuildCss(icons) {
       font-weight: 700 !important;
       text-transform: uppercase !important;
       letter-spacing: 0.04em !important;
-      color: #94a3b8 !important;
+      color: var(--moba-c-text-muted) !important;
       text-align: left !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.18) !important;
+      border-bottom: 1px solid var(--moba-c-line-18) !important;
       background: transparent !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody tr {
-      background: rgba(19, 30, 52, 0.72) !important;
+      background: var(--moba-c-card-bg) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody tr.selected,
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody tr.selection {
-      background: rgba(56, 189, 248, 0.18) !important;
+      background: var(--moba-c-accent-18) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody td {
       padding: 10px !important;
       font-size: 13px !important;
-      color: #f1f5f9 !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.14) !important;
-      border-bottom: 1px solid rgba(148, 197, 255, 0.14) !important;
+      color: var(--moba-c-text) !important;
+      border-top: 1px solid var(--moba-c-line-14) !important;
+      border-bottom: 1px solid var(--moba-c-line-14) !important;
       vertical-align: middle !important;
     }
 
+    /* The game paints an online member's row pale green, too pale for light text. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.members tr.online td {
+      background-color: var(--moba-c-guild-online-bg) !important;
+    }
+
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody td:first-child {
-      border-left: 1px solid rgba(148, 197, 255, 0.14) !important;
+      border-left: 1px solid var(--moba-c-line-14) !important;
       border-top-left-radius: 10px !important;
       border-bottom-left-radius: 10px !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody td:last-child {
-      border-right: 1px solid rgba(148, 197, 255, 0.14) !important;
+      border-right: 1px solid var(--moba-c-line-14) !important;
       border-top-right-radius: 10px !important;
       border-bottom-right-radius: 10px !important;
     }
@@ -300,9 +308,9 @@ export function buildGuildCss(icons) {
       min-height: 40px !important;
       padding: 8px 12px !important;
       border-radius: 10px !important;
-      border: 1px solid rgba(148, 197, 255, 0.28) !important;
-      background: rgba(10, 16, 30, 0.88) !important;
-      color: #f8fafc !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      background: var(--moba-c-field-bg-88) !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 13px !important;
       box-sizing: border-box !important;
       outline: none !important;
@@ -342,8 +350,8 @@ export function buildGuildCss(icons) {
       min-height: 52px !important;
       padding: 10px 14px !important;
       border-radius: 12px !important;
-      background: rgba(19, 30, 52, 0.72) !important;
-      border: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-card-bg) !important;
+      border: 1px solid var(--moba-c-line-16) !important;
       box-sizing: border-box !important;
     }
 
@@ -360,9 +368,9 @@ export function buildGuildCss(icons) {
       align-items: center !important;
       justify-content: space-between !important;
       gap: 10px !important;
-      background: rgba(15, 23, 42, 0.65) !important;
-      background-image: none !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
+      background: var(--moba-c-footer-bg-65) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
       box-sizing: border-box !important;
     }
 
@@ -370,7 +378,8 @@ export function buildGuildCss(icons) {
       display: none !important;
     }
 
-    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer ui-button,
+    /* The client hides the footer buttons a tab does not use; those stay hidden. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button:not([style*="display: none"]):not([style*="display:none"]),
     :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button {
       position: relative !important;
       inset: auto !important;
@@ -378,16 +387,27 @@ export function buildGuildCss(icons) {
       min-width: 92px !important;
       padding: 0 14px !important;
       border-radius: 10px !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
-      background: rgba(30, 48, 82, 0.78) !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      background: var(--moba-c-button-bg-78) !important;
       background-image: none !important;
-      color: #f8fafc !important;
+      color: var(--moba-c-text-strong) !important;
       font-size: 13px !important;
       font-weight: 700 !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
+    }
+
+    /* Their names were bitmaps, which the flat buttons above drop. */
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button.btn_disband::after {
+      content: "Disband";
+    }
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button.btn_ok::after {
+      content: "OK";
+    }
+    :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button.btn_use::after {
+      content: "Use";
     }
 
     /* GuildCompanion (no guild yet) */
@@ -406,7 +426,7 @@ export function buildGuildCss(icons) {
       gap: 14px !important;
       align-items: center !important;
       text-align: center !important;
-      color: #e2e8f0 !important;
+      color: var(--moba-c-text-soft) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns {
@@ -417,9 +437,9 @@ export function buildGuildCss(icons) {
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button.btn_create {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
-      border-color: rgba(125, 211, 252, 0.8) !important;
-      color: #ffffff !important;
+      background: linear-gradient(135deg, var(--moba-c-primary-from), var(--moba-c-primary-to)) !important;
+      border-color: var(--moba-c-accent-line-80) !important;
+      color: var(--moba-c-on-primary) !important;
     }
 
     :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button.btn_create::after {

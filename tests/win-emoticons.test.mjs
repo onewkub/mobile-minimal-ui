@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEmoticonPickerState, openEmoticonPicker } from "../client/win-emoticons.js";
+import { attachEmoticonsEnhancer, createEmoticonPickerState, openEmoticonPicker } from "../client/win-emoticons.js";
 import { triggerChatEmoticons } from "../client/win-chat.js";
 
 test("createEmoticonPickerState defaults to auto-close and stays open when pinned", () => {
@@ -71,4 +71,14 @@ test("triggerChatEmoticons routes Expanded Chat quick-emoticon trigger to openEm
   });
   assert.equal(ok, true);
   assert.deepEqual(altCalls, ["l"]);
+});
+
+test("the close button shows a cross in place of the client's word, which spills out of it", () => {
+  const closeBtn = { textContent: "Close" };
+  const emoticonsEl = { dataset: {}, querySelector: (selector) => (selector === ".titlebar .close" ? closeBtn : null) };
+  const root = { querySelector: () => emoticonsEl };
+
+  attachEmoticonsEnhancer({ root, listen() {} });
+
+  assert.equal(closeBtn.textContent, "✕");
 });

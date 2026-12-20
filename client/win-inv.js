@@ -1,10 +1,17 @@
-import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { PAIR_VARS_CSS, dragItemOnto } from "./win-helpers.js";
 import { findItemWindow, placeTappedItem } from "./window-arrangement.js";
 import { placeInRefine } from "./win-refine.js";
 import { placeInGrade } from "./win-grade.js";
 import { placeInEnchant } from "./win-enchant.js";
 
-const ITEM_RECEIVERS = { refine: placeInRefine, grade: placeInGrade, enchant: placeInEnchant };
+// Trade and Mail take what a drag brings; the others are placed by index.
+const receiversFor = (components, row) => ({
+  refine: placeInRefine,
+  grade: placeInGrade,
+  enchant: placeInEnchant,
+  trade: (comp) => dragItemOnto(row, comp.root?.querySelector("#Trade .box.send:not(.disabled)")),
+  mail: () => dragItemOnto(row, components.get("WriteRodex")?.root?.querySelector("#WriteRodex .items")),
+});
 
 export function buildInvCss(icons) {
   return `
@@ -90,8 +97,8 @@ export function buildInvCss(icons) {
       justify-content: center !important;
       gap: clamp(4px, 1cqi, 7px) !important;
       border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.08) !important;
-      border: 1px solid rgba(148, 197, 255, 0.25) !important;
+      background: var(--moba-c-fill-08) !important;
+      border: 1px solid var(--moba-c-line-25) !important;
       font-size: clamp(11px, 2.3cqi, 13.5px) !important;
       font-weight: 600 !important;
     }
@@ -113,10 +120,10 @@ export function buildInvCss(icons) {
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab.on,
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab.active,
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab[aria-selected="true"] {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.28)) !important;
-      border-color: rgba(125, 211, 252, 0.78) !important;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(224, 242, 254, 0.35) !important;
-      color: #ffffff !important;
+      background: linear-gradient(180deg, var(--moba-c-accent-34), var(--moba-c-accent-deep-28)) !important;
+      border-color: var(--moba-c-accent-line-78) !important;
+      box-shadow: 0 0 12px var(--moba-c-accent-22), inset 0 1px 0 var(--moba-c-glint-35) !important;
+      color: var(--moba-c-text-selected) !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .container {
       position: relative !important;
@@ -124,10 +131,10 @@ export function buildInvCss(icons) {
       min-height: 0 !important;
       padding: 0 !important;
       margin: 0 !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       border-radius: 12px !important;
-      background: rgba(10, 16, 30, 0.52) !important;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.32) !important;
+      background: var(--moba-c-grid-bg) !important;
+      box-shadow: inset 0 2px 10px var(--moba-c-shade-32) !important;
       overflow: hidden !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .scroll-host {
@@ -170,8 +177,8 @@ export function buildInvCss(icons) {
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      background: linear-gradient(165deg, rgba(30, 46, 76, 0.48), rgba(15, 23, 42, 0.68)) !important;
-      border: 1px solid rgba(148, 197, 255, 0.24) !important;
+      background: linear-gradient(165deg, var(--moba-c-item-top-48), var(--moba-c-item-bottom-68)) !important;
+      border: 1px solid var(--moba-c-line-24) !important;
       box-sizing: border-box !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .icon {
@@ -185,6 +192,18 @@ export function buildInvCss(icons) {
     @container invroot (min-width: 560px) {
       #InventoryV3 .content .item .icon { transform: scale(1.8) !important; }
     }
+    /* The game's "new item" bitmap has an opaque white ground, a white square on the
+       Dark Theme and nothing at all on the Light one, so the mod draws its own dot. */
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .new_item[style*="url("] {
+      background-image: none !important;
+      background-color: var(--moba-c-danger-solid) !important;
+      width: 9px !important;
+      height: 9px !important;
+      top: 5px !important;
+      right: 5px !important;
+      left: auto !important;
+      border-radius: 50% !important;
+    }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .amount {
       position: absolute !important;
       bottom: 3px !important;
@@ -193,8 +212,8 @@ export function buildInvCss(icons) {
       top: auto !important;
       padding: 1px 5px !important;
       border-radius: 6px !important;
-      background: rgba(8, 12, 22, 0.84) !important;
-      border: 1px solid rgba(148, 197, 255, 0.2) !important;
+      background: var(--moba-c-badge-bg-84) !important;
+      border: 1px solid var(--moba-c-line-20) !important;
       font-size: clamp(9.5px, 2cqi, 11.5px) !important;
       font-weight: 700 !important;
       line-height: 1.15 !important;
@@ -231,8 +250,8 @@ export function buildInvCss(icons) {
       margin-right: auto !important;
       padding: 3px 8px !important;
       border-radius: 8px !important;
-      background: rgba(15, 23, 42, 0.55) !important;
-      border: 1px solid rgba(148, 197, 255, 0.22) !important;
+      background: var(--moba-c-well-55) !important;
+      border: 1px solid var(--moba-c-line-22) !important;
       font-size: clamp(11px, 2.2cqi, 12.5px) !important;
       font-weight: 600 !important;
       font-variant-numeric: tabular-nums !important;
@@ -253,13 +272,13 @@ export function buildInvCss(icons) {
       min-height: clamp(28px, 4.4dvh, 34px) !important;
       padding: 0 8px !important;
       border-radius: 8px !important;
-      background-color: rgba(30, 46, 78, 0.55) !important;
+      background-color: var(--moba-c-control-base) !important;
       background-position: 7px center !important;
       background-repeat: no-repeat !important;
       background-size: 15px 15px !important;
-      border: 1px solid rgba(148, 197, 255, 0.34) !important;
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18) !important;
-      color: #e0f2fe !important;
+      border: 1px solid var(--moba-c-line-34) !important;
+      box-shadow: inset 0 1px 0 var(--moba-c-glint-18) !important;
+      color: var(--moba-c-control-text) !important;
       font-size: clamp(10.5px, 2cqi, 12px) !important;
       font-weight: 600 !important;
       display: inline-flex !important;
@@ -267,9 +286,9 @@ export function buildInvCss(icons) {
       justify-content: center !important;
       cursor: pointer !important;
     }
-    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_drop_lock { padding-left: 26px !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer :is(.droplock, .compare) .item_drop_lock { padding-left: 26px !important; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_drop_lock::after { content: "Lock"; }
-    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_compare { padding-left: 26px !important; }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer :is(.droplock, .compare) .item_compare { padding-left: 26px !important; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_compare::after { content: "Compare"; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_sort { background-image: none !important; }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .item_sort::after { content: "Sort"; }
@@ -287,8 +306,9 @@ export function buildInvCss(icons) {
       flex-wrap: nowrap !important;
       align-items: center !important;
       flex-shrink: 0 !important;
-      border-top: 1px solid rgba(148, 197, 255, 0.16) !important;
-      background: rgba(8, 13, 24, 0.42) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
+      background: var(--moba-c-toolbar-bg) !important;
+      background-image: var(--moba-t-footerbar-image, none) !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button {
       min-height: 34px !important;
@@ -302,16 +322,16 @@ export function buildInvCss(icons) {
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-open="1"] button[data-moba-qs-item="1"] {
       display: inline-flex !important;
-      background: linear-gradient(170deg, rgba(20, 29, 48, 0.96), rgba(10, 15, 26, 0.98)) !important;
-      border: 1px solid rgba(148, 197, 255, 0.5) !important;
+      background: linear-gradient(170deg, var(--moba-c-surface-top-96), var(--moba-c-menu-bottom-98)) !important;
+      border: 1px solid var(--moba-c-line-50) !important;
       padding: 0 10px !important;
       font-size: 12px !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar .moba-qs-toggle {
       margin-left: auto !important;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 116, 144, 0.24)) !important;
-      border: 1px solid rgba(125, 211, 252, 0.52) !important;
-      color: #e0f2fe !important;
+      background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-accent-deep-24)) !important;
+      border: 1px solid var(--moba-c-accent-line-52) !important;
+      color: var(--moba-c-control-text) !important;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] .moba-qs-toggle,
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar[data-moba-qs-hide="1"] button[data-moba-qs-item="1"] {
@@ -334,8 +354,9 @@ export function attachInvToolbarEnhancer(root, api, listen, components) {
     (e) => {
       const index = Number(tappedItem(e)?.getAttribute("data-index") ?? NaN);
       if (!components || !Number.isInteger(index)) return;
+      const row = tappedItem(e);
       setTimeout(() => {
-        if (!e.defaultPrevented) placeTappedItem(components, index, ITEM_RECEIVERS);
+        if (!e.defaultPrevented) placeTappedItem(components, index, receiversFor(components, row));
       }, 0);
     },
     { capture: true },
