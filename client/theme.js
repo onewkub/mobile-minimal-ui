@@ -93,7 +93,7 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   const isThemed = WIN_RE.test(safeName) || Boolean(hasWinPopup);
   const isLogin = /^WinLogin/i.test(safeName);
   const isAuth = /^CharSelect|^CharCreate/i.test(safeName);
-  const isSecondaryDialog = /^(ShortCuts|VendingShop|Vending|CartItems)$/i.test(safeName);
+  const isSecondaryDialog = /^(ShortCuts|VendingShop|VendingReport|Vending|CartItems)$/i.test(safeName);
   const isCenteredCard =
     /^CharCreate|^NpcStore|^NpcBox|^NpcMenu/i.test(safeName) || isSecondaryDialog;
   const isModalPopup = MODAL_RE.test(safeName) || Boolean(hasWinPopup);
@@ -125,6 +125,7 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   else if (/^WorldMap/i.test(safeName)) splitKey = "worldmap";
   else if (/^ShortCuts$/i.test(safeName)) splitKey = "shortcuts";
   else if (/^VendingShop$/i.test(safeName)) splitKey = "vendingshop";
+  else if (/^VendingReport$/i.test(safeName)) splitKey = "vendingreport";
   else if (/^Vending$/i.test(safeName)) splitKey = "vending";
   else if (/^CartItems$/i.test(safeName)) splitKey = "cartitems";
   else if (/^Rodex$/i.test(safeName)) splitKey = "rodex";
@@ -193,6 +194,7 @@ export function buildWindowSurfaceCss(icons) {
     :host([data-moba-win="1"]) #WorldMap,
     :host([data-moba-win="1"]) #ShortCuts,
     :host([data-moba-win="1"]) #vendingshop,
+    :host([data-moba-win="1"]) #VendingReport,
     :host([data-moba-win="1"]) #vending > div,
     :host([data-moba-win="1"]) #cartitems,
     :host([data-moba-win="1"]) #Rodex,
@@ -908,7 +910,8 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"][data-moba-split="shortcuts"]),
     :host([data-moba-win="1"][data-moba-split="vendingshop"]),
     :host([data-moba-win="1"][data-moba-split="vending"]),
-    :host([data-moba-win="1"][data-moba-split="cartitems"]) {
+    :host([data-moba-win="1"][data-moba-split="cartitems"]),
+    :host([data-moba-win="1"][data-moba-split="vendingreport"]) {
       position: fixed !important;
       left: 50% !important;
       top: calc(var(--ro-view-top, 0px) + clamp(60px, 10dvh, 92px)) !important;
@@ -1186,6 +1189,130 @@ export function buildSecondaryDialogsCss() {
     }
     :host([data-moba-win="1"]) #vendingshop .footer .btn.close::after {
       content: "Close stall";
+    }
+    /* The sales report the game opens after a stall closes. */
+    :host([data-moba-win="1"][data-moba-split="vendingreport"]) {
+      width: min(540px, calc(var(--ro-view-width, 100vw) - 32px)) !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .titlebar {
+      display: flex !important;
+      align-items: center !important;
+      padding: 6px 12px !important;
+      border-radius: 14px 14px 0 0 !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport ui-image,
+    :host([data-moba-win="1"]) #VendingReport .ro-custom-scrollbar,
+    :host([data-moba-win="1"]) #VendingReport .footer .extend {
+      display: none !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .panel,
+    :host([data-moba-win="1"]) #VendingReport .container {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      background: transparent !important;
+      border: none !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .panel {
+      padding: 10px 12px !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 80px !important;
+      max-height: clamp(160px, 34dvh, 280px) !important;
+      overflow: hidden auto !important;
+      box-sizing: border-box !important;
+      padding: 4px 8px !important;
+      background-image: none !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content:not(:has(.item))::after {
+      content: "No sales yet";
+      display: block;
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--moba-c-text-muted);
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      width: 100% !important;
+      height: auto !important;
+      padding: 8px 0 !important;
+      border-bottom: 1px solid var(--moba-c-line-32) !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item .icon {
+      flex: 0 0 24px !important;
+      width: 24px !important;
+      height: 24px !important;
+      background-repeat: no-repeat !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item .info {
+      display: flex !important;
+      flex: 1 !important;
+      flex-wrap: wrap !important;
+      gap: 4px 12px !important;
+      font-size: 13px !important;
+      color: var(--moba-c-text) !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item .info > div {
+      position: static !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item .count::before {
+      content: "×";
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item .zeny {
+      font-weight: 700 !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .content .item .date {
+      margin-left: auto !important;
+      color: var(--moba-c-text-muted) !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .footer {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      padding: 8px 12px !important;
+      background-image: none !important;
+      background-color: transparent !important;
+      border: none !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .footer .btn.close {
+      position: static !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 96px !important;
+      min-height: 40px !important;
+      background-image: none !important;
+      background-color: var(--moba-c-fill-10) !important;
+      border: 1px solid var(--moba-c-line-32) !important;
+      border-radius: 10px !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      color: var(--moba-c-text-soft) !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"]) #VendingReport .footer .btn.close::after {
+      content: "Close";
     }
     /* The game pins the stall name over the title bar and gives the list a fixed height that pushes the buttons out of the Window. */
     :host([data-moba-win="1"]) #vending .nstore,
