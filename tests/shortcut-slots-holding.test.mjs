@@ -74,12 +74,31 @@ test("holding a skill, one tap on a slot places it and closes the window", () =>
 });
 
 test("holding an item, one tap on a slot places that Bag item and closes the window", () => {
-  const { window, writes, tapSlot, isOpen, footer } = mountWindow();
+  const { window, writes, tapSlot, isOpen, footer } = mountWindow(bagOf(item(0, { index: 2, ITID: 501 })));
   window.open(null, { kind: "item", id: 501, index: 2, unidentified: false });
   assert.equal(footer(), "Tap a slot to place Red Potion");
   tapSlot(35);
   assert.deepEqual(writes, [["shortcut:assign", { slot: 35, kind: "item", id: 2 }]]);
   assert.equal(isOpen(), false);
+});
+
+test("a held item that has moved in the Bag is placed from where it is now", () => {
+  const { window, writes, tapSlot } = mountWindow(
+    bagOf(item(0, { index: 2, ITID: 502 }), item(0, { index: 9, ITID: 501 })));
+  window.open(null, { kind: "item", id: 501, index: 2, unidentified: false });
+  tapSlot(0);
+  assert.deepEqual(writes, [["shortcut:assign", { slot: 0, kind: "item", id: 9 }]]);
+});
+
+test("a held item that has left the Bag is not placed, and the window says so", () => {
+  // Another item now sits where the held one was.
+  const { window, writes, tapSlot, isOpen, footer } = mountWindow(bagOf(item(0, { index: 2, ITID: 502 })));
+  window.open(null, { kind: "item", id: 501, index: 2, unidentified: false });
+  tapSlot(0);
+  window.sync();
+  assert.deepEqual(writes, []);
+  assert.equal(isOpen(), true);
+  assert.equal(footer(), "Red Potion is no longer in the Bag");
 });
 
 test("closing while holding writes nothing, and the entry is not held the next time", () => {
@@ -124,12 +143,25 @@ test("a selected slot is dragged to be read only when it changes, not on every s
 
 /** A Bag item element: dragging it hands over the client's own item data. */
 const bagItemEl = (data) => ({
+  getAttribute: () => String(data.index),
   dispatchEvent: (event) => {
     if (event.type === "dragstart") event.dataTransfer.setData("Text", JSON.stringify({ type: "item", data }));
     return true;
   },
 });
 const item = (type, extra = {}) => ({ index: 7, ITID: 1201, type, count: 1, IsIdentified: 1, WearState: 0, ...extra });
+
+/** A Bag showing these items under its only tab. */
+function bagOf(...items) {
+  const shown = items.map(bagItemEl);
+  const tab = { classList: { contains: () => true }, dispatchEvent: () => true };
+  const content = { querySelectorAll: () => shown, childNodes: shown, replaceChildren: () => {} };
+  const root = {
+    querySelectorAll: (selector) => (selector === ".tabs button" ? [tab] : []),
+    querySelector: (selector) => (selector === ".container .content" ? content : null),
+  };
+  return new Map([["InventoryV3", { root }]]);
+}
 
 test("holds a usable or equippable Bag item by its type and place in the Bag", () => {
   assert.deepEqual(holdItem(bagItemEl(item(0, { index: 2, ITID: 501, count: 28 }))),

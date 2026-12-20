@@ -2,7 +2,7 @@
  * them, and Clear and level choice for the selected slot. Opened holding a skill or item (from the
  * Skill Tree or the Bag), it shows only the slots, and one tap places it and closes. */
 import {
-  ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, levelControl, placeHeld, placeItem, placeSkill, readBag,
+  ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, findHeld, levelControl, placeHeld, placeItem, placeSkill, readBag,
   readHeld, readSkills, readSlots, setSlotLevel,
 } from "./shortcut-slots.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
@@ -488,7 +488,12 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   for (const button of slotButtons) {
     listen(button, "click", () => {
       if (holding) {
-        placeHeld(api, Number(button.dataset.index), holding);
+        const current = findHeld(components, holding, savedBagTab());
+        if (!current) {
+          setText(selectedEl, `${itemEntry(holding).name} is no longer in the Bag`);
+          return;
+        }
+        placeHeld(api, Number(button.dataset.index), current);
         close();
         return;
       }

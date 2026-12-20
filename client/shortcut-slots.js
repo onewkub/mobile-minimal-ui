@@ -212,6 +212,15 @@ export function holdSkill(components, id) {
   return readSkills(components).some((skill) => skill.id === id) ? { kind: "skill", id } : null;
 }
 
+/** What the player holds, as it can be placed now, or null if the Bag no longer has that item
+ * type. The Bag may have changed since the pick, so the item's place in it is found again. */
+export function findHeld(components, held, rememberedTab) {
+  if (held.kind === "skill") return held;
+  const { use, equip } = readBag(components, rememberedTab);
+  const item = [...use, ...equip].find((entry) => entry.id === held.id);
+  return item ? { ...held, index: item.index } : null;
+}
+
 /** Places what the player holds, from the Skill Tree or the Bag: `{kind: "skill", id}` or
  * `{kind: "item", index}` with the item's place in the Bag. */
 export function placeHeld(api, slot, held) {
