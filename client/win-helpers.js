@@ -521,8 +521,11 @@ export function escapeHtml(text) {
 }
 
 /** What a drag from a client element would carry. The client hands its own data to whatever is
- * dragged and exposes it no other way, so the drag is started and ended at once. */
+ * dragged and exposes it no other way, so the drag is started and ended at once. Its handlers
+ * record the drag in `window._OBJ_DRAG_`, which decides where a drag may drop, so the record of
+ * a drag the player is making is put back. */
 export function dragData(el) {
+  const dragging = globalThis._OBJ_DRAG_;
   let payload = "";
   const fire = (type) => {
     const event = new Event(type, { bubbles: true, cancelable: true });
@@ -533,6 +536,7 @@ export function dragData(el) {
   };
   fire("dragstart");
   fire("dragend");
+  if (dragging) globalThis._OBJ_DRAG_ = dragging;
   return payload ? JSON.parse(payload).data : null;
 }
 

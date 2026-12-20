@@ -314,3 +314,25 @@ test("placing an item goes through the bridge's assign action with its place in 
   assert.deepEqual(calls, [["shortcut:assign", { slot: 13, kind: "item", id: 2 }]]);
   assert.equal(placeItem({}, 13, 2), false);
 });
+
+test("reading a slot leaves the drag the player is making as it was", (t) => {
+  t.after(() => delete globalThis._OBJ_DRAG_);
+  // As the client: a drag records what is dragged, which decides where it may drop.
+  const icon = { dispatchEvent: (event) => {
+    if (event.type === "dragend") delete globalThis._OBJ_DRAG_;
+    else {
+      globalThis._OBJ_DRAG_ = { from: "ShortCut", data: { isSkill: true, ID: 19 } };
+      event.dataTransfer.setData("Text", JSON.stringify(globalThis._OBJ_DRAG_));
+    }
+    return true;
+  } };
+  const root = { querySelector: () => ({ querySelector: () => icon }) };
+  const components = new Map([["ShortCut", { root }]]);
+  const dragged = { from: "Inventory", data: { ITID: 1201 } };
+  globalThis._OBJ_DRAG_ = dragged;
+  assert.deepEqual(readSlotContent(components, 0), { isSkill: true, id: 19 });
+  assert.equal(globalThis._OBJ_DRAG_, dragged);
+  delete globalThis._OBJ_DRAG_;
+  readSlotContent(components, 0);
+  assert.equal(globalThis._OBJ_DRAG_, undefined);
+});
