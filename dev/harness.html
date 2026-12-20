@@ -686,7 +686,7 @@
     // As the client: learned skills are marked, and only some let the player choose a level.
     const mockState = (s) => (!s.lv ? " disabled" : s.type === "Active" ? " active" : " passive");
     const mockLevel = (s) =>
-      `<span class="level"><span class="current">${s.lv}</span>/<span class="max">${s.max}</span></span>` +
+      `<span class="level"><span class="current">${s.lv}</span>/<span class="max">${mockSelectable.includes(s.id) ? s.lv : s.max}</span></span>` +
       (mockSelectable.includes(s.id) ? '<button type="button" class="currentUp" hidden></button>' : "");
 
     const renderMiniList = (tabNum) => {
