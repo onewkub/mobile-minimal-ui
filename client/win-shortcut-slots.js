@@ -1,9 +1,27 @@
-/** The Shortcut Slots window: all four Shortcut Rows, the skills that can go in them, and
- * Clear and level choice for the selected slot. */
+/** The Shortcut Slots window: all four Shortcut Rows, the skills and Bag items that can go in
+ * them, and Clear and level choice for the selected slot. */
 import {
-  ROW_COUNT, ROW_SIZE, clearSlot, levelControl, placeSkill, readSkills, readSlots, setSlotLevel,
+  ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, levelControl, placeItem, placeSkill, readBag, readHeld,
+  readSkills, readSlots, setSlotLevel,
 } from "./shortcut-slots.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
+
+const TABS = { skill: "Skill", use: "Use", equip: "Equip" };
+const EMPTY_LIST = {
+  skill: "No active skills learned",
+  use: "No usable items in the Bag",
+  equip: "No equipment in the Bag",
+};
+
+/** The Bag tab the client saved last, for when the Bag itself does not show which is open. */
+function savedBagTab() {
+  try {
+    const saved = localStorage.getItem("InventoryV3") || localStorage.getItem("ragnarok:phone:InventoryV3");
+    return JSON.parse(saved)?.tab;
+  } catch {
+    return undefined;
+  }
+}
 
 const slotName = (index) => `Row ${Math.floor(index / ROW_SIZE) + 1} · F${(index % ROW_SIZE) + 1}`;
 
@@ -74,7 +92,23 @@ export const SHORTCUT_SLOTS_CSS = `
     min-height: 0;
     border-left: 1px solid var(--moba-c-line-16);
   }
-  .ss-list-title { padding: 10px 12px 6px; font-size: 11px; font-weight: 700; color: var(--moba-c-text-soft); }
+  .ss-tabs { display: flex; gap: 6px; padding: 10px 12px 8px; flex: none; }
+  .ss-tab {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--moba-c-line-25);
+    background: var(--moba-c-close-btn-bg-08);
+    color: var(--moba-c-text-soft);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ss-tab[aria-selected="true"] {
+    border-color: var(--moba-c-gold-line-48);
+    background: var(--moba-c-gold-fill-28);
+    color: var(--moba-c-gold-text);
+  }
   .ss-entries {
     flex: 1 1 0;
     min-height: 0;
@@ -100,11 +134,13 @@ export const SHORTCUT_SLOTS_CSS = `
     text-align: left;
   }
   .ss-entry img { width: 26px; height: 26px; flex: none; image-rendering: pixelated; }
+  .ss-entry img:not([src]) { visibility: hidden; }
   .ss-entry span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-entry small { color: var(--moba-c-text-soft); font-size: 11px; }
   .ss-entry:disabled { opacity: 0.45; cursor: default; }
   .ss-empty { font-size: 12px; color: var(--moba-c-text-soft); }
   @media (orientation: portrait) {
+    .ss-tabs { max-width: 360px; width: 100%; }
     .ss-body { flex-direction: column; }
     .ss-list { width: auto; height: 38vh; border-left: 0; border-top: 1px solid var(--moba-c-line-16); }
     .ss-entries { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -221,7 +257,8 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
       <div class="ss-body">
         <div class="ss-grid">${gridHtml}</div>
         <div class="ss-list">
-          <span class="ss-list-title">Skills</span>
+          <div class="ss-tabs" role="tablist">${Object.entries(TABS).map(([tab, label]) =>
+            `<button type="button" class="ss-tab" role="tab" data-tab="${tab}">${label}</button>`).join("")}</div>
           <div class="ss-entries"></div>
         </div>
       </div>
@@ -247,6 +284,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   const slotButtons = [...root.querySelectorAll(".ss-slot")];
   const rowLabels = [...root.querySelectorAll(".ss-row")];
   const entriesEl = root.querySelector(".ss-entries");
+  const tabButtons = [...root.querySelectorAll(".ss-tab")];
   const levelEl = root.querySelector(".ss-level");
   const levelText = root.querySelector(".ss-level-text");
   const minusBtn = root.querySelector(".ss-minus");
@@ -254,39 +292,70 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   let selected = null;
   let level = null; // the selected slot's level choice, or null when it has none
   let listed = null;
+  let tab = "skill";
+  let bag = null; // the Bag as last read, or null to read it again
+  let bagSeen = "";
+  const icons = new Map(); // item type -> promise of its icon URL
 
   // Runs on every HUD sync, so the DOM is only written where something changed.
   const setText = (el, text) => {
     if (el.textContent !== text) el.textContent = text;
   };
-  // Rebuilt only when the skills change, so a sync does not move the list under a finger.
-  const renderList = (skills) => {
-    const signature = JSON.stringify(skills);
+  const itemIcon = (id) => {
+    if (!icons.has(id)) icons.set(id, Promise.resolve(api?.items?.icon?.(id)).catch(() => null));
+    return icons.get(id);
+  };
+  const skillEntry = (skill) => ({ id: skill.id, name: skill.name, icon: skill.icon, note: `Lv ${skill.level}` });
+  // The client's tables only name an item as identified, which would give an unknown one away.
+  const itemEntry = ({ id, count, unidentified }) => ({
+    id,
+    name: unidentified ? "Unidentified item" : api?.items?.get?.(id)?.name || `Item ${id}`,
+    icon: unidentified ? "" : itemIcon(id),
+    note: tab === "use" || count > 1 ? `×${count}` : "",
+  });
+
+  // Rebuilt only when what it lists changes, so a sync does not move the list under a finger.
+  const renderList = (entries) => {
+    const signature = JSON.stringify([tab, entries]);
     if (signature !== listed) {
       listed = signature;
-      entriesEl.replaceChildren(...skills.map((skill) => {
+      entriesEl.replaceChildren(...entries.map((entry) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "ss-entry";
-        button.dataset.id = String(skill.id);
+        button.dataset.id = String(entry.id);
         const icon = document.createElement("img");
-        icon.src = skill.icon;
         icon.alt = "";
+        if (typeof entry.icon === "string") {
+          if (entry.icon) icon.src = entry.icon;
+        } else {
+          entry.icon.then((url) => { if (url) icon.src = url; });
+        }
         const name = document.createElement("span");
-        name.textContent = skill.name;
-        const learned = document.createElement("small");
-        learned.textContent = `Lv ${skill.level}`;
-        button.append(icon, name, learned);
+        name.textContent = entry.name;
+        const note = document.createElement("small");
+        note.textContent = entry.note;
+        button.append(icon, name, note);
         return button;
       }));
-      if (!skills.length) {
+      if (!entries.length) {
         const empty = document.createElement("span");
         empty.className = "ss-empty";
-        empty.textContent = "No active skills learned";
+        empty.textContent = EMPTY_LIST[tab];
         entriesEl.append(empty);
       }
     }
     for (const button of entriesEl.querySelectorAll(".ss-entry")) button.disabled = selected === null;
+  };
+
+  // The Bag is read again when it, or a slot, shows a change.
+  const bagItems = (slots) => {
+    const seen = `${bagStamp(components)}|${slots.map((slot) => slot.amount).join()}`;
+    if (!bag || seen !== bagSeen) {
+      bag = readBag(components, savedBagTab());
+      bagSeen = seen;
+    }
+    return bag;
   };
 
   const render = () => {
@@ -314,8 +383,10 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     );
     clearBtn.disabled = selected === null;
     const skills = readSkills(components);
-    renderList(skills);
-    level = levelControl(slots[selected], skills);
+    for (const button of tabButtons) button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+    renderList(tab === "skill" ? skills.map(skillEntry) : bagItems(slots)[tab].map(itemEntry));
+    const held = slots[selected]?.image ? readHeld(components, selected) : null;
+    level = levelControl(slots[selected], skills, held);
     levelEl.hidden = !level;
     if (level) {
       setText(levelText, `Lv ${level.level}`);
@@ -326,6 +397,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
 
   const open = (index = null) => {
     selected = index;
+    bag = null;
     windowEl.hidden = false;
     render();
   };
@@ -340,11 +412,27 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     clearSlot(components, selected);
     render();
   });
-  // One listener on the list: its entries are rebuilt as skills change.
+  for (const button of tabButtons) {
+    listen(button, "click", () => {
+      tab = button.dataset.tab;
+      bag = null;
+      entriesEl.scrollTop = 0;
+      render();
+    });
+  }
+  // One listener on the list: its entries are rebuilt as they change.
   listen(entriesEl, "click", (event) => {
     const entry = event.target.closest(".ss-entry");
     if (!entry || selected === null) return;
-    placeSkill(api, selected, Number(entry.dataset.id));
+    const id = Number(entry.dataset.id);
+    if (tab === "skill") {
+      placeSkill(api, selected, id);
+    } else {
+      // Read afresh: the item may have been used up, or moved in the Bag, since it was listed.
+      bag = readBag(components, savedBagTab());
+      const item = bag[tab].find((candidate) => candidate.id === id);
+      if (item) placeItem(api, selected, item.index);
+    }
     render();
   });
   const changeLevel = (step) => {

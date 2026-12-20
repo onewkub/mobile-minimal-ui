@@ -165,6 +165,15 @@ export function readBag(components, rememberedTab) {
   return { use: of("use"), equip: of("equip") };
 }
 
+/** Cheap to read, and different after most Bag changes: what the open tab shows and the
+ * client's item total. Reading the whole Bag reopens its tabs, so it waits for this. */
+export function bagStamp(components) {
+  const root = bagRoot(components);
+  const shown = [...(root?.querySelectorAll(".container .content .item") || [])]
+    .map((el) => `${el.getAttribute("data-index")}:${el.querySelector(".count")?.textContent || ""}`);
+  return `${root?.querySelector(".ncnt")?.textContent || ""}|${shown.join()}`;
+}
+
 /** `bagIndex` is the item's place in the Bag; the slot keeps its item type. */
 export function placeItem(api, index, bagIndex) {
   return Boolean(api?.actions?.perform?.("shortcut:assign", { slot: index, kind: "item", id: bagIndex }));
