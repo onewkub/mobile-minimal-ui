@@ -99,7 +99,7 @@ export const SHORTCUT_SLOTS_CSS = `
     min-height: 40px;
     border-radius: 8px;
     border: 1px solid var(--moba-c-line-25);
-    background: var(--moba-c-close-btn-bg-08);
+    background: linear-gradient(180deg, var(--moba-c-tile-top), var(--moba-c-tile-bottom));
     color: var(--moba-c-text-soft);
     font-size: 12px;
     font-weight: 700;
