@@ -32,7 +32,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         pointer-events: none;
         z-index: 1410;
         font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-        color: #f8fafc;
+        color: var(--moba-hud-text);
         user-select: none;
         -webkit-user-select: none;
       }
@@ -51,18 +51,18 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: clamp(206px, 24vw, 248px);
         padding: 9px 11px;
         border-radius: 16px;
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(12, 18, 34, 0.82));
-        border: 1.5px solid rgba(191, 219, 254, 0.36);
+        background: var(--moba-hud-card-bg);
+        border: 1.5px solid var(--moba-hud-card-line);
         backdrop-filter: var(--moba-blur-md, none);
-        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.38);
+        box-shadow: var(--moba-hud-card-shadow);
         cursor: pointer;
         transition: border-color 0.15s ease, transform 0.1s ease;
       }
-      .vitals-card:hover { border-color: rgba(147, 197, 253, 0.72); }
+      .vitals-card:hover { border-color: var(--moba-hud-card-line-hover); }
       .vitals-card:active { transform: scale(0.985); }
       .vitals-card.active {
-        border-color: #93c5fd;
-        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.32), 0 8px 24px rgba(8, 13, 24, 0.44);
+        border-color: var(--moba-hud-card-line-active);
+        box-shadow: var(--moba-hud-card-shadow-active);
       }
 
       .vitals-head {
@@ -75,14 +75,14 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        background: linear-gradient(145deg, rgba(96, 165, 250, 0.42), rgba(30, 58, 138, 0.62));
-        border: 1.5px solid rgba(191, 219, 254, 0.72);
+        background: var(--moba-hud-badge-bg);
+        border: 1.5px solid var(--moba-hud-badge-line);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
         overflow: hidden;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        box-shadow: var(--moba-hud-badge-shadow);
       }
       .job-badge img {
         width: 24px;
@@ -90,7 +90,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         object-fit: contain;
         image-rendering: pixelated;
       }
-      .job-badge svg { width: 18px; height: 18px; color: #e0f2fe; }
+      .job-badge svg { width: 18px; height: 18px; color: var(--moba-hud-badge-icon); }
       .id-meta { flex: 1; min-width: 0; }
       .id-row {
         display: flex;
@@ -101,11 +101,11 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       .char-name {
         font-size: 13px;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--moba-hud-name-text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+        text-shadow: var(--moba-hud-name-text-shadow);
       }
       .char-lv {
         font-size: 10.5px;
@@ -113,15 +113,15 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         font-variant-numeric: tabular-nums;
         padding: 1px 6px;
         border-radius: 999px;
-        background: rgba(59, 130, 246, 0.32);
-        border: 1px solid rgba(147, 197, 253, 0.45);
-        color: #dbeafe;
+        background: var(--moba-hud-level-bg);
+        border: 1px solid var(--moba-hud-level-line);
+        color: var(--moba-hud-level-text);
         flex-shrink: 0;
       }
       .char-job {
         font-size: 10.5px;
         font-weight: 600;
-        color: #cbd5e1;
+        color: var(--moba-hud-job-text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -132,15 +132,15 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         position: relative;
         height: 16px;
         border-radius: 999px;
-        background: rgba(12, 18, 30, 0.68);
-        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: var(--moba-hud-track-bg);
+        border: 1px solid var(--moba-hud-track-line);
         overflow: hidden;
         margin-bottom: 5px;
       }
       .meter-pill.meter-exp {
         height: 13px;
         margin-bottom: 4px;
-        border-color: rgba(255, 255, 255, 0.18);
+        border-color: var(--moba-hud-track-line-faint);
       }
       .meter-pill.meter-last { margin-bottom: 0; }
       .fill-hp, .fill-sp, .fill-bexp, .fill-jexp {
@@ -151,10 +151,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         transition: width 0.14s linear;
       }
       .fill-hp, .fill-sp { width: 100%; }
-      .fill-hp { background: linear-gradient(90deg, #22c55e, #4ade80); }
-      .fill-sp { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
-      .fill-bexp { background: linear-gradient(90deg, #d97706, #fbbf24); }
-      .fill-jexp { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+      .fill-hp { background: var(--moba-hud-fill-hp); }
+      .fill-sp { background: var(--moba-hud-fill-sp); }
+      .fill-bexp { background: var(--moba-hud-fill-bexp); }
+      .fill-jexp { background: var(--moba-hud-fill-jexp); }
       .meter-text {
         position: relative;
         z-index: 1;
@@ -166,8 +166,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         font-size: 10px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        color: #ffffff;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+        color: var(--moba-hud-meter-text);
+        text-shadow: var(--moba-hud-meter-text-shadow);
       }
       .meter-pill.meter-exp .meter-text {
         font-size: 9px;
@@ -183,10 +183,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: clamp(160px, 16vw, 210px);
         padding: 7px 11px 8px;
         border-radius: 14px;
-        background: linear-gradient(135deg, rgba(30, 16, 24, 0.88), rgba(15, 23, 42, 0.84));
-        border: 1.5px solid rgba(248, 113, 113, 0.52);
+        background: var(--moba-hud-target-bg);
+        border: 1.5px solid var(--moba-hud-target-line);
         backdrop-filter: var(--moba-blur-md, none);
-        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42);
+        box-shadow: var(--moba-hud-float-shadow);
         display: flex;
         flex-direction: column;
         gap: 5px;
@@ -199,29 +199,29 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       }
       .target-card[hidden] { display: none; }
       .target-card.is-neutral {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(12, 18, 34, 0.82));
-        border-color: rgba(191, 219, 254, 0.36);
+        background: var(--moba-hud-card-bg);
+        border-color: var(--moba-hud-card-line);
       }
       .target-name {
         font-size: 12.5px;
         font-weight: 700;
         line-height: 1.2;
-        color: #fef2f2;
+        color: var(--moba-hud-target-text);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        text-shadow: var(--moba-hud-text-shadow);
       }
       .target-card.is-neutral .target-name {
-        color: #f8fafc;
+        color: var(--moba-hud-neutral-text);
       }
       .target-hp-pill {
         position: relative;
         height: 15px;
         border-radius: 999px;
-        background: rgba(12, 18, 30, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: var(--moba-hud-target-track-bg);
+        border: 1px solid var(--moba-hud-target-track-line);
         overflow: hidden;
       }
       .target-hp-pill[hidden] { display: none; }
@@ -230,7 +230,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         inset: 0 auto 0 0;
         width: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #dc2626, #f87171);
+        background: var(--moba-hud-fill-target);
         transition: width 0.14s linear;
       }
       .target-hp-text {
@@ -244,8 +244,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         font-size: 9.5px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        color: #ffffff;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+        color: var(--moba-hud-meter-text);
+        text-shadow: var(--moba-hud-target-hp-text-shadow);
       }
 
       /* TOP-RIGHT: Floating Icons (Bag, Equip, Skills, Quest, Shop, Menu) beside Minimap */
@@ -268,7 +268,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         border-radius: 12px;
         background: transparent;
         border: 1px solid transparent;
-        color: #f8fafc;
+        color: var(--moba-hud-text);
         font-family: inherit;
         cursor: pointer;
         touch-action: manipulation;
@@ -280,13 +280,13 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: clamp(30px, 3.6vw, 36px);
         height: clamp(30px, 3.6vw, 36px);
         border-radius: 11px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76));
-        border: 1.5px solid rgba(191, 219, 254, 0.34);
+        background: var(--moba-hud-tile-bg);
+        border: 1.5px solid var(--moba-hud-tile-line);
         backdrop-filter: var(--moba-blur-md, none);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 12px rgba(8, 13, 24, 0.32);
+        box-shadow: var(--moba-hud-tile-shadow);
         transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
       }
       .q-float-ico img {
@@ -298,20 +298,20 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       .q-float-ico svg {
         width: 18px;
         height: 18px;
-        color: #f1f5f9;
+        color: var(--moba-hud-tile-icon);
         pointer-events: none;
       }
       .q-float-lbl {
         font-size: 10px;
         font-weight: 700;
         line-height: 1;
-        color: #f8fafc;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 5px rgba(0, 0, 0, 0.65);
+        color: var(--moba-hud-label-text);
+        text-shadow: var(--moba-hud-label-text-shadow);
       }
       .q-float.active .q-float-ico {
-        background: linear-gradient(180deg, rgba(96, 165, 250, 0.52), rgba(37, 99, 235, 0.68));
-        border-color: #ffffff;
-        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.45), 0 6px 16px rgba(37, 99, 235, 0.42);
+        background: var(--moba-hud-tile-active-bg);
+        border-color: var(--moba-hud-tile-active-line);
+        box-shadow: var(--moba-hud-tile-active-shadow);
       }
 
       /* BOTTOM-CENTER: In-Game Chat Bar */
@@ -323,10 +323,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: min(320px, calc(100vw - 2 * var(--moba-edge-x) - 520px));
         min-width: 200px;
         border-radius: 16px;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.84), rgba(12, 18, 34, 0.9));
-        border: 1px solid rgba(191, 219, 254, 0.28);
+        background: var(--moba-hud-chat-bg);
+        border: 1px solid var(--moba-hud-chat-line-border);
         backdrop-filter: var(--moba-blur-md, none);
-        box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42);
+        box-shadow: var(--moba-hud-float-shadow);
         overflow: hidden;
         pointer-events: auto;
       }
@@ -345,19 +345,19 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       .chat-line {
         font-size: 11px;
         line-height: 1.25;
-        color: #e2e8f0;
+        color: var(--moba-hud-chat-text);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        text-shadow: var(--moba-hud-text-shadow);
       }
       .chat-input-row {
         display: flex;
         align-items: center;
         gap: 6px;
         padding: 4px 8px;
-        background: rgba(15, 23, 42, 0.56);
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        background: var(--moba-hud-chat-input-bg);
+        border-top: 1px solid var(--moba-hud-chat-divider);
       }
       .chat-input {
         flex: 1;
@@ -365,21 +365,21 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         background: transparent;
         border: none;
         outline: none;
-        color: #ffffff;
+        color: var(--moba-hud-chat-input-text);
         font-family: inherit;
         font-size: 11.5px;
         font-weight: 500;
         user-select: text;
         -webkit-user-select: text;
       }
-      .chat-input::placeholder { color: rgba(203, 213, 225, 0.68); }
+      .chat-input::placeholder { color: var(--moba-hud-chat-placeholder); }
       .chat-send-btn {
         height: 22px;
         padding: 0 9px;
         border-radius: 999px;
-        border: 1px solid rgba(191, 219, 254, 0.45);
-        background: linear-gradient(180deg, #60a5fa, #3b82f6);
-        color: #ffffff;
+        border: 1px solid var(--moba-hud-send-line);
+        background: var(--moba-hud-send-bg);
+        color: var(--moba-hud-send-text);
         font-size: 10px;
         font-weight: 700;
         cursor: pointer;
@@ -416,10 +416,10 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #fff;
-        background: radial-gradient(circle at 30% 25%, rgba(51, 65, 85, 0.78), rgba(15, 23, 42, 0.88));
-        border: 1.5px solid rgba(191, 219, 254, 0.42);
-        box-shadow: 0 6px 16px rgba(8, 13, 24, 0.42);
+        color: var(--moba-hud-orb-text);
+        background: var(--moba-hud-orb-bg);
+        border: 1.5px solid var(--moba-hud-orb-line);
+        box-shadow: var(--moba-hud-orb-shadow);
         backdrop-filter: var(--moba-blur-md, none);
         background-position: center;
         background-repeat: no-repeat;
@@ -430,21 +430,20 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       }
       .orb:active, .orb.aiming {
         transform: scale(0.92);
-        border-color: #ffffff;
-        box-shadow: 0 0 14px rgba(96, 165, 250, 0.55);
+        border-color: var(--moba-hud-orb-press-line);
+        box-shadow: var(--moba-hud-orb-press-glow);
       }
       .orb-atk {
         right: 4px;
         bottom: 4px;
         width: 78px;
         height: 78px;
-        background: linear-gradient(180deg, #6ba3ff 0%, #467cf5 52%, #3162d9 100%);
-        border: 2.5px solid rgba(224, 240, 255, 0.94);
+        background: var(--moba-hud-atk-bg);
+        border: 2.5px solid var(--moba-hud-atk-line);
         box-shadow:
-          inset 0 2px 6px rgba(255, 255, 255, 0.5),
-          inset 0 -4px 8px rgba(15, 23, 42, 0.32),
-          0 8px 24px rgba(37, 99, 235, 0.52);
+          var(--moba-hud-atk-shadow);
       }
+      .orb-atk:active, .orb-atk.aiming { border-color: var(--moba-hud-atk-press-line); }
       .orb-sub {
         width: 42px;
         height: 42px;
@@ -470,8 +469,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         right: -3px;
         padding: 1px 5px;
         border-radius: 999px;
-        background: rgba(15, 23, 42, 0.9);
-        border: 1px solid rgba(191, 219, 254, 0.4);
+        background: var(--moba-hud-key-bg);
+        border: 1px solid var(--moba-hud-key-line);
         font-size: 9px;
         line-height: 1.1;
       }
@@ -498,15 +497,15 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.78));
-        border: 1.5px solid rgba(191, 219, 254, 0.42);
-        color: #e0f2fe;
+        background: var(--moba-hud-row-bg);
+        border: 1.5px solid var(--moba-hud-orb-line);
+        color: var(--moba-hud-row-icon);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         backdrop-filter: var(--moba-blur-md, none);
-        box-shadow: 0 4px 12px rgba(8, 13, 24, 0.35);
+        box-shadow: var(--moba-hud-row-shadow);
       }
       .row-btn:active { transform: scale(0.92); }
       .row-btn svg { width: 16px; height: 16px; pointer-events: none; }
@@ -517,9 +516,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: 16px;
         height: 16px;
         border-radius: 50%;
-        background: #3b82f6;
-        border: 1.5px solid #ffffff;
-        color: #ffffff;
+        background: var(--moba-hud-row-badge-bg);
+        border: 1.5px solid var(--moba-hud-row-badge-line);
+        color: var(--moba-hud-row-badge-text);
         font-size: 9.5px;
         font-weight: 800;
         display: flex;
@@ -533,9 +532,9 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         bottom: 256px;
         padding: 7px 14px;
         border-radius: 999px;
-        background: rgba(220, 38, 38, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.75);
-        color: #fff;
+        background: var(--moba-hud-cancel-bg);
+        border: 1px solid var(--moba-hud-cancel-line);
+        color: var(--moba-hud-cancel-text);
         font-size: 11.5px;
         font-weight: 700;
         backdrop-filter: var(--moba-blur-sm, none);
@@ -547,16 +546,16 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         bottom: 256px;
         padding: 7px 14px;
         border-radius: 999px;
-        background: rgba(15, 23, 42, 0.86);
-        border: 1px solid rgba(147, 197, 253, 0.75);
-        color: #fff;
+        background: var(--moba-hud-hint-bg);
+        border: 1px solid var(--moba-hud-hint-line);
+        color: var(--moba-hud-hint-text);
         font-size: 11.5px;
         font-weight: 700;
         white-space: nowrap;
         pointer-events: none;
       }
       .cast-hint[hidden] { display: none; }
-      .cancel-zone.hot { transform: scale(1.1); background: rgba(239, 68, 68, 0.94); }
+      .cancel-zone.hot { transform: scale(1.1); background: var(--moba-hud-cancel-hot-bg); }
 
       .aim-tether {
         position: fixed;
@@ -567,12 +566,12 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       }
       .aim-tether[hidden] { display: none; }
       .aim-tether line {
-        stroke: rgba(147, 197, 253, 0.72);
+        stroke: var(--moba-hud-tether);
         stroke-width: 2.5;
         stroke-dasharray: 6 5;
         stroke-linecap: round;
       }
-      .aim-tether.cancelling line { stroke: rgba(248, 113, 113, 0.85); }
+      .aim-tether.cancelling line { stroke: var(--moba-hud-tether-cancel); }
 
       .aim-reticle {
         position: fixed;
@@ -581,15 +580,15 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         margin-left: -38px;
         margin-top: -38px;
         border-radius: 999px;
-        border: 2px solid rgba(147, 197, 253, 0.95);
-        background: rgba(59, 130, 246, 0.16);
-        box-shadow: 0 0 22px rgba(96, 165, 250, 0.45), inset 0 0 12px rgba(191, 219, 254, 0.25);
+        border: 2px solid var(--moba-hud-reticle-line);
+        background: var(--moba-hud-reticle-fill);
+        box-shadow: var(--moba-hud-reticle-glow);
         pointer-events: none;
       }
       .aim-reticle.cancelling {
-        border-color: rgba(248, 113, 113, 0.95);
-        background: rgba(239, 68, 68, 0.18);
-        box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+        border-color: var(--moba-hud-reticle-cancel-line);
+        background: var(--moba-hud-reticle-cancel-fill);
+        box-shadow: var(--moba-hud-reticle-cancel-glow);
       }
       .aim-reticle::after {
         content: "";
@@ -598,7 +597,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         width: 8px; height: 8px;
         margin: -4px 0 0 -4px;
         border-radius: 999px;
-        background: #fff;
+        background: var(--moba-hud-reticle-dot);
       }
       .aim-reticle[hidden] { display: none; }
     </style>
@@ -1439,7 +1438,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       lastSlotTips[slotIdx] = tip;
       btn.classList.toggle("has-icon", Boolean(image));
       btn.style.backgroundImage = image
-        ? `${image}, radial-gradient(circle at 30% 25%, rgba(51, 65, 85, 0.78), rgba(15, 23, 42, 0.88))`
+        ? `${image}, var(--moba-hud-orb-bg)`
         : "";
       if (lblEl) lblEl.textContent = image ? "" : `F${slotIdx + 1}`;
       btn.setAttribute(

@@ -7,7 +7,9 @@ import {
   GLASS_BLUR_STORAGE_KEY,
   readGlassBlurPref,
   applyGlassBlurPref,
+  activeHudTheme,
   activeTheme,
+  chooseHudTheme,
   chooseTheme,
 } from "./theme.js";
 
@@ -777,6 +779,7 @@ export function mountSettingsHub({ api, listen, components }) {
     const uiScale = readScaleState();
     const glassBlur = readGlassBlurPref();
     const theme = activeTheme();
+    const hudTheme = activeHudTheme();
     const needsReload = layout.mode !== initialLayoutMode;
 
     displayPane.innerHTML = `
@@ -809,11 +812,21 @@ export function mountSettingsHub({ api, listen, components }) {
       <div class="setting-row">
         <div class="s-meta">
           <div class="s-label">Theme</div>
-          <div class="s-desc">Look of windows and menus (the HUD stays dark)</div>
+          <div class="s-desc">Look of windows and menus</div>
         </div>
         <div class="seg-group" role="group" aria-label="Theme">
           <button type="button" class="seg-btn${theme === "light" ? " active" : ""}" aria-pressed="${theme === "light"}" data-theme-choice="light">Light</button>
           <button type="button" class="seg-btn${theme === "dark" ? " active" : ""}" aria-pressed="${theme === "dark"}" data-theme-choice="dark">Dark</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">HUD Theme</div>
+          <div class="s-desc">Look of the controls over the game world</div>
+        </div>
+        <div class="seg-group" role="group" aria-label="HUD Theme">
+          <button type="button" class="seg-btn${hudTheme === "light" ? " active" : ""}" aria-pressed="${hudTheme === "light"}" data-hud-theme-choice="light">Light</button>
+          <button type="button" class="seg-btn${hudTheme === "dark" ? " active" : ""}" aria-pressed="${hudTheme === "dark"}" data-hud-theme-choice="dark">Dark</button>
         </div>
       </div>
       <div class="setting-row">
@@ -861,6 +874,12 @@ export function mountSettingsHub({ api, listen, components }) {
     const themeBtn = e.target.closest("[data-theme-choice]");
     if (themeBtn) {
       chooseTheme(themeBtn.dataset.themeChoice);
+      renderDisplay();
+      return;
+    }
+    const hudThemeBtn = e.target.closest("[data-hud-theme-choice]");
+    if (hudThemeBtn) {
+      chooseHudTheme(hudThemeBtn.dataset.hudThemeChoice);
       renderDisplay();
       return;
     }

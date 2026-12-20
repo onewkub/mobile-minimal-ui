@@ -1,25 +1,34 @@
 // Theme of Windows and Pregame Screens, and the shared Window surface. Colors come from the
 // tokens in theme-tokens.js; a literal color in a Window style is a bug in one of the Themes.
 import { THEME_TOKENS } from "./theme-tokens.js";
+import { HUD_TOKENS } from "./hud-tokens.js";
 
 export const THEME_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:theme";
 export const THEMES = Object.freeze(["light", "dark"]);
 export const DEFAULT_THEME = "light";
 
-export function readThemePref() {
+function readChoice(key, fallback) {
   try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return THEMES.includes(stored) ? stored : DEFAULT_THEME;
+    const stored = localStorage.getItem(key);
+    return THEMES.includes(stored) ? stored : fallback;
   } catch {
-    return DEFAULT_THEME;
+    return fallback;
   }
 }
 
-export function saveThemePref(theme) {
+function saveChoice(key, theme) {
   if (!THEMES.includes(theme)) return;
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    localStorage.setItem(key, theme);
   } catch {}
+}
+
+export function readThemePref() {
+  return readChoice(THEME_STORAGE_KEY, DEFAULT_THEME);
+}
+
+export function saveThemePref(theme) {
+  saveChoice(THEME_STORAGE_KEY, theme);
 }
 
 let appliedTheme = DEFAULT_THEME;
@@ -50,6 +59,38 @@ export function applyTheme(theme = readThemePref()) {
 export function chooseTheme(theme) {
   saveThemePref(theme);
   applyTheme(theme);
+}
+
+// The HUD Theme is chosen apart from the Theme. It starts Dark, so an update never turns a
+// player's HUD light by itself.
+export const HUD_THEME_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:hud-theme";
+export const DEFAULT_HUD_THEME = "dark";
+
+export function readHudThemePref() {
+  return readChoice(HUD_THEME_STORAGE_KEY, DEFAULT_HUD_THEME);
+}
+
+export function saveHudThemePref(theme) {
+  saveChoice(HUD_THEME_STORAGE_KEY, theme);
+}
+
+let appliedHudTheme = DEFAULT_HUD_THEME;
+
+/** The HUD Theme on screen now, which is also right when storage is blocked. */
+export function activeHudTheme() {
+  return appliedHudTheme;
+}
+
+export function applyHudTheme(theme = readHudThemePref()) {
+  const rootStyle = document?.documentElement?.style;
+  if (!rootStyle) return;
+  appliedHudTheme = THEMES.includes(theme) ? theme : DEFAULT_HUD_THEME;
+  for (const [name, value] of Object.entries(HUD_TOKENS[appliedHudTheme])) rootStyle.setProperty(name, value);
+}
+
+export function chooseHudTheme(theme) {
+  saveHudThemePref(theme);
+  applyHudTheme(theme);
 }
 
 export const GLASS_BLUR_STORAGE_KEY = "ragnarok:plugin:moba-minimal-ui:glass-blur";

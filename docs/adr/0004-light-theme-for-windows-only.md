@@ -1,6 +1,6 @@
 # Light Theme for Windows and Pregame Screens, Not the HUD
 
-Status: accepted
+Status: accepted. The part that keeps the HUD dark in every case is superseded by [ADR 0005](0005-hud-has-its-own-light-or-dark-choice.md).
 
 The mod's dark glass look did not match the game's own white windows with periwinkle title bars, so we add a **Light** Theme modelled on those classic windows and keep **Dark** as a choice in the **Settings Hub**, with Light as the default. The Theme applies to **Windows** and **Pregame Screens** only: the **HUD** stays dark glass in both, because white controls are hard to see over bright maps and large white buttons get in the way during combat.
 

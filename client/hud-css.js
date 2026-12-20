@@ -1,14 +1,14 @@
 // CSS for the HUD parts of the client's own components (announcements, minimap, buff icons,
-// quest tracker, Movement Joystick). The HUD looks the same in either Theme, so these colors
-// stay literal: do not move them to Theme tokens.
+// quest tracker, Movement Joystick). Colors come from the HUD tokens in hud-tokens.js, never
+// from the Window Theme tokens.
 
 export const ANNOUNCE_CSS = `
         :host([data-moba-announce="1"]) #announce:empty,
         :host([data-moba-announce="1"]:empty) { display: none !important; }
         :host([data-moba-announce="1"]) #announce {
-          background: rgba(15, 23, 42, 0.72) !important;
-          border-bottom: 1px solid rgba(191, 219, 254, 0.25) !important;
-          color: #f8fafc !important;
+          background: var(--moba-hud-announce-bg) !important;
+          border-bottom: 1px solid var(--moba-hud-announce-line) !important;
+          color: var(--moba-hud-announce-text) !important;
         }
       `;
 
@@ -23,12 +23,20 @@ export const MINIMAP_CSS = `
           z-index: 1450 !important;
           border-radius: 16px !important;
           overflow: hidden !important;
-          border: 1.5px solid rgba(191, 219, 254, 0.38) !important;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.86), rgba(15, 23, 42, 0.76)) !important;
-          box-shadow: 0 8px 24px rgba(8, 13, 24, 0.42) !important;
+          border: 1.5px solid var(--moba-hud-minimap-line) !important;
+          background: var(--moba-hud-minimap-bg) !important;
+          box-shadow: var(--moba-hud-float-shadow) !important;
           backdrop-filter: var(--moba-blur-md, none) !important;
           transform: scale(clamp(0.86, min(calc(100vw / 1150), calc(100dvh / 660)), 1.12));
           transform-origin: top right;
+        }
+        /* The client draws these for its dark minimap: white figures and pale icons. */
+        #MiniMapV2 .info_container .coordinates {
+          color: var(--moba-hud-minimap-coord) !important;
+          text-shadow: var(--moba-hud-minimap-coord-shadow) !important;
+        }
+        #MiniMapV2 .info_container ui-button {
+          filter: var(--moba-hud-minimap-button-filter) !important;
         }
       `;
 
@@ -65,8 +73,8 @@ export const STATUS_ICONS_CSS = `
           width: 24px !important;
           height: 24px !important;
           border-radius: 6px !important;
-          background: rgba(0, 0, 0, 0.45) !important;
-          border: 1px solid rgba(255, 255, 255, 0.22) !important;
+          background: var(--moba-hud-buff-bg) !important;
+          border: 1px solid var(--moba-hud-buff-line) !important;
           overflow: hidden !important;
         }
         #StatusIcons canvas, #StatusIcons img {
@@ -95,9 +103,9 @@ export const QUEST_TRACKER_CSS = `
           z-index: 1410 !important;
           pointer-events: none !important;
           border-radius: 12px !important;
-          border: 1px solid rgba(191, 219, 254, 0.3) !important;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(15, 23, 42, 0.76)) !important;
-          box-shadow: 0 6px 18px rgba(8, 13, 24, 0.38) !important;
+          border: 1px solid var(--moba-hud-quest-line) !important;
+          background: var(--moba-hud-quest-bg) !important;
+          box-shadow: var(--moba-hud-quest-shadow) !important;
           backdrop-filter: var(--moba-blur-md, none) !important;
         }
         :host([data-moba-quest-hud="1"]):has(.quest-window-ul:empty) {
@@ -115,7 +123,7 @@ export const QUEST_TRACKER_CSS = `
           list-style: none !important;
           margin: 0 !important;
           padding: 0 !important;
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+          text-shadow: var(--moba-hud-quest-text-shadow) !important;
         }
         #QuestWindow .quest-window-li {
           list-style: none !important;
@@ -125,7 +133,7 @@ export const QUEST_TRACKER_CSS = `
           margin-top: 0 !important;
         }
         #QuestWindow .quest-window-li-title {
-          color: #fde047 !important;
+          color: var(--moba-hud-quest-title) !important;
           font-size: 11px !important;
           font-weight: 700 !important;
           line-height: 1.25 !important;
@@ -134,14 +142,14 @@ export const QUEST_TRACKER_CSS = `
           text-overflow: ellipsis !important;
         }
         #QuestWindow .quest-window-li-summary {
-          color: #e2e8f0 !important;
+          color: var(--moba-hud-quest-summary) !important;
           font-size: 10px !important;
           line-height: 1.25 !important;
           word-break: break-word !important;
         }
         #QuestWindow .quest-window-li-monster {
           font-size: 9.5px !important;
-          color: #cbd5e1 !important;
+          color: var(--moba-hud-quest-monster) !important;
           line-height: 1.25 !important;
         }
         #QuestWindow .quest-window-li-monster ul {
@@ -171,16 +179,16 @@ export const buildJoystickCss = (edgeX, edgeY) => `
         }
         #MobileUI[id] #joystickBase {
           pointer-events: none !important;
-          border: 1.5px solid rgba(191, 219, 254, 0.44) !important;
-          background: rgba(15, 23, 42, 0.62) !important;
-          box-shadow: 0 6px 20px rgba(8, 13, 24, 0.4), inset 0 0 14px rgba(147, 197, 253, 0.12) !important;
+          border: 1.5px solid var(--moba-hud-joy-line) !important;
+          background: var(--moba-hud-joy-bg) !important;
+          box-shadow: var(--moba-hud-joy-shadow) !important;
           backdrop-filter: var(--moba-blur-md, none) !important;
         }
         #MobileUI[id] #joystickThumb {
           width: 48px !important;
           height: 48px !important;
-          background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #93c5fd 55%, #3b82f6 100%) !important;
-          border: 2px solid #ffffff !important;
-          box-shadow: 0 4px 14px rgba(37, 99, 235, 0.52) !important;
+          background: var(--moba-hud-joy-thumb-bg) !important;
+          border: 2px solid var(--moba-hud-joy-thumb-line) !important;
+          box-shadow: var(--moba-hud-joy-thumb-shadow) !important;
         }
       `;

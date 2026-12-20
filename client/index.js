@@ -1,5 +1,5 @@
 import { ICONS } from "./icons.js";
-import { applyGlassBlurPref, applyTheme, buildWinLoginBackgroundCss } from "./theme.js";
+import { applyGlassBlurPref, applyHudTheme, applyTheme, buildWinLoginBackgroundCss } from "./theme.js";
 import { createWindowStyler } from "./windows.js";
 import { listenerOptions } from "./win-helpers.js";
 import { arrangeWindows, createCharacterWindowFollower, createItemWindowFollower } from "./window-arrangement.js";
@@ -27,6 +27,7 @@ function isMobileLayout() {
 export default function mobaMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
   applyTheme();
+  applyHudTheme();
   applyGlassBlurPref();
 
   const abort = new AbortController();
