@@ -2,6 +2,7 @@ import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost } from "./windows.js";
 import { arrangeWindows, isCharacterWindowOpen, toggleCharacterWindow } from "./window-arrangement.js";
 import { createMenuDrawer } from "./win-menu.js";
 import { bindFullscreenButton } from "./fullscreen.js";
+import { isEnemy, isGone, planCast, readSkillIds, skillKind } from "./skill-cast.js";
 
 export function mountMobaHud({ api, listen, components, icons, settingsHub, onVisibilityChange }) {
   let activeRow = Math.max(0, Math.min(3, Number(api.preferences.get("row", 0)) || 0));
@@ -776,6 +777,31 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     );
   }
 
+  // The client works out which cell and actor are under the pointer while it draws
+  // a frame, so a press sent along with the move lands where the last one was.
+  // 40 ms covers a frame at the client's 30 FPS limit.
+  let unmounted = false;
+  api.cleanup(() => { unmounted = true; });
+  function clickCanvas(x, y, { onlyIf, then } = {}) {
+    dispatchCanvasEvent("mousemove", x, y);
+    const start = performance.now();
+    let frames = 0;
+    const press = () => {
+      if (unmounted) return;
+      if (++frames < 2 || performance.now() - start < 40) {
+        requestAnimationFrame(press);
+        return;
+      }
+      if (!onlyIf || onlyIf()) {
+        dispatchCanvasEvent("mousedown", x, y);
+        dispatchCanvasEvent("mouseup", x, y);
+        dispatchCanvasEvent("click", x, y);
+      }
+      then?.();
+    };
+    requestAnimationFrame(press);
+  }
+
   const bindTap = (el, fn) => {
     if (!el) return;
     let pid = null;
@@ -1012,6 +1038,64 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     }
   };
 
+  // With touch targeting off, a targeted skill waits for a tap instead of going to the focus.
+  const castByHand = (cast) => {
+    if (!isTouchTargetingOn()) {
+      cast();
+      return;
+    }
+    const autoBtn = components.get("MobileUI")?.root?.querySelector("#toggleAutoTargetButton");
+    const wasAuto = Boolean(autoBtn?.classList.contains("active"));
+    getTouchTargetBtn().click();
+    cast();
+    getTouchTargetBtn()?.click();
+    if (wasAuto) autoBtn.click();
+  };
+
+  // Focus the nearest monster and start attacking it. Returns false when there is none.
+  const lockEnemy = () => {
+    const snapshot = () => api.snapshot?.() || {};
+    const { target } = snapshot();
+    // A monster that left the screen is focused and alive as far as the client knows,
+    // so it would be kept. Flipping auto targeting twice lets it go.
+    if (target && target.hp !== 0 && target.id <= 0) {
+      api.actions.perform("target");
+      api.actions.perform("target");
+      if (snapshot().target?.id <= 0) return false;
+    }
+    if (api.actions.attackNearest) api.actions.attackNearest();
+    else api.actions.perform("attack");
+    return isEnemy(snapshot().target, snapshot().player?.id);
+  };
+
+  const isSelectingTarget = () => Boolean(components.get("SkillTargetSelection")?.host?.isConnected);
+
+  let tapCount = 0;
+  function tapSlot(slotIdx) {
+    const tap = ++tapCount;
+    ensureTouchTargeting();
+    const index = activeRow * 9 + slotIdx;
+    const cast = () => api.actions.perform("shortcut", { index });
+    const slot = components.get("ShortCut")?.root?.querySelector(`.container[data-index="${index}"]`);
+    const kind = skillKind(slot?.getAttribute("data-tooltip"), readSkillIds(components));
+    const snapshot = api.snapshot?.() || {};
+    let plan = planCast(kind, snapshot.target, snapshot.player?.id);
+    if (plan === "lock") plan = lockEnemy() ? "cast" : "pick";
+    if (plan === "cast") {
+      cast();
+      return;
+    }
+    castByHand(cast);
+    if (plan !== "self") return;
+    // The camera keeps the character's feet at the middle of the screen.
+    const canvas = document.querySelector("canvas")?.getBoundingClientRect();
+    if (!canvas) return;
+    clickCanvas(canvas.left + canvas.width / 2, canvas.top + canvas.height / 2 - 30, {
+      // Another orb tapped within the wait has its own skill to aim.
+      onlyIf: () => tap === tapCount && isSelectingTarget(),
+    });
+  }
+
   for (const btn of shadow.querySelectorAll("[data-slot]")) {
     const slotIdx = Number(btn.dataset.slot);
     let state = null;
@@ -1093,18 +1177,13 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
         return;
       }
       if (wasAiming) {
-        dispatchCanvasEvent("mousedown", aimX, aimY);
-        dispatchCanvasEvent("mouseup", aimX, aimY);
-        dispatchCanvasEvent("click", aimX, aimY);
-        if (restoreTouchTargeting && !isTouchTargetingOn()) getTouchTargetBtn()?.click();
+        clickCanvas(aimX, aimY, {
+          then: () => {
+            if (restoreTouchTargeting && !isTouchTargetingOn()) getTouchTargetBtn()?.click();
+          },
+        });
       } else {
-        if (slotIdx < 4) {
-          ensureTouchTargeting();
-          if (!api.snapshot?.()?.target?.name) {
-            api.actions.perform("attack");
-          }
-        }
-        api.actions.perform("shortcut", { index: activeRow * 9 + slotIdx });
+        tapSlot(slotIdx);
       }
     };
 
@@ -1195,12 +1274,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     if (camDrag && e.pointerId === camDrag.id) {
       const { dragging, startX, startY } = camDrag;
       camDrag = null;
-      if (!cancelled && !dragging) {
-        dispatchCanvasEvent("mousemove", startX, startY);
-        dispatchCanvasEvent("mousedown", startX, startY);
-        dispatchCanvasEvent("mouseup", startX, startY);
-        dispatchCanvasEvent("click", startX, startY);
-      }
+      if (!cancelled && !dragging) clickCanvas(startX, startY);
     }
   };
   listen(window, "pointerup", (e) => endCamDrag(e, false));
@@ -1560,7 +1634,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       });
     }
 
-    const targetHidden = !state.target?.name;
+    const targetHidden = !state.target?.name || isGone(state.target);
     if (targetHidden !== prevHud.targetHidden) {
       prevHud.targetHidden = targetHidden;
       targetEl.hidden = targetHidden;

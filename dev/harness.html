@@ -569,7 +569,9 @@
       const slot = idx % 9;
       const hasIcon = slot === 2 || slot === 3 || slot === 4 || slot === 5;
       const bg = hasIcon ? (slot < 4 ? sampleSkillSvg : samplePotionSvg) : "";
-      return `<div class="container" data-index="${idx}" data-tooltip="Slot ${slot + 1}"><div class="img" style='${bg ? `background-image:${bg}` : ""}'></div></div>`;
+      // Names from the mock skill list, so the orbs act like an attack skill and a self skill.
+      const tip = slot === 2 ? "Bash" : slot === 3 ? "Endure" : `Slot ${slot + 1}`;
+      return `<div class="container" data-index="${idx}" data-tooltip="${tip}"><div class="img" style='${bg ? `background-image:${bg}` : ""}'></div></div>`;
     }).join("");
     const shortcutComp = createShadowComp("ShortCut", `
       <div id="ShortCut" class="ui-component-root" style="display:none;">
