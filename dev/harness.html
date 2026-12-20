@@ -135,6 +135,8 @@
       bagItem(10, 909, 3, 2, 90, "Jellopy", "#0d9488"),
       bagItem(11, 12210, 18, 3, 2, "Bubble Gum", "#db2777"),
     ];
+    // For checks that need the Bag to change, such as an item leaving it.
+    window.mockBag = mockBag;
 
     let mockScaleGlobal = 1;
     const mockScaleWindows = new Map([["BasicInfo", 1], ["ChatBox", 1], ["ShortCut", 1]]);
@@ -482,7 +484,8 @@
       });
       button.addEventListener("click", () => button.dispatchEvent(new Event("mousedown")));
     });
-    renderBag(0);
+    // It opens on the tab the client saved last, without highlighting it.
+    renderBag(JSON.parse(localStorage.getItem("InventoryV3"))?.tab || 0);
     // As the app's mobile-ui mod: the tapped entry is marked, for the toolbar to act on.
     const markSelected = (root, selector) => root.addEventListener("click", (event) => {
       const entry = event.target.closest?.(selector);
