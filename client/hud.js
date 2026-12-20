@@ -5,6 +5,8 @@ import { createShortcutSlotsWindow } from "./win-shortcut-slots.js";
 import { readSlot, slotElement, slotIndex } from "./shortcut-slots.js";
 import { bindFullscreenButton } from "./fullscreen.js";
 import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from "./skill-cast.js";
+import { mountCameraTouch } from "./camera-touch.js";
+import { applyButtonLift, readTouchPref } from "./touch-prefs.js";
 
 const LONG_PRESS_MS = 500;
 const CAST_HINT_MS = 1600;
@@ -418,7 +420,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       .moba-cluster {
         position: absolute;
         right: calc(env(safe-area-inset-right) + var(--moba-edge-x));
-        bottom: calc(env(safe-area-inset-bottom) + var(--moba-edge-y));
+        /* Lifted for the thumb, but never so far that the top of the cluster leaves the screen. */
+        bottom: calc(env(safe-area-inset-bottom) + var(--moba-edge-y) + min(var(--moba-button-lift, 0px), max(0px, 100dvh - 420px)));
         width: 290px;
         height: 248px;
         pointer-events: none;
@@ -746,6 +749,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   `;
   document.body.appendChild(hudHost);
   api.cleanup(() => hudHost.remove());
+  applyButtonLift(readTouchPref(api, "buttonLift"));
 
   for (const ev of [
     "pointerdown", "pointermove", "pointerup",
@@ -1244,94 +1248,16 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     listen(btn, "pointercancel", (e) => finish(e, true));
   }
 
-  // Tablet single-finger camera drag on empty canvas (yaw via api.actions.rotateCamera).
-  // Shield roBrowser Mobile.js (bubble-phase touchstart -> 200ms delayedClick walk)
-  // so dragging to rotate the camera never makes the character walk.
-  const activeCanvasTouches = new Set();
-  let camDrag = null;
-  let canvasTouchShield = false;
-  listen(
-    window,
-    "touchstart",
-    (e) => {
-      if (hudEl.hidden || e.touches.length !== 1 || e.target?.tagName !== "CANVAS") {
-        canvasTouchShield = false;
-        return;
-      }
-      canvasTouchShield = true;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    },
-    { capture: true, passive: false },
-  );
-  listen(
-    window,
-    "touchmove",
-    (e) => {
-      if (!canvasTouchShield) return;
-      if (e.touches.length > 1) {
-        canvasTouchShield = false;
-        return;
-      }
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    },
-    { capture: true, passive: false },
-  );
-  listen(
-    window,
-    "touchend",
-    (e) => {
-      if (!canvasTouchShield) return;
-      canvasTouchShield = false;
-      e.stopImmediatePropagation();
-    },
-    { capture: true, passive: false },
-  );
-
-  listen(window, "pointerdown", (e) => {
-    if (e.pointerType === "mouse") return;
-    activeCanvasTouches.add(e.pointerId);
-    if (activeCanvasTouches.size > 1) {
-      camDrag = null;
-      return;
-    }
-    if (hudEl.hidden || !e.isPrimary || e.target?.tagName !== "CANVAS") return;
-    camDrag = {
-      id: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      dragging: false,
-    };
+  const cameraTouch = mountCameraTouch({
+    api,
+    listen,
+    isActive: () => !hudEl.hidden,
+    clickCanvas,
+    isSelectingTarget,
   });
-  listen(window, "pointermove", (e) => {
-    if (!camDrag || e.pointerId !== camDrag.id) return;
-    if (activeCanvasTouches.size > 1) {
-      camDrag = null;
-      return;
-    }
-    if (!camDrag.dragging) {
-      if (Math.hypot(e.clientX - camDrag.startX, e.clientY - camDrag.startY) < 10) return;
-      camDrag.dragging = true;
-      camDrag.lastX = e.clientX;
-    }
-    const stepDx = e.clientX - camDrag.lastX;
-    camDrag.lastX = e.clientX;
-    if (stepDx !== 0) {
-      api.actions?.rotateCamera?.(stepDx * 0.35);
-    }
-  });
-  const endCamDrag = (e, cancelled = false) => {
-    activeCanvasTouches.delete(e.pointerId);
-    if (camDrag && e.pointerId === camDrag.id) {
-      const { dragging, startX, startY } = camDrag;
-      camDrag = null;
-      if (!cancelled && !dragging) clickCanvas(startX, startY);
-    }
-  };
-  listen(window, "pointerup", (e) => endCamDrag(e, false));
-  listen(window, "pointercancel", (e) => endCamDrag(e, true));
+  let zoomedMap = null;
+  let zoomTimer = 0;
+  api.cleanup(() => clearTimeout(zoomTimer));
 
   // Floating Movement Joystick: touch anywhere in bottom-left Touch Zone to center joystick under thumb
   const joyZone = shadow.querySelector("#moba-joy-zone");
@@ -1593,6 +1519,12 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       return;
     }
     ensureTouchTargeting();
+    if (state.map !== zoomedMap) {
+      zoomedMap = state.map;
+      clearTimeout(zoomTimer);
+      // The client sets the map's camera up after announcing the map.
+      zoomTimer = setTimeout(cameraTouch.restoreZoom, 800);
+    }
 
     const menuOpen = menuDrawer.isOpen();
     if (menuOpen !== prevHud.menuOpen) {

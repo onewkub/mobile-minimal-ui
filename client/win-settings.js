@@ -12,6 +12,7 @@ import {
   chooseHudTheme,
   chooseTheme,
 } from "./theme.js";
+import { TOUCH_PREFS, readTouchPref, writeTouchPref } from "./touch-prefs.js";
 
 export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
@@ -773,6 +774,17 @@ export function mountSettingsHub({ api, listen, components }) {
     return winKey === "*" ? saved.all : saved.windows[winKey] ?? 1;
   };
 
+  const touchLabels = {};
+  const touchRange = (key, format, label) => {
+    const { min, max, step } = TOUCH_PREFS[key];
+    const value = readTouchPref(api, key);
+    touchLabels[key] = format;
+    return `<div class="range-wrap">
+          <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-touch-pref="${key}" aria-label="${label}" />
+          <span class="range-val" data-touch-pref-val="${key}">${format(value)}</span>
+        </div>`;
+  };
+
   let initialLayoutMode = readLayoutState().mode;
   const renderDisplay = () => {
     const layout = readLayoutState();
@@ -808,6 +820,20 @@ export function mountSettingsHub({ api, listen, components }) {
           <input type="range" min="0.85" max="1.25" step="0.05" value="${layout.scale}" data-control-scale="1" aria-label="Control size" />
           <span class="range-val" data-control-scale-val="1">${Math.round(layout.scale * 100)}%</span>
         </div>
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">Button Height</div>
+          <div class="s-desc">Raise the attack and skill buttons to where your thumb rests</div>
+        </div>
+        ${touchRange("buttonLift", (v) => `+${v}px`, "Button height")}
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">Camera Turn Speed</div>
+          <div class="s-desc">How far the camera turns when you drag the screen</div>
+        </div>
+        ${touchRange("turnSpeed", (v) => `${Math.round(v * 100)}%`, "Camera turn speed")}
       </div>
       <div class="setting-row">
         <div class="s-meta">
@@ -923,6 +949,13 @@ export function mountSettingsHub({ api, listen, components }) {
   });
 
   displayPane.addEventListener("input", (e) => {
+    const touchKey = e.target.dataset?.touchPref;
+    if (touchKey) {
+      const next = writeTouchPref(api, touchKey, e.target.value);
+      const out = displayPane.querySelector(`[data-touch-pref-val="${touchKey}"]`);
+      if (out) out.textContent = touchLabels[touchKey](next);
+      return;
+    }
     if (e.target.matches("[data-control-scale]")) {
       const val = snapStep(Number(e.target.value), 0.85, 1.25, 0.05);
       writeControlScale(val);
