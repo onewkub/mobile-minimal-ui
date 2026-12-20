@@ -528,13 +528,19 @@ export function escapeHtml(text) {
   }[c]));
 }
 
-/** Puts an Inventory item into a client window that takes items by drop. */
-export function dropInventoryItem(target, index) {
-  if (!target) return;
-  const payload = JSON.stringify({ type: "item", from: "Inventory", data: { index } });
+/** Drops a payload on a client element that takes drops, as a finished drag would. */
+export function dropPayload(target, data) {
+  if (!target) return false;
+  const payload = JSON.stringify(data);
   const drop = new Event("drop", { bubbles: true, cancelable: true });
   Object.defineProperty(drop, "dataTransfer", { value: { getData: () => payload } });
   target.dispatchEvent(drop);
+  return true;
+}
+
+/** Puts an Inventory item into a client window that takes items by drop. */
+export function dropInventoryItem(target, index) {
+  dropPayload(target, { type: "item", from: "Inventory", data: { index } });
 }
 
 /** Moves an item between the client's windows the way a drag does, so the client
