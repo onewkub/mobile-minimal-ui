@@ -1,6 +1,20 @@
-# moba-minimal-ui
+# mobile-minimal-ui
 
 Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a **Light** and a **Dark** Theme.
+
+## Screenshots
+
+Taken from the dev harness, so every item, skill and map is a stand-in and no Gravity asset is shown. To take them again, run `node dev/capture-screenshots.mjs`.
+
+![Touch HUD with joystick, skill orbs, HP/SP, minimap and Compact Chat Bar](docs/screenshots/hud.png)
+
+| Character Window | Equip + Inventory |
+| --- | --- |
+| ![Equipment and Status side by side](docs/screenshots/character.png) | ![Equipment and Inventory, Light Theme](docs/screenshots/equip-inventory.png) |
+
+| Dark Theme | Skill Tree |
+| --- | --- |
+| ![Equipment and Inventory, Dark Theme](docs/screenshots/equip-inventory-dark.png) | ![Skill Tree, Dark Theme](docs/screenshots/skill-tree.png) |
 
 ## Features
 
@@ -10,7 +24,7 @@ Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a *
   - Quick toolbar (`Bag`, `Equip`, `Skills`, `Quest`, `Shop`, `Menu`)
 - **Redesigned Split-Screen Windows (`client/windows.js`)**:
   - **54% / 46% Split Layout** with top HUD clearance so windows never overlap the HP/SP frame or top-right toolbar
-  - **Live Character + Stat View**: Open `Equip` (53% top-left) + `Status` (47% bottom-left) + `Inventory` (right) simultaneously to see Base Stats and Combat Stats update live while swapping gear
+  - **Character Window**: `Equip` and `Status` open side by side; with `Inventory` open beside `Equip`, `Status` stays underneath
   - **Readable Status Panel**: `13.5px` tabular typography, larger `+` upgrade buttons, and compact rows
   - **Clean Context-Aware Inventory Footer**: One `Quick Slot` button (hidden on the `Etc` tab) opens **Shortcut Slots** holding the picked item, and one tap places it in any of the 36 slots; **Assign** in the Skill Tree does the same for a skill
   - Styled modals, item info / card illustration viewer, skill tree, storage, and login screen
@@ -32,7 +46,7 @@ The Theme covers Windows and the login, character selection and character creati
 ## Project Structure
 
 ```text
-moba-minimal-ui/
+mobile-minimal-ui/
 ├── mod.json            # Mod metadata (name, version, app >=1.8.0, era: any)
 ├── sync-to-app.ps1     # Syntax-checks client/*.js and copies files to Ragnarok Offline state
 ├── CLAUDE.md           # Local development notes
@@ -57,10 +71,10 @@ moba-minimal-ui/
    .\sync-to-app.ps1
    ```
    This runs `node --check` on every `client/*.js` file and copies the mod to:
-   - `%APPDATA%\Ragnarok Offline\state\mods\moba-minimal-ui\`
-   - `%APPDATA%\Ragnarok Offline\state\assets\plugins\moba-minimal-ui\`
+   - `%APPDATA%\Ragnarok Offline\state\mods\mobile-minimal-ui\`
+   - `%APPDATA%\Ragnarok Offline\state\assets\plugins\mobile-minimal-ui\`
 
-   `data/` goes to the `mods\moba-minimal-ui\` folder only.
+   `data/` goes to the `mods\mobile-minimal-ui\` folder only.
 3. Click **Apply & restart** in the Ragnarok Offline desktop app so `robrowser-remoteclient` reloads the updated assets.
 
 ## Layout Activation
