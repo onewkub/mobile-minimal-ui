@@ -35,3 +35,48 @@ export function clearSlot(components, index) {
     data: { isSkill: false, ID: 0, count: 0 },
   });
 }
+
+/** The character's learned active skills, read from the client's skill list. Homunculus,
+ * Mercenary and Guild skills live in other components, so they are not listed. */
+export function readSkills(components) {
+  const root = (components.get("SkillListV2") || components.get("SkillList"))?.root;
+  const skills = new Map();
+  for (const row of root?.querySelectorAll(".content .skill[data-index]") || []) {
+    const id = Number(row.getAttribute("data-index"));
+    if (skills.has(id) || !row.classList.contains("active")) continue;
+    const selectable = Boolean(row.querySelector(".currentUp"));
+    // A selectable row shows the chosen level as current and the learned level as max.
+    const level = Number(row.querySelector(selectable ? ".level .max" : ".level .current")?.textContent);
+    skills.set(id, {
+      id,
+      name: row.querySelector(".name")?.childNodes[0]?.textContent.trim() || "",
+      icon: row.querySelector(".icon img")?.getAttribute("src") || "",
+      level,
+      selectable,
+    });
+  }
+  return [...skills.values()];
+}
+
+/** The level choice for a slot, or null. A slot names what it holds but not its id. */
+export function levelControl(slot, skills) {
+  if (!slot?.image) return null;
+  const skill = skills.find((entry) => entry.selectable && entry.name === slot.name);
+  return skill ? { id: skill.id, level: Number(slot.amount), max: skill.level } : null;
+}
+
+/** The bridge places a skill at the level selected in the skill list, or the highest. */
+export function placeSkill(api, index, id) {
+  return Boolean(api?.actions?.perform?.("shortcut:assign", { slot: index, kind: "skill", id }));
+}
+
+/** The bridge cannot choose a level, so this drops what a drag from the skill list
+ * would carry (ADR 0005). */
+export function setSlotLevel(components, index, { id, max }, level) {
+  if (level < 1 || level > max) return false;
+  return dropPayload(slotElement(components, index), {
+    type: "skill",
+    from: "SkillList",
+    data: { SKID: id, selectedLevel: level },
+  });
+}
