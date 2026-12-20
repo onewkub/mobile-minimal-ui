@@ -192,6 +192,18 @@ export function buildInvCss(icons) {
     @container invroot (min-width: 560px) {
       #InventoryV3 .content .item .icon { transform: scale(1.8) !important; }
     }
+    /* The game's "new item" bitmap has an opaque white ground, a white square on the
+       Dark Theme and nothing at all on the Light one, so the mod draws its own dot. */
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .new_item[style*="url("] {
+      background-image: none !important;
+      background-color: var(--moba-c-danger-solid) !important;
+      width: 9px !important;
+      height: 9px !important;
+      top: 5px !important;
+      right: 5px !important;
+      left: auto !important;
+      border-radius: 50% !important;
+    }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content .item .amount {
       position: absolute !important;
       bottom: 3px !important;
