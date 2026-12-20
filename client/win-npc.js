@@ -918,6 +918,17 @@ export function attachNpcMenuEnhancer(root, _api, listen) {
   });
 }
 
+// The client counts its own double click from `click` events, and ignores a tap on
+// a Buy item without a touch screen, so move items the way a drag does.
+export function moveStoreItem(itemEl, targetWindow) {
+  const dataTransfer = new DataTransfer();
+  const fire = (el, type) =>
+    el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer }));
+  fire(itemEl, "dragstart");
+  fire(targetWindow, "drop");
+  fire(itemEl, "dragend");
+}
+
 export function attachNpcStoreEnhancer(root, api, listen, components) {
   const npcStore = root?.querySelector("#NpcStore");
   const inputWin = npcStore?.querySelector(".InputWindow");
@@ -1055,7 +1066,7 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
         : outputContent.querySelector(`.item[data-index="${idx}"]`);
       if (targetEl) {
         pendingInputBox = { amount: Math.abs(delta), expires: Date.now() + 800 };
-        targetEl.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
+        moveStoreItem(targetEl, delta > 0 ? outputWin : inputWin);
       }
     }
     syncCartSummary();
@@ -1065,6 +1076,9 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
     inputContent.querySelectorAll(".item[data-index]").forEach((itemEl) => {
       if (itemEl.querySelector(".moba-store-stepper")) return;
       const idx = itemEl.getAttribute("data-index");
+      // A freshly rendered item with nothing in the cart starts from zero, whatever
+      // the last store left behind.
+      if (!outputContent.querySelector(`.item[data-index="${idx}"]`)) qtyState.delete(idx);
       const currentQty = qtyState.get(idx) || 0;
       const stepper = document.createElement("div");
       stepper.className = "moba-store-stepper";
@@ -1118,13 +1132,17 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
       }
       const { amount } = pendingInputBox;
       pendingInputBox = null;
-      const inp = comp.root?.querySelector("input");
-      const okBtn = comp.root?.querySelector("ui-button, .btn.ok");
-      if (inp) {
-        inp.value = String(amount);
-        inp.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-      okBtn?.click();
+      // The client sets the box up (value, submit handler, backdrop) after
+      // appending it, so answering here would leave the backdrop over the store.
+      setTimeout(() => {
+        const inp = comp.root?.querySelector("input");
+        const okBtn = comp.root?.querySelector("ui-button, .btn.ok");
+        if (inp) {
+          inp.value = String(amount);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        okBtn?.click();
+      }, 0);
     });
     api.cleanup(offInputBox);
   }
