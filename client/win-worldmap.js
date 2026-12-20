@@ -552,10 +552,11 @@ export function attachWorldMapEnhancer(root, api, listen) {
     descEl.textContent = info.description;
 
     if (info.previewBg && info.previewBg !== "none") {
-      previewEl.style.backgroundImage = info.previewBg;
+      // Inline !important: the stylesheet's placeholder art is !important too.
+      previewEl.style.setProperty("background-image", info.previewBg, "important");
       previewEl.classList.add("has-img");
     } else {
-      previewEl.style.backgroundImage = "";
+      previewEl.style.removeProperty("background-image");
       previewEl.classList.remove("has-img");
     }
 
@@ -604,6 +605,18 @@ export function attachWorldMapEnhancer(root, api, listen) {
   };
 
   let selectedSection = null;
+
+  // The game loads the preview file after the hover, so it lands after the inspector is drawn.
+  const tooltipImg = tooltipEl?.querySelector(".tooltip-img");
+  if (tooltipImg && typeof MutationObserver === "function") {
+    const previewObs = new MutationObserver(() => {
+      const shown = tooltipEl.querySelector(".tooltip-mapid")?.textContent?.trim();
+      if (tooltipImg.style.backgroundImage && selectedSection?.id === shown) renderInspector(selectedSection);
+    });
+    previewObs.observe(tooltipImg, { attributes: true, attributeFilter: ["style"] });
+    api?.cleanup?.(() => previewObs.disconnect());
+  }
+
   const selectSection = (sectionEl) => {
     if (!sectionEl) return;
     if (selectedSection && selectedSection !== sectionEl) {
