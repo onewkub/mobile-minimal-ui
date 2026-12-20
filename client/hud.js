@@ -1701,5 +1701,6 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
   }
 
   syncHud.syncWindowStates = syncWindowStates;
+  syncHud.holdForSlot = (entry) => shortcutSlots.open(null, entry);
   return syncHud;
 }

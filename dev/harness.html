@@ -483,6 +483,18 @@
       button.addEventListener("click", () => button.dispatchEvent(new Event("mousedown")));
     });
     renderBag(0);
+    // As the app's mobile-ui mod: the tapped entry is marked, for the toolbar to act on.
+    const markSelected = (root, selector) => root.addEventListener("click", (event) => {
+      const entry = event.target.closest?.(selector);
+      if (!entry) return;
+      root.querySelectorAll(".ro-mobile-selected").forEach((old) => {
+        old.classList.remove("ro-mobile-selected");
+        old.style.outline = "";
+      });
+      entry.classList.add("ro-mobile-selected");
+      entry.style.outline = "2px solid #38bdf8";
+    });
+    markSelected(invComp.root, ".item[data-index]");
     invContent.addEventListener("dragstart", (event) => {
       const index = Number(event.target.closest(".item")?.dataset.index);
       const data = mockBag.find((item) => item.index === index);
@@ -807,6 +819,13 @@
       </div>
     `);
     skillComp.host.style.display = "none";
+    skillComp.root.querySelector("#SkillListV2").insertAdjacentHTML("beforeend", `
+      <div class="ro-mobile-toolbar">
+        <button type="button">Use skill</button>
+        <button type="button">Info</button>
+        ${[1, 2, 3, 4].map((n) => `<button type="button">Set F${n}</button>`).join("")}
+      </div>`);
+    markSelected(skillComp.root, ".skill[data-index]");
 
     // Wire interactive SkillListV2 mock actions
     skillComp.root.querySelector(".titlebar .close")?.addEventListener("click", () => toggleWindow("SkillListV2", false));
