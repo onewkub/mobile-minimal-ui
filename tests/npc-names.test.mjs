@@ -202,6 +202,28 @@ test("popups of NPCs standing together stack instead of covering each other", as
   dispose(page);
 });
 
+test("level popups keep their places while their heights jitter, and trade them when one is nearer", async () => {
+  const actors = [actor(1), actor(2)];
+  const { page, api } = setup({ actors });
+  const names = mountNpcNames({ api });
+  names.refresh();
+  await page.draw();
+  /** The next frame, with each head this many px below the middle of the screen. */
+  const lifted = async (...drops) => {
+    actors.forEach((a, i) => a.display.render(CENTRED.map((value, at) => (at === 13 ? -drops[i] / 300 : value))));
+    await null;
+    names.refresh();
+    return page.popups().map((p) => Number(p.dataset.lift) > 0);
+  };
+
+  assert.deepEqual(await lifted(0, 0), [false, true]);
+  assert.deepEqual(await lifted(0, 1), [false, true]);
+  assert.deepEqual(await lifted(1, 0), [false, true]);
+  assert.deepEqual(await lifted(0, 20), [true, false]);
+  assert.deepEqual(await lifted(1, 0), [true, false]);
+  dispose(page);
+});
+
 test("turning names off hands the labels back to the client", async () => {
   const actors = [actor(1), actor(2)];
   const stored = {};

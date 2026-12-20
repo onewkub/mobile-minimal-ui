@@ -14,6 +14,9 @@ const HEAD_HEIGHT = 120 / 35;
 const TAP_SLOP_PX = 6;
 // Room between popups stacked over NPCs standing together, in px.
 const STACK_GAP_PX = 6;
+// Popups this close in height on screen are level. Each height is rounded to a pixel on its own, so
+// NPCs standing side by side come out a pixel apart one way, then the other, as the camera moves.
+const LEVEL_PX = 4;
 
 const ICON =
   '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>';
@@ -118,7 +121,7 @@ export function mountNpcNames({ api }) {
     icon.innerHTML = ICON;
     const label = document.createElement("span");
     popup.append(icon, label);
-    const entry = { popup, label, at: "" };
+    const entry = { popup, label, at: "", rank: Infinity };
     // The client calls this every frame it draws the actor, in place of drawing its own label,
     // so the popup moves with the camera without lagging behind it.
     entity.display.render = (matrix) => {
@@ -158,15 +161,25 @@ export function mountNpcNames({ api }) {
   /** NPCs standing together would put one popup over another's name, so those behind go up. */
   const unstack = () => {
     const boxes = [];
-    for (const { popup } of popups.values()) {
+    for (const entry of popups.values()) {
+      const { popup } = entry;
       if (!popup.isConnected || popup.style.display === "none") continue;
       const { left, right, top, bottom } = popup.getBoundingClientRect();
       const lift = Number(popup.dataset.lift || 0);
-      boxes.push({ popup, left, right, top: top + lift, height: bottom - top });
+      boxes.push({ entry, popup, left, right, top: top + lift, height: bottom - top });
+    }
+    // The lowest on screen is the nearest NPC, and keeps its place. Popups start in the order of the
+    // last pass, newcomers last from left to right, and one passes another only when clearly lower,
+    // so that two level names do not keep trading places.
+    const order = [];
+    for (const box of boxes.sort((a, b) => a.entry.rank - b.entry.rank || a.left - b.left)) {
+      let i = order.length;
+      while (i > 0 && box.top > order[i - 1].top + LEVEL_PX) i--;
+      order.splice(i, 0, box);
     }
     const placed = [];
-    // The lowest on screen is the nearest NPC, and keeps its place.
-    for (const box of boxes.sort((a, b) => b.top - a.top || a.left - b.left)) {
+    for (const [rank, box] of order.entries()) {
+      box.entry.rank = rank;
       let top = box.top;
       const inTheWay = (o) => o.left < box.right && o.right > box.left && o.top < top + box.height && o.bottom > top;
       for (let other; (other = placed.find(inTheWay)); ) top = other.top - box.height - STACK_GAP_PX;
