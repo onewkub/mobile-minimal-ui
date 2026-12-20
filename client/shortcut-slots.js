@@ -58,10 +58,18 @@ export function readSkills(components) {
   return [...skills.values()];
 }
 
-/** The level choice for a slot, or null. A slot names what it holds but not its id. */
-export function levelControl(slot, skills) {
-  if (!slot?.image) return null;
-  const skill = skills.find((entry) => entry.selectable && entry.name === slot.name);
+/** What the client keeps for a filled slot: `{isSkill, id}`, or null. The slot itself draws
+ * skills and items alike, so this asks for what a drag from it would carry. */
+export function readHeld(components, index) {
+  const icon = slotElement(components, index)?.querySelector(".icon");
+  const data = icon ? dragData(icon) : null;
+  return data ? { isSkill: Boolean(data.isSkill), id: data.ID } : null;
+}
+
+/** The level choice for a slot, or null. `held` is what `readHeld` says is in it. */
+export function levelControl(slot, skills, held) {
+  if (!slot?.image || !held?.isSkill) return null;
+  const skill = skills.find((entry) => entry.selectable && entry.id === held.id);
   return skill ? { id: skill.id, level: Number(slot.amount), max: skill.level } : null;
 }
 
@@ -79,4 +87,85 @@ export function setSlotLevel(components, index, { id, max }, level) {
     from: "SkillList",
     data: { SKID: id, selectedLevel: level },
   });
+}
+
+/** The client's item type numbers, by the tab of the list they belong to. */
+const ITEM_KINDS = new Map([
+  [0, "use"], [2, "use"], [11, "use"], [18, "use"],
+  [4, "equip"], [5, "equip"], [7, "equip"], [8, "equip"], [12, "equip"],
+]);
+
+/** The client hands an item's own data to whatever is dragged, and exposes it no other way. */
+function dragData(el) {
+  let payload = "";
+  const fire = (type) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "dataTransfer", {
+      value: { setData: (_, value) => { payload = value; }, setDragImage: () => {} },
+    });
+    el.dispatchEvent(event);
+  };
+  fire("dragstart");
+  fire("dragend");
+  return payload ? JSON.parse(payload).data : null;
+}
+
+/** The items of every Bag tab. The client draws only the open tab, so each tab is opened in
+ * turn and the player's is opened again, all before the screen is next painted.
+ * `rememberedTab` settles which one that was while no tab is highlighted and several look alike. */
+function readBagTabs(root, rememberedTab) {
+  const tabs = [...(root?.querySelectorAll(".tabs button") || [])];
+  const content = root?.querySelector(".container .content");
+  if (!content || !tabs.length) return [];
+  const scroll = root.querySelector(".scroll-host");
+  const scrollTop = scroll?.scrollTop;
+  const shown = () => [...content.querySelectorAll(".item")];
+  const signature = () => shown().map((el) => el.getAttribute("data-index")).join();
+  const open = (tab) => tab.dispatchEvent(new Event("mousedown", { cancelable: true }));
+
+  const before = signature();
+  let current = tabs.findIndex((tab) => tab.classList.contains("selected"));
+  const alike = [];
+  const items = [];
+  tabs.forEach((tab, index) => {
+    open(tab);
+    if (signature() === before) alike.push(index);
+    for (const el of shown()) {
+      const data = dragData(el);
+      if (data) items.push(data);
+    }
+  });
+  if (current < 0) current = alike.includes(rememberedTab) ? rememberedTab : alike[0] ?? 0;
+  open(tabs[current]);
+  if (scroll) scroll.scrollTop = scrollTop;
+  return items;
+}
+
+const bagRoot = (components) => (components.get("InventoryV3") || components.get("Inventory"))?.root;
+
+/** What can go in a slot from the Bag: `{use, equip}`, one `{id, index, count, unidentified}`
+ * per item type, where `index` is the Bag item to place. Worn equipment is not in the Bag. */
+export function readBag(components, rememberedTab) {
+  const types = new Map();
+  for (const item of readBagTabs(bagRoot(components), rememberedTab)) {
+    const kind = ITEM_KINDS.get(item.type);
+    if (!kind || (item.WearState && kind === "equip")) continue;
+    const unidentified = !item.IsIdentified;
+    const entry = types.get(item.ITID);
+    if (!entry) {
+      types.set(item.ITID, { kind, id: item.ITID, index: item.index, count: item.count || 1, unidentified });
+      continue;
+    }
+    entry.count += item.count || 1;
+    if (entry.unidentified && !unidentified) Object.assign(entry, { index: item.index, unidentified });
+  }
+  const of = (wanted) => [...types.values()]
+    .filter((entry) => entry.kind === wanted)
+    .map(({ kind, ...entry }) => entry);
+  return { use: of("use"), equip: of("equip") };
+}
+
+/** `bagIndex` is the item's place in the Bag; the slot keeps its item type. */
+export function placeItem(api, index, bagIndex) {
+  return Boolean(api?.actions?.perform?.("shortcut:assign", { slot: index, kind: "item", id: bagIndex }));
 }

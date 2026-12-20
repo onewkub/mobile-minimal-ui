@@ -1,7 +1,9 @@
 // Reading and writing Shortcut Slots through the client's hidden shortcut bar (ADR 0005).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearSlot, levelControl, placeSkill, readSkills, readSlots, setSlotLevel } from "../client/shortcut-slots.js";
+import {
+  clearSlot, levelControl, placeItem, placeSkill, readBag, readHeld, readSkills, readSlots, setSlotLevel,
+} from "../client/shortcut-slots.js";
 
 /** The shortcut bar as the running client draws it: a filled slot holds `.img` and `.amount`,
  * an empty one is bare but may keep the tooltip of what it held before. */
@@ -12,6 +14,16 @@ function fakeShortcutBar(contents = {}) {
     return {
       getAttribute: () => held.tooltip ?? `F${(index % 9) + 1}`,
       querySelector: (selector) => {
+        // Dragging a filled slot hands over what the client keeps for it.
+        if (selector === ".icon" && held.held) {
+          return { dispatchEvent: (event) => {
+            if (event.type === "dragstart") {
+              event.dataTransfer.setDragImage({}, 0, 0);
+              event.dataTransfer.setData("Text", JSON.stringify({ from: "ShortCut", data: held.held }));
+            }
+            return true;
+          } };
+        }
         if (selector === ".img" && held.image) return { style: { backgroundImage: held.image } };
         if (selector === ".amount" && held.amount) return { textContent: held.amount };
         return null;
@@ -109,12 +121,25 @@ test("reads the classic skill list too, and no skills before the client has one"
 
 test("a level control is offered only for a slot holding a skill whose level can be chosen", () => {
   const skills = readSkills(new Map([skillList("SkillListV2", [fireWall, fireBolt])]));
-  const slot = (name, amount, image = 'url("x.png")') => ({ index: 13, image, name, amount });
-  assert.deepEqual(levelControl(slot("Fire Bolt", "3"), skills), { id: 19, level: 3, max: 10 });
-  assert.equal(levelControl(slot("Fire Wall", "10"), skills), null);
-  assert.equal(levelControl(slot("Red Potion", "28"), skills), null);
-  assert.equal(levelControl(slot("", "", ""), skills), null);
-  assert.equal(levelControl(undefined, skills), null);
+  const slot = (amount, image = 'url("x.png")') => ({ index: 13, image, name: "Fire Bolt", amount });
+  const skill = (id) => ({ isSkill: true, id });
+  assert.deepEqual(levelControl(slot("3"), skills, skill(19)), { id: 19, level: 3, max: 10 });
+  assert.equal(levelControl(slot("10"), skills, skill(18)), null);
+  assert.equal(levelControl(slot("", ""), skills, skill(19)), null);
+  assert.equal(levelControl(undefined, skills, null), null);
+  // An item that shares the skill's name, and even its id, is not the skill.
+  assert.equal(levelControl(slot("28"), skills, { isSkill: false, id: 19 }), null);
+});
+
+test("asks the shortcut bar whether a filled slot holds a skill or an item, and which", () => {
+  const { components } = fakeShortcutBar({
+    0: { image: 'url("bolt.png")', held: { isSkill: true, ID: 19, count: 3 } },
+    1: { image: 'url("potion.png")', held: { isSkill: false, ID: 501, count: 28 } },
+  });
+  assert.deepEqual(readHeld(components, 0), { isSkill: true, id: 19 });
+  assert.deepEqual(readHeld(components, 1), { isSkill: false, id: 501 });
+  assert.equal(readHeld(components, 2), null);
+  assert.equal(readHeld(new Map(), 0), null);
 });
 
 test("placing a skill goes through the bridge's assign action, which takes no level", () => {
@@ -139,4 +164,114 @@ test("a level outside 1 to the learned level writes nothing", () => {
   assert.equal(setSlotLevel(components, 13, control, 0), false);
   assert.equal(setSlotLevel(components, 13, control, 11), false);
   assert.deepEqual(drops, []);
+});
+
+/** The client's item type numbers. */
+const HEALING = 0, USABLE = 2, ETC = 3, ARMOR = 4, WEAPON = 5, CARD = 6, CASH = 18;
+
+/** The Bag as the running client draws it: only the current tab's items are in the page, a
+ * tab answers `mousedown`, and dragging an item hands over the client's own item data. No
+ * tab is highlighted until one has been tapped. */
+function fakeBag(tabs, { current = 0, highlighted = false, scrollTop = 0 } = {}) {
+  const state = { current, highlighted, scrollTop };
+  const itemEl = (item) => ({
+    getAttribute: () => String(item.index),
+    dispatchEvent: (event) => {
+      if (event.type === "dragstart") {
+        event.dataTransfer.setDragImage({}, 0, 0);
+        event.dataTransfer.setData("Text", JSON.stringify({ type: "item", from: "Inventory", data: item }));
+      }
+      return true;
+    },
+  });
+  const buttons = [0, 1, 2, 3].map((index) => ({
+    classList: { contains: (name) => name === "selected" && state.highlighted && state.current === index },
+    dispatchEvent: (event) => {
+      if (event.type === "mousedown") Object.assign(state, { current: index, highlighted: true, scrollTop: 0 });
+      return true;
+    },
+  }));
+  const content = { querySelectorAll: () => (tabs[state.current] || []).map(itemEl) };
+  const scroll = {
+    get scrollTop() { return state.scrollTop; },
+    set scrollTop(value) { state.scrollTop = value; },
+  };
+  const root = {
+    querySelectorAll: (selector) => (selector === ".tabs button" ? buttons : []),
+    querySelector: (selector) => {
+      if (selector === ".container .content") return content;
+      if (selector === ".scroll-host") return scroll;
+      return null;
+    },
+  };
+  return { components: new Map([["InventoryV3", { root }]]), state };
+}
+
+const item = (index, ITID, type, extra = {}) => ({ index, ITID, type, count: 1, IsIdentified: 1, WearState: 0, ...extra });
+const redPotion = item(2, 501, HEALING, { count: 28 });
+const flyWing = item(3, 601, USABLE, { count: 5 });
+const knife = item(4, 1201, WEAPON);
+const refinedKnife = item(5, 1201, WEAPON, { RefiningLevel: 7 });
+const favouriteShirt = item(6, 2301, ARMOR, { PlaceETCTab: 4 });
+const favouriteTicket = item(7, 12210, CASH, { count: 2, PlaceETCTab: 2 });
+const jellopy = item(8, 909, ETC, { count: 90 });
+const favouriteCard = item(9, 4001, CARD, { PlaceETCTab: 2 });
+const bag = [[redPotion, flyWing], [knife, refinedKnife], [jellopy], [favouriteShirt, favouriteTicket, favouriteCard]];
+
+const useList = [
+  { id: 501, index: 2, count: 28, unidentified: false },
+  { id: 601, index: 3, count: 5, unidentified: false },
+  { id: 12210, index: 7, count: 2, unidentified: false },
+];
+const equipList = [
+  { id: 1201, index: 4, count: 2, unidentified: false },
+  { id: 2301, index: 6, count: 1, unidentified: false },
+];
+
+test("lists everything usable and equippable in the Bag, favourites included, once per item type", () => {
+  for (const current of [0, 1, 2, 3]) {
+    const { components } = fakeBag(bag, { current, highlighted: true });
+    assert.deepEqual(readBag(components), { use: useList, equip: equipList });
+  }
+});
+
+test("leaves the highlighted Bag tab and its scroll position as they were", () => {
+  for (const current of [0, 1, 2, 3]) {
+    const { components, state } = fakeBag(bag, { current, highlighted: true, scrollTop: 40 });
+    readBag(components);
+    assert.deepEqual(state, { current, highlighted: true, scrollTop: 40 });
+  }
+});
+
+test("finds the open tab by what it shows while no tab is highlighted yet", () => {
+  for (const current of [0, 1, 2, 3]) {
+    const { components, state } = fakeBag(bag, { current });
+    readBag(components);
+    assert.equal(state.current, current);
+  }
+});
+
+test("among empty tabs, returns to the one the client remembers", () => {
+  const { components, state } = fakeBag([[redPotion], [], [], []], { current: 2 });
+  readBag(components, 2);
+  assert.equal(state.current, 2);
+});
+
+test("leaves worn equipment out, and marks a type the character has not identified", () => {
+  const worn = item(4, 1201, WEAPON, { WearState: 2 });
+  const unknown = item(6, 2301, ARMOR, { IsIdentified: 0 });
+  const { components } = fakeBag([[], [worn, unknown], [], []]);
+  assert.deepEqual(readBag(components).equip, [{ id: 2301, index: 6, count: 1, unidentified: true }]);
+});
+
+test("lists nothing before the client has a Bag", () => {
+  assert.deepEqual(readBag(new Map()), { use: [], equip: [] });
+});
+
+test("placing an item goes through the bridge's assign action with its place in the Bag", () => {
+  const calls = [];
+  const api = { actions: { perform: (name, value) => calls.push([name, value]) > 0 } };
+  assert.equal(placeItem(api, 13, 2), true);
+  assert.deepEqual(calls, [["shortcut:assign", { slot: 13, kind: "item", id: 2 }]]);
+  assert.equal(placeItem({}, 13, 2), false);
 });
