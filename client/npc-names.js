@@ -1,14 +1,9 @@
 // NPC names that stay on screen, as popups over their heads like a Chat Room's. The client
 // shows a name only under the pointer, which a finger cannot hover.
 //
-// The mod API lists no entities. They are reached through the app's agent hook
-// (window.roAgent, patches/client/AgentHook.mjs), which the app installs while loading, before
-// mods run, and only when localStorage.roAgent is "1". An app without the hook keeps the
-// client's hover-only names.
+// The mod API lists no entities. They are reached through the app's hook (app-hook.js); an app
+// without it keeps the client's hover-only names.
 const PREF = "npcNames";
-const HOOK_KEY = "roAgent";
-// Set when the flag above is ours to take back.
-const OWNER_KEY = "mobile-minimal-ui:roAgent";
 const REFRESH_MS = 150;
 // Trigger NPCs with no sprite of their own.
 const HIDDEN_JOBS = new Set([111, 139]);
@@ -58,32 +53,8 @@ const CSS = `
 
 export const readNpcNamesPref = (api) => api?.preferences?.get?.(PREF, true) !== false;
 
-/** Asks the app for the hook from the next load on. True when that is news to it. */
-function requestHook() {
-  try {
-    const storage = globalThis.localStorage;
-    if (storage.getItem(HOOK_KEY) === "1") return false;
-    storage.setItem(HOOK_KEY, "1");
-    storage.setItem(OWNER_KEY, "1");
-    return storage.getItem(HOOK_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function releaseHook() {
-  try {
-    const storage = globalThis.localStorage;
-    if (storage.getItem(OWNER_KEY) !== "1") return;
-    storage.removeItem(HOOK_KEY);
-    storage.removeItem(OWNER_KEY);
-  } catch {}
-}
-
 export function writeNpcNamesPref(api, on) {
   api?.preferences?.set?.(PREF, Boolean(on));
-  if (on) requestHook();
-  else releaseHook();
 }
 
 /** What the client's own label would read: the part before "#", which scripts use to tell twins apart. */
@@ -102,10 +73,6 @@ function headOnScreen(m) {
 }
 
 export function mountNpcNames({ api }) {
-  // Mods load before the game does, so the one reload the hook needs costs nothing here.
-  if (!readNpcNamesPref(api)) releaseHook();
-  else if (!globalThis.window?.roAgent && requestHook()) globalThis.location?.reload?.();
-
   const popups = new Map(); // entity -> { popup, label }
   let layer = null;
 

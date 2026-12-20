@@ -32,6 +32,8 @@ const HUD_SHARED = {
   "--moba-hud-reticle-cancel-fill": "rgba(239, 68, 68, 0.18)",
   "--moba-hud-reticle-cancel-glow": "0 0 22px rgba(239, 68, 68, 0.45)",
   "--moba-hud-reticle-dot": "#fff",
+  "--moba-hud-walk-line": "#2563eb",
+  "--moba-hud-walk-shadow": "#ffffff",
   "--moba-hud-atk-press-line": "#ffffff",
   "--moba-hud-announce-bg": "rgba(15, 23, 42, 0.72)",
   "--moba-hud-announce-line": "rgba(191, 219, 254, 0.25)",

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { mountNpcNames, readNpcNamesPref, writeNpcNamesPref } from "../client/npc-names.js";
+import { mountNpcNames } from "../client/npc-names.js";
 
 const TYPE = { NONE: 0, LOADING: 1, COMPLETE: 2 };
 const Entity = { TYPE_PC: 0, TYPE_MOB: 5, TYPE_NPC: 6, TYPE_NPC2: 12 };
@@ -60,14 +60,8 @@ function element() {
 }
 
 /** A page, with the app's hook when `actors` are given. */
-function setup({ actors = null, stored = {}, storage = {} } = {}) {
-  const page = { reloads: 0, sent: [], cleanups: [], body: element(), session: { FreezeUI: false }, mouse: { state: 0, MOUSE_STATE: { USESKILL } } };
-  globalThis.localStorage = {
-    getItem: (k) => storage[k] ?? null,
-    setItem: (k, v) => { storage[k] = String(v); },
-    removeItem: (k) => { delete storage[k]; },
-  };
-  globalThis.location = { reload: () => page.reloads++ };
+function setup({ actors = null, stored = {} } = {}) {
+  const page = { sent: [], cleanups: [], body: element(), session: { FreezeUI: false }, mouse: { state: 0, MOUSE_STATE: { USESKILL } } };
   globalThis.document = { body: page.body, createElement: element };
   const list = actors || [];
   globalThis.window = { innerWidth: 800, innerHeight: 600 };
@@ -97,37 +91,10 @@ function setup({ actors = null, stored = {}, storage = {} } = {}) {
   page.draw = () => list.forEach((a) => a.display.display && a.display.render(CENTRED));
   page.popups = () => page.body.children.flatMap((layer) => layer.children.filter((c) => c.className === "moba-npc-name"));
   page.names = () => page.popups().map((popup) => popup.children[1].textContent);
-  return { page, api, storage, list };
+  return { page, api, list };
 }
 
 const dispose = (page) => page.cleanups.forEach((fn) => fn());
-
-test("the first load asks the app for its hook and reloads once", () => {
-  const storage = {};
-  const first = setup({ storage });
-  mountNpcNames({ api: first.api });
-  assert.equal(first.page.reloads, 1);
-  assert.equal(storage.roAgent, "1");
-  dispose(first.page);
-
-  // An app without the hook must not reload forever.
-  const second = setup({ storage });
-  mountNpcNames({ api: second.api });
-  assert.equal(second.page.reloads, 0);
-  dispose(second.page);
-});
-
-test("turning names off takes back only the flag the mod set", () => {
-  const ours = setup({ storage: {} });
-  writeNpcNamesPref(ours.api, true);
-  writeNpcNamesPref(ours.api, false);
-  assert.equal(ours.storage.roAgent, undefined);
-  assert.equal(readNpcNamesPref(ours.api), false);
-
-  const theirs = setup({ storage: { roAgent: "1" } });
-  writeNpcNamesPref(theirs.api, false);
-  assert.equal(theirs.storage.roAgent, "1");
-});
 
 test("puts a popup over every NPC in sight, and asks the server for the names it lacks", () => {
   const actors = [
@@ -147,7 +114,6 @@ test("puts a popup over every NPC in sight, and asks the server for the names it
   assert.deepEqual(page.names(), ["Npc1"]);
   assert.deepEqual(page.popups().map((p) => [p.style.left, p.style.top]), [["400px", "300px"]]);
   assert.deepEqual(page.sent.map((p) => [p.AID, p.modern]), [[2, true]]);
-  assert.equal(page.reloads, 0);
 
   actors[1].display.load = TYPE.COMPLETE;
   actors[0].display.remove(); // the pointer left it

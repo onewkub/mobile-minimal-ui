@@ -8,6 +8,8 @@ import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from ".
 import { mountCameraTouch } from "./camera-touch.js";
 import { applyButtonLift, readTouchPref } from "./touch-prefs.js";
 import { createPingProbe, readFps, readPerfPref } from "./perf-readout.js";
+import { mountWalkMarker } from "./walk-marker.js";
+import { mountGroundSelector } from "./ground-selector.js";
 
 const LONG_PRESS_MS = 500;
 const CAST_HINT_MS = 1600;
@@ -642,8 +644,26 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
         background: var(--moba-hud-reticle-dot);
       }
       .aim-reticle[hidden] { display: none; }
+
+      /* Where a tap on the world sends the character. First in the HUD, so every panel covers it. */
+      .walk-marker {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        /* Twice, for a solid white edge that holds the blue line on any ground. */
+        filter: drop-shadow(0 0 1px var(--moba-hud-walk-shadow)) drop-shadow(0 0 1px var(--moba-hud-walk-shadow));
+        transition: opacity 0.2s;
+      }
+      .walk-marker[hidden] { display: none; }
+      .walk-marker.done { opacity: 0; }
+      .walk-ring { fill: none; stroke: var(--moba-hud-walk-line); stroke-width: 3.5; }
     </style>
     <div class="hud" hidden>
+      <svg class="walk-marker" id="moba-walk-marker" aria-hidden="true" hidden>
+        <path class="walk-ring" />
+      </svg>
       <div class="top-left-wrap">
         <div class="perf-chip" id="moba-perf" hidden><span id="moba-fps"></span><span id="moba-ping"></span></div>
         <div class="vitals-card" id="moba-vitals-btn" title="Tap to open Stats & Equipment">
@@ -833,9 +853,18 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
     lblEl: el.querySelector(".slot-lbl"),
   }));
 
+  const groundSelector = mountGroundSelector({
+    api,
+    listen,
+    // index.js keeps this class by the last pointer used.
+    isTouch: () => Boolean(document.body?.classList.contains("ro-touch-input")),
+    isSelectingTarget: () => isSelectingTarget(),
+  });
+
   function dispatchCanvasEvent(type, clientX, clientY) {
     const canvas = document.querySelector("canvas");
     if (!canvas) return;
+    groundSelector.show();
     canvas.dispatchEvent(
       new MouseEvent(type, {
         bubbles: true,
@@ -849,12 +878,15 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
     );
   }
 
+  const walkMarker = mountWalkMarker({ api, svg: shadow.querySelector("#moba-walk-marker") });
+
   // The client works out which cell and actor are under the pointer while it draws
   // a frame, so a press sent along with the move lands where the last one was.
   // 40 ms covers a frame at the client's 30 FPS limit.
   let unmounted = false;
   api.cleanup(() => { unmounted = true; });
   function clickCanvas(x, y, { onlyIf, then } = {}) {
+    const release = groundSelector.hold();
     dispatchCanvasEvent("mousemove", x, y);
     const start = performance.now();
     let frames = 0;
@@ -865,10 +897,13 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
         return;
       }
       if (!onlyIf || onlyIf()) {
-        dispatchCanvasEvent("mousedown", x, y);
-        dispatchCanvasEvent("mouseup", x, y);
-        dispatchCanvasEvent("click", x, y);
+        walkMarker.press(() => {
+          dispatchCanvasEvent("mousedown", x, y);
+          dispatchCanvasEvent("mouseup", x, y);
+          dispatchCanvasEvent("click", x, y);
+        });
       }
+      release();
       then?.();
     };
     requestAnimationFrame(press);
@@ -1539,6 +1574,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
   }
 
   function syncHud() {
+    groundSelector.hide();
     if (!mobilePatched) {
       mobilePatched = patchMobileUiHost(api, icons, settingsHub);
     }

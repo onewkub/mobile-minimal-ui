@@ -24,7 +24,10 @@ Taken from the dev harness, so every item, skill and map is a stand-in and no Gr
   - Quick toolbar (`Bag`, `Equip`, `Skills`, `Quest`, `Shop`, `Menu`)
 - **NPC names (`client/npc-names.js`)**:
   - Every nearby NPC has a name popup over its head, like a Chat Room's, since a finger cannot hover; tap the popup to talk. Switch it under **Display & Scale → NPC Names**
-  - Relies on the app's test hook (`localStorage.roAgent`), which is not part of the mod API, so an app update may bring back hover-only names. Turning the whole mod off leaves the flag set on that device
+- **Walk marker (`client/walk-marker.js`)**:
+  - A tap on the ground puts a thin ring on the cell the character is walking to, until it gets there
+  - While a finger is in use, the client's green corners are hidden (`client/ground-selector.js`): they stay where the finger was on screen, not on the ground
+- NPC names and the walk marker rely on the app's test hook (`localStorage.roAgent`, `client/app-hook.js`), which is not part of the mod API, so an app update may bring back hover-only names and drop the marker. Turning the mod off leaves the flag set on that device
 - **Redesigned Split-Screen Windows (`client/windows.js`)**:
   - **54% / 46% Split Layout** with top HUD clearance so windows never overlap the HP/SP frame or top-right toolbar
   - **Character Window**: `Equip` and `Status` open side by side; with `Inventory` open beside `Equip`, `Status` stays underneath
