@@ -40,6 +40,17 @@ export function skillKind(tooltip, ids) {
   return KIND_BY_ID.get(ids.get(tooltipName(tooltip))) || "other";
 }
 
+// Focus the nearest monster without attacking it: attacking would walk a caster
+// into melee. Flipping auto targeting twice does that, lets go of a monster that
+// left the screen, and leaves the setting as it was. Only with touch targeting
+// on: without it, focusing a monster attacks it. False when there is none.
+export function lockEnemy(api) {
+  api.actions.perform("target");
+  api.actions.perform("target");
+  const { target, player } = api.snapshot?.() || {};
+  return isEnemy(target, player?.id);
+}
+
 // "cast": use the slot as it is. "lock": focus a monster first. "self": put it
 // on the caster. "pick": let the player tap the target.
 export function planCast(kind, target, playerId) {

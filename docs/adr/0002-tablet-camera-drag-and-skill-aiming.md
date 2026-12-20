@@ -18,7 +18,7 @@ Status: accepted
 ## Consequences
 
 - Camera rotation on tablets is yaw-only (matching `api.actions.rotateCamera` indoor/outdoor limits); pitch remains controlled via upstream gestures if unzoomed.
-- Quick-tapping an offensive Skill Orb with no target locks the nearest mob first, which briefly queues an attack/approach before the skill packet overrides it.
+- Quick-tapping an offensive Skill Orb with no target focuses the nearest mob by flipping auto targeting twice, and sends no attack: an attack walked casters into melee. If that mob is out of skill range, the client still walks into range.
 - Offensive use of a support skill, such as Heal on the undead, needs a drag onto the monster.
 - Casting a support skill on the caster presses the canvas where the camera keeps the character, because `ExtensionBridge` offers no self-target call.
 - A skill the table does not know (a server's own skill) is used as it is, with no auto-lock.

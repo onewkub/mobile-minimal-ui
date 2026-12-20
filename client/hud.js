@@ -4,7 +4,7 @@ import { createMenuDrawer } from "./win-menu.js";
 import { createShortcutSlotsWindow } from "./win-shortcut-slots.js";
 import { readSlot, slotElement, slotIndex } from "./shortcut-slots.js";
 import { bindFullscreenButton } from "./fullscreen.js";
-import { isEnemy, isGone, planCast, readSkillIds, skillKind } from "./skill-cast.js";
+import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from "./skill-cast.js";
 
 const LONG_PRESS_MS = 500;
 
@@ -1060,22 +1060,6 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     if (wasAuto) autoBtn.click();
   };
 
-  // Focus the nearest monster and start attacking it. Returns false when there is none.
-  const lockEnemy = () => {
-    const snapshot = () => api.snapshot?.() || {};
-    const { target } = snapshot();
-    // A monster that left the screen is focused and alive as far as the client knows,
-    // so it would be kept. Flipping auto targeting twice lets it go.
-    if (target && target.hp !== 0 && target.id <= 0) {
-      api.actions.perform("target");
-      api.actions.perform("target");
-      if (snapshot().target?.id <= 0) return false;
-    }
-    if (api.actions.attackNearest) api.actions.attackNearest();
-    else api.actions.perform("attack");
-    return isEnemy(snapshot().target, snapshot().player?.id);
-  };
-
   const isSelectingTarget = () => Boolean(components.get("SkillTargetSelection")?.host?.isConnected);
 
   let tapCount = 0;
@@ -1088,7 +1072,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     const kind = skillKind(slot?.getAttribute("data-tooltip"), readSkillIds(components));
     const snapshot = api.snapshot?.() || {};
     let plan = planCast(kind, snapshot.target, snapshot.player?.id);
-    if (plan === "lock") plan = lockEnemy() ? "cast" : "pick";
+    if (plan === "lock") plan = isTouchTargetingOn() && lockEnemy(api) ? "cast" : "pick";
     if (plan === "cast") {
       cast();
       return;

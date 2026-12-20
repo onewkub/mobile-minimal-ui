@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isEnemy, isGone, planCast, skillKind } from "../client/skill-cast.js";
+import { isEnemy, isGone, lockEnemy, planCast, skillKind } from "../client/skill-cast.js";
 
 const ME = 2000003;
 const poring = { id: 110001, class: 1002, hp: -1 };
@@ -59,4 +59,26 @@ test("self, ground and item slots are used as they are, whatever is targeted", (
     assert.equal(planCast(kind, null, ME), "cast");
     assert.equal(planCast(kind, poring, ME), "cast");
   }
+});
+
+test("locking a monster focuses it without attacking or walking to it", () => {
+  const calls = [];
+  let target = { id: -1, class: 1002, hp: -1 };
+  const api = {
+    actions: {
+      perform: (name) => {
+        calls.push(name);
+        if (calls.length === 1) target = poring;
+      },
+      attackNearest: () => calls.push("attackNearest"),
+    },
+    snapshot: () => ({ target, player: { id: ME } }),
+  };
+  assert.equal(lockEnemy(api), true);
+  assert.deepEqual(calls, ["target", "target"]);
+});
+
+test("locking reports when there is no monster", () => {
+  const api = { actions: { perform: () => {} }, snapshot: () => ({ target: null, player: { id: ME } }) };
+  assert.equal(lockEnemy(api), false);
 });
