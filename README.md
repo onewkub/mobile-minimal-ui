@@ -22,6 +22,9 @@ Taken from the dev harness, so every item, skill and map is a stand-in and no Gr
   - 8 switchable skill orbs (`F1–F8`) with drag-to-aim ground casting
   - Top-left HP / SP player frame and top-right MiniMap + Buff icons
   - Quick toolbar (`Bag`, `Equip`, `Skills`, `Quest`, `Shop`, `Menu`)
+- **NPC names (`client/npc-names.js`)**:
+  - Every nearby NPC has a name popup over its head, like a Chat Room's, since a finger cannot hover; tap the popup to talk. Switch it under **Display & Scale → NPC Names**
+  - Relies on the app's test hook (`localStorage.roAgent`), which is not part of the mod API, so an app update may bring back hover-only names. Turning the whole mod off leaves the flag set on that device
 - **Redesigned Split-Screen Windows (`client/windows.js`)**:
   - **54% / 46% Split Layout** with top HUD clearance so windows never overlap the HP/SP frame or top-right toolbar
   - **Character Window**: `Equip` and `Status` open side by side; with `Inventory` open beside `Equip`, `Status` stays underneath
