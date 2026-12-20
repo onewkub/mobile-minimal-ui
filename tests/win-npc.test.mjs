@@ -8,6 +8,7 @@ import {
   resolveNpcDialogueTapAction,
   isInteractiveDialogueTarget,
   moveStoreItem,
+  findStoreItemByName,
 } from "../client/win-npc.js";
 
 test("clampStoreQuantity clamps numeric and string inputs to 0..maxQty", () => {
@@ -134,4 +135,13 @@ test("moveStoreItem drags an item onto the other store window", () => {
   }
   assert.deepEqual(log.map(([name, type]) => `${name}:${type}`), ["item:dragstart", "window:drop", "item:dragend"]);
   assert.equal(new Set(log.map(([, , data]) => data)).size, 1);
+});
+
+test("findStoreItemByName matches the item a Buying Store row asks for", () => {
+  const item = (name) => ({ querySelector: () => ({ textContent: name }) });
+  const items = [item("Apple"), item("Jellopy")];
+  const container = { querySelectorAll: () => items };
+  assert.equal(findStoreItemByName(container, "Jellopy"), items[1]);
+  assert.equal(findStoreItemByName(container, "Empty Bottle"), null);
+  assert.equal(findStoreItemByName(null, "Jellopy"), null);
 });

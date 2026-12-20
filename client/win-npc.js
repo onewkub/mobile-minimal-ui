@@ -929,6 +929,11 @@ export function moveStoreItem(itemEl, targetWindow) {
   fire(itemEl, "dragend");
 }
 
+export function findStoreItemByName(container, name) {
+  const items = [...(container?.querySelectorAll(".item[data-index]") || [])];
+  return items.find((el) => el.querySelector(".nameOverlay, .name")?.textContent === name) || null;
+}
+
 export function attachNpcStoreEnhancer(root, api, listen, components) {
   const npcStore = root?.querySelector("#NpcStore");
   const inputWin = npcStore?.querySelector(".InputWindow");
@@ -1019,6 +1024,26 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
     return Number.isFinite(num) && num > 0 ? num : MAX_STORE_QTY;
   };
 
+  // A Buying Store lists what the buyer wants. What the player can move sits in the
+  // "Available items" row under its own inventory index, and only drops back there.
+  const availableWin = npcStore.querySelector(".AvailableItemsWindow");
+  const resolveRow = (rowEl) => {
+    if (!detectModeTokens().includes("WinBuyingStore")) {
+      return { idx: rowEl.getAttribute("data-index"), source: rowEl, returnTo: inputWin };
+    }
+    const name = rowEl.querySelector(".name")?.textContent;
+    const source = findStoreItemByName(availableWin, name);
+    const held = source || findStoreItemByName(outputContent, name);
+    return { idx: held?.getAttribute("data-index") ?? null, source, returnTo: availableWin };
+  };
+
+  const rowMaxQty = (rowEl) => {
+    const listed = parseMaxQty(rowEl);
+    if (!detectModeTokens().includes("WinBuyingStore")) return listed;
+    const { idx, source } = resolveRow(rowEl);
+    return Math.min(listed, (source ? parseMaxQty(source) : 0) + (qtyState.get(idx) || 0));
+  };
+
   const syncCartSummary = () => {
     const modeInfo = normalizeNpcStoreMode(detectModeTokens());
     header.querySelector(".moba-store-title-text").textContent = modeInfo.label;
@@ -1030,12 +1055,12 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
 
     const items = [];
     inputContent.querySelectorAll(".item[data-index]").forEach((el) => {
-      const idx = el.getAttribute("data-index");
+      const { idx } = resolveRow(el);
       items.push({
         index: idx,
         name: el.querySelector(".name")?.textContent || "Item",
         price: parsePrice(el),
-        maxQty: parseMaxQty(el),
+        maxQty: rowMaxQty(el),
         qty: qtyState.get(idx) || 0,
       });
     });
@@ -1048,8 +1073,9 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
   };
 
   const applyQtyChange = (itemEl, nextQty) => {
-    const idx = itemEl.getAttribute("data-index");
-    const maxQty = parseMaxQty(itemEl);
+    const { idx, source, returnTo } = resolveRow(itemEl);
+    if (idx === null) return;
+    const maxQty = rowMaxQty(itemEl);
     const prevQty = qtyState.get(idx) || 0;
     const clamped = clampStoreQuantity(nextQty, maxQty);
     qtyState.set(idx, clamped);
@@ -1062,11 +1088,11 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
     const delta = clamped - prevQty;
     if (delta !== 0) {
       const targetEl = delta > 0
-        ? itemEl
+        ? source
         : outputContent.querySelector(`.item[data-index="${idx}"]`);
       if (targetEl) {
         pendingInputBox = { amount: Math.abs(delta), expires: Date.now() + 800 };
-        moveStoreItem(targetEl, delta > 0 ? outputWin : inputWin);
+        moveStoreItem(targetEl, delta > 0 ? outputWin : returnTo);
       }
     }
     syncCartSummary();
@@ -1075,7 +1101,8 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
   const decorateItems = () => {
     inputContent.querySelectorAll(".item[data-index]").forEach((itemEl) => {
       if (itemEl.querySelector(".moba-store-stepper")) return;
-      const idx = itemEl.getAttribute("data-index");
+      const { idx } = resolveRow(itemEl);
+      if (idx === null) return; // the player holds none of what this buyer wants
       // A freshly rendered item with nothing in the cart starts from zero, whatever
       // the last store left behind.
       if (!outputContent.querySelector(`.item[data-index="${idx}"]`)) qtyState.delete(idx);
@@ -1095,7 +1122,8 @@ export function attachNpcStoreEnhancer(root, api, listen, components) {
         e.stopPropagation();
         const btn = e.target?.closest?.("[data-step]");
         if (!btn) return;
-        const next = stepStoreQuantity(qtyState.get(idx) || 0, btn.dataset.step, parseMaxQty(itemEl));
+        const held = qtyState.get(resolveRow(itemEl).idx) || 0;
+        const next = stepStoreQuantity(held, btn.dataset.step, rowMaxQty(itemEl));
         applyQtyChange(itemEl, next);
       });
       listen(inputEl, "change", () => {
