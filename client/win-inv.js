@@ -310,18 +310,6 @@ export function buildInvCss(icons) {
       background: var(--moba-c-toolbar-bg) !important;
       background-image: var(--moba-t-footerbar-image, none) !important;
     }
-    /* The game puts its item buttons under the window: close the frame around them. */
-    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3:has(~ .ro-mobile-toolbar) {
-      border-bottom: none !important;
-      border-bottom-left-radius: 0 !important;
-      border-bottom-right-radius: 0 !important;
-    }
-    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 ~ .ro-mobile-toolbar {
-      background-color: var(--moba-c-window-base) !important;
-      border: 1.5px solid var(--moba-c-line-34) !important;
-      border-top: 1px solid var(--moba-c-line-16) !important;
-      border-radius: 0 0 16px 16px !important;
-    }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button {
       min-height: 34px !important;
       padding: 0 14px !important;

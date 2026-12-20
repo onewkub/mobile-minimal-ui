@@ -281,6 +281,18 @@ export function buildWindowSurfaceCss(icons) {
       color: var(--moba-c-footerbar-text) !important;
       letter-spacing: 0.02em !important;
     }
+    /* The game puts item buttons under Inventory and Storage: close the frame around them. */
+    :host([data-moba-win="1"]) :is(#InventoryV3, #Storage):has(~ .ro-mobile-toolbar) {
+      border-bottom: none !important;
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+    :host([data-moba-win="1"]) :is(#InventoryV3, #Storage) ~ .ro-mobile-toolbar {
+      background-color: var(--moba-c-window-base) !important;
+      border: 1.5px solid var(--moba-c-line-34) !important;
+      border-top: 1px solid var(--moba-c-line-16) !important;
+      border-radius: 0 0 16px 16px !important;
+    }
     :host([data-moba-win="1"]) #NpcStore .titlebar .text,
     :host([data-moba-win="1"]) #NpcStore .footer .total,
     :host([data-moba-win="1"]) #NpcStore .selectall {
