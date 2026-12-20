@@ -50,6 +50,15 @@ export function matchesChatFilter(messageChannel, activeFilter = "All") {
 }
 
 /**
+ * The client log an Expanded Chat filter reads. The client's second tab is its "Battle" log, the
+ * only one that receives combat lines; every other filter reads the log the client has active.
+ */
+export function pickChatLog(logs, activeFilter = "All") {
+  const battle = activeFilter === "Battle" && logs.find((log) => log.dataset.content === "1");
+  return battle || logs.find((log) => log.classList.contains("active")) || logs[0] || null;
+}
+
+/**
  * Map a native ContextMenu item label to a canonical send channel.
  */
 export function matchChannelOptionText(text) {
@@ -285,6 +294,10 @@ export function buildChatCss(icons) {
     /* The game shadows its pale lines in black for a dark log. */
     :host([data-moba-chat="1"]) #chatbox .content {
       text-shadow: var(--moba-t-chat-line-shadow) !important;
+    }
+    /* The client keeps one log per chat tab; pickChatLog chooses the one on screen. */
+    :host([data-moba-chat="1"]) #chatbox .content[data-moba-chat-log="hidden"] {
+      display: none !important;
     }
     :host([data-moba-chat="1"]) #chatbox .contentwrapper {
       position: static !important;
@@ -632,7 +645,10 @@ export function attachChatBoxEnhancer({ root, host, api, listen, components }) {
   chatbox.prepend(headerEl);
 
   const applyFilter = () => {
-    for (const contentEl of chatbox.querySelectorAll(".content")) {
+    const logs = [...chatbox.querySelectorAll(".content")];
+    const shownLog = pickChatLog(logs, activeFilter);
+    for (const contentEl of logs) {
+      contentEl.dataset.mobaChatLog = contentEl === shownLog ? "shown" : "hidden";
       for (const child of contentEl.children) {
         const msgChan = classifyChatMessage({
           className: child.className,
@@ -658,12 +674,32 @@ export function attachChatBoxEnhancer({ root, host, api, listen, components }) {
       tab.setAttribute("aria-selected", isActive ? "true" : "false");
     }
     applyFilter();
+    followNewest(true);
   });
+
+  // Keep the newest line in view, unless the player has scrolled up to read older ones.
+  const scroller = chatbox.querySelector(".contentwrapper");
+  let atNewest = true;
+  function followNewest(force = false) {
+    if (force) atNewest = true;
+    if (scroller && atNewest) scroller.scrollTop = scroller.scrollHeight;
+  }
+  listen(scroller, "scroll", () => {
+    atNewest = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 40;
+  });
+  if (host && typeof MutationObserver === "function") {
+    const opened = new MutationObserver(() => requestAnimationFrame(() => followNewest(true)));
+    opened.observe(host, { attributes: true, attributeFilter: ["data-ro-chat-open"] });
+    api?.cleanup?.(() => opened.disconnect());
+  }
 
   // Observe incoming chat messages to filter live
   const bodyEl = chatbox.querySelector(".body") || chatbox;
   if (typeof MutationObserver === "function") {
-    const observer = new MutationObserver(() => applyFilter());
+    const observer = new MutationObserver(() => {
+      applyFilter();
+      followNewest();
+    });
     observer.observe(bodyEl, { childList: true, subtree: true });
     api?.cleanup?.(() => observer.disconnect());
   }
