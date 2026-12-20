@@ -121,14 +121,33 @@ test("reads the classic skill list too, and no skills before the client has one"
 
 test("a level control is offered only for a slot holding a skill whose level can be chosen", () => {
   const skills = readSkills(new Map([skillList("SkillListV2", [fireWall, fireBolt])]));
-  const slot = (amount, image = 'url("x.png")') => ({ index: 13, image, name: "Fire Bolt", amount });
+  const slots = (amount, image = 'url("x.png")') => [{ index: 0, image, name: "Fire Bolt", amount }];
   const skill = (id) => ({ isSkill: true, id });
-  assert.deepEqual(levelControl(slot("3"), skills, skill(19)), { id: 19, level: 3, max: 10 });
-  assert.equal(levelControl(slot("10"), skills, skill(18)), null);
-  assert.equal(levelControl(slot("", ""), skills, skill(19)), null);
-  assert.equal(levelControl(undefined, skills, null), null);
+  assert.deepEqual(levelControl(slots("3"), 0, skills, skill(19)), { id: 19, level: 3, max: 10, down: 2, up: 4 });
+  assert.equal(levelControl(slots("10"), 0, skills, skill(18)), null);
+  assert.equal(levelControl(slots("", ""), 0, skills, skill(19)), null);
+  assert.equal(levelControl([], 0, skills, null), null);
   // An item that shares the skill's name, and even its id, is not the skill.
-  assert.equal(levelControl(slot("28"), skills, { isSkill: false, id: 19 }), null);
+  assert.equal(levelControl(slots("28"), 0, skills, { isSkill: false, id: 19 }), null);
+});
+
+test("a level step passes over the levels the rest of the Shortcut Row holds for that skill", () => {
+  const skills = readSkills(new Map([skillList("SkillListV2", [fireBolt])]));
+  /** Fire Bolt in the given slots at the given levels; the selected one is slot 9. */
+  const control = (levels, other = {}) => {
+    const { components } = fakeShortcutBar(Object.fromEntries(Object.entries(levels).map(([index, level]) =>
+      [index, { image: 'url("bolt.png")', tooltip: "[ 1 ] Fire Bolt", amount: String(level), ...other[index] }])));
+    const { down, up } = levelControl(readSlots(components), 9, skills, { isSkill: true, id: 19 });
+    return { down, up };
+  };
+  // Stepping down from Lv10 past another slot's Lv9 and Lv8 lands on Lv7, so neither is cleared.
+  assert.deepEqual(control({ 9: 10, 10: 9, 17: 8 }), { down: 7, up: null });
+  assert.deepEqual(control({ 9: 4, 10: 5, 11: 3 }), { down: 2, up: 6 });
+  // No free level that way.
+  assert.deepEqual(control({ 9: 2, 10: 1 }), { down: null, up: 3 });
+  // Another Shortcut Row, or another skill at that level, takes nothing.
+  assert.deepEqual(control({ 9: 4, 0: 3, 18: 5, 10: 3 },
+    { 10: { image: 'url("wall.png")', tooltip: "[ 2 ] Fire Wall" } }), { down: 3, up: 5 });
 });
 
 test("asks the shortcut bar whether a filled slot holds a skill or an item, and which", () => {

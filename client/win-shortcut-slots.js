@@ -401,12 +401,12 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     for (const button of tabButtons) button.setAttribute("aria-selected", String(button.dataset.tab === tab));
     renderList(tab === "skill" ? skills.map(skillEntry) : bagItems(slots)[tab].map(itemEntry));
     const held = slots[selected]?.image ? readHeld(components, selected) : null;
-    level = levelControl(slots[selected], skills, held);
+    level = levelControl(slots, selected, skills, held);
     levelEl.hidden = !level;
     if (level) {
       setText(levelText, `Lv ${level.level}`);
-      minusBtn.disabled = level.level <= 1;
-      plusBtn.disabled = level.level >= level.max;
+      minusBtn.disabled = level.down === null;
+      plusBtn.disabled = level.up === null;
     }
   };
 
@@ -468,13 +468,13 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     }
     render();
   });
-  const changeLevel = (step) => {
+  const changeLevel = (direction) => {
     if (selected === null || !level) return;
-    setSlotLevel(components, selected, level, level.level + step);
+    setSlotLevel(components, selected, level, level[direction]);
     render();
   };
-  listen(minusBtn, "click", () => changeLevel(-1));
-  listen(plusBtn, "click", () => changeLevel(1));
+  listen(minusBtn, "click", () => changeLevel("down"));
+  listen(plusBtn, "click", () => changeLevel("up"));
   for (const button of slotButtons) {
     listen(button, "click", () => {
       if (holding) {

@@ -3,8 +3,10 @@ import { dropPayload } from "./win-helpers.js";
 /** Reads and writes the 36 Shortcut Slots through the client's hidden ShortCut component. */
 export const ROW_SIZE = 9;
 export const ROW_COUNT = 4;
+export const slotIndex = (row, column) => row * ROW_SIZE + column;
+export const rowOf = (index) => Math.floor(index / ROW_SIZE);
 
-const slotElement = (components, index) =>
+export const slotElement = (components, index) =>
   components.get("ShortCut")?.root?.querySelector(`.container[data-index="${index}"]`) || null;
 
 /** `amount` is the item count or the skill level. A slot with no icon is empty: the client
@@ -66,11 +68,26 @@ export function readHeld(components, index) {
   return data ? { isSkill: Boolean(data.isSkill), id: data.ID } : null;
 }
 
-/** The level choice for a slot, or null. `held` is what `readHeld` says is in it. */
-export function levelControl(slot, skills, held) {
+/** The level choice for a slot, or null. `held` is what `readHeld` says is in it. `down` and
+ * `up` are the nearest levels no other slot in its Shortcut Row holds for the skill, or null:
+ * the client empties any slot in the row that holds the same skill at the level written. */
+export function levelControl(slots, index, skills, held) {
+  const slot = slots[index];
   if (!slot?.image || !held?.isSkill) return null;
   const skill = skills.find((entry) => entry.selectable && entry.id === held.id);
-  return skill ? { id: skill.id, level: Number(slot.amount), max: skill.level } : null;
+  if (!skill) return null;
+  const level = Number(slot.amount);
+  const taken = new Set(slots
+    .filter((other) => other.index !== index && rowOf(other.index) === rowOf(index))
+    .filter((other) => other.image === slot.image && other.name === slot.name)
+    .map((other) => Number(other.amount)));
+  const nearest = (step) => {
+    for (let next = level + step; next >= 1 && next <= skill.level; next += step) {
+      if (!taken.has(next)) return next;
+    }
+    return null;
+  };
+  return { id: skill.id, level, max: skill.level, down: nearest(-1), up: nearest(1) };
 }
 
 /** The bridge places a skill at the level selected in the skill list, or the highest. */
