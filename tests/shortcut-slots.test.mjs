@@ -1,7 +1,7 @@
 // Reading and writing Shortcut Slots through the client's hidden shortcut bar (ADR 0005).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearSlot, readSlots } from "../client/shortcut-slots.js";
+import { clearSlot, levelControl, placeSkill, readSkills, readSlots, setSlotLevel } from "../client/shortcut-slots.js";
 
 /** The shortcut bar as the running client draws it: a filled slot holds `.img` and `.amount`,
  * an empty one is bare but may keep the tooltip of what it held before. */
@@ -62,4 +62,81 @@ test("clearing drops an empty-id payload from the shortcut bar on that slot only
 
 test("clearing without a shortcut bar does nothing and says so", () => {
   assert.equal(clearSlot(new Map(), 0), false);
+});
+
+/** One row of the client's skill list. Only skills with a selectable level get the steppers. */
+function skillRow({ id, name, state = "active", current, max }) {
+  return {
+    getAttribute: () => String(id),
+    classList: { contains: (value) => value === state },
+    querySelector: (selector) => {
+      if (selector === ".name") return { childNodes: [{ textContent: name }] };
+      if (selector === ".icon img") return { getAttribute: () => `${id}.png` };
+      if (selector === ".currentUp") return max ? {} : null;
+      if (selector === ".level .current") return { textContent: String(current) };
+      if (selector === ".level .max") return max ? { textContent: String(max) } : null;
+      return null;
+    },
+  };
+}
+
+const skillList = (name, rows) => [name, { root: { querySelectorAll: () => rows.map(skillRow) } }];
+const fireBolt = { id: 19, name: "Fire Bolt", current: 4, max: 10 };
+const fireWall = { id: 18, name: "Fire Wall", current: 10 };
+
+test("lists the character's learned active skills only, saying which level can be chosen", () => {
+  const components = new Map([
+    skillList("SkillListV2", [
+      { id: 1, name: "Basic Skill", state: "passive", current: 9 },
+      { id: 12, name: "Safety Wall", state: "disabled", current: 0, max: 10 },
+      fireWall,
+      fireBolt,
+      fireBolt,
+    ]),
+    skillList("SkillListMH", [{ id: 8001, name: "Healing Touch", current: 5 }]),
+    skillList("Guild", [{ id: 10010, name: "Battle Orders", current: 1 }]),
+  ]);
+  assert.deepEqual(readSkills(components), [
+    { id: 18, name: "Fire Wall", icon: "18.png", level: 10, selectable: false },
+    { id: 19, name: "Fire Bolt", icon: "19.png", level: 10, selectable: true },
+  ]);
+});
+
+test("reads the classic skill list too, and no skills before the client has one", () => {
+  assert.equal(readSkills(new Map([skillList("SkillList", [fireWall])])).length, 1);
+  assert.deepEqual(readSkills(new Map()), []);
+});
+
+test("a level control is offered only for a slot holding a skill whose level can be chosen", () => {
+  const skills = readSkills(new Map([skillList("SkillListV2", [fireWall, fireBolt])]));
+  const slot = (name, amount, image = 'url("x.png")') => ({ index: 13, image, name, amount });
+  assert.deepEqual(levelControl(slot("Fire Bolt", "3"), skills), { id: 19, level: 3, max: 10 });
+  assert.equal(levelControl(slot("Fire Wall", "10"), skills), null);
+  assert.equal(levelControl(slot("Red Potion", "28"), skills), null);
+  assert.equal(levelControl(slot("", "", ""), skills), null);
+  assert.equal(levelControl(undefined, skills), null);
+});
+
+test("placing a skill goes through the bridge's assign action, which takes no level", () => {
+  const calls = [];
+  const api = { actions: { perform: (name, value) => calls.push([name, value]) > 0 } };
+  assert.equal(placeSkill(api, 13, 19), true);
+  assert.deepEqual(calls, [["shortcut:assign", { slot: 13, kind: "skill", id: 19 }]]);
+  assert.equal(placeSkill({}, 13, 19), false);
+});
+
+test("choosing a level drops what a drag from the skill list carries, on that slot only", () => {
+  const { components, drops } = fakeShortcutBar();
+  assert.equal(setSlotLevel(components, 13, { id: 19, level: 10, max: 10 }, 3), true);
+  assert.deepEqual(drops, [
+    { index: 13, type: "drop", payload: { type: "skill", from: "SkillList", data: { SKID: 19, selectedLevel: 3 } } },
+  ]);
+});
+
+test("a level outside 1 to the learned level writes nothing", () => {
+  const { components, drops } = fakeShortcutBar();
+  const control = { id: 19, level: 10, max: 10 };
+  assert.equal(setSlotLevel(components, 13, control, 0), false);
+  assert.equal(setSlotLevel(components, 13, control, 11), false);
+  assert.deepEqual(drops, []);
 });
