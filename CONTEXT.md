@@ -20,6 +20,18 @@ _Avoid_: Margin, padding, offset
 A circular skill shortcut button (`F1`–`F4`) inside the **Action Cluster** that supports tap-to-cast and press-and-drag aiming.
 _Avoid_: Skill button, ability slot
 
+**Shortcut Slot**:
+One of the 36 places that can each hold a skill or an item for quick use.
+_Avoid_: hotbar, quick slot, skill slot
+
+**Shortcut Row**:
+A set of nine **Shortcut Slots** (`F1`–`F9`). There are four, and the **HUD** shows one at a time.
+_Avoid_: hotbar page, skill bar
+
+**Shortcut Slots**:
+The **Window** that shows all four **Shortcut Rows**, where the player fills and clears each **Shortcut Slot**.
+_Avoid_: Shortcuts (the **Settings Hub** tab for keyboard bindings), hotbar editor, assign window
+
 **Aim Reticle**:
 The on-screen targeting ring and tether line controlled by dragging a **Skill Orb** to place ground AoE skills or pick a specific target.
 _Avoid_: Crosshair, cursor overlay
