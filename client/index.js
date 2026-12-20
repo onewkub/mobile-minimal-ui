@@ -25,8 +25,19 @@ function isMobileLayout() {
   );
 }
 
+// The client packs sprites into shared texture atlases ("spriteBatching"). On tablets, after leaving
+// a map full of monsters, NPCs and players in town come out as pieces of that map's sprites, so draw
+// each sprite from its own texture instead. The client reads the server entry before its global
+// config, and picks the value up on the next map load.
+function disableSpriteBatching() {
+  const servers = window.ROConfig?.servers;
+  if (!Array.isArray(servers)) return;
+  for (const server of servers) server.spriteBatching = false;
+}
+
 export default function mobileMinimalUI(_params, api) {
   if (api?.version !== 1 || !isMobileLayout()) return;
+  disableSpriteBatching();
   const npcNames = mountNpcNames({ api });
   applyTheme();
   applyHudTheme();
