@@ -1100,6 +1100,93 @@ export function buildSecondaryDialogsCss() {
       border-radius: 10px !important;
       cursor: pointer !important;
     }
+    /* The game lays the cart and stall lists out as a narrow table of bare icons. */
+    :host([data-moba-win="1"]) #cartitems table,
+    :host([data-moba-win="1"]) #vendingshop table,
+    :host([data-moba-win="1"]) #cartitems tbody,
+    :host([data-moba-win="1"]) #vendingshop tbody,
+    :host([data-moba-win="1"]) #cartitems tr,
+    :host([data-moba-win="1"]) #vendingshop tr,
+    :host([data-moba-win="1"]) #cartitems td,
+    :host([data-moba-win="1"]) #vendingshop td,
+    :host([data-moba-win="1"]) #cartitems .ff_bugfix,
+    :host([data-moba-win="1"]) #vendingshop .ff_bugfix {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      padding-left: 0 !important;
+      border: none !important;
+      background: transparent !important;
+    }
+    :host([data-moba-win="1"]) #cartitems .hide,
+    :host([data-moba-win="1"]) #vendingshop .hide,
+    :host([data-moba-win="1"]) #cartitems .ro-custom-scrollbar,
+    :host([data-moba-win="1"]) #vendingshop .ro-custom-scrollbar,
+    :host([data-moba-win="1"]) #vending .InputWindow .ro-custom-scrollbar,
+    :host([data-moba-win="1"]) #cartitems .footer .extend {
+      display: none !important;
+    }
+    :host([data-moba-win="1"]) #cartitems .content,
+    :host([data-moba-win="1"]) #vendingshop .content,
+    :host([data-moba-win="1"]) #vending .InputWindow .content {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)) !important;
+      grid-auto-rows: 60px !important;
+      align-content: start !important;
+      gap: 8px !important;
+      height: auto !important;
+      min-height: 84px !important;
+      padding: 10px !important;
+      background-image: none !important;
+    }
+    :host([data-moba-win="1"]) #cartitems .content .item,
+    :host([data-moba-win="1"]) #vendingshop .content .item,
+    :host([data-moba-win="1"]) #vending .InputWindow .content .item {
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      background-color: var(--moba-c-cell-bg) !important;
+      border: 1px solid var(--moba-c-line-32) !important;
+      border-radius: 10px !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"]) #cartitems .content .item .icon,
+    :host([data-moba-win="1"]) #vendingshop .content .item .icon,
+    :host([data-moba-win="1"]) #vending .InputWindow .content .item .icon {
+      position: static !important;
+      width: 24px !important;
+      height: 24px !important;
+      margin: 0 !important;
+      transform: scale(1.5);
+    }
+    :host([data-moba-win="1"]) #cartitems .content .item .amount,
+    :host([data-moba-win="1"]) #vendingshop .content .item .amount,
+    :host([data-moba-win="1"]) #vending .InputWindow .content .item .amount {
+      position: absolute !important;
+      inset: auto 5px 3px auto !important;
+      width: auto !important;
+      height: auto !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: var(--moba-c-text) !important;
+    }
+    /* The seller's one button closes the stall, and the game draws it without words. */
+    :host([data-moba-win="1"]) #vendingshop .footer .btn.close {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background-image: none !important;
+      background-color: var(--moba-c-danger-fill-32) !important;
+      border: 1px solid var(--moba-c-danger-line-48) !important;
+      color: var(--moba-c-danger-text) !important;
+    }
+    :host([data-moba-win="1"]) #vendingshop .footer .btn.close::after {
+      content: "Close stall";
+    }
     /* The game pins the stall name over the title bar and gives the list a fixed height that pushes the buttons out of the Window. */
     :host([data-moba-win="1"]) #vending .nstore,
     :host([data-moba-win="1"]) #vending input.shopname {
