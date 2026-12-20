@@ -65,7 +65,7 @@ The secondary navigation popover opened from the HUD `Menu` button, presenting a
 _Avoid_: Menu list, hamburger menu, main menu
 
 **Settings Hub**:
-The unified tabbed configuration window that consolidates system exit actions, graphics, audio, display & UI scale, movement controls, and keyboard shortcuts.
+The unified tabbed configuration window that consolidates system exit actions, graphics, audio, the client's in-game command toggles (such as `/aura`), display & UI scale, movement controls, and keyboard shortcuts.
 _Avoid_: Escape menu, Game Options popup, Options dialog
 
 **World Map**:

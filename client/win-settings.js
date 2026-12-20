@@ -18,6 +18,7 @@ export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
   { id: "graphics", label: "Graphics" },
   { id: "audio", label: "Audio" },
+  { id: "game", label: "Game" },
   { id: "display", label: "Display & Scale" },
   { id: "controls", label: "Controls" },
   { id: "shortcuts", label: "Shortcuts" },
@@ -595,6 +596,7 @@ export function mountSettingsHub({ api, listen, components }) {
             <div class="setting-section-title">Audio</div>
             <div class="placeholder-card">Audio volume &amp; mute settings will be integrated here in the Graphics &amp; Audio slice.</div>
           </div>
+          <div class="tab-pane" data-spane="game"></div>
           <div class="tab-pane" data-spane="display"></div>
           <div class="tab-pane" data-spane="controls"></div>
           <div class="tab-pane" data-spane="shortcuts">
