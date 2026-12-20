@@ -2,7 +2,7 @@
   "name": "moba-minimal-ui",
   "version": "1.0.0",
   "author": "me",
-  "description": "Minimal Frost MOBA-style touch HUD with 8 switchable skill orbs, drag-to-aim ground casting, top-left HP/SP, top-right MiniMap, and visible Buff icons.",
+  "description": "Minimal Frost MOBA-style touch HUD with 8 switchable skill orbs, drag-to-aim ground casting, top-left HP/SP, top-right MiniMap, and visible Buff icons, with custom AI-generated login and loading screens.",
   "default": "on",
   "requires": {
     "app": ">=1.8.0",

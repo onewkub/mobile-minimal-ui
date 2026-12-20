@@ -3,6 +3,7 @@ $ErrorActionPreference = "Stop"
 $repoRoot = $PSScriptRoot
 $clientDir = Join-Path $repoRoot "client"
 $modJson = Join-Path $repoRoot "mod.json"
+$dataDir = Join-Path $repoRoot "data"
 
 $appState = Join-Path $env:APPDATA "Ragnarok Offline\state"
 $modDest = Join-Path $appState "mods\moba-minimal-ui"
@@ -32,8 +33,13 @@ if (Test-Path $modJson) {
 Copy-Item -Path (Join-Path $clientDir "*") -Destination $modClientDest -Recurse -Force
 Copy-Item -Path (Join-Path $clientDir "*") -Destination $pluginDest -Recurse -Force
 
+# Login and loading screen art. A data/ layer only takes effect from the mod folder.
+Copy-Item -Path $dataDir -Destination $modDest -Recurse -Force
+
 Write-Host "Synced $($jsFiles.Count) JS files to:"
 Write-Host "  1) $modClientDest"
 Write-Host "  2) $pluginDest"
+Write-Host "Synced screen art to:"
+Write-Host "  $(Join-Path $modDest 'data')"
 Write-Host ""
 Write-Host "Next: Click 'Apply & restart' in the Ragnarok Offline desktop app."
