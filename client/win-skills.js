@@ -399,6 +399,10 @@ export const SKILL_TREE_CSS = `
   }
   :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-qs-toggle {
     margin-left: auto !important;
+    min-height: 39px !important;
+    padding: 0 14px !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
     background: linear-gradient(180deg, var(--moba-c-accent-24), var(--moba-c-accent-deep-24)) !important;
     border: 1px solid var(--moba-c-accent-line-52) !important;
     color: var(--moba-c-control-text) !important;
