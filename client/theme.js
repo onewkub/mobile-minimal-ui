@@ -77,7 +77,7 @@ export function applyGlassBlurPref(enabled = readGlassBlurPref()) {
 }
 
 export const WIN_RE =
-  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|Refine|EnchantGrade|Enchant|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon|Trade|Bank|Guild(?:Companion)?|Achievement|ChatRoom(?:Create)?)/i;
+  /^(WinLogin|CharSelect|CharCreate|Inventory|Equipment|WinStats|SkillList|Quest(?!Window)|QuestHelper|NpcStore|VendingShop|Vending|CartItems|ShortCuts|Storage|CashShop|NpcBox|NpcMenu|Escape|GraphicsOption|SoundOption|ShortCutOption|WinPopup|WinPrompt|WinMSG|WinError|InputBox|SkillDescription|ItemInfo|ItemSelection|ItemCompare|PartyFriends|PartyHelper|Refine|EnchantGrade|Enchant|WorldMap|Rodex|ReadRodex|WriteRodex|RodexIcon|Trade|Bank|Guild(?:Companion)?|Achievement|ChatRoom(?:Create)?)/i;
 
 export const MODAL_RE =
   /^Win(Popup|Prompt|MSG|Error|Wait)|^InputBox|^Escape|^ItemInfo|^ItemCompare/i;
@@ -111,6 +111,7 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
   else if (/^Quest(?!Window|Helper)/i.test(safeName)) splitKey = "quest";
   else if (/^QuestHelper/i.test(safeName)) splitKey = "questinfo";
   else if (/^PartyFriends/i.test(safeName)) splitKey = "partyfriends";
+  else if (/^PartyHelper$/i.test(safeName)) splitKey = "partyhelper";
   else if (/^Guild(?:Companion)?$/i.test(safeName)) splitKey = "guild";
   else if (/^Achievement$/i.test(safeName)) splitKey = "achievement";
   else if (/^ChatRoomCreate$/i.test(safeName)) splitKey = "chatroom-create";
@@ -195,6 +196,7 @@ export function buildWindowSurfaceCss(icons) {
     :host([data-moba-win="1"]) #ShortCuts,
     :host([data-moba-win="1"]) #vendingshop,
     :host([data-moba-win="1"]) #VendingReport,
+    :host([data-moba-win="1"]) #PartyHelper,
     :host([data-moba-win="1"]) #vending > div,
     :host([data-moba-win="1"]) #cartitems,
     :host([data-moba-win="1"]) #Rodex,

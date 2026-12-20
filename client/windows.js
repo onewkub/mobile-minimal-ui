@@ -42,7 +42,7 @@ import { buildEmoticonsCss, attachEmoticonsEnhancer } from "./win-emoticons.js";
 export const MOBA_EDGE_X = "clamp(18px, 3.6vw, 46px)";
 export const MOBA_EDGE_Y = "clamp(18px, 4.2dvh, 36px)";
 import { QUEST_CSS, QUEST_INFO_CSS, attachQuestEnhancer, attachQuestInfoEnhancer } from "./win-quest.js";
-import { buildPartyFriendsCss, attachPartyFriendsEnhancer } from "./win-party-friends.js";
+import { buildPartyFriendsCss, buildPartyHelperCss, attachPartyFriendsEnhancer } from "./win-party-friends.js";
 import { buildGuildCss, attachGuildEnhancer } from "./win-guild.js";
 import { buildAchievementCss, attachAchievementEnhancer } from "./win-achievement.js";
 import { buildChatRoomCss, attachChatRoomCreateEnhancer, attachChatRoomEnhancer } from "./win-chatroom.js";
@@ -636,6 +636,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         quest: questCss,
         questinfo: questInfoCss,
         partyfriends: partyFriendsCss,
+        partyhelper: buildPartyHelperCss(),
         guild: guildCss,
         achievement: achievementCss,
         "chatroom-create": chatRoomCss,

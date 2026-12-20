@@ -18,6 +18,204 @@ function isElementVisible(el) {
   return el.style.display !== "none" && getComputedStyle(el).display !== "none";
 }
 
+// Party Setup, Create Party, Party Invitation and Friend Setup: the small dialog the
+// client opens beside the Party window, where the Window would cover it.
+export function buildPartyHelperCss() {
+  return `
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) {
+      position: fixed !important;
+      left: 50% !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(320px, calc(var(--ro-view-width, 100vw) - 24px)) !important;
+      height: auto !important;
+      max-height: calc(var(--ro-view-height, 100dvh) - 32px) !important;
+      z-index: 4350 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden auto !important;
+      border-radius: 16px !important;
+      box-sizing: border-box !important;
+      color: var(--moba-c-text) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper ui-image,
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .titlebar .base:not(.close),
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .clear {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .titlebar {
+      position: relative !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 48px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 4px 8px 4px 16px !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .titlebar .left,
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .titlebar .right {
+      position: static !important;
+      float: none !important;
+      margin: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .titlebar .close {
+      position: relative !important;
+      width: 36px !important;
+      min-width: 36px !important;
+      height: 36px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .titlebar .close::after {
+      content: "✕" !important;
+      position: absolute !important;
+      inset: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: auto !important;
+      height: auto !important;
+      background: none !important;
+      mask: none !important;
+      transform: none !important;
+      font-size: 16px !important;
+      line-height: 1 !important;
+      color: var(--moba-c-on-primary) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .content {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      padding: 8px 16px 12px !important;
+      margin: 0 !important;
+      background: transparent !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .content.disabled {
+      opacity: 0.55;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .content p {
+      margin: 10px 0 6px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: var(--moba-c-text-muted) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .content input.name {
+      width: 100% !important;
+      height: 40px !important;
+      box-sizing: border-box !important;
+      padding: 0 12px !important;
+      border: 1px solid var(--moba-c-line-24) !important;
+      border-radius: 10px !important;
+      background: var(--moba-c-field-bg-85) !important;
+      color: var(--moba-c-text) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .party-content button {
+      position: static !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: calc(50% - 8px) !important;
+      height: auto !important;
+      min-height: 40px !important;
+      margin: 0 6px 0 0 !important;
+      padding: 0 8px !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      border-radius: 10px !important;
+      background-image: none !important;
+      background-color: var(--moba-c-button-bg-72) !important;
+      color: var(--moba-c-control-text) !important;
+      font-size: 13px !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .party-content button:last-child {
+      margin-right: 0 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .party-content button.on {
+      background-color: var(--moba-c-accent-22) !important;
+      border-color: var(--moba-c-accent) !important;
+      color: var(--moba-c-text-selected) !important;
+      font-weight: 700 !important;
+    }
+    /* The client keeps the current value on whichever of the two buttons is "on". */
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .setting-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      min-height: 40px !important;
+      font-size: 13px !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .setting-row button.off {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .setting-row button.on {
+      flex: 0 0 22px !important;
+      width: 22px !important;
+      height: 22px !important;
+      padding: 0 !important;
+      border: 1px solid var(--moba-c-line-32) !important;
+      border-radius: 6px !important;
+      background-image: none !important;
+      background-color: var(--moba-c-field-bg-85) !important;
+      color: var(--moba-c-on-primary) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .setting-row button.on[data-value="1"] {
+      background-color: var(--moba-c-accent) !important;
+      border-color: var(--moba-c-accent) !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .setting-row button.on[data-value="1"]::after {
+      content: "✓";
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .footer {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      gap: 8px !important;
+      padding: 8px 12px !important;
+      background-image: none !important;
+      background-color: transparent !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .footer .btn {
+      position: static !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 96px !important;
+      min-height: 40px !important;
+      margin: 0 !important;
+      background-image: none !important;
+      border: 1px solid var(--moba-c-line-28) !important;
+      border-radius: 10px !important;
+      background-color: var(--moba-c-button-bg-72) !important;
+      color: var(--moba-c-control-text) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .footer .btn[style*="display: none"] {
+      display: none !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .footer .btn.ok::after {
+      content: "OK";
+    }
+    :host([data-moba-win="1"][data-moba-split="partyhelper"]) #PartyHelper .footer .btn.cancel::after {
+      content: "Cancel";
+    }
+  `;
+}
+
 export function buildPartyFriendsCss(icons) {
   return `
     :host([data-moba-win="1"][data-moba-split="partyfriends"]) {
