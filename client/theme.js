@@ -1314,6 +1314,29 @@ export function buildSecondaryDialogsCss() {
     :host([data-moba-win="1"]) #VendingReport .footer .btn.close::after {
       content: "Close";
     }
+    /* The game places the Buying Store's zeny limit and totals by pixel, on top of the buttons. */
+    :host([data-moba-win="1"]) #vending .footer .limit,
+    :host([data-moba-win="1"]) #vending .footer .zeny,
+    :host([data-moba-win="1"]) #vending .footer input.limitZeny,
+    :host([data-moba-win="1"]) #vending .footer .zenyLabel,
+    :host([data-moba-win="1"]) #vending .footer .zenySpan,
+    :host([data-moba-win="1"]) #vending .footer .weightLabel,
+    :host([data-moba-win="1"]) #vending .footer .weightSpan {
+      position: static !important;
+      margin: 0 !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    :host([data-moba-win="1"]) #vending .footer .limit {
+      flex: 1 0 100% !important;
+    }
+    :host([data-moba-win="1"]) #vending .footer input.limitZeny {
+      flex: 1 1 80px !important;
+      min-width: 0 !important;
+    }
+    :host([data-moba-win="1"]) #vending .footer br {
+      display: none !important;
+    }
     /* The game pins the stall name over the title bar and gives the list a fixed height that pushes the buttons out of the Window. */
     :host([data-moba-win="1"]) #vending .nstore,
     :host([data-moba-win="1"]) #vending input.shopname {
