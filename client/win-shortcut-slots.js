@@ -1,5 +1,8 @@
-/** The Shortcut Slots window: all four Shortcut Rows, and Clear for the selected slot. */
-import { ROW_COUNT, ROW_SIZE, clearSlot, readSlots } from "./shortcut-slots.js";
+/** The Shortcut Slots window: all four Shortcut Rows, the skills that can go in them, and
+ * Clear and level choice for the selected slot. */
+import {
+  ROW_COUNT, ROW_SIZE, clearSlot, levelControl, placeSkill, readSkills, readSlots, setSlotLevel,
+} from "./shortcut-slots.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
 const slotName = (index) => `Row ${Math.floor(index / ROW_SIZE) + 1} · F${(index % ROW_SIZE) + 1}`;
@@ -22,7 +25,7 @@ export const SHORTCUT_SLOTS_CSS = `
     top: calc(var(--ro-view-top, 0px) + var(--ro-view-height, 100dvh) / 2);
     left: 50%;
     transform: translate(-50%, -50%);
-    width: min(760px, calc(var(--ro-view-width, 100vw) - 20px));
+    width: min(980px, calc(var(--ro-view-width, 100vw) - 20px));
     max-height: calc(var(--ro-view-height, 100dvh) - 20px);
     display: flex;
     flex-direction: column;
@@ -62,7 +65,54 @@ export const SHORTCUT_SLOTS_CSS = `
     color: var(--moba-c-close-glyph);
     font-size: 14px;
   }
+  .ss-body { display: flex; min-height: 0; flex: 1; }
+  .ss-list {
+    width: 220px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid var(--moba-c-line-16);
+  }
+  .ss-list-title { padding: 10px 12px 6px; font-size: 11px; font-weight: 700; color: var(--moba-c-text-soft); }
+  .ss-entries {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    align-content: start;
+    padding: 0 12px 12px;
+  }
+  .ss-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--moba-c-line-25);
+    background: linear-gradient(180deg, var(--moba-c-tile-top), var(--moba-c-tile-bottom));
+    color: var(--moba-c-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .ss-entry img { width: 26px; height: 26px; flex: none; image-rendering: pixelated; }
+  .ss-entry span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-entry small { color: var(--moba-c-text-soft); font-size: 11px; }
+  .ss-entry:disabled { opacity: 0.45; cursor: default; }
+  .ss-empty { font-size: 12px; color: var(--moba-c-text-soft); }
+  @media (orientation: portrait) {
+    .ss-body { flex-direction: column; }
+    .ss-list { width: auto; height: 38vh; border-left: 0; border-top: 1px solid var(--moba-c-line-16); }
+    .ss-entries { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
   .ss-grid {
+    flex: 1;
+    min-width: 0;
+    align-content: start;
     display: grid;
     grid-template-columns: 22px repeat(4, minmax(0, 1fr)) 10px repeat(5, minmax(0, 1fr));
     gap: 6px;
@@ -115,6 +165,20 @@ export const SHORTCUT_SLOTS_CSS = `
   .ss-amount:empty { display: none; }
   .ss-footer { border-top: 1px solid var(--moba-c-line-16); }
   .ss-selected { font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .ss-level { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .ss-level[hidden] { display: none; }
+  .ss-level-text { min-width: 44px; text-align: center; }
+  .ss-minus, .ss-plus {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--moba-c-line-28);
+    background: var(--moba-c-close-btn-bg-08);
+    color: var(--moba-c-text);
+    font-size: 18px;
+  }
+  .ss-minus:disabled, .ss-plus:disabled { opacity: 0.45; cursor: default; }
   .ss-clear {
     min-width: 96px;
     min-height: 40px;
@@ -154,10 +218,23 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
         <span class="ss-title">Shortcut Slots</span>
         <button type="button" class="ss-close" aria-label="Close Shortcut Slots">✕</button>
       </div>
-      <div class="ss-grid">${gridHtml}</div>
+      <div class="ss-body">
+        <div class="ss-grid">${gridHtml}</div>
+        <div class="ss-list">
+          <span class="ss-list-title">Skills</span>
+          <div class="ss-entries"></div>
+        </div>
+      </div>
       <div class="ss-footer">
         <span class="ss-selected" aria-live="polite"></span>
-        <button type="button" class="ss-clear">Clear</button>
+        <div class="ss-actions">
+          <span class="ss-level" hidden>
+            <button type="button" class="ss-minus" aria-label="Lower skill level">−</button>
+            <span class="ss-level-text" aria-live="polite"></span>
+            <button type="button" class="ss-plus" aria-label="Raise skill level">+</button>
+          </span>
+          <button type="button" class="ss-clear">Clear</button>
+        </div>
       </div>
     </div>
   `;
@@ -169,12 +246,49 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   const clearBtn = root.querySelector(".ss-clear");
   const slotButtons = [...root.querySelectorAll(".ss-slot")];
   const rowLabels = [...root.querySelectorAll(".ss-row")];
+  const entriesEl = root.querySelector(".ss-entries");
+  const levelEl = root.querySelector(".ss-level");
+  const levelText = root.querySelector(".ss-level-text");
+  const minusBtn = root.querySelector(".ss-minus");
+  const plusBtn = root.querySelector(".ss-plus");
   let selected = null;
+  let level = null; // the selected slot's level choice, or null when it has none
+  let listed = null;
 
   // Runs on every HUD sync, so the DOM is only written where something changed.
   const setText = (el, text) => {
     if (el.textContent !== text) el.textContent = text;
   };
+  // Rebuilt only when the skills change, so a sync does not move the list under a finger.
+  const renderList = (skills) => {
+    const signature = JSON.stringify(skills);
+    if (signature !== listed) {
+      listed = signature;
+      entriesEl.replaceChildren(...skills.map((skill) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ss-entry";
+        button.dataset.id = String(skill.id);
+        const icon = document.createElement("img");
+        icon.src = skill.icon;
+        icon.alt = "";
+        const name = document.createElement("span");
+        name.textContent = skill.name;
+        const learned = document.createElement("small");
+        learned.textContent = `Lv ${skill.level}`;
+        button.append(icon, name, learned);
+        return button;
+      }));
+      if (!skills.length) {
+        const empty = document.createElement("span");
+        empty.className = "ss-empty";
+        empty.textContent = "No active skills learned";
+        entriesEl.append(empty);
+      }
+    }
+    for (const button of entriesEl.querySelectorAll(".ss-entry")) button.disabled = selected === null;
+  };
+
   const render = () => {
     if (windowEl.hidden) return;
     const slots = readSlots(components);
@@ -199,6 +313,15 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
       selected === null ? "Tap a slot to select it" : `${slotName(selected)} — ${slots[selected].name || "empty"}`,
     );
     clearBtn.disabled = selected === null;
+    const skills = readSkills(components);
+    renderList(skills);
+    level = levelControl(slots[selected], skills);
+    levelEl.hidden = !level;
+    if (level) {
+      setText(levelText, `Lv ${level.level}`);
+      minusBtn.disabled = level.level <= 1;
+      plusBtn.disabled = level.level >= level.max;
+    }
   };
 
   const open = (index = null) => {
@@ -217,6 +340,20 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     clearSlot(components, selected);
     render();
   });
+  // One listener on the list: its entries are rebuilt as skills change.
+  listen(entriesEl, "click", (event) => {
+    const entry = event.target.closest(".ss-entry");
+    if (!entry || selected === null) return;
+    placeSkill(api, selected, Number(entry.dataset.id));
+    render();
+  });
+  const changeLevel = (step) => {
+    if (selected === null || !level) return;
+    setSlotLevel(components, selected, level, level.level + step);
+    render();
+  };
+  listen(minusBtn, "click", () => changeLevel(-1));
+  listen(plusBtn, "click", () => changeLevel(1));
   for (const button of slotButtons) {
     listen(button, "click", () => {
       selected = Number(button.dataset.index);
