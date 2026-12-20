@@ -8,10 +8,10 @@ import {
   formatKeyCode,
 } from "../client/win-settings.js";
 
-test("SETTINGS_TABS exposes all 6 unified tabs in ADR-0003 order", () => {
+test("SETTINGS_TABS exposes all 7 unified tabs in ADR-0003 order", () => {
   assert.deepEqual(
     SETTINGS_TABS.map((t) => t.id),
-    ["system", "graphics", "audio", "display", "controls", "shortcuts"],
+    ["system", "graphics", "audio", "game", "display", "controls", "shortcuts"],
   );
 });
 

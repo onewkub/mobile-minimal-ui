@@ -7,6 +7,7 @@ import { bindFullscreenButton } from "./fullscreen.js";
 import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from "./skill-cast.js";
 import { mountCameraTouch } from "./camera-touch.js";
 import { applyButtonLift, readTouchPref } from "./touch-prefs.js";
+import { createPingProbe, readFps, readPerfPref } from "./perf-readout.js";
 
 const LONG_PRESS_MS = 500;
 const CAST_HINT_MS = 1600;
@@ -59,6 +60,26 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
       * { box-sizing: border-box; }
       .hud[hidden] { display: none !important; }
       .hud { position: absolute; inset: 0; pointer-events: none; }
+
+      .perf-chip {
+        position: absolute;
+        top: 0;
+        left: calc(100% + 8px);
+        display: flex;
+        gap: 8px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--moba-hud-card-bg);
+        border: 1px solid var(--moba-hud-card-line);
+        color: var(--moba-hud-name-text);
+        text-shadow: var(--moba-hud-name-text-shadow);
+        font-size: 10.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .perf-chip[hidden] { display: none; }
 
       /* TOP-LEFT: Vitals Card (Tap for Stats + Equipment) */
       .top-left-wrap {
@@ -624,6 +645,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     </style>
     <div class="hud" hidden>
       <div class="top-left-wrap">
+        <div class="perf-chip" id="moba-perf" hidden><span id="moba-fps"></span><span id="moba-ping"></span></div>
         <div class="vitals-card" id="moba-vitals-btn" title="Tap to open Stats & Equipment">
           <div class="vitals-head">
             <div class="job-badge">
@@ -1498,6 +1520,21 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     return null;
   };
 
+  const perfEl = shadow.querySelector("#moba-perf");
+  const fpsEl = shadow.querySelector("#moba-fps");
+  const pingEl = shadow.querySelector("#moba-ping");
+  const pingProbe = createPingProbe();
+
+  function syncPerf() {
+    const on = readPerfPref(api);
+    perfEl.hidden = !on;
+    if (!on || document.hidden) return;
+    const fps = `${readFps(components) ?? "--"} FPS`;
+    const ping = `${pingProbe.poll() ?? "--"} ms`;
+    if (fpsEl.textContent !== fps) fpsEl.textContent = fps;
+    if (pingEl.textContent !== ping) pingEl.textContent = ping;
+  }
+
   function syncHud() {
     if (!mobilePatched) {
       mobilePatched = patchMobileUiHost(api, icons, settingsHub);
@@ -1650,6 +1687,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, onVi
     syncShortcuts();
     shortcutSlots.sync();
     syncChatPreview();
+    syncPerf();
   }
 
   syncHud.syncWindowStates = syncWindowStates;

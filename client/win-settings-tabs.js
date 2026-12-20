@@ -2,6 +2,8 @@
 // Bridges native roBrowser GraphicsOption, SoundOption, and ShortCutOption components.
 
 import { escapeHtml } from "./win-helpers.js";
+import { AURA_OPTIONS, GAME_TOGGLE_SECTIONS, auraCommand, readAura, readToggle, runSlashCommand } from "./game-commands.js";
+import { readPerfPref, writePerfPref } from "./perf-readout.js";
 
 export const DEFAULT_GRAPHICS_STATE = Object.freeze({
   details: 100,
@@ -341,8 +343,15 @@ export function registerSettingsTabs({ api, settingsHub, listen, components }) {
       </div>
       <div class="setting-row">
         <div class="s-meta">
-          <div class="s-label">FPS Limit &amp; Counter</div>
-          <div class="s-desc">Cap frame rate or show FPS overlay</div>
+          <div class="s-label">FPS &amp; Ping Readout</div>
+          <div class="s-desc">Show both beside your HP/SP card</div>
+        </div>
+        <button type="button" class="toggle-pill${readPerfPref(api) ? " on" : ""}" role="switch" aria-checked="${readPerfPref(api)}" data-perf-toggle="1" aria-label="FPS and Ping Readout"></button>
+      </div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">FPS Limit</div>
+          <div class="s-desc">Cap the frame rate</div>
         </div>
         <div class="inline-controls">
           <select class="hub-select" data-gfx-select="fpslimit" aria-label="FPS Limit">
@@ -352,7 +361,6 @@ export function registerSettingsTabs({ api, settingsHub, listen, components }) {
             <option value="90"${st.fpslimit === "90" ? " selected" : ""}>90 FPS</option>
             <option value="120"${st.fpslimit === "120" ? " selected" : ""}>120 FPS</option>
           </select>
-          <button type="button" class="toggle-pill${st.fps ? " on" : ""}" role="switch" aria-checked="${st.fps}" data-gfx-toggle="fps" aria-label="FPS Display"></button>
         </div>
       </div>
       <div class="setting-row">
@@ -431,6 +439,49 @@ export function registerSettingsTabs({ api, settingsHub, listen, components }) {
         </div>
       </div>
       <div class="status-note">${escapeHtml(audioNote)}</div>
+    `;
+  };
+
+  // --- Game Tab ---
+  let gamePane = null;
+  let gameNote = "";
+  const renderGame = () => {
+    if (!gamePane) return;
+    const aura = readAura();
+    gamePane.innerHTML = `
+      <div class="setting-section-title">Aura</div>
+      <div class="setting-row">
+        <div class="s-meta">
+          <div class="s-label">Level Aura</div>
+          <div class="s-desc">The glow around level 99 and 175 characters (/aura, /aura2)</div>
+        </div>
+        <div class="seg-group" role="group" aria-label="Level Aura">
+          ${AURA_OPTIONS.map(
+            (o) =>
+              `<button type="button" class="seg-btn${aura === o.value ? " active" : ""}" aria-pressed="${aura === o.value}" data-game-aura="${o.value}">${o.label}</button>`,
+          ).join("")}
+        </div>
+      </div>
+      ${GAME_TOGGLE_SECTIONS.map(
+        (section) => `
+          <div class="setting-section-title">${escapeHtml(section.title)}</div>
+          ${section.items
+            .map((spec) => {
+              const on = readToggle(spec);
+              return `
+                <div class="setting-row">
+                  <div class="s-meta">
+                    <div class="s-label">${escapeHtml(spec.label)}</div>
+                    <div class="s-desc">${escapeHtml(spec.desc)} (/${spec.command})</div>
+                  </div>
+                  <button type="button" class="toggle-pill${on ? " on" : ""}" role="switch" aria-checked="${on}" data-game-command="${spec.command}" aria-label="${escapeHtml(spec.label)}"></button>
+                </div>
+              `;
+            })
+            .join("")}
+        `,
+      ).join("")}
+      <div class="status-note" role="status">${escapeHtml(gameNote)}</div>
     `;
   };
 
@@ -526,6 +577,13 @@ export function registerSettingsTabs({ api, settingsHub, listen, components }) {
           renderGraphics();
           return;
         }
+        if (e.target.closest("[data-perf-toggle]")) {
+          writePerfPref(api, !readPerfPref(api));
+          // The readout replaces the client's own FPS window.
+          applyGraphicsControl(comp?.root, "fps", false);
+          renderGraphics();
+          return;
+        }
         if (e.target.closest("[data-gfx-reset]")) {
           const resetBtn = comp?.root?.querySelector(".reset-button");
           if (resetBtn) resetBtn.click();
@@ -568,6 +626,28 @@ export function registerSettingsTabs({ api, settingsHub, listen, components }) {
     },
     onSync: renderAudio,
     onClose: () => closeNative("SoundOption"),
+  });
+
+  settingsHub.registerTab("game", {
+    render(pane) {
+      gamePane = pane;
+      listen(pane, "click", (e) => {
+        const auraBtn = e.target.closest("[data-game-aura]");
+        const toggle = e.target.closest("[data-game-command]");
+        const command = auraBtn
+          ? auraCommand(readAura(), Number(auraBtn.dataset.gameAura))
+          : toggle?.dataset.gameCommand;
+        if (!command) return;
+        gameNote = runSlashCommand(components?.get("ChatBox"), command)
+          ? ""
+          : "The game did not take the command. Enter the world and close any NPC dialogue, then try again.";
+        renderGame();
+      });
+    },
+    onSync: () => {
+      gameNote = "";
+      renderGame();
+    },
   });
 
   settingsHub.registerTab("shortcuts", {
