@@ -14,7 +14,10 @@ function fakeElement() {
     hidden: false, textContent: "", disabled: false, dataset: {}, style: {},
     classList: { toggle: () => {} },
     setAttribute: () => {}, getAttribute: () => null,
-    appendChild: () => {}, append: () => {}, replaceChildren: () => {}, querySelectorAll: () => [],
+    children: [], querySelectorAll: () => [],
+    appendChild: () => {},
+    append(...nodes) { this.children = [...this.children, ...nodes]; },
+    replaceChildren(...nodes) { this.children = nodes; },
     addEventListener: (type, fn) => listeners.push([type, fn]),
     tap() {
       for (const [type, fn] of listeners) if (type === "click") fn({ target: this, stopPropagation: () => {} });
@@ -36,9 +39,10 @@ function mountWindow(components = new Map()) {
     slot.lastElementChild = fakeElement();
     return slot;
   });
+  const tabs = ["skill", "use", "equip"].map((tab) => Object.assign(fakeElement(), { dataset: { tab } }));
   const root = Object.assign(fakeElement(), {
     querySelector: part,
-    querySelectorAll: (selector) => (selector === ".ss-slot" ? slots : []),
+    querySelectorAll: (selector) => ({ ".ss-slot": slots, ".ss-tab": tabs })[selector] || [],
   });
   globalThis.document = {
     createElement: () => Object.assign(fakeElement(), { attachShadow: () => root }),
@@ -60,6 +64,11 @@ function mountWindow(components = new Map()) {
     writes,
     tapSlot: (index) => slots[index].tap(),
     tapClose: () => part(".ss-close").tap(),
+    tapTab: (name) => tabs.find((tab) => tab.dataset.tab === name).tap(),
+    // Each listed entry as its name and count or level.
+    listed: () => part(".ss-entries").children
+      .filter((entry) => entry.children.length)
+      .map((entry) => `${entry.children[1].textContent} ${entry.children[2].textContent}`),
     isOpen: () => !part(".ss-window").hidden,
     footer: () => part(".ss-selected").textContent,
   };
@@ -145,6 +154,7 @@ test("a selected slot is dragged to be read only when it changes, not on every s
 /** A Bag item element: dragging it hands over the client's own item data. */
 const bagItemEl = (data) => ({
   getAttribute: () => String(data.index),
+  querySelector: (selector) => (selector === ".count" ? { textContent: String(data.count) } : null),
   dispatchEvent: (event) => {
     if (event.type === "dragstart") event.dataTransfer.setData("Text", JSON.stringify({ type: "item", data }));
     return true;
@@ -152,17 +162,57 @@ const bagItemEl = (data) => ({
 });
 const item = (type, extra = {}) => ({ index: 7, ITID: 1201, type, count: 1, IsIdentified: 1, WearState: 0, ...extra });
 
-/** A Bag showing these items under its only tab. */
-function bagOf(...items) {
-  const shown = items.map(bagItemEl);
-  const tab = { classList: { contains: () => true }, dispatchEvent: () => true };
-  const content = { querySelectorAll: () => shown, childNodes: shown, replaceChildren: () => {} };
+/** A Bag with these tabs, the first one open. Like the client, only the open tab is drawn.
+ * `state.opened` counts the tabs opened, which only reading the whole Bag does. */
+function bagTabs(...tabs) {
+  const state = { current: 0, opened: 0 };
+  let shown = tabs[0].map(bagItemEl);
+  const buttons = tabs.map((items, index) => ({
+    classList: { contains: () => state.current === index },
+    dispatchEvent: () => {
+      state.current = index;
+      state.opened += 1;
+      shown = items.map(bagItemEl);
+      return true;
+    },
+  }));
+  const content = {
+    querySelectorAll: () => shown,
+    get childNodes() { return shown; },
+    replaceChildren: (...nodes) => { shown = nodes; },
+  };
   const root = {
-    querySelectorAll: (selector) => (selector === ".tabs button" ? [tab] : []),
+    querySelectorAll: (selector) => (selector === ".tabs button" ? buttons : []),
     querySelector: (selector) => (selector === ".container .content" ? content : null),
   };
-  return new Map([["InventoryV3", { root }]]);
+  return Object.assign(new Map([["InventoryV3", { root }]]), { state });
 }
+const bagOf = (...items) => bagTabs(items);
+
+test("the Use list counts a stack that changed on a Bag tab that is not open", (t) => {
+  t.mock.timers.enable({ apis: ["Date"] });
+  const potion = item(0, { index: 2, ITID: 501, count: 28 });
+  // The Bag is open on Etc.
+  const components = bagTabs([item(3, { index: 8, ITID: 909 })], [potion]);
+  const { window, tapTab, listed } = mountWindow(components);
+  window.open();
+  tapTab("use");
+  assert.deepEqual(listed(), ["Red Potion ×28"]);
+
+  potion.count = 20;
+  const opened = components.state.opened;
+  window.sync();
+  assert.equal(components.state.opened, opened, "the Bag is not reopened on every sync");
+
+  globalThis._OBJ_DRAG_ = { type: "item" };
+  t.mock.timers.tick(2000);
+  window.sync();
+  assert.equal(components.state.opened, opened, "reading would end the player's drag");
+  delete globalThis._OBJ_DRAG_;
+
+  window.sync();
+  assert.deepEqual(listed(), ["Red Potion ×20"]);
+});
 
 test("holds a usable or equippable Bag item by its type and place in the Bag", () => {
   assert.deepEqual(holdItem(bagItemEl(item(0, { index: 2, ITID: 501, count: 28 }))),

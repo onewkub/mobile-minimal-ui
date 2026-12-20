@@ -7,6 +7,9 @@ import {
 } from "./shortcut-slots.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
+// A stack on a Bag tab that is not open changes without a trace in the page, so the Use list's
+// counts are also read again this often.
+const RECOUNT_MS = 2000;
 const TABS = { skill: "Skill", use: "Use", equip: "Equip" };
 const EMPTY_LIST = {
   skill: "No active skills learned",
@@ -297,6 +300,7 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
   let tab = "skill";
   let bag = null; // the Bag as last read, or null to read it again
   let bagSeen = "";
+  let bagReadAt = 0;
   let content = { seen: "", held: null }; // what is in the selected slot, as last read
   const icons = new Map(); // item type -> promise of its icon URL
 
@@ -351,12 +355,15 @@ export function createShortcutSlotsWindow({ api, components, listen, getActiveRo
     for (const button of entriesEl.querySelectorAll(".ss-entry")) button.disabled = selected === null;
   };
 
-  // The Bag is read again when it, or a slot, shows a change.
+  // The Bag is read again when it, or a slot, shows a change, and on a timer for the Use list's
+  // counts. The timer waits out a drag (`_OBJ_DRAG_`), which reading the Bag would end.
   const bagItems = (slots) => {
     const seen = `${bagStamp(components)}|${slots.map((slot) => slot.amount).join()}`;
-    if (!bag || seen !== bagSeen) {
+    const recount = tab === "use" && Date.now() - bagReadAt >= RECOUNT_MS && !globalThis._OBJ_DRAG_;
+    if (!bag || seen !== bagSeen || recount) {
       bag = readBag(components);
       bagSeen = seen;
+      bagReadAt = Date.now();
     }
     return bag;
   };
