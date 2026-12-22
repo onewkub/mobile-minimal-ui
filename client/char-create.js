@@ -2,6 +2,7 @@
 import { canUseFullscreen } from "./fullscreen.js";
 import { HAIR_COLORS } from "./hair-colors.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const STAT_KEYS = [
   { key: "str", label: "STR" },
@@ -32,7 +33,78 @@ const colorForIndex = (idx, min) => {
   return { hex: `hsl(${hue}, 72%, 62%)`, name: `Color ${idx}` };
 };
 
-const CHAR_CREATE_CSS = `
+// The phone: a short landscape screen. The columns shrink under a slim top bar, the name field and
+// Create button sit in a slimmer row, and the screen is as tall as the visible area, so the
+// on-screen keyboard (which shrinks it) leaves the name field in view.
+const CHAR_CREATE_PHONE_CSS = phoneOnly(`
+  .cc-root {
+    inset: var(--ro-view-top, 0px) 0 auto 0;
+    height: var(--ro-view-height, 100%);
+  }
+  .cc-stage-wrap {
+    bottom: 8px;
+    width: 200px;
+    height: min(300px, 76%);
+  }
+  .cc-rotate-bar { bottom: 10px; gap: 6px; }
+  .cc-rot-btn { width: 34px; height: 34px; }
+  .cc-rot-hint { display: none; }
+
+  .cc-topbar { top: 8px; }
+  .cc-top-left, .cc-top-right { gap: 8px; }
+  .cc-back-btn { width: 44px; height: 34px; }
+  .cc-back-btn svg { width: 18px; height: 18px; }
+  .cc-title-pill { height: 34px; padding: 0 14px 0 11px; font-size: 14.5px; }
+  .cc-acct-pill { height: 30px; font-size: 12.5px; }
+
+  .cc-left {
+    top: 56px;
+    left: 16px;
+    bottom: 10px;
+    width: 236px;
+    gap: 6px;
+  }
+  .cc-section-label { font-size: 12px; }
+  .cc-races { gap: 6px; }
+  .cc-race-card { padding: 6px 10px; border-radius: 13px; gap: 9px; }
+  .cc-race-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .cc-race-icon img { width: 24px; height: 24px; }
+  .cc-race-name { font-size: 14px; }
+  .cc-race-desc { font-size: 11px; line-height: 1.25; -webkit-line-clamp: 1; }
+  .cc-gender-pill { margin-top: 2px; }
+  .cc-gender-btn { height: 28px; }
+  .cc-stats-grid { margin-top: 2px; }
+  .cc-stat-cell { height: 28px; }
+
+  .cc-right {
+    top: 56px;
+    right: 16px;
+    bottom: 62px;
+    width: 230px;
+    gap: 6px;
+  }
+  /* The Full screen button sits in the top right corner: the column stands to its left. */
+  .cc-topbar.has-pregame-fs ~ .cc-right { right: 80px; }
+  .cc-hair-grid {
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    grid-auto-rows: 52px;
+    gap: 6px;
+  }
+  .cc-color-grid { gap: 6px; margin-top: 4px; }
+  .cc-swatch { width: 24px; height: 24px; border-radius: 7px; }
+
+  .cc-bottom-right { right: 16px; bottom: 8px; gap: 8px; }
+  .cc-name-wrap { height: 42px; width: 190px; padding: 0 14px; }
+  .cc-name-input { font-size: 16px; }
+  .cc-create-btn { min-width: 120px; height: 42px; padding: 0 20px; font-size: 16px; }
+
+  /* With the keyboard open there is no room for the hero or its rotate bar. */
+  @media (max-height: 260px) {
+    .cc-stage-wrap, .cc-rotate-bar { display: none; }
+  }
+`);
+
+export const CHAR_CREATE_CSS = `
   :host {
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
     color: var(--moba-c-text-strong);
@@ -622,7 +694,7 @@ const CHAR_CREATE_CSS = `
     .cc-create-btn { min-width: 116px; height: 46px; font-size: 14.5px; padding: 0 18px; }
     .cc-rotate-bar { display: none; }
   }
-`;
+` + CHAR_CREATE_PHONE_CSS;
 
 export function mountCharCreateScreen({ api, getAccountName }) {
   if (!api?.screens?.supported?.()) return;

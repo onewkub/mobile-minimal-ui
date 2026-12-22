@@ -1,4 +1,5 @@
 import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const STORAGE_CSS = `
   ${PAIR_VARS_CSS}
@@ -57,4 +58,14 @@ export const STORAGE_CSS = `
     min-height: 0 !important;
     overflow-y: auto !important;
   }
-`;
+` + phoneOnly(`
+  /* The list gets the height: the frame around it shrinks. */
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .panel {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="storage"]) #Storage .footer {
+    min-height: 28px !important;
+    padding: 3px 8px !important;
+  }
+`);

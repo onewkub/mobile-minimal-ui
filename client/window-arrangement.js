@@ -3,10 +3,20 @@
 // The item windows (Refine, Grade Enhancement, Enchant, Trade) sit beside Inventory
 // and take the item tapped there. Mail does the same while a message is being written.
 
+import { PHONE_MEDIA } from "./phone-layout.js";
+
 const CHARACTER_WINDOWS = ["Equipment", "WinStats"];
 const ITEM_WINDOWS = ["refine", "grade", "enchant", "trade"];
 // Mail never opens Inventory by itself: most visits only read messages.
 const TAP_WINDOWS = [...ITEM_WINDOWS, "mail"];
+
+// Windows that dock beside Inventory on the tablet but are too wide to share a phone: on a phone
+// each is placed alone, over Inventory, and the player switches between the two. One kind per
+// line ("storage" or one of the item windows and "mail" above), so tickets add lines, not edits.
+export const PHONE_SOLO_KINDS = [
+];
+
+const onPhone = () => globalThis.matchMedia?.(PHONE_MEDIA)?.matches === true;
 
 export function isWindowVisible(comp) {
   const host = comp?.host;
@@ -63,8 +73,15 @@ function findVisible(components, isVisible) {
   return found;
 }
 
-/** Marks every visible window with its place. Returns the arrangement in front. */
-export function arrangeWindows(components, isVisible = isWindowVisible) {
+/**
+ * Marks every visible window with its place. Returns the arrangement in front.
+ * `phone` defaults to the screen; `soloKinds` are the kinds a phone shows alone.
+ */
+export function arrangeWindows(
+  components,
+  isVisible = isWindowVisible,
+  { phone = onPhone(), soloKinds = PHONE_SOLO_KINDS } = {},
+) {
   const found = findVisible(components, isVisible);
   const { equip, inv, storage, stats, itemInfo, itemCompare, quest, questHelper } = found;
   const place = (comp, where) => setAttrIfChanged(comp?.host, "data-moba-paired", where);
@@ -85,11 +102,13 @@ export function arrangeWindows(components, isVisible = isWindowVisible) {
   const character = Boolean(equip && stats);
 
   if (dock) {
-    for (const kind of [...TAP_WINDOWS, "storage"]) place(found[kind], found[kind] === dock ? "pair" : "solo");
-    place(inv, "pair");
+    const dockKind = itemKind || "storage";
+    const where = phone && soloKinds.includes(dockKind) ? "solo" : "pair";
+    for (const kind of [...TAP_WINDOWS, "storage"]) place(found[kind], found[kind] === dock ? where : "solo");
+    place(inv, where);
     place(equip, character ? "character" : "solo");
     place(stats, character ? "character" : "solo");
-    return dock === storage ? "storage" : itemKind;
+    return dockKind;
   }
 
   for (const kind of [...TAP_WINDOWS, "storage"]) place(found[kind], "solo");

@@ -14,6 +14,7 @@ import {
 } from "./theme.js";
 import { TOUCH_PREFS, readTouchPref, writeTouchPref } from "./touch-prefs.js";
 import { readNpcNamesPref, writeNpcNamesPref } from "./npc-names.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const SETTINGS_TABS = Object.freeze([
   { id: "system", label: "System" },
@@ -131,7 +132,37 @@ function writeJsonPref(key, value) {
   }
 }
 
-const HUB_CSS = `
+// Phone (822x370, down to 822x320): the header, tab rail and rows are tighter so the settings get the
+// height. The panel fills the screen; the tab rail and the settings still scroll on their own.
+const HUB_PHONE_CSS = phoneOnly(`
+  :host { padding: 6px; }
+  .hub-panel {
+    width: min(860px, calc(var(--ro-view-width, 100vw) - 12px));
+    height: calc(var(--ro-view-height, 100dvh) - 12px);
+    border-radius: 12px;
+  }
+  .hub-header { padding: 5px 12px; gap: 8px; }
+  .hub-title-wrap { gap: 8px; }
+  .hub-icon { width: 18px; height: 18px; }
+  .hub-title { font-size: 14px; }
+  .hub-subtitle { display: none; }
+  .hub-close { width: 32px; height: 32px; border-radius: 8px; font-size: 14px; }
+  .hub-body { grid-template-columns: 150px 1fr; }
+  .settings-rail { padding: 6px; gap: 3px; overflow-y: auto; }
+  .rail-tab { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+  .settings-content { padding: 10px 14px; gap: 10px; overflow-y: auto; }
+  .tab-pane { gap: 8px; }
+  .setting-row { min-height: 44px; padding: 6px 12px; gap: 12px; }
+  .s-label { font-size: 13px; }
+  .s-desc { font-size: 11.5px; margin-top: 1px; }
+  .btn-fantasy { min-height: 36px; padding: 0 12px; }
+  .seg-btn { min-height: 30px; padding: 0 10px; }
+  .range-wrap { min-width: 170px; }
+  .sys-actions { gap: 8px; }
+  .confirm-box { padding: 8px 12px; }
+`);
+
+export const HUB_CSS = `
   :host {
     position: fixed;
     inset: 0;
@@ -548,7 +579,7 @@ const HUB_CSS = `
       grid-template-columns: 1fr;
     }
   }
-`;
+` + HUB_PHONE_CSS;
 
 export function mountSettingsHub({ api, listen, components }) {
   const existing = document.getElementById("moba-settings-hub");
