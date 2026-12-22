@@ -484,14 +484,14 @@ export const PAIR_VARS_CSS = `
     transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
   }
 ` + phoneOnly(`
-  /* A phone gives the pair nearly all of its height: the player card is no longer left tappable. */
+  /* A phone gives the pair nearly all of its height, but not the top 58px: the top HUD buttons stay tappable. */
   :host([data-moba-win="1"][data-moba-split]) {
     --moba-gap: 6px;
     --moba-pad-x: 6px;
-    --moba-top-safe: 6px;
+    --moba-top-safe: 58px;
     --moba-bot-safe: 6px;
-    --moba-char-h: calc(var(--ro-view-height, 100dvh) - 12px);
-    --moba-char-top: calc(var(--moba-vtop) + 6px);
+    --moba-char-h: calc(var(--ro-view-height, 100dvh) - 64px);
+    --moba-char-top: calc(var(--moba-vtop) + 58px);
   }
 `);
 

@@ -60,6 +60,10 @@ export default function mobileMinimalUI(_params, api) {
     rootStyle.setProperty("--ro-view-width", `${vv?.width || window.innerWidth}px`);
     rootStyle.setProperty("--ro-view-height", `${vv?.height || window.innerHeight}px`);
     rootStyle.setProperty("--ro-view-top", `${vv?.offsetTop || 0}px`);
+    // How far the on-screen keyboard covers the bottom of the page: 0 whether the browser resizes the
+    // page for it or lays it over the page, unlike --ro-keyboard-height, which a resize would count twice.
+    const covered = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+    rootStyle.setProperty("--moba-kb-covered", `${covered}px`);
   };
   syncViewportVars();
   listen(window, "resize", syncViewportVars, { passive: true });

@@ -68,7 +68,7 @@ test("the chat box sits on the on-screen keyboard without counting it twice", ()
   const { plain, phone } = split(buildChatCss({}));
   const open = rule(phone, ':host([data-moba-chat="1"][data-ro-chat-open])');
   // --ro-view-height is the visual viewport, which the keyboard has already shortened.
-  assert.match(open, /bottom:\s*calc\(var\(--ro-keyboard-height, 0px\)/);
+  assert.match(open, /bottom:\s*calc\(var\(--moba-kb-covered, 0px\)/);
   assert.doesNotMatch(open.replace(/bottom:[^;]*;/, ""), /--ro-keyboard-height/);
   assert.match(open, /height:[^;]*--ro-view-height/);
   // The tablet rule is the one that subtracts the keyboard.

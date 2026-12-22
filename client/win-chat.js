@@ -107,15 +107,15 @@ export const CONTEXT_MENU_CSS = `
   }
 `;
 
-// Phone (822x370, down to 822x320). The on-screen keyboard overlays the page: it shortens
-// --ro-view-height (the visual viewport) and sets --ro-keyboard-height to its own height, and
-// the box is fixed to the bottom of the page. So the box rises by the keyboard's height and its own
+// Phone (822x370, down to 822x320). The on-screen keyboard shortens --ro-view-height (the visual
+// viewport) and may or may not resize the page. The box is fixed to the bottom of the page, so it
+// rises by --moba-kb-covered (how far the keyboard covers the page, set in index.js) and its own
 // height follows --ro-view-height alone; the tablet's max-height subtracts the keyboard a second
 // time, which on a phone would leave a box too short to show the input. The header, tabs and
 // input row are tighter so the log keeps a few lines above the keyboard.
 const CHAT_PHONE_CSS = phoneOnly(`
     :host([data-moba-chat="1"][data-ro-chat-open]) {
-      bottom: calc(var(--ro-keyboard-height, 0px) + env(safe-area-inset-bottom) + 6px) !important;
+      bottom: calc(var(--moba-kb-covered, 0px) + env(safe-area-inset-bottom) + 6px) !important;
       width: min(640px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
       height: min(300px, calc(var(--ro-view-height, 100dvh) - 12px)) !important;
       max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
