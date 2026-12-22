@@ -35,10 +35,15 @@ const PHONE_HUD_CSS = `
         transform: translateX(-50%) scale(${PHONE_HUD_SCALE});
         transform-origin: top center;
       }
+      /* Chat: only the last line shows above the input, so it covers less of the middle of the screen. */
       .bottom-chat {
         transform: translateX(-50%) scale(${PHONE_HUD_SCALE});
         transform-origin: bottom center;
+        width: 240px;
+        min-width: 0;
       }
+      .chat-log { padding: 5px 10px 3px; }
+      .chat-line:not(:last-child) { display: none; }
       .moba-cluster { transform: scale(${PHONE_HUD_SCALE}); transform-origin: bottom right; }
       /* Item slots and the Row Switcher: a little lower, so the minimap does not touch them at 822x320. */
       [data-slot="4"], [data-slot="5"], [data-slot="6"], [data-slot="7"], [data-slot="8"] { top: 10px; }
