@@ -10,6 +10,39 @@ import { applyButtonLift, readTouchPref } from "./touch-prefs.js";
 import { createPingProbe, readFps, readPerfPref } from "./perf-readout.js";
 import { mountWalkMarker } from "./walk-marker.js";
 import { mountGroundSelector } from "./ground-selector.js";
+import { phoneOnly } from "./phone-layout.js";
+
+// Phone layout (822x370, down to 822x320). Controls move, none gets smaller. Right column, top to
+// bottom: the minimap (up to y 132), then the item Shortcut Slots and Row Switcher left of the
+// Skill Orbs, then the orbs. The aiming hints sit above the cluster instead of on the minimap.
+const PHONE_HUD_CSS = `
+      /* Vitals Card: the same information in about 106px instead of 132px. */
+      .vitals-card { padding: 6px 9px; border-radius: 14px; }
+      .vitals-head { gap: 7px; margin-bottom: 4px; }
+      .job-badge { width: 28px; height: 28px; border-radius: 9px; }
+      .job-badge img { width: 20px; height: 20px; }
+      .job-badge svg { width: 15px; height: 15px; }
+      .char-name { font-size: 12px; }
+      .char-job { margin-top: 0; }
+      .meter-pill { height: 14px; margin-bottom: 3px; }
+      .meter-pill.meter-exp { height: 11px; margin-bottom: 3px; }
+      .meter-pill.meter-last { margin-bottom: 0; }
+      .meter-pill.meter-exp .meter-text { font-size: 8.5px; }
+
+      /* Lower, so the top of the cluster clears the minimap; its height puts the item row at y 138. */
+      .moba-cluster {
+        bottom: calc(env(safe-area-inset-bottom) + 10px + min(var(--moba-button-lift, 0px), max(0px, 100dvh - 420px)));
+        height: min(248px, calc(100dvh - 148px - env(safe-area-inset-bottom)));
+      }
+      /* F5-F9 and the Row Switcher: left of the Skill Orbs, under the minimap. */
+      [data-slot="4"] { right: 304px; top: 0; }
+      [data-slot="5"] { right: 256px; top: 0; }
+      [data-slot="6"] { right: 208px; top: 0; }
+      [data-slot="7"] { right: 160px; top: 0; }
+      [data-slot="8"] { right: 112px; top: 0; }
+      .row-btn { right: 352px; top: 3px; }
+      .cancel-zone, .cast-hint { right: 112px; bottom: calc(100% + 4px); }
+`;
 
 const LONG_PRESS_MS = 500;
 const CAST_HINT_MS = 1600;
@@ -659,6 +692,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
       .walk-marker[hidden] { display: none; }
       .walk-marker.done { opacity: 0; }
       .walk-ring { fill: none; stroke: var(--moba-hud-walk-line); stroke-width: 3.5; }
+
+      ${phoneOnly(PHONE_HUD_CSS)}
     </style>
     <div class="hud" hidden>
       <svg class="walk-marker" id="moba-walk-marker" aria-hidden="true" hidden>

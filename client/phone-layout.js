@@ -1,0 +1,7 @@
+// The one media condition for the phone layout: a short landscape screen. The tablet the mod is
+// tuned on is 777px high, so it can never match, and every phone rule lives only under it.
+// A Xiaomi 15 in landscape is 822x370 CSS px, 320 when the browser toolbar takes some height.
+export const PHONE_MEDIA = "(max-height: 500px) and (orientation: landscape)";
+
+// Wraps CSS rules so they apply only on a phone.
+export const phoneOnly = (rules) => `@media ${PHONE_MEDIA} {${rules}}`;
