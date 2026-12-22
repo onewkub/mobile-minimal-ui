@@ -2,7 +2,7 @@ import { MOBA_EDGE_X, MOBA_EDGE_Y, patchMobileUiHost } from "./windows.js";
 import { arrangeWindows, isCharacterWindowOpen, toggleCharacterWindow } from "./window-arrangement.js";
 import { createMenuDrawer } from "./win-menu.js";
 import { createShortcutSlotsWindow } from "./win-shortcut-slots.js";
-import { readSlot, slotElement, slotIndex } from "./shortcut-slots.js";
+import { nextFilledRow, readSlot, slotElement, slotIndex } from "./shortcut-slots.js";
 import { bindFullscreenButton } from "./fullscreen.js";
 import { isEnemy, isGone, lockEnemy, planCast, readSkillIds, skillKind } from "./skill-cast.js";
 import { mountCameraTouch } from "./camera-touch.js";
@@ -989,7 +989,7 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
   bindTap(shadow.querySelector("#moba-talk"), () => api.actions.perform("interact"));
   bindTap(shadow.querySelector("#moba-loot"), () => api.actions.perform("pickup"));
   bindTap(rowBtn, () => {
-    activeRow = (activeRow + 1) % 4;
+    activeRow = nextFilledRow(components, activeRow);
     api.preferences.set("row", activeRow);
     rowNum.textContent = String(activeRow + 1);
     syncShortcuts();

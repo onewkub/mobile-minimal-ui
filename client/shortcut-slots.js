@@ -31,6 +31,18 @@ export function readSlots(components) {
   return Array.from({ length: ROW_SIZE * ROW_COUNT }, (_, index) => readSlot(components, index));
 }
 
+/** The Shortcut Row the Row Switcher goes to from `row`: the next one with anything in it,
+ * or `row` itself when every other one is empty. */
+export function nextFilledRow(components, row) {
+  for (let step = 1; step < ROW_COUNT; step++) {
+    const next = (row + step) % ROW_COUNT;
+    for (let column = 0; column < ROW_SIZE; column++) {
+      if (readSlot(components, slotIndex(next, column)).image) return next;
+    }
+  }
+  return row;
+}
+
 /** The bridge cannot clear a slot, so this drops what a drag from the shortcut bar would
  * carry for a slot holding nothing (ADR 0005). */
 export function clearSlot(components, index) {
