@@ -24,6 +24,7 @@ import {
   buildJoystickCss,
 } from "./hud-css.js";
 import { ITEM_INFO_CSS, attachGradeFrame } from "./win-item-info.js";
+import { LOGIN_CSS } from "./win-login.js";
 import { arrangeWindows } from "./window-arrangement.js";
 import { buildEquipCss, attachEquipActionRow } from "./win-equip.js";
 import { buildInvCss, attachInvToolbarEnhancer } from "./win-inv.js";
@@ -673,102 +674,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
           ${isCenteredCard ? "left: 50% !important; transform: translateX(-50%) !important;" : ""}
         }
       ` : "";
-      const loginCss = isLogin ? `
-        :host([data-moba-win="1"]) {
-          position: fixed !important;
-          left: 50% !important;
-          top: calc(var(--ro-view-top, 0px) + (var(--ro-view-height, 100dvh) / 2)) !important;
-          transform: translate(-50%, -50%) !important;
-          width: min(420px, calc(var(--ro-view-width, 100vw) - 28px)) !important;
-          height: auto !important;
-          max-height: calc(var(--ro-view-height, 100dvh) - 28px) !important;
-          overflow-y: auto !important;
-          touch-action: pan-y !important;
-          overscroll-behavior: contain !important;
-          -webkit-overflow-scrolling: touch !important;
-          overflow-x: hidden !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin {
-          position: relative !important;
-          inset: auto !important;
-          width: 100% !important;
-          height: auto !important;
-          padding: clamp(18px, 3vmin, 26px) !important;
-          border-radius: clamp(16px, 2vmin, 22px) !important;
-          box-sizing: border-box !important;
-          display: flex !important;
-          flex-direction: column !important;
-          gap: clamp(10px, 1.5vmin, 14px) !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin ui-image {
-          display: none !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin .win_login {
-          position: relative !important;
-          inset: auto !important;
-          width: 100% !important;
-          height: auto !important;
-          display: flex !important;
-          flex-direction: column !important;
-          gap: clamp(10px, 1.5vmin, 14px) !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin input.user,
-        :host([data-moba-win="1"]) #WinLogin input.pass,
-        :host([data-moba-win="1"]) #WinLogin .btn {
-          position: static !important;
-          inset: auto !important;
-          width: 100% !important;
-          box-sizing: border-box !important;
-        }
-        :host([data-moba-win="1"]) .ro-mobile-title {
-          font-size: clamp(21px, 2.8vmin, 26px) !important;
-          line-height: 1.25 !important;
-          text-align: center !important;
-          margin: 0 0 6px !important;
-          letter-spacing: 0.01em !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin input.user,
-        :host([data-moba-win="1"]) #WinLogin input.pass {
-          min-height: 48px !important;
-          padding: 12px 14px !important;
-          font-size: 16px !important;
-          border-radius: 12px !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin .connect {
-          min-height: 48px !important;
-          height: auto !important;
-          padding: 12px 16px !important;
-          font-size: 16px !important;
-          border-radius: 12px !important;
-          margin-top: 2px !important;
-        }
-        :host([data-moba-win="1"]) #WinLogin .btn:not(.connect) {
-          min-height: 44px !important;
-          height: auto !important;
-          padding: 10px 14px !important;
-          font-size: 14px !important;
-          font-weight: 600 !important;
-          border-radius: 12px !important;
-        }
-        @media (max-height: 480px) {
-          :host([data-moba-win="1"]) #WinLogin {
-            padding: 14px 18px !important;
-          }
-          :host([data-moba-win="1"]) #WinLogin .win_login {
-            gap: 8px !important;
-          }
-          :host([data-moba-win="1"]) .ro-mobile-title {
-            font-size: 20px !important;
-            margin: 0 0 2px !important;
-          }
-          :host([data-moba-win="1"]) #WinLogin input.user,
-          :host([data-moba-win="1"]) #WinLogin input.pass,
-          :host([data-moba-win="1"]) #WinLogin .connect {
-            min-height: 44px !important;
-            padding: 10px 12px !important;
-          }
-        }
-      ` : "";
+      const loginCss = isLogin ? LOGIN_CSS : "";
       css = windowSurfaceCss + iconCss + modalCss + posCss + loginCss + splitCss;
     }
 
