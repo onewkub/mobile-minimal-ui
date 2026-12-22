@@ -26,7 +26,9 @@ const WINDOWS = [
 ];
 
 const MEDIA = `@media ${PHONE_MEDIA} {`;
-const phoneBlock = (css) => css.slice(css.indexOf(MEDIA));
+// A shared helper the Window inlines (the pair variables) may carry an earlier phone block of its
+// own, so the Window's own is the last one.
+const phoneBlock = (css) => css.slice(css.lastIndexOf(MEDIA));
 const balanced = (css) => {
   let depth = 0;
   for (const ch of css) {
@@ -37,13 +39,12 @@ const balanced = (css) => {
 };
 
 for (const [name, key, css] of WINDOWS) {
-  test(`${name} has one phone block, last, well formed and scoped to its own Window`, () => {
-    assert.equal(css.split(MEDIA).length, 2, "exactly one phone block");
+  test(`${name} ends with a phone block that is well formed and scoped to its own Window`, () => {
+    assert.ok(css.includes(MEDIA), "has a phone block");
     const phone = phoneBlock(css);
     assert.ok(css.endsWith(phone), "the phone block is the last thing in the sheet");
     assert.ok(balanced(phone), "braces balance, or every rule after it is swallowed");
     assert.ok(phone.includes(`[data-moba-split="${key}"]`) || phone.includes(`[data-moba-split^="quest"]`));
-    assert.doesNotMatch(css.slice(0, css.indexOf(MEDIA)), /--moba-phone-/);
   });
 }
 
@@ -51,8 +52,8 @@ const rule = (css, selector) => css.match(new RegExp(`${selector.replace(/[.*+?^
 
 test("on a phone the NPC Store body is no longer held at the tablet's 280px, so its buttons fit", () => {
   const css = buildNpcStoreCss(icons);
-  const [tablet, phone] = css.split(MEDIA);
-  assert.match(tablet, /min-height: 280px/);
+  const phone = phoneBlock(css);
+  assert.match(css.slice(0, css.lastIndexOf(MEDIA)), /min-height: 280px/);
   assert.match(rule(phone, "#NpcStore > .moba-store-body"), /min-height: 0 !important/);
 });
 
@@ -70,8 +71,8 @@ test("on a phone the NPC Dialogue and its choices stand side by side, never one 
 
 test("on a phone the Achievement categories stay in a column beside the list", () => {
   const css = buildAchievementCss(icons);
-  const [tablet, phone] = css.split(MEDIA);
-  assert.match(tablet, /@media \(max-width: 720px\), \(max-height: 540px\)/, "tablet part keeps its own short-screen rule");
+  const phone = phoneBlock(css);
+  assert.match(css.slice(0, css.lastIndexOf(MEDIA)), /@media \(max-width: 720px\), \(max-height: 540px\)/, "tablet part keeps its own short-screen rule");
   assert.match(phone, /grid-template-columns: 112px minmax\(0, 1fr\) !important/);
   assert.match(phone, /flex-direction: column !important/);
 });
