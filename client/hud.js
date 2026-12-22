@@ -45,9 +45,10 @@ const PHONE_HUD_CSS = `
       .chat-log { padding: 5px 10px 3px; }
       .chat-line:not(:last-child) { display: none; }
       .moba-cluster { transform: scale(${PHONE_HUD_SCALE}); transform-origin: bottom right; }
-      /* Item slots and the Row Switcher: a little lower, so the minimap does not touch them at 822x320. */
-      [data-slot="4"], [data-slot="5"], [data-slot="6"], [data-slot="7"], [data-slot="8"] { top: 10px; }
-      .row-btn { top: 12px; }
+      /* Item slots and the Row Switcher: lower, so the real minimap (about 118px high with its
+         coordinates row) does not cover them at 822x320. */
+      [data-slot="4"], [data-slot="5"], [data-slot="6"], [data-slot="7"], [data-slot="8"] { top: 36px; }
+      .row-btn { top: 38px; }
       .cancel-zone, .cast-hint { right: 130px; bottom: calc(100% + 6px); }
 `;
 
