@@ -2,6 +2,29 @@
 
 Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a **Light** and a **Dark** Theme.
 
+## Install
+
+### From a release zip
+
+1. Download `mobile-minimal-ui-v<version>.zip` from Releases and **extract it**.
+2. In the app, open **Settings → Mods → Add mod from folder…**, choose **A folder…** and pick the extracted `mobile-minimal-ui` folder.
+3. Click **Apply & restart**, then open the game again: the mod loads when the game opens.
+
+Choosing the zip itself fails on Windows: the app cannot unpack the Korean names of the login background files. Maintainers build the zip with `.\package-release.ps1`.
+
+### From source
+
+Needs Windows, the [Ragnarok Offline](https://github.com/Flux159/ragnarokoffline.app) app (`>=1.8.0`) and [Node.js](https://nodejs.org/).
+
+1. Clone or download this repository.
+2. In its folder, run this from PowerShell:
+   ```powershell
+   .\sync-to-app.ps1
+   ```
+3. Click **Apply & restart** in the Ragnarok Offline app, then open the game again: the mod loads when the game opens.
+
+The UI turns on by itself on touch devices; see [Layout Activation](#layout-activation) to force it on or off. The Prontera NPC mods are optional and installed separately: see [mods/README.md](mods/README.md).
+
 ## Screenshots
 
 Taken from the dev harness, so every item, skill and map is a stand-in and no Gravity asset is shown. To take them again, run `node dev/capture-screenshots.mjs`.
@@ -90,3 +113,17 @@ By default (`mode: "auto"`), the UI activates on touch devices with `min(screen.
 ```js
 localStorage.setItem("ragnarok:plugin:mobile-ui:layout", JSON.stringify({ mode: "on" }));
 ```
+
+## License
+
+Copyright (C) 2026 onewkub
+
+This project is free software under the [GNU General Public License v3.0](LICENSE), with no warranty.
+
+## Credits
+
+- [rAthena](https://github.com/rathena/rathena) (GPL-3.0): the skill data in `client/skill-prereqs.js` and `client/skill-targets.js` is generated from its database files, and scripts under `mods/` include copies and adaptations of its NPC scripts. The original authors are named in the script headers, among them Euphy, Kisuka and TyrNemesis^.
+- [roBrowserLegacy](https://github.com/MrAntares/roBrowserLegacy) (GPL-3.0): the game client this mod runs in.
+- [Ragnarok Offline](https://github.com/Flux159/ragnarokoffline.app): the desktop app and its mod API.
+
+This is an unofficial fan project, not affiliated with or endorsed by Gravity Co., Ltd. Ragnarok Online and its assets belong to their owners.
