@@ -11,11 +11,11 @@ import { buildEmoticonsCss } from "../client/win-emoticons.js";
 const icons = { close: "data:close" };
 const MARK = `@media ${PHONE_MEDIA} {`;
 
-// The tablet rules, and the rules that apply only under the phone media condition.
+// The tablet rules, and the Window's own last block of rules under the phone media condition.
+// A shared helper it inlines (the pair variables) may carry an earlier phone block of its own.
 function split(css) {
-  const at = css.indexOf(MARK);
+  const at = css.lastIndexOf(MARK);
   assert.ok(at >= 0, "has a phone block");
-  assert.equal(css.indexOf(MARK, at + 1), -1, "has only one phone block");
   const phone = css.slice(at + MARK.length, css.trimEnd().lastIndexOf("}"));
   return { plain: css.slice(0, at), phone };
 }
@@ -40,12 +40,12 @@ const BUILDERS = {
 };
 
 for (const [name, build] of Object.entries(BUILDERS)) {
-  test(`${name}: the phone rules are one balanced block after the tablet rules`, () => {
+  test(`${name}: the phone rules are a balanced block at the very end`, () => {
     const css = build();
-    const { plain, phone } = split(css);
+    const { phone } = split(css);
     assert.equal(css.trimEnd().endsWith("}"), true);
     assert.equal(phone.split("{").length, phone.split("}").length, "balanced braces");
-    assert.doesNotMatch(plain, /@media \(max-height: 500px\) and/);
+    assert.ok(phone.includes(":host("), "has rules");
   });
 }
 
