@@ -1,6 +1,76 @@
 import { PAIR_VARS_CSS, dropInventoryItem } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const FORGE_BG_URL = new URL("./refine-forge.jpg", import.meta.url).href;
+
+const RF = `:host([data-moba-win="1"][data-moba-split="refine"]) #Refine`;
+
+// The forge scene and the controls stand side by side instead of one over the other, so the Refine
+// button is on screen without scrolling. The height of the Window itself is the pair's, not set here.
+const REFINE_PHONE_CSS = phoneOnly(`
+  ${RF} .titlebar {
+    min-height: 34px !important;
+    padding: 0 6px 0 34px !important;
+  }
+  ${RF} .titlebar .moba-close-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+  }
+  ${RF} .panel {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  ${RF} .image-container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-auto-rows: min-content !important;
+    align-items: start !important;
+    gap: 5px 10px !important;
+  }
+  ${RF} .moba-forge-stage {
+    grid-column: 1 !important;
+    grid-row: 1 / span 6 !important;
+    max-width: none !important;
+    height: 168px !important;
+  }
+  ${RF} :is(.success, .materials, .selected_materials, .moba-refine-bsb-note, .moba-refine-post-row, .refine_button) {
+    grid-column: 2 !important;
+  }
+  ${RF} .success {
+    padding: 3px 10px !important;
+  }
+  ${RF} .materials {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  ${RF} :is(.mat_overlay, .bsb_overlay) {
+    min-height: 40px !important;
+    padding: 2px !important;
+  }
+  ${RF} :is(.selected_mat, .bsb_selected) {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  ${RF} .materials .item .icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  ${RF} .refine_button {
+    min-height: 42px !important;
+    padding: 0 !important;
+  }
+  ${RF} :is(.back_button, .refine_cont, .refine_cont.item) {
+    min-height: 48px !important;
+  }
+  ${RF} .footer {
+    padding: 4px 10px !important;
+  }
+  ${RF} .some_notifs {
+    min-height: 24px !important;
+  }
+`);
 
 export const REFINE_CSS = `
   ${PAIR_VARS_CSS}
@@ -862,6 +932,7 @@ export const REFINE_CSS = `
     cursor: pointer !important;
     flex-shrink: 0 !important;
   }
+  ${REFINE_PHONE_CSS}
 `;
 
 // The client hides the item name and the Refine button while the server works.
