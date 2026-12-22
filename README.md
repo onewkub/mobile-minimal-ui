@@ -8,7 +8,7 @@ Tablet / Mobile MOBA-style UI mod for **Ragnarok Offline** (`>=1.8.0`), with a *
 
 1. Download `mobile-minimal-ui-v<version>.zip` from Releases and **extract it**.
 2. In the app, open **Settings → Mods → Add mod from folder…**, choose **A folder…** and pick the extracted `mobile-minimal-ui` folder.
-3. Click **Apply & restart**.
+3. Click **Apply & restart**, then open the game again: the mod loads when the game opens.
 
 Choosing the zip itself fails on Windows: the app cannot unpack the Korean names of the login background files. Maintainers build the zip with `.\package-release.ps1`.
 
@@ -21,7 +21,7 @@ Needs Windows, the [Ragnarok Offline](https://github.com/Flux159/ragnarokoffline
    ```powershell
    .\sync-to-app.ps1
    ```
-3. Click **Apply & restart** in the Ragnarok Offline app.
+3. Click **Apply & restart** in the Ragnarok Offline app, then open the game again: the mod loads when the game opens.
 
 The UI turns on by itself on touch devices; see [Layout Activation](#layout-activation) to force it on or off. The Prontera NPC mods are optional and installed separately: see [mods/README.md](mods/README.md).
 
