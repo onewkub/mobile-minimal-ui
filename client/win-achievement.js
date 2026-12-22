@@ -1,3 +1,5 @@
+import { phoneOnly } from "./phone-layout.js";
+
 export const ACHIEVEMENT_FILTERS = ["all", "complete", "incomplete"];
 
 export function normalizeAchievementFilter(filter) {
@@ -17,6 +19,88 @@ export function formatAchievementRank(rank, totalPoints) {
   const pts = Math.max(0, Number.parseInt(totalPoints, 10) || 0);
   return `Rank Lv.${r} · ${pts.toLocaleString("en-US")} pts`;
 }
+
+const ACH = `:host([data-moba-win="1"][data-moba-split="achievement"])`;
+
+// The tablet stacks the categories above the list below 540px of height. A phone is wide, so it
+// keeps the categories in a column and the list beside its detail, and spends no height on chrome.
+const ACHIEVEMENT_PHONE_CSS = phoneOnly(`
+  ${ACH} {
+    width: calc(var(--ro-view-width, 100vw) - 16px) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${ACH} .ui-component-root {
+    grid-template-columns: 112px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+  }
+  ${ACH} .ui-component-root .titlebar {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 8px 0 38px !important;
+    background-position: 12px center, 0 0 !important;
+  }
+  ${ACH} .ui-component-root .titlebar .btn-right.close {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+  ${ACH} .ui-component-root .header {
+    min-height: 0 !important;
+    padding: 4px 12px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  ${ACH} .ui-component-root .header :is(.rank-badge, .overall-points) {
+    padding: 2px 8px !important;
+    white-space: nowrap !important;
+  }
+  ${ACH} .ui-component-root .header :is(.rank-progress, .cat-progress) {
+    min-width: 0 !important;
+  }
+  ${ACH} .ui-component-root .header .radio-container {
+    min-height: 26px !important;
+    white-space: nowrap !important;
+  }
+  ${ACH} .ui-component-root .sidebar {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 6px !important;
+    border-right: 1px solid var(--moba-c-line-14) !important;
+    border-bottom: none !important;
+  }
+  ${ACH} .ui-component-root .sidebar .major-tab {
+    min-height: 28px !important;
+    padding: 4px 8px !important;
+  }
+  ${ACH} .ui-component-root .sidebar .minor-tab {
+    min-height: 26px !important;
+    padding: 4px 8px !important;
+  }
+  ${ACH} .ui-component-root :is(.pane-overview, .pane-listd) {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    padding: 8px 10px !important;
+  }
+  ${ACH} .ui-component-root .pane-listd:not([style*="display: none"]):not([style*="display:none"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 44%) !important;
+    gap: 8px !important;
+  }
+  ${ACH} .ui-component-root .ach-item {
+    min-height: 44px !important;
+    padding: 6px 10px !important;
+  }
+  ${ACH} .ui-component-root .detail-view {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  ${ACH} .ui-component-root .detail-view .d-claim-btn {
+    min-height: 34px !important;
+  }
+`);
 
 export function buildAchievementCss(icons) {
   return `
@@ -501,6 +585,7 @@ export function buildAchievementCss(icons) {
         grid-template-columns: 1fr !important;
       }
     }
+    ${ACHIEVEMENT_PHONE_CSS}
   `;
 }
 

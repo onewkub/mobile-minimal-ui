@@ -1,3 +1,118 @@
+import { phoneOnly } from "./phone-layout.js";
+
+// A phone is 370px high or less: the Window takes the whole view, its chrome shrinks, and the Skill
+// Detail Bar puts its actions right under the skill so they stay visible after a node is selected.
+const SKILL_TREE_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="skill"]) {
+    top: calc(var(--ro-view-top, 0px) + 4px) !important;
+    width: min(960px, calc(var(--ro-view-width, 100vw) - 12px)) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 8px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList {
+    height: 100% !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="list"] .content,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2[data-moba-skill-view="list"] .tabs-mini {
+    min-height: 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .titlebar .close {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-skill-mode-btn {
+    height: 24px !important;
+    padding: 0 10px !important;
+    margin-right: 6px !important;
+    font-size: 11.5px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-skill-tree-shell {
+    gap: 4px !important;
+    padding: 4px 8px 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-tab {
+    height: 28px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-workspace {
+    gap: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail {
+    width: 236px !important;
+    gap: 6px !important;
+    padding: 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-head {
+    order: -2 !important;
+    gap: 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-icon {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-name {
+    font-size: 13px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-sub {
+    margin-top: 2px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-actions {
+    order: -1 !important;
+    gap: 5px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-btn {
+    height: 32px !important;
+    font-size: 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .moba-st-detail-desc {
+    flex: 0 0 auto !important;
+    padding: 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .tabs-mini {
+    gap: 4px !important;
+    padding: 2px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .tab-label-mini {
+    min-width: 76px !important;
+    height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .tab-content-mini {
+    top: 38px !important;
+    padding: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .skill,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .skill {
+    min-height: 48px !important;
+    padding: 4px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .content .icon,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .content .icon {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) .ro-mobile-toolbar .moba-quick-slot {
+    min-height: 32px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillList .footer {
+    min-height: 32px !important;
+    padding: 3px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.reset,
+  :host([data-moba-win="1"][data-moba-split="skill"]) #SkillListV2 .footer .btn.apply {
+    height: 28px !important;
+  }
+`);
+
 export const SKILL_TREE_CSS = `
   :host([data-moba-win="1"][data-moba-split="skill"]) {
     left: 50% !important;
@@ -820,4 +935,4 @@ export const SKILL_TREE_CSS = `
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     }
   }
-`;
+` + SKILL_TREE_PHONE_CSS;

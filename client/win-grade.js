@@ -1,6 +1,52 @@
 import { dropInventoryItem, itemWindowFrameCss } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const H = `:host([data-moba-win="1"][data-moba-split="grade"])`;
+
+// One column stays, but each part is slimmer and the tank smaller, so more of it shows at once;
+// the Enhance Grade button sticks to the bottom edge while the rest scrolls.
+const GRADE_PHONE_CSS = phoneOnly(`
+  ${H} #EnchantGrade .container {
+    gap: 4px !important;
+  }
+  ${H} #EnchantGrade .titlebar {
+    padding: 0 6px 0 14px !important;
+  }
+  ${H} #EnchantGrade .titlebar::before {
+    font-size: 14px;
+  }
+  ${H} #EnchantGrade .close_btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  ${H} #EnchantGrade .close_btn::after {
+    line-height: 32px;
+    font-size: 14px;
+  }
+  ${H} #EnchantGrade .grade_tank_container {
+    width: 84px !important;
+    height: 168px !important;
+  }
+  ${H} #EnchantGrade:not(:has(.enchant_container .item)) .grade_tank_container {
+    height: 96px !important;
+  }
+  ${H} #EnchantGrade .probability {
+    margin-top: 4px !important;
+    font-size: 16px !important;
+  }
+  ${H} #EnchantGrade .notification_container {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+  }
+  ${H} #EnchantGrade .material_slot {
+    min-height: 52px !important;
+  }
+  ${H} #EnchantGrade .start_grade {
+    height: 44px !important;
+    margin-bottom: 4px !important;
+    font-size: 14px !important;
+  }
+`);
 
 // The client draws two side-by-side panels. `display: contents` turns them into
 // one column, read top to bottom, without moving any element it listens on.
@@ -373,6 +419,7 @@ export const GRADE_CSS = `
     color: var(--moba-c-disabled-label) !important;
     pointer-events: none !important;
   }
+  ${GRADE_PHONE_CSS}
 `;
 
 // The wheel redraws while the server's answer plays; the success or failure

@@ -5,6 +5,7 @@ import {
   ROW_COUNT, ROW_SIZE, bagStamp, clearSlot, findHeld, levelControl, placeHeld, placeItem, placeSkill, readBag,
   readSlotContent, readSkills, readSlots, rowOf, setSlotLevel, slotIndex,
 } from "./shortcut-slots.js";
+import { phoneOnly } from "./phone-layout.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
 
 // A stack on a Bag tab that is not open changes without a trace in the page, so the Use list's
@@ -18,6 +19,54 @@ const EMPTY_LIST = {
 };
 
 const slotName = (index) => `Row ${rowOf(index) + 1} · F${(index % ROW_SIZE) + 1}`;
+
+// A phone is 370px high or less, so the four Shortcut Rows share the height with the title, the footer
+// and Clear: slots take a fixed height instead of staying square, and the chrome and list tighten.
+const SHORTCUT_SLOTS_PHONE_CSS = phoneOnly(`
+  .ss-window {
+    width: min(980px, calc(var(--ro-view-width, 100vw) - 12px));
+    max-height: calc(var(--ro-view-height, 100dvh) - 8px);
+    border-radius: 12px;
+  }
+  .ss-header, .ss-footer {
+    gap: 8px;
+    padding: 4px 10px;
+  }
+  .ss-title { font-size: 14px; }
+  .ss-close {
+    width: 28px;
+    height: 28px;
+  }
+  .ss-list { width: 200px; }
+  .ss-tabs { padding: 6px 8px 4px; }
+  .ss-tab { min-height: 32px; }
+  .ss-entries {
+    gap: 4px;
+    padding: 0 8px 8px;
+  }
+  .ss-entry { min-height: 36px; }
+  .ss-grid {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .ss-slot {
+    aspect-ratio: auto;
+    height: 38px;
+  }
+  .ss-slot.orb {
+    width: 38px;
+    justify-self: center;
+  }
+  .ss-held { min-height: 32px; }
+  .ss-minus, .ss-plus {
+    width: 36px;
+    height: 36px;
+  }
+  .ss-clear {
+    min-width: 84px;
+    min-height: 36px;
+  }
+`);
 
 export const SHORTCUT_SLOTS_CSS = `
   :host {
@@ -225,7 +274,7 @@ export const SHORTCUT_SLOTS_CSS = `
     font-weight: 700;
   }
   .ss-clear:disabled { opacity: 0.45; cursor: default; }
-`;
+` + SHORTCUT_SLOTS_PHONE_CSS;
 
 export function createShortcutSlotsWindow({ api, components, listen, getActiveRow }) {
   const columns = Array.from({ length: ROW_SIZE }, (_, column) => column);

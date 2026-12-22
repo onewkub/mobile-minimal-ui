@@ -1,4 +1,5 @@
 import { activeTheme, onThemeChange } from "./theme.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const checkboxUrlCache = new Map();
 const touchScrollRoots = new WeakSet();
@@ -482,7 +483,17 @@ export const PAIR_VARS_CSS = `
     --moba-char-top: calc(var(--moba-vtop) + max(72px, (var(--ro-view-height, 100dvh) - var(--moba-char-h)) / 2));
     transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
   }
-`;
+` + phoneOnly(`
+  /* A phone gives the pair nearly all of its height, but not the top 58px: the top HUD buttons stay tappable. */
+  :host([data-moba-win="1"][data-moba-split]) {
+    --moba-gap: 6px;
+    --moba-pad-x: 6px;
+    --moba-top-safe: 58px;
+    --moba-bot-safe: 6px;
+    --moba-char-h: calc(var(--ro-view-height, 100dvh) - 64px);
+    --moba-char-top: calc(var(--moba-vtop) + 58px);
+  }
+`);
 
 /**
  * Stands one Quick Slot button in for the app's `Set F1`..`Set F4` in `.ro-mobile-toolbar`: a tap

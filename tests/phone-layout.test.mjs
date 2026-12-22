@@ -11,6 +11,9 @@ test("the phone media condition is a short landscape screen that never matches t
   assert.ok(maxHeight < TABLET_HEIGHT, "must not match the 777px-high tablet");
   for (const height of PHONE_HEIGHTS) assert.ok(height <= maxHeight, `must match ${height}px high`);
   assert.match(PHONE_MEDIA, /orientation:\s*landscape/);
+  // A short but wide window (a tablet in split screen) stays on the tablet layout.
+  const maxWidth = Number(/max-width:\s*(\d+)px/.exec(PHONE_MEDIA)?.[1]);
+  assert.ok(maxWidth >= 822 && maxWidth < 1164, "must match 822 wide but not the 1164-wide tablet");
 });
 
 test("phone rules sit only under the phone media condition", () => {

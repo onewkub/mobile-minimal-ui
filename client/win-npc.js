@@ -1,4 +1,5 @@
 import { isElVisible, dragItemOnto } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const MAX_STORE_QTY = 9999;
 
@@ -95,6 +96,134 @@ export function resolveNpcDialogueTapAction({ targetIsInteractive, hasNext, hasC
   if (hasClose) return "close";
   return "ignore";
 }
+
+const NPC_BOX = `:host([data-moba-win="1"][data-moba-split="npcbox"])`;
+const NPC_MENU = `:host([data-moba-win="1"][data-moba-split="npcmenu"])`;
+const NPC_STORE = `:host([data-moba-win="1"][data-moba-split="npcstore"])`;
+
+// A phone has no height to stack the question over its choices, so the two Windows stand side by
+// side along the bottom edge: the question on the left, the choices on the right, each as tall as
+// its content up to the screen. The text scrolls inside the question; the buttons never leave it.
+const NPC_BOX_PHONE_CSS = phoneOnly(`
+  ${NPC_BOX} {
+    left: 8px !important;
+    bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
+    transform: none !important;
+    width: calc(var(--ro-view-width, 100vw) * 0.56 - 12px) !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${NPC_BOX} .moba-npc-header {
+    padding: 6px 12px 6px 38px;
+    font-size: 13px;
+  }
+  ${NPC_BOX} #NpcBox .content {
+    min-height: 0 !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 108px) !important;
+    padding: 10px 14px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+  ${NPC_BOX} #NpcBox .btns {
+    padding: 6px 12px 8px !important;
+  }
+  ${NPC_BOX} .moba-npc-hint {
+    font-size: 11px;
+  }
+  ${NPC_BOX} #NpcBox .btn {
+    min-width: 96px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+`);
+
+const NPC_MENU_PHONE_CSS = phoneOnly(`
+  ${NPC_MENU} {
+    left: auto !important;
+    right: 8px !important;
+    bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
+    transform: none !important;
+    width: calc(var(--ro-view-width, 100vw) * 0.44 - 12px) !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${NPC_MENU} .moba-npc-header {
+    padding: 6px 12px 6px 38px;
+    font-size: 13px;
+  }
+  ${NPC_MENU} #NpcMenu .middle {
+    max-height: calc(var(--ro-view-height, 100dvh) - 106px) !important;
+    padding: 8px 12px 6px !important;
+  }
+  ${NPC_MENU} #NpcMenu .title {
+    padding: 0 2px 6px !important;
+    font-size: 13px !important;
+  }
+  ${NPC_MENU} #NpcMenu .content {
+    gap: 6px !important;
+  }
+  ${NPC_MENU} #NpcMenu .content div[data-index] {
+    min-height: 38px !important;
+    padding: 6px 14px !important;
+    font-size: 13.5px !important;
+  }
+  ${NPC_MENU} .moba-npc-actions {
+    padding: 6px 12px 8px;
+  }
+  ${NPC_MENU} #NpcMenu .btn {
+    min-width: 90px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+`);
+
+const NPC_STORE_PHONE_CSS = phoneOnly(`
+  ${NPC_STORE} {
+    width: calc(var(--ro-view-width, 100vw) - 16px) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${NPC_STORE} .moba-store-header {
+    height: 36px;
+    min-height: 36px;
+  }
+  ${NPC_STORE} .moba-store-close {
+    width: 28px;
+    height: 28px;
+  }
+  ${NPC_STORE} .moba-store-tabs {
+    padding: 4px 12px;
+  }
+  ${NPC_STORE} .moba-store-tab {
+    min-height: 30px;
+  }
+  ${NPC_STORE} #NpcStore > .moba-store-body {
+    min-height: 0 !important;
+    grid-template-columns: minmax(0, 1fr) 250px !important;
+  }
+  ${NPC_STORE} #NpcStore .content {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+  ${NPC_STORE} #NpcStore .InputWindow .item {
+    min-height: 44px !important;
+    padding: 4px 8px !important;
+  }
+  ${NPC_STORE} .moba-step-btn,
+  ${NPC_STORE} .moba-step-input {
+    height: 30px;
+  }
+  ${NPC_STORE} .moba-cart-header {
+    padding: 6px 10px 4px;
+  }
+  ${NPC_STORE} .moba-cart-summary {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  ${NPC_STORE} #NpcStore .OutputWindow .footer {
+    padding: 6px 10px !important;
+  }
+  ${NPC_STORE} #NpcStore .OutputWindow .footer .btn {
+    min-height: 34px !important;
+  }
+`);
 
 export function buildNpcBoxCss(icons) {
   return `
@@ -258,6 +387,7 @@ export function buildNpcBoxCss(icons) {
         max-height: max(40px, calc(var(--ro-view-height, 100dvh) - var(--moba-npc-menu-h, 88px) - 150px)) !important;
       }
     }
+    ${NPC_BOX_PHONE_CSS}
   `;
 }
 
@@ -458,6 +588,7 @@ export function buildNpcMenuCss(icons) {
         max-height: clamp(96px, calc(var(--ro-view-height, 100dvh) - 420px), 240px) !important;
       }
     }
+    ${NPC_MENU_PHONE_CSS}
   `;
 }
 
@@ -829,6 +960,7 @@ export function buildNpcStoreCss(icons) {
         border-bottom: 1px solid var(--moba-c-line-14) !important;
       }
     }
+    ${NPC_STORE_PHONE_CSS}
   `;
 }
 

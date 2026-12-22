@@ -1,6 +1,7 @@
 import { buildOffStateCss } from "./theme.js";
 import { escapeHtml, besideInventoryCss } from "./win-helpers.js";
 import { arrangeWindows } from "./window-arrangement.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const MAIL_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237dd3fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E")`;
 const SEARCH_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")`;
@@ -81,6 +82,69 @@ function formatQuickZenyLabel(amount) {
   if (amount >= 1_000) return `+${amount / 1_000}k`;
   return `+${amount}`;
 }
+
+const RODEX = `:host([data-moba-win="1"][data-moba-split="rodex"])`;
+
+// The inbox keeps rows to scroll through: the tablet's 46px header, 36px buttons and chips take
+// a quarter of a phone's height. The height of the side-by-side pair with Inventory is not set here.
+const RODEX_PHONE_CSS = phoneOnly(`
+  ${RODEX} {
+    height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${RODEX} .moba-rodex-header {
+    height: 36px;
+    padding-right: 8px;
+  }
+  ${RODEX} .moba-rodex-btn {
+    min-height: 28px;
+  }
+  ${RODEX} .moba-rodex-close {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+  ${RODEX} .moba-rodex-split {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  ${RODEX} .moba-rodex-left {
+    padding: 6px;
+    gap: 6px;
+  }
+  ${RODEX} .moba-rodex-chip {
+    min-height: 28px;
+    padding: 2px 6px;
+  }
+  ${RODEX} .moba-rodex-search {
+    min-height: 30px;
+  }
+  ${RODEX} .moba-rodex-left-footer .moba-rodex-btn {
+    min-height: 28px;
+  }
+  ${RODEX} .moba-rodex-right {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  ${RODEX} .moba-rodex-reader-head {
+    padding-bottom: 6px;
+  }
+  ${RODEX} .moba-rodex-reader-body {
+    min-height: 40px;
+  }
+  ${RODEX} .moba-rodex-attach-card {
+    padding: 6px 10px;
+  }
+  ${RODEX} .moba-rodex-compose {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  ${RODEX} .moba-rodex-input,
+  ${RODEX} .moba-rodex-textarea {
+    padding: 6px 10px;
+  }
+  ${RODEX} .moba-rodex-textarea {
+    min-height: 56px;
+  }
+`);
 
 export function buildRodexCss(icons) {
   return `
@@ -598,6 +662,7 @@ export function buildRodexCss(icons) {
       z-index: 4100 !important;
     }
     ${besideInventoryCss("rodex")}
+    ${RODEX_PHONE_CSS}
   `;
 }
 

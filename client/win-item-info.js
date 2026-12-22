@@ -1,3 +1,5 @@
+import { phoneOnly } from "./phone-layout.js";
+
 /** True for a card title with a grade tag, such as "+11 [D] Rabbit Pattern Shirt". */
 export function isGradedTitle(title) {
   return /^\s*(\+\d+\s+)?\[[DCBA]\]\s/.test(String(title ?? ""));
@@ -317,4 +319,38 @@ export const ITEM_INFO_CSS = `
   @container iteminfo (max-width: 340px) {
     .container { grid-template-columns: 64px minmax(0, 1fr) !important; }
   }
-`;
+` + phoneOnly(`
+  /* Item Info and Item Compare side by side keep their halves; the card gives its height to the
+     description, which scrolls. */
+  :host([data-moba-win="1"][data-moba-split="iteminfo"]),
+  :host([data-moba-win="1"][data-moba-split="itemcompare"]) {
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) {
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+    gap: 4px !important;
+    padding: 6px !important;
+  }
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .container {
+    padding: 8px !important;
+    row-gap: 4px !important;
+  }
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .description {
+    max-height: calc(var(--ro-view-height, 100dvh) - 130px) !important;
+    min-height: 60px !important;
+  }
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .close {
+    top: 6px !important;
+    right: 6px !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .btn_mounting {
+    min-height: 26px !important;
+  }
+  :host([data-moba-win="1"]) :is(.ItemInfo, .ItemCompare) .cardlist .border {
+    min-height: 30px !important;
+  }
+`);

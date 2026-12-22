@@ -1,6 +1,7 @@
 // Full-screen RO Mobile / Landverse style Character Select HUD via api.screens.replace('charSelect')
 import { canUseFullscreen } from "./fullscreen.js";
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const STAT_META = [
   {
@@ -40,7 +41,82 @@ const esc = (s) =>
 
 const fmtNum = (n) => Math.max(0, Number(n) || 0).toLocaleString();
 
-const CHAR_SELECT_CSS = `
+// The phone: a short landscape screen. Both columns shrink to fit under a slim top bar, the stat
+// pills sit two to a row, and the screen is as tall as the visible area so nothing is cut off.
+const CHAR_SELECT_PHONE_CSS = phoneOnly(`
+  .cs-root {
+    inset: var(--ro-view-top, 0px) 0 auto 0;
+    height: var(--ro-view-height, 100%);
+  }
+  .cs-stage-wrap {
+    bottom: 8px;
+    width: 240px;
+    height: min(300px, 74%);
+  }
+
+  .cs-topbar { top: 8px; }
+  .cs-top-left, .cs-top-right { gap: 8px; }
+  .cs-back-btn { width: 44px; height: 34px; }
+  .cs-back-btn svg { width: 18px; height: 18px; }
+  .cs-account-pill { height: 34px; padding: 0 14px 0 10px; font-size: 14px; }
+  .cs-account-pill svg { width: 16px; height: 16px; }
+  .cs-count-pill { height: 30px; font-size: 12.5px; }
+  .cs-manage-btn { width: 34px; height: 34px; }
+
+  .cs-left {
+    top: 56px;
+    left: 16px;
+    width: 256px;
+    gap: 4px;
+    max-height: calc(var(--ro-view-height, 100dvh) - 66px);
+    overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .cs-left::-webkit-scrollbar { display: none; }
+  .cs-section-label { font-size: 12px; }
+  .cs-identity { gap: 8px; margin-top: 0; }
+  .cs-job-badge { width: 32px; height: 32px; border-radius: 9px; }
+  .cs-char-name { font-size: 15px; }
+  .cs-char-lv { font-size: 14px; }
+  .cs-char-job { font-size: 11px; }
+  .cs-vitals { width: 100%; gap: 3px; margin-bottom: 2px; }
+  .cs-bar { height: 15px; }
+  .cs-bar-text { font-size: 10px; }
+  .cs-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .cs-stat-pill { height: 28px; padding: 0 10px 0 8px; }
+  .cs-stat-lbl { font-size: 12px; gap: 6px; }
+  .cs-stat-lbl svg { width: 14px; height: 14px; }
+  .cs-stat-val { font-size: 14px; }
+
+  .cs-right {
+    top: 56px;
+    right: 16px;
+    bottom: 70px;
+    gap: 4px;
+  }
+  /* The Full screen button sits in the top right corner: the column stands to its left. */
+  .cs-topbar.has-pregame-fs ~ .cs-right { right: 80px; }
+  .cs-grid {
+    grid-template-columns: repeat(3, 56px);
+    grid-auto-rows: 54px;
+    gap: 6px;
+    padding: 3px 6px 6px 3px;
+  }
+  .cs-slot-del { inset: auto 3px 20px 3px; }
+
+  .cs-bottom-right { right: 16px; bottom: 8px; gap: 8px; }
+  .cs-map-card { height: 44px; padding: 3px 12px 3px 4px; gap: 8px; }
+  .cs-map-thumb { width: 36px; height: 36px; }
+  .cs-start-btn { min-width: 160px; height: 44px; padding: 0 20px; font-size: 16px; }
+`);
+
+export const CHAR_SELECT_CSS = `
   :host {
     font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
     color: var(--moba-c-text-strong);
@@ -708,7 +784,7 @@ const CHAR_SELECT_CSS = `
     .cs-map-card { height: 48px; }
     .cs-map-thumb { width: 38px; height: 38px; }
   }
-`;
+` + CHAR_SELECT_PHONE_CSS;
 
 export function mountCharSelectScreen({ api, getAccountName }) {
   if (!api?.screens?.supported?.()) return;

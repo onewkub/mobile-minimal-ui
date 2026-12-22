@@ -1,9 +1,152 @@
 import { buildOffStateCss } from "./theme.js";
+import { phoneOnly } from "./phone-layout.js";
 
 function parsePoints(text) {
   const m = String(text || "").replace(/,/g, "").match(/-?\d+/);
   return m ? parseInt(m[0], 10) : 0;
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const CASH_SHOP_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) {
+    top: calc(var(--ro-view-top, 0px) + 6px) !important;
+    width: min(920px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .titlebar {
+    height: 30px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .titlebar .close {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel {
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-content {
+    gap: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #cashshop-search,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-search-clear {
+    height: 30px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-menu.panel-menu {
+    padding: 0 0 2px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-menu .tab {
+    height: 28px !important;
+    padding: 0 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items.panel-items {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+    gap: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item {
+    min-height: 56px !important;
+    padding: 6px 8px !important;
+    gap: 3px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-name {
+    -webkit-line-clamp: 1 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-desc-price span {
+    white-space: nowrap !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-left-img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-right-desc {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .add-to-cart {
+    min-height: 24px !important;
+    padding: 2px 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-pagination {
+    padding: 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-pagination .pagi-handler {
+    min-height: 26px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart {
+    min-width: 220px !important;
+    max-width: 280px !important;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-header {
+    padding-bottom: 3px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-footer {
+    gap: 3px !important;
+    padding-top: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-footer td.txt,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .panel-cart-footer td.value {
+    padding: 1px 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #use-free-points,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop .moba-max-free-points-btn {
+    height: 24px;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #purchase-btn {
+    min-height: 34px !important;
+  }
+  /* Live check at 822x370: the card was 64px high but its content 86px, so the next row covered
+     the price and the Purchase button. One row per card instead: image, name, price, Purchase. */
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items.panel-items {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 5px 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .lower-con,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-right-desc,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .purchase-btn-container {
+    display: contents !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-left-img {
+    order: 0;
+    flex: 0 0 30px;
+    margin: 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .top-con {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0 !important;
+    text-align: left;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-name {
+    -webkit-line-clamp: 2 !important;
+    text-align: left;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-desc-price {
+    order: 2;
+    flex: 0 0 auto;
+    width: auto !important;
+    min-width: 40px;
+    margin: 0 !important;
+    text-align: right;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .add-to-cart {
+    order: 3;
+    flex: 0 0 auto;
+    width: 70px !important;
+    padding: 2px 4px !important;
+  }
+`);
 
 export function buildCashShopCss(icons) {
   return `
@@ -883,7 +1026,7 @@ export function buildCashShopCss(icons) {
         max-height: 28dvh !important;
       }
     }
-  `;
+  ` + CASH_SHOP_PHONE_CSS;
 }
 
 function formatPoints(value) {

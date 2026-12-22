@@ -1,5 +1,6 @@
 // Emoticon Picker (Alt+L) top-right safe-zone floating popover
 import { attachOverlayPropagationGuard } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 /**
  * Pure state machine for the Emoticon Picker pin/auto-close behavior.
@@ -58,6 +59,41 @@ export function openEmoticonPicker({ api, components, dispatchAltKey = defaultDi
   dispatchAltKey(EMOTICON_ALT_KEY);
   return true;
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const EMOTICONS_PHONE_CSS = phoneOnly(`
+  :host([data-moba-emoticons="1"]) {
+    top: calc(var(--ro-view-top, 0px) + 6px) !important;
+    right: calc(env(safe-area-inset-right) + 8px) !important;
+    width: min(372px, calc(var(--ro-view-width, 100vw) - 24px)) !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-emoticons="1"]) #Emoticons .titlebar {
+    padding: 4px 10px !important;
+  }
+  :host([data-moba-emoticons="1"]) #Emoticons .moba-emote-pin {
+    min-height: 26px !important;
+  }
+  :host([data-moba-emoticons="1"]) #Emoticons .titlebar .close {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+  :host([data-moba-emoticons="1"]) #Emoticons .content {
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)) !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 96px) !important;
+    overflow-y: auto !important;
+  }
+  :host([data-moba-emoticons="1"]) #Emoticons .navigation {
+    padding: 5px 10px !important;
+  }
+  :host([data-moba-emoticons="1"]) #Emoticons .navigation button {
+    min-height: 30px !important;
+  }
+`);
 
 export function buildEmoticonsCss() {
   return `
@@ -241,7 +277,7 @@ export function buildEmoticonsCss() {
       background: var(--moba-c-pager-disabled-bg) !important;
       color: var(--moba-c-pager-disabled-text) !important;
     }
-  `;
+  ` + EMOTICONS_PHONE_CSS;
 }
 
 /**
