@@ -1,3 +1,4 @@
+import { phoneOnly } from "./phone-layout.js";
 export const GUILD_TABS = [
   { flag: "0", key: "info", label: "Info" },
   { flag: "1", key: "members", label: "Members" },
@@ -25,6 +26,88 @@ export function formatGuildMemberSummary(numOnline, numTotal, maxMembers) {
   const online = Math.max(0, Number.parseInt(numOnline, 10) || 0);
   return online > 0 ? `${total} / ${max} (${online} online)` : `${total} / ${max}`;
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const GUILD_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="guild"]) {
+    width: min(510px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]):has(#GuildCompanion) {
+    width: min(440px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    height: auto !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) :is(#Guild, #GuildCompanion) .titlebar {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) :is(#Guild, #GuildCompanion) .titlebar :is(.close, .btn_x) {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .tabs {
+    min-height: 0 !important;
+    padding: 5px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .tabs button {
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel {
+    padding: 8px 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info:not([style*="display: none"]):not([style*="display:none"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info > div {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .tendency,
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .ally_list,
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .hostile_list {
+    grid-column: span 2 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.info .tendency {
+    min-height: 100px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel table {
+    border-spacing: 0 3px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel thead th {
+    padding: 3px 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel tbody td {
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel input[type="text"],
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .panel textarea,
+  :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion input.guildname {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.notice textarea.notice {
+    min-height: 90px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .content.skills .skill_list > div {
+    min-height: 40px !important;
+    padding: 6px 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer {
+    min-height: 40px !important;
+    padding: 5px 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="guild"]) #Guild .footer > ui-button:not([style*="display: none"]):not([style*="display:none"]),
+  :host([data-moba-win="1"][data-moba-split="guild"]) #GuildCompanion .btns ui-button {
+    min-height: 32px !important;
+    min-width: 84px !important;
+  }
+`);
 
 export function buildGuildCss(icons) {
   return `
@@ -464,7 +547,7 @@ export function buildGuildCss(icons) {
         grid-column: span 1 !important;
       }
     }
-  `;
+  ` + GUILD_PHONE_CSS;
 }
 
 export function attachGuildEnhancer(root, api, listen) {

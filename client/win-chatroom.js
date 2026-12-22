@@ -1,4 +1,5 @@
 import { watchChatColors } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const CHATROOM_LIMIT_OPTIONS = [2, 4, 8, 12, 20];
 
@@ -47,6 +48,74 @@ export function formatChatRoomCount(count, limit) {
   const max = Math.max(2, Number.parseInt(limit, 10) || 20);
   return `${cur} / ${max}`;
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const CHAT_ROOM_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]),
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) {
+    width: min(510px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) {
+    height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split^="chatroom"]) :is(#ChatRoomCreate, #ChatRoom) .titlebar {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split^="chatroom"]) :is(#ChatRoomCreate, #ChatRoom) .titlebar .close {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate .panel {
+    padding: 8px 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate table.container {
+    border-spacing: 0 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate input.title,
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate input.password,
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate select {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) .moba-cr-chip,
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) .moba-cr-privacy-btn {
+    min-height: 30px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate .footer {
+    padding: 6px 12px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom-create"]) #ChatRoomCreate .footer .btn {
+    min-height: 34px !important;
+    min-width: 96px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .panel .content {
+    grid-template-columns: minmax(0, 1fr) 140px !important;
+    grid-template-rows: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .messages {
+    padding: 8px 10px !important;
+    border-right: 1px solid var(--moba-c-line-14) !important;
+    border-bottom: none !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .members {
+    padding: 8px !important;
+    gap: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .send {
+    padding: 6px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) #ChatRoom .send input.sendmsg {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="chatroom"]) .moba-cr-send-btn {
+    min-height: 34px !important;
+  }
+`);
 
 export function buildChatRoomCss(icons) {
   return `
@@ -399,7 +468,7 @@ export function buildChatRoomCss(icons) {
         border-bottom: 1px solid var(--moba-c-line-14) !important;
       }
     }
-  `;
+  ` + CHAT_ROOM_PHONE_CSS;
 }
 
 export function attachChatRoomCreateEnhancer(root, _api, listen) {
