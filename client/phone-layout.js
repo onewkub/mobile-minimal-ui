@@ -5,3 +5,6 @@ export const PHONE_MEDIA = "(max-height: 500px) and (orientation: landscape)";
 
 // Wraps CSS rules so they apply only on a phone.
 export const phoneOnly = (rules) => `@media ${PHONE_MEDIA} {${rules}}`;
+
+// How big the whole HUD is drawn on a phone, against the tablet's size.
+export const PHONE_HUD_SCALE = 0.8;

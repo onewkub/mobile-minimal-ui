@@ -2,7 +2,7 @@
 // quest tracker, Movement Joystick). Colors come from the HUD tokens in hud-tokens.js, never
 // from the Window Theme tokens.
 
-import { phoneOnly } from "./phone-layout.js";
+import { PHONE_HUD_SCALE, phoneOnly } from "./phone-layout.js";
 
 export const ANNOUNCE_CSS = `
         :host([data-moba-announce="1"]) #announce:empty,
@@ -13,6 +13,43 @@ export const ANNOUNCE_CSS = `
           color: var(--moba-hud-announce-text) !important;
         }
       `;
+
+// Phone: everything is drawn at PHONE_HUD_SCALE (see hud.js). The buff icons go up under the Vitals
+// Card, and the quest tracker goes left under them, out of the Skill Orbs' way. It stops above the
+// Movement Joystick.
+const MINIMAP_PHONE_CSS = phoneOnly(`
+        :host([data-moba-ui="1"]) { transform: scale(${PHONE_HUD_SCALE}) !important; transform-origin: top right !important; }
+      `);
+
+const STATUS_ICONS_PHONE_CSS = phoneOnly(`
+        :host([data-moba-ui="1"]) {
+          top: calc(env(safe-area-inset-top) + 122px) !important;
+          transform: scale(${PHONE_HUD_SCALE}) !important;
+          transform-origin: top left !important;
+        }
+      `);
+
+const QUEST_TRACKER_PHONE_CSS = phoneOnly(`
+        :host([data-moba-quest-hud="1"]) {
+          top: calc(env(safe-area-inset-top) + 168px) !important;
+          left: calc(env(safe-area-inset-left) + 12px) !important;
+          right: auto !important;
+          max-height: min(96px, calc((100dvh - 271px) / ${PHONE_HUD_SCALE})) !important;
+          transform: scale(${PHONE_HUD_SCALE}) !important;
+          transform-origin: top left !important;
+        }
+      `);
+
+const JOYSTICK_PHONE_CSS = phoneOnly(`
+        #MobileUI[id] #joystickContainer {
+          width: calc(96px * ${PHONE_HUD_SCALE} * var(--ro-ui-scale, 1)) !important;
+          height: calc(96px * ${PHONE_HUD_SCALE} * var(--ro-ui-scale, 1)) !important;
+        }
+        #MobileUI[id] #joystickThumb {
+          width: calc(48px * ${PHONE_HUD_SCALE}) !important;
+          height: calc(48px * ${PHONE_HUD_SCALE}) !important;
+        }
+      `);
 
 export const MINIMAP_CSS = `
         :host([data-moba-ui="1"]) {
@@ -40,22 +77,7 @@ export const MINIMAP_CSS = `
         #MiniMapV2 .info_container ui-button {
           filter: var(--moba-hud-minimap-button-filter) !important;
         }
-      `;
-
-// Phone: the buff icons go up under the compact Vitals Card, and the quest tracker goes left under
-// them, out of the Skill Orbs' way. It stops above the Movement Joystick.
-const STATUS_ICONS_PHONE_CSS = phoneOnly(`
-        :host([data-moba-ui="1"]) { top: calc(env(safe-area-inset-top) + 122px) !important; }
-      `);
-
-const QUEST_TRACKER_PHONE_CSS = phoneOnly(`
-        :host([data-moba-quest-hud="1"]) {
-          top: calc(env(safe-area-inset-top) + 152px) !important;
-          left: calc(env(safe-area-inset-left) + 12px) !important;
-          right: auto !important;
-          max-height: min(96px, calc(100dvh - 274px)) !important;
-        }
-      `);
+      ` + MINIMAP_PHONE_CSS;
 
 export const STATUS_ICONS_CSS = `
         :host([data-moba-ui="1"]) {
@@ -208,4 +230,4 @@ export const buildJoystickCss = (edgeX, edgeY) => `
           border: 2px solid var(--moba-hud-joy-thumb-line) !important;
           box-shadow: var(--moba-hud-joy-thumb-shadow) !important;
         }
-      `;
+      ` + JOYSTICK_PHONE_CSS;

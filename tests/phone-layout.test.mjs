@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PHONE_MEDIA, phoneOnly } from "../client/phone-layout.js";
+import { PHONE_HUD_SCALE, PHONE_MEDIA, phoneOnly } from "../client/phone-layout.js";
 import { QUEST_TRACKER_CSS, STATUS_ICONS_CSS } from "../client/hud-css.js";
 
 const TABLET_HEIGHT = 777;
@@ -19,6 +19,10 @@ test("phone rules sit only under the phone media condition", () => {
   for (const css of [STATUS_ICONS_CSS, QUEST_TRACKER_CSS]) {
     const [plain, phone] = css.split(`@media ${PHONE_MEDIA}`);
     assert.ok(phone, "has a phone block");
-    assert.doesNotMatch(plain, /122px|152px|274px/);
+    assert.doesNotMatch(plain, /122px|168px|271px|scale\(/);
   }
+});
+
+test("the phone HUD is drawn smaller than the tablet's, never larger", () => {
+  assert.ok(PHONE_HUD_SCALE > 0.5 && PHONE_HUD_SCALE < 1);
 });
