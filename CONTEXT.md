@@ -16,6 +16,10 @@ _Avoid_: Right controller, skill pad, right pad
 The distance between a HUD control group and the viewport edges, inclusive of device safe-area insets.
 _Avoid_: Margin, padding, offset
 
+**Phone layout**:
+The arrangement the **HUD** and **Windows** take on a short landscape screen (the Xiaomi 15 is 822x370 CSS px, 320 with a browser toolbar). It applies through one media condition, `PHONE_MEDIA` in `client/phone-layout.js`, which can never match the tablet. The whole **HUD** is drawn at 80% of the tablet size (`PHONE_HUD_SCALE`).
+_Avoid_: Mobile layout (the mod's Auto / On / Off layout preference decides whether the mod runs at all)
+
 **Skill Orb**:
 A circular skill shortcut button (`F1`–`F4`) inside the **Action Cluster** that supports tap-to-cast and press-and-drag aiming.
 _Avoid_: Skill button, ability slot

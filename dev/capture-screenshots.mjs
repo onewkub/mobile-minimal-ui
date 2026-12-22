@@ -11,9 +11,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = path.join(root, "docs", "screenshots");
-// The tablet the mod is tuned on, in CSS pixels.
-const viewport = { width: 1164, height: 777 };
+// The tablet the mod is tuned on, in CSS pixels. `--viewport=822x370` takes the phone's instead;
+// `--out=<dir>` chooses where the pictures go (by default docs/screenshots, or a folder named for
+// the size when a viewport is given, so the README pictures are never overwritten by a phone size).
+const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const [width, height] = (option("viewport") ?? "1164x777").split("x").map(Number);
+if (!(width > 0 && height > 0)) throw new Error("--viewport must look like 822x370.");
+const viewport = { width, height };
+const outDir = path.resolve(
+  option("out") ?? path.join(root, "docs", "screenshots", option("viewport") ? `${width}x${height}` : ""),
+);
 
 const SHOTS = [
   { name: "hud", windows: [] },
@@ -138,7 +145,7 @@ try {
     await sleep(800);
     const { data } = await send("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(path.join(outDir, `${shot.name}.png`), Buffer.from(data, "base64"));
-    console.log(`docs/screenshots/${shot.name}.png`);
+    console.log(path.relative(root, path.join(outDir, `${shot.name}.png`)));
   }
   await send("Browser.close").catch(() => {});
   socket.close();

@@ -10,6 +10,46 @@ import { applyButtonLift, readTouchPref } from "./touch-prefs.js";
 import { createPingProbe, readFps, readPerfPref } from "./perf-readout.js";
 import { mountWalkMarker } from "./walk-marker.js";
 import { mountGroundSelector } from "./ground-selector.js";
+import { PHONE_HUD_SCALE, phoneOnly } from "./phone-layout.js";
+
+// Phone layout (822x370, down to 822x320). The whole HUD is drawn at PHONE_HUD_SCALE: on this screen
+// the tablet size felt too big. Each group scales from the corner it is anchored to, so it keeps its
+// place. The arrangement is the tablet's, except that the aiming hints sit above the cluster (the
+// minimap would cover them), and the buff icons and quest tracker (hud-css.js) go to the left.
+const PHONE_HUD_CSS = `
+      .top-left-wrap { transform: scale(${PHONE_HUD_SCALE}); transform-origin: top left; }
+      .top-right-bar { transform: scale(${PHONE_HUD_SCALE}); transform-origin: top right; }
+      /* The Vitals Card is the biggest piece: narrower, with EXP and Job EXP side by side. */
+      .vitals-card {
+        width: 184px;
+        padding: 8px 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 5px;
+      }
+      .vitals-head, .meter-pill:not(.meter-exp) { grid-column: 1 / -1; }
+      .vitals-head, .meter-pill { margin-bottom: 0; }
+      .meter-pill.meter-exp .meter-text { padding: 0 6px; }
+      .target-card {
+        top: calc(env(safe-area-inset-top) + 64px);
+        transform: translateX(-50%) scale(${PHONE_HUD_SCALE});
+        transform-origin: top center;
+      }
+      /* Chat: bottom centre as on the tablet, with only the last line above the input. */
+      .bottom-chat {
+        transform: translateX(-50%) scale(${PHONE_HUD_SCALE});
+        transform-origin: bottom center;
+        width: 240px;
+        min-width: 0;
+      }
+      .chat-log { padding: 5px 10px 3px; }
+      .chat-line:not(:last-child) { display: none; }
+      .moba-cluster { transform: scale(${PHONE_HUD_SCALE}); transform-origin: bottom right; }
+      /* Item slots and the Row Switcher: a little lower, so the minimap does not touch them at 822x320. */
+      [data-slot="4"], [data-slot="5"], [data-slot="6"], [data-slot="7"], [data-slot="8"] { top: 10px; }
+      .row-btn { top: 12px; }
+      .cancel-zone, .cast-hint { right: 130px; bottom: calc(100% + 6px); }
+`;
 
 const LONG_PRESS_MS = 500;
 const CAST_HINT_MS = 1600;
@@ -659,6 +699,8 @@ export function mountMobaHud({ api, listen, components, icons, settingsHub, tapN
       .walk-marker[hidden] { display: none; }
       .walk-marker.done { opacity: 0; }
       .walk-ring { fill: none; stroke: var(--moba-hud-walk-line); stroke-width: 3.5; }
+
+      ${phoneOnly(PHONE_HUD_CSS)}
     </style>
     <div class="hud" hidden>
       <svg class="walk-marker" id="moba-walk-marker" aria-hidden="true" hidden>
