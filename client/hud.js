@@ -35,10 +35,12 @@ const PHONE_HUD_CSS = `
         transform: translateX(-50%) scale(${PHONE_HUD_SCALE});
         transform-origin: top center;
       }
-      /* Chat: only the last line shows above the input, so it covers less of the middle of the screen. */
+      /* Chat: right of the Movement Joystick instead of in the middle of the screen, with only the last
+         line above the input. */
       .bottom-chat {
-        transform: translateX(-50%) scale(${PHONE_HUD_SCALE});
-        transform-origin: bottom center;
+        left: calc(env(safe-area-inset-left) + var(--moba-edge-x) + 96px * ${PHONE_HUD_SCALE} + 12px);
+        transform: scale(${PHONE_HUD_SCALE});
+        transform-origin: bottom left;
         width: 240px;
         min-width: 0;
       }
