@@ -224,7 +224,7 @@ const PHONE_SURFACE_CSS = phoneOnly(`
     :host([data-moba-win="1"]) button[data-mobile-label],
     :host([data-moba-win="1"]) .tabs button,
     :host([data-moba-win="1"]) .footer .btn {
-      min-height: 28px !important;
+      min-height: 34px !important;
       padding: 3px 8px !important;
     }
 `);
