@@ -1,6 +1,7 @@
 // Expanded Chat (ChatBox) frosted dark-fantasy drawer & inline channel selector
 import { openEmoticonPicker } from "./win-emoticons.js";
 import { watchChatColors } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const CHAT_FILTER_TABS = ["All", "Party", "Guild", "Battle", "Whisper"];
 export const CHAT_SEND_CHANNELS = ["All", "Party", "Guild", "Clan"];
@@ -105,6 +106,96 @@ export const CONTEXT_MENU_CSS = `
     color: var(--moba-c-text-selected) !important;
   }
 `;
+
+// Phone (822x370, down to 822x320). The on-screen keyboard overlays the page: it shortens
+// --ro-view-height (the visual viewport) and sets --ro-keyboard-height to its own height, and
+// the box is fixed to the bottom of the page. So the box rises by the keyboard's height and its own
+// height follows --ro-view-height alone; the tablet's max-height subtracts the keyboard a second
+// time, which on a phone would leave a box too short to show the input. The header, tabs and
+// input row are tighter so the log keeps a few lines above the keyboard.
+const CHAT_PHONE_CSS = phoneOnly(`
+    :host([data-moba-chat="1"][data-ro-chat-open]) {
+      bottom: calc(var(--ro-keyboard-height, 0px) + env(safe-area-inset-bottom) + 6px) !important;
+      width: min(640px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+      height: min(300px, calc(var(--ro-view-height, 100dvh) - 12px)) !important;
+      max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox {
+      border-radius: 12px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-chat-header {
+      padding: 4px 10px !important;
+      border-radius: 10px 10px 0 0 !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-chat-title {
+      font-size: 13px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox [data-moba-chat-emoticons="1"],
+    :host([data-moba-chat="1"]) #chatbox [data-moba-chat-close="1"] {
+      width: 30px !important;
+      height: 30px !important;
+      min-width: 30px !important;
+      min-height: 30px !important;
+      padding: 0 !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-chat-tabs {
+      padding: 4px 10px !important;
+      gap: 4px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-chat-tab {
+      min-height: 26px !important;
+      padding: 0 10px !important;
+    }
+    /* Typing means the on-screen keyboard is up: the filter tabs give their row to the log. */
+    :host([data-moba-chat="1"]) #chatbox:focus-within .moba-chat-tabs {
+      display: none !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .contentwrapper {
+      padding: 6px 10px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .content {
+      font-size: 12.5px !important;
+      line-height: 1.35 !important;
+      gap: 2px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .input {
+      min-height: 48px !important;
+      padding: 5px 8px !important;
+      gap: 6px !important;
+      border-radius: 0 0 10px 10px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-channel-pill {
+      min-height: 36px !important;
+      height: 36px !important;
+      padding: 0 10px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-channel-popover {
+      bottom: 46px !important;
+      left: 8px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .moba-channel-opt {
+      min-height: 34px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .input input.username {
+      flex: 0 0 92px !important;
+      width: 92px !important;
+      min-width: 72px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 10px !important;
+    }
+    :host([data-moba-chat="1"]) #chatbox .input .message.input-chatbox {
+      height: 36px !important;
+      min-height: 36px !important;
+      line-height: 34px !important;
+    }
+    :host([data-moba-chat="1"]) [data-moba-send="1"] {
+      min-height: 36px !important;
+      height: 36px !important;
+      min-width: 60px !important;
+      padding: 0 12px !important;
+    }
+`);
 
 export function buildChatCss(icons) {
   return `
@@ -551,7 +642,7 @@ export function buildChatCss(icons) {
       flex-shrink: 0;
       background: url("${icons?.send || ""}") center / contain no-repeat;
     }
-  `;
+  ` + CHAT_PHONE_CSS;
 }
 
 function submitChatInput(boxInput) {
