@@ -1,7 +1,52 @@
 import { translateCaution } from "./enchant-caution.js";
 import { itemWindowFrameCss } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const H = `:host([data-moba-win="1"][data-moba-split="enchant"])`;
+
+// Slimmer chrome and a smaller board, so more of the results show; the action button sticks to the
+// bottom edge while the rest scrolls.
+const ENCHANT_PHONE_CSS = phoneOnly(`
+  ${H} #Enchant .container {
+    gap: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  ${H} #Enchant .titlebar {
+    padding: 0 6px 0 14px !important;
+  }
+  ${H} #Enchant .titlebar .text {
+    font-size: 14px !important;
+  }
+  ${H} #Enchant .titlebar .base.close {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+  }
+  ${H} #Enchant .item_entry {
+    height: 44px !important;
+    padding: 2px 8px !important;
+  }
+  ${H} #Enchant .action_tabs .tab {
+    height: 34px !important;
+  }
+  ${H} #Enchant .slot_board {
+    zoom: 0.8;
+  }
+  ${H} #Enchant .material {
+    height: 40px !important;
+  }
+  ${H} #Enchant .material .icon {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  ${H} #Enchant .action_btn {
+    height: 44px !important;
+    font-size: 14px !important;
+  }
+`);
 
 // The client draws three columns. `display: contents` turns them into one,
 // read top to bottom, without moving any element it listens on.
@@ -402,6 +447,7 @@ export const ENCHANT_CSS = `
     border-color: var(--moba-c-danger-border);
     color: var(--moba-c-on-danger-solid);
   }
+  ${ENCHANT_PHONE_CSS}
 `;
 
 const TOAST_MS = 2000;

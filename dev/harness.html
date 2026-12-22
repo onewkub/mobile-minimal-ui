@@ -2062,6 +2062,7 @@ Weight : <font color="#777777">120</font></div></div>
 
     // 18. NPC and commerce Windows (start hidden)
     (await import("./mocks-commerce.js")).mountCommerceMocks({ createShadowComp, toggleWindow });
+    (await import("./mocks-refining.js")).mountRefiningMocks({ createShadowComp, toggleWindow });
 
     // Load the real mod!
     const { default: mobileMinimalUI } = await import("../client/index.js");

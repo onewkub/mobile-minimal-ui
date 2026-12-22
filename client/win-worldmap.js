@@ -1,3 +1,5 @@
+import { phoneOnly } from "./phone-layout.js";
+
 export function clampMapZoom(zoom) {
   const num = Number(zoom);
   if (!Number.isFinite(num)) return 1;
@@ -98,6 +100,43 @@ export function extractRegionInfo(sectionEl, tooltipEl) {
     mobs,
   };
 }
+
+const WM = `:host([data-moba-win="1"][data-moba-split="worldmap"]) #WorldMap`;
+
+// On a phone the map takes the height the HUD rows would leave (the tablet reserves 110-150px of it).
+const WORLD_MAP_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="worldmap"]) {
+    height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${WM} .titlebar {
+    min-height: 40px !important;
+    padding: 4px 10px !important;
+    gap: 8px !important;
+  }
+  ${WM} select#WorldMaps {
+    min-height: 30px !important;
+  }
+  ${WM} button.showlvl,
+  ${WM} button.togglemaps {
+    min-height: 30px !important;
+  }
+  ${WM} .moba-zoom-controls {
+    left: 10px !important;
+    bottom: 10px !important;
+  }
+  ${WM} .moba-zoom-btn {
+    min-height: 32px !important;
+    min-width: 32px !important;
+  }
+  ${WM} .moba-map-inspector {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  ${WM} .moba-insp-preview {
+    min-height: 72px !important;
+    padding: 8px !important;
+  }
+`);
 
 export const WORLD_MAP_CSS = `
   :host([data-moba-win="1"][data-moba-split="worldmap"]) {
@@ -438,6 +477,7 @@ export const WORLD_MAP_CSS = `
     font-variant-numeric: tabular-nums !important;
     white-space: nowrap !important;
   }
+  ${WORLD_MAP_PHONE_CSS}
 `;
 
 export function attachWorldMapEnhancer(root, api, listen) {
