@@ -1,3 +1,5 @@
+import { phoneOnly } from "./phone-layout.js";
+
 const CHECK_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")`;
 
 const COMPACT_PAIR_VARS = `
@@ -8,6 +10,56 @@ const COMPACT_PAIR_VARS = `
     --q-gap: 10px;
   }
 `;
+
+const QUEST = `:host([data-moba-win="1"][data-moba-split="quest"])`;
+const QUEST_INFO = `:host([data-moba-win="1"][data-moba-split="questinfo"])`;
+
+// A phone has half the height: the pair is as tall as the screen allows and the chrome is slimmer.
+const PHONE_PAIR_HEIGHT = `
+  :host([data-moba-win="1"][data-moba-split^="quest"]) {
+    --q-pair-h: calc(var(--ro-view-height, 100dvh) - 16px);
+  }
+`;
+
+const QUEST_PHONE_CSS = phoneOnly(`
+  ${PHONE_PAIR_HEIGHT}
+  ${QUEST} {
+    height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${QUEST} #Quest .quest-top-panel {
+    min-height: 34px !important;
+    padding: 3px 8px 3px 36px !important;
+  }
+  ${QUEST} #Quest .quest-top-panel .moba-quest-close {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+  }
+  ${QUEST} #Quest .quest-left-panel {
+    padding: 5px 10px !important;
+  }
+  ${QUEST} #Quest .quest-menu-item {
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: 28px !important;
+  }
+  ${QUEST} #Quest .quest-right-panel {
+    width: calc(100% - 12px) !important;
+    margin: 6px !important;
+    padding: 6px !important;
+  }
+  ${QUEST} #Quest .quest-right-panel .quest-list > li {
+    min-height: 44px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  ${QUEST} #Quest .quest-bottom-panel {
+    min-height: 38px !important;
+    padding: 4px 12px !important;
+  }
+`);
 
 export const QUEST_CSS = `
   ${COMPACT_PAIR_VARS}
@@ -516,7 +568,29 @@ export const QUEST_CSS = `
     color: var(--moba-c-text-soft) !important;
     cursor: pointer !important;
   }
+  ${QUEST_PHONE_CSS}
 `;
+
+const QUEST_INFO_PHONE_CSS = phoneOnly(`
+  ${PHONE_PAIR_HEIGHT}
+  ${QUEST_INFO} {
+    max-height: calc(var(--ro-view-height, 100dvh) - 16px) !important;
+  }
+  ${QUEST_INFO} #QuestInfo .quest-info-top-panel {
+    min-height: 34px !important;
+    padding: 3px 8px 3px 36px !important;
+  }
+  ${QUEST_INFO} #QuestInfo .quest-info-top-panel .moba-quest-close {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+  }
+  ${QUEST_INFO} #QuestInfo .quest-info-mid-panel {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+`);
 
 export const QUEST_INFO_CSS = `
   ${COMPACT_PAIR_VARS}
@@ -696,6 +770,7 @@ export const QUEST_INFO_CSS = `
   :host([data-moba-win="1"][data-moba-split="questinfo"]) #QuestInfo :is(.quest-info-bottom-btn, .quest-info-close-btn):empty::after {
     content: "Close";
   }
+  ${QUEST_INFO_PHONE_CSS}
 `;
 
 export function attachQuestEnhancer(root, api, listen, components) {
