@@ -1,4 +1,44 @@
 import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
+
+// Header, tabs and footer shrink so the slot grid gets the height; it scrolls when it must.
+const EQUIP_PHONE_CSS = phoneOnly(`
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab-manager {
+      gap: 3px !important;
+      padding: 3px 4px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .tab a {
+      min-height: 26px !important;
+      padding: 2px 3px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .panel {
+      padding: 4px 6px !important;
+      gap: 4px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 table.content:is(#general, #costume):not(.hide) tbody {
+      grid-template-rows: repeat(5, minmax(38px, 1fr)) !important;
+      gap: 4px 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .item {
+      padding: 2px 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .attachment-controls {
+      min-height: 26px !important;
+      padding: 2px 8px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer {
+      min-height: 28px !important;
+      padding: 3px 8px !important;
+      gap: 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="equip"]) #EquipmentV4 .footer :is(.switch_equip, .remove_equip) {
+      height: 26px !important;
+    }
+    :host([data-moba-split="equip"][data-moba-paired="character"]) #EquipmentV4 .titlebar {
+      min-height: 30px !important;
+      height: 30px !important;
+    }
+`);
 
 export function buildEquipCss(icons) {
   return `
@@ -521,7 +561,7 @@ export function buildEquipCss(icons) {
         border-radius: 16px 16px 0 0 !important;
       }
     }
-  `;
+  ` + EQUIP_PHONE_CSS;
 }
 
 /** Puts mobile-ui's Unequip / Info buttons in the footer row, inside the frame. */
