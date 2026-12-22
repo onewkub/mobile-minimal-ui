@@ -1,6 +1,7 @@
 // Touch-friendly Trade (Deal) & Bank (Zeny Vault) tablet modals
 import { buildOffStateCss } from "./theme.js";
 import { isElVisible, besideInventoryCss } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 const MAX_RO_ZENY = 2_147_483_647;
 
@@ -88,6 +89,72 @@ function createChipRow(onChipClick, listen) {
   }
   return row;
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const TRADE_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="trade"]) {
+    width: min(600px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .titlebar {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px 0 14px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-close {
+    width: 28px;
+    height: 28px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .content {
+    overflow-y: auto !important;
+    grid-template-rows: auto minmax(56px, 1fr) auto auto auto auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-col-head {
+    padding: 6px 10px 3px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .box {
+    min-height: 56px !important;
+    padding: 4px 10px !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(40px, auto) !important;
+    gap: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-zeny-label {
+    padding: 2px 10px 1px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade input.zeny.send {
+    width: calc(100% - 20px) !important;
+    height: 32px !important;
+    margin: 0 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-zeny-chips {
+    padding: 4px 10px 2px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-zeny-chip {
+    flex: 0 0 auto;
+    min-height: 28px;
+    padding: 0 9px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-actions {
+    padding: 4px 10px 8px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) .moba-trade-btn {
+    min-height: 34px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-recv-card {
+    margin: 4px 10px;
+    padding: 6px 10px;
+  }
+  :host([data-moba-win="1"][data-moba-split="trade"]) #Trade .moba-trade-hint {
+    padding: 4px 10px 8px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+`);
 
 export function buildTradeCss(icons) {
   return `
@@ -425,7 +492,7 @@ export function buildTradeCss(icons) {
       }
     }
     ${besideInventoryCss("trade")}
-  ` + ZENY_CHIP_CSS;
+  ` + ZENY_CHIP_CSS + TRADE_PHONE_CSS;
 }
 
 const ZENY_CHIP_CSS = `
@@ -635,6 +702,64 @@ export function attachTradeEnhancer(root, api, listen) {
   api.cleanup(() => obs.disconnect());
   syncState();
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const BANK_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="bank"]) {
+    width: min(490px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) .ui-component-root,
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank {
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .titlebar {
+    height: 34px !important;
+    min-height: 34px !important;
+    flex-shrink: 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+    overflow-y: auto !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .uppercontainer {
+    gap: 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-bal-card {
+    padding: 6px 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .currency {
+    font-size: 15px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .midcontainer {
+    gap: 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank input.depo {
+    height: 36px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-bank-actions {
+    gap: 8px;
+    margin-top: 0;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank button.deposit,
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank button.withdraw {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .moba-zeny-chip {
+    min-height: 30px;
+  }
+  :host([data-moba-win="1"][data-moba-split="bank"]) #Bank .errorupdate {
+    min-height: 0 !important;
+  }
+`);
 
 export function buildBankCss() {
   return `
@@ -847,7 +972,7 @@ export function buildBankCss() {
       color: var(--moba-c-danger-text-soft) !important;
       text-align: center !important;
     }
-  ` + ZENY_CHIP_CSS;
+  ` + ZENY_CHIP_CSS + BANK_PHONE_CSS;
 }
 
 export function attachBankEnhancer(root, _api, listen) {

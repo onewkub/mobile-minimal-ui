@@ -1,4 +1,5 @@
 import { openCharacterWindow } from "./window-arrangement.js";
+import { phoneOnly } from "./phone-layout.js";
 
 // Menu Drawer: top-right 3-column icon+label tile grid anchored below the HUD Menu button.
 
@@ -139,6 +140,36 @@ export function triggerMenuTile(tile, { api, components, onChatOpen, onShortcutS
   return false;
 }
 
+// Phone (822x370, down to 822x320): five tiles to a row and shorter ones, right under the HUD's top
+// bar. The grid scrolls inside the drawer when the screen is still too short, so no tile is cut off.
+const MENU_DRAWER_PHONE_CSS = phoneOnly(`
+  .menu-drawer {
+    top: calc(var(--ro-view-top, 0px) + env(safe-area-inset-top) + 54px);
+    width: min(480px, calc(var(--ro-view-width, 100vw) - 24px));
+    max-height: calc(var(--ro-view-height, 100dvh) - 62px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+  }
+  .menu-drawer-header { padding: 5px 12px; flex: 0 0 auto; }
+  .menu-drawer-title { font-size: 13px; }
+  .menu-drawer-close { width: 28px; height: 28px; font-size: 13px; }
+  .menu-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .menu-tile { min-height: 56px; gap: 3px; padding: 6px 4px; border-radius: 10px; }
+  .menu-tile .t-ico, .menu-tile .t-ico svg { width: 20px; height: 20px; }
+  .menu-tile .t-lbl { font-size: 11px; }
+  .menu-tile.highlight { grid-column: span 5; min-height: 44px; padding: 6px 12px; }
+`);
+
 export const MENU_DRAWER_CSS = `
   :host {
     position: fixed;
@@ -262,7 +293,7 @@ export const MENU_DRAWER_CSS = `
     border-color: var(--moba-c-gold);
     background: linear-gradient(160deg, var(--moba-c-gold-fill-28), var(--moba-c-tile-gold-hover-bottom));
   }
-`;
+` + MENU_DRAWER_PHONE_CSS;
 
 export function createMenuDrawer({ api, components, menuBtn, listen, onChatOpen, onShortcutSlotsOpen }) {
   const host = document.createElement("div");

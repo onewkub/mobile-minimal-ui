@@ -1,4 +1,5 @@
 import { PAIR_VARS_CSS } from "./win-helpers.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const WIN_STATS_CSS = `
   ${PAIR_VARS_CSS}
@@ -262,7 +263,42 @@ export const WIN_STATS_CSS = `
       border-radius: 0 0 16px 16px !important;
     }
   }
-`;
+` + phoneOnly(`
+  /* Rows and buttons shrink so most of the six stats show; the rest scrolls. */
+  :host([data-moba-win="1"][data-moba-split="stats"]) {
+    max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel {
+    gap: 4px !important;
+    padding: 4px 8px 6px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head {
+    margin: 4px 8px 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head button {
+    min-width: 72px !important;
+    height: 30px !important;
+    font-size: 13px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-status-head b {
+    font-size: 18px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .moba-stats-base {
+    grid-template-rows: repeat(6, minmax(34px, 1fr)) !important;
+    row-gap: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .traits_panel {
+    grid-template-rows: repeat(6, minmax(34px, 1fr)) auto !important;
+    gap: 4px 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="stats"]) #WinStats .panel :is(.up, .t_up) > button[class] {
+    min-height: 34px !important;
+  }
+  :host([data-moba-split="stats"][data-moba-paired="character"]) #WinStats .titlebar {
+    min-height: 30px !important;
+    height: 30px !important;
+  }
+`);
 
 // One header row: the Status / Trait switch and the points left for the shown set.
 function attachStatusHead(winStats, panel, api, listen) {

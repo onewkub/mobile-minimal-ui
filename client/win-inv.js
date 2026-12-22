@@ -1,4 +1,5 @@
 import { holdItem, savedBagTab } from "./shortcut-slots.js";
+import { phoneOnly } from "./phone-layout.js";
 import { PAIR_VARS_CSS, dragItemOnto, enhanceQuickSlotToolbar } from "./win-helpers.js";
 import { findItemWindow, placeTappedItem } from "./window-arrangement.js";
 import { placeInRefine } from "./win-refine.js";
@@ -13,6 +14,42 @@ const receiversFor = (components, row) => ({
   trade: (comp) => dragItemOnto(row, comp.root?.querySelector("#Trade .box.send:not(.disabled)")),
   mail: () => dragItemOnto(row, components.get("WriteRodex")?.root?.querySelector("#WriteRodex .items")),
 });
+
+// Tabs, weight, footer and toolbar shrink so the item grid shows two rows or more.
+const INV_PHONE_CSS = phoneOnly(`
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .panel {
+      padding: 4px 6px !important;
+      gap: 3px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs {
+      margin-bottom: 3px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .tabs .tab {
+      min-height: 28px !important;
+      height: 28px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .content {
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)) !important;
+      gap: 4px !important;
+      padding: 5px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer {
+      min-height: 28px !important;
+      padding: 2px 8px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer :is(.droplock, .compare, .deallock_on, .deallock_off, .sort) button {
+      height: 26px !important;
+      min-height: 26px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar {
+      padding: 3px 8px !important;
+      gap: 6px !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar button {
+      min-height: 28px !important;
+      padding: 0 10px !important;
+    }
+`);
 
 export function buildInvCss(icons) {
   return `
@@ -371,7 +408,7 @@ export function buildInvCss(icons) {
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar output {
       display: none !important;
     }
-  `;
+  ` + INV_PHONE_CSS;
 }
 
 // The HUD replaces Basic Info, the only window that shows the carried weight, so
