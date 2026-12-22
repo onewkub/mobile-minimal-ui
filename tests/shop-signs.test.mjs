@@ -103,6 +103,7 @@ test("each sign is given the Theme's style once, and loses it when the mod is un
   handlers["ui:append"]({ name: "EntityRoom", root });
   assert.equal(added.length, 1);
   assert.match(added[0].textContent, /var\(--moba-c-window-base\)/);
+  assert.match(added[0].textContent, /\.overlay \{ display: none !important; \}/);
 
   cleanups.forEach((fn) => fn());
   assert.equal(added.length, 0);

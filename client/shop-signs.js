@@ -42,14 +42,9 @@ const CSS = `
   }
   :host .EntityRoom button::after { content: none; }
   :host .EntityRoom .image { width: 18px; height: 18px; margin: 0 5px 0 0; }
-  /* The whole title, over a sign that had to cut it short. */
-  :host .EntityRoom .overlay {
-    color: var(--moba-c-text);
-    background: var(--moba-c-window-base);
-    border: 1px solid var(--moba-c-line-38);
-    border-radius: 8px;
-    text-shadow: none;
-  }
+  /* The client's hover box with the whole title: it sat askew over the sign, and a finger cannot
+     hover. "!important" beats the inline "display" the client shows it with. */
+  :host .EntityRoom .overlay { display: none !important; }
 `;
 
 export function mountShopSigns({ api }) {
