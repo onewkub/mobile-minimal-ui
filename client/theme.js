@@ -2,6 +2,7 @@
 // tokens in theme-tokens.js; a literal color in a Window style is a bug in one of the Themes.
 import { THEME_TOKENS } from "./theme-tokens.js";
 import { HUD_TOKENS } from "./hud-tokens.js";
+import { phoneOnly } from "./phone-layout.js";
 
 export const THEME_STORAGE_KEY = "ragnarok:plugin:mobile-minimal-ui:theme";
 export const THEMES = Object.freeze(["light", "dark"]);
@@ -189,6 +190,44 @@ export function classifyWindow(name, { hasWinPopup = false } = {}) {
     splitKey,
   };
 }
+
+// A phone is about half as high as the tablet, so every Window gives its height to content: it
+// starts near the top, and the header, footer, close button and buttons take less. A Window that
+// needs more room overrides this for itself with a more specific selector in its own file.
+const PHONE_SURFACE_CSS = phoneOnly(`
+    :host([data-moba-win="1"]) {
+      top: calc(var(--ro-view-top, 0px) + 6px) !important;
+      max-height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+    }
+    :host([data-moba-win="1"]) .titlebar {
+      min-height: 30px !important;
+    }
+    :host([data-moba-win="1"]) .footer,
+    :host([data-moba-win="1"]) .ro-mobile-toolbar {
+      padding-top: 3px !important;
+      padding-bottom: 3px !important;
+    }
+    :host([data-moba-win="1"]) .titlebar .close {
+      width: 26px !important;
+      min-width: 26px !important;
+      max-width: 26px !important;
+      height: 26px !important;
+      min-height: 26px !important;
+      max-height: 26px !important;
+    }
+    :host([data-moba-win="1"]) .titlebar .close::after {
+      width: 14px;
+      height: 14px;
+    }
+    :host([data-moba-win="1"]) .ro-mobile-button,
+    :host([data-moba-win="1"]) ui-button[aria-label],
+    :host([data-moba-win="1"]) button[data-mobile-label],
+    :host([data-moba-win="1"]) .tabs button,
+    :host([data-moba-win="1"]) .footer .btn {
+      min-height: 28px !important;
+      padding: 3px 8px !important;
+    }
+`);
 
 export function buildWindowSurfaceCss(icons) {
   return `
@@ -920,7 +959,7 @@ export function buildWindowSurfaceCss(icons) {
     :host([data-moba-win="1"]) #SkillDescription:empty {
       display: none !important;
     }
-  `;
+  ` + PHONE_SURFACE_CSS;
 }
 
 /**
