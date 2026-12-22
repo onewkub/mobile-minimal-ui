@@ -19,6 +19,17 @@ import { PHONE_HUD_SCALE, phoneOnly } from "./phone-layout.js";
 const PHONE_HUD_CSS = `
       .top-left-wrap { transform: scale(${PHONE_HUD_SCALE}); transform-origin: top left; }
       .top-right-bar { transform: scale(${PHONE_HUD_SCALE}); transform-origin: top right; }
+      /* The Vitals Card is the biggest piece: narrower, with EXP and Job EXP side by side. */
+      .vitals-card {
+        width: 184px;
+        padding: 8px 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 5px;
+      }
+      .vitals-head, .meter-pill:not(.meter-exp) { grid-column: 1 / -1; }
+      .vitals-head, .meter-pill { margin-bottom: 0; }
+      .meter-pill.meter-exp .meter-text { padding: 0 6px; }
       .target-card {
         top: calc(env(safe-area-inset-top) + 64px);
         transform: translateX(-50%) scale(${PHONE_HUD_SCALE});

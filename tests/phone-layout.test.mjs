@@ -19,7 +19,7 @@ test("phone rules sit only under the phone media condition", () => {
   for (const css of [STATUS_ICONS_CSS, QUEST_TRACKER_CSS]) {
     const [plain, phone] = css.split(`@media ${PHONE_MEDIA}`);
     assert.ok(phone, "has a phone block");
-    assert.doesNotMatch(plain, /122px|168px|271px|scale\(/);
+    assert.doesNotMatch(plain, /106px|152px|255px|scale\(/);
   }
 });
 

@@ -23,7 +23,7 @@ const MINIMAP_PHONE_CSS = phoneOnly(`
 
 const STATUS_ICONS_PHONE_CSS = phoneOnly(`
         :host([data-moba-ui="1"]) {
-          top: calc(env(safe-area-inset-top) + 122px) !important;
+          top: calc(env(safe-area-inset-top) + 106px) !important;
           transform: scale(${PHONE_HUD_SCALE}) !important;
           transform-origin: top left !important;
         }
@@ -31,10 +31,10 @@ const STATUS_ICONS_PHONE_CSS = phoneOnly(`
 
 const QUEST_TRACKER_PHONE_CSS = phoneOnly(`
         :host([data-moba-quest-hud="1"]) {
-          top: calc(env(safe-area-inset-top) + 168px) !important;
+          top: calc(env(safe-area-inset-top) + 152px) !important;
           left: calc(env(safe-area-inset-left) + 12px) !important;
           right: auto !important;
-          max-height: min(96px, calc((100dvh - 271px) / ${PHONE_HUD_SCALE})) !important;
+          max-height: min(96px, calc((100dvh - 255px) / ${PHONE_HUD_SCALE})) !important;
           transform: scale(${PHONE_HUD_SCALE}) !important;
           transform-origin: top left !important;
         }
