@@ -75,3 +75,35 @@ test("waits for an actor, and puts the client's render back on cleanup", (t) => 
   unmount();
   assert.equal(Room.prototype.render, original);
 });
+
+test("each sign is given the Theme's style once, and loses it when the mod is unloaded", (t) => {
+  const added = [];
+  const root = {
+    appendChild(style) {
+      added.push(style);
+      style.remove = () => added.splice(added.indexOf(style), 1);
+    },
+  };
+  globalThis.document = { createElement: () => ({}) };
+  const handlers = {};
+  const cleanups = [];
+  t.after(() => {
+    cleanups.forEach((fn) => fn());
+    delete globalThis.document;
+  });
+  mountShopSigns({
+    api: {
+      cleanup: (fn) => cleanups.push(fn),
+      on: (event, fn) => ((handlers[event] = fn), () => delete handlers[event]),
+    },
+  });
+
+  handlers["ui:append"]({ name: "Inventory", root: {} });
+  handlers["ui:append"]({ name: "EntityRoom", root });
+  handlers["ui:append"]({ name: "EntityRoom", root });
+  assert.equal(added.length, 1);
+  assert.match(added[0].textContent, /var\(--moba-c-window-base\)/);
+
+  cleanups.forEach((fn) => fn());
+  assert.equal(added.length, 0);
+});
