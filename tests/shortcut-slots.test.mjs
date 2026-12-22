@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  clearSlot, levelControl, placeItem, placeSkill, readBag, readSlotContent, readSkills, readSlots, setSlotLevel,
+  clearSlot, levelControl, nextFilledRow, placeItem, placeSkill, readBag, readSlotContent, readSkills, readSlots, setSlotLevel,
 } from "../client/shortcut-slots.js";
 
 /** The shortcut bar as the running client draws it: a filled slot holds `.img` and `.amount`,
@@ -335,4 +335,16 @@ test("reading a slot leaves the drag the player is making as it was", (t) => {
   delete globalThis._OBJ_DRAG_;
   readSlotContent(components, 0);
   assert.equal(globalThis._OBJ_DRAG_, undefined);
+});
+
+test("the Row Switcher passes over empty Shortcut Rows, and stays put when no other has anything", () => {
+  const filled = (...indexes) =>
+    fakeShortcutBar(Object.fromEntries(indexes.map((index) => [index, { image: 'url("x.png")' }]))).components;
+  assert.equal(nextFilledRow(filled(0, 26), 0), 2);
+  assert.equal(nextFilledRow(filled(0, 26), 2), 0);
+  // A saved row that is now empty still moves on to a filled one.
+  assert.equal(nextFilledRow(filled(0), 3), 0);
+  assert.equal(nextFilledRow(filled(0, 8), 0), 0);
+  assert.equal(nextFilledRow(filled(), 1), 1);
+  assert.equal(nextFilledRow(new Map(), 1), 1);
 });
