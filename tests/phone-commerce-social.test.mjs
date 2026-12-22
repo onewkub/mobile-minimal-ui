@@ -120,3 +120,11 @@ test("Chat Room: messages and members sit side by side again and the Create form
   assert.ok(px(decl(phoneRule(css, "#ChatRoomCreate .footer .btn"), "min-height")) <= 36);
   assert.ok(px(decl(phoneRule(css, "#ChatRoom .send input.sendmsg"), "min-height")) <= 36);
 });
+
+test("phone Cash Shop card is one row, so the price and Purchase button are not covered", () => {
+  const css = buildCashShopCss(icons);
+  const phone = css.slice(css.lastIndexOf(MARK));
+  assert.match(phone, /#panel-items \.item \{[^}]*flex-direction: row/);
+  assert.match(phone, /\.lower-con,[^{]*\{[^}]*display: contents/);
+  assert.match(phone, /\.add-to-cart \{[^}]*order: 3/);
+});

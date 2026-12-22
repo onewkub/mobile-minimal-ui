@@ -56,3 +56,10 @@ test("the tablet rules do not carry the phone values", () => {
   const surface = WINDOWS["shared surface"].split(marker)[0];
   assert.doesNotMatch(surface, /top: calc\(var\(--ro-view-top, 0px\) \+ 6px\)/);
 });
+
+test("phone Storage puts count, search and Close storage on one footer row", () => {
+  const phone = STORAGE_CSS.slice(STORAGE_CSS.indexOf(`@media ${PHONE_MEDIA}`));
+  assert.match(phone, /tr:has\(\.search-container\)[^}]*flex-direction: row/);
+  assert.match(phone, /\.tabs button \{[^}]*height: 34px/);
+  assert.match(phone, /data-moba-paired="solo"\][^{]*\{[^}]*top: calc\(var\(--moba-vtop, 0px\) \+ 6px\)/);
+});

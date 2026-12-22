@@ -97,6 +97,55 @@ const CASH_SHOP_PHONE_CSS = phoneOnly(`
   :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #purchase-btn {
     min-height: 34px !important;
   }
+  /* Live check at 822x370: the card was 64px high but its content 86px, so the next row covered
+     the price and the Purchase button. One row per card instead: image, name, price, Purchase. */
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items.panel-items {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 5px 8px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .lower-con,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-right-desc,
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .purchase-btn-container {
+    display: contents !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-left-img {
+    order: 0;
+    flex: 0 0 30px;
+    margin: 0 !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .top-con {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0 !important;
+    text-align: left;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-name {
+    -webkit-line-clamp: 2 !important;
+    text-align: left;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .item-desc-price {
+    order: 2;
+    flex: 0 0 auto;
+    width: auto !important;
+    min-width: 40px;
+    margin: 0 !important;
+    text-align: right;
+  }
+  :host([data-moba-win="1"][data-moba-split="cashshop"]) #CashShop #panel-items .item .add-to-cart {
+    order: 3;
+    flex: 0 0 auto;
+    width: 70px !important;
+    padding: 2px 4px !important;
+  }
 `);
 
 export function buildCashShopCss(icons) {
