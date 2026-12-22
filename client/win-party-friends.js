@@ -1,3 +1,4 @@
+import { phoneOnly } from "./phone-layout.js";
 const SEARCH_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")`;
 
 function dispatchNativeMouseDown(el) {
@@ -215,6 +216,60 @@ export function buildPartyHelperCss() {
     }
   `;
 }
+
+// Phone layout (a short landscape screen): see client/phone-layout.js.
+const PARTY_FRIENDS_PHONE_CSS = phoneOnly(`
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) {
+    width: min(580px, calc(var(--ro-view-width, 100vw) - 16px)) !important;
+    height: calc(var(--ro-view-height, 100dvh) - 12px) !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .titlebar {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .titlebar .close {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-tabs {
+    padding: 5px 10px;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-tab {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-search-wrap {
+    padding: 4px 10px;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-search-input,
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-search-clear {
+    min-height: 30px;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content {
+    padding: 6px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content > :is(.friend, .party):not([style*="display: none"]):not([style*="display:none"]) {
+    gap: 4px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .node {
+    min-height: 38px !important;
+    padding: 4px 10px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) #PartyFriends .content .party .node .info-container {
+    gap: 2px !important;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-actions {
+    padding: 6px 10px;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-footer {
+    padding: 6px 10px;
+  }
+  :host([data-moba-win="1"][data-moba-split="partyfriends"]) .moba-pf-btn {
+    min-height: 32px;
+    padding: 0 12px;
+  }
+`);
 
 export function buildPartyFriendsCss(icons) {
   return `
@@ -727,7 +782,7 @@ export function buildPartyFriendsCss(icons) {
       border-color: var(--moba-c-accent);
       color: var(--moba-c-text-selected);
     }
-  `;
+  ` + PARTY_FRIENDS_PHONE_CSS;
 }
 
 export function attachPartyFriendsEnhancer(root, api, listen, components) {
