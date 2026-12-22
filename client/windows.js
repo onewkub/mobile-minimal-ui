@@ -32,6 +32,8 @@ import { REFINE_CSS, attachRefineEnhancer } from "./win-refine.js";
 import { GRADE_CSS, attachGradeEnhancer } from "./win-grade.js";
 import { ENCHANT_CSS, attachEnchantEnhancer } from "./win-enchant.js";
 import { STORAGE_CSS } from "./win-storage.js";
+import { buildCartCss, attachCartToggle, attachCartEnhancer } from "./win-cart.js";
+import { buildVendingCss, attachVendingEnhancer, attachVendingShopEnhancer } from "./win-vending.js";
 import { buildCashShopCss, attachCashShopEnhancer } from "./win-cashshop.js";
 import { SKILL_TREE_CSS } from "./win-skills.js";
 import { attachSkillTree } from "./win-skill-tree.js";
@@ -62,6 +64,8 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
   const styledRoots = new WeakSet();
   const windowSurfaceCss = buildWindowSurfaceCss(icons);
   const secondaryDialogsCss = buildSecondaryDialogsCss();
+  const vendingCss = secondaryDialogsCss + buildVendingCss(icons);
+  const cartCss = secondaryDialogsCss + buildCartCss();
   const equipCss = buildEquipCss(icons);
   const invCss = buildInvCss(icons);
   const cashShopCss = buildCashShopCss(icons);
@@ -339,6 +343,9 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (isSkill) {
         attachSkillTree(root, api, listen, comp, components, holdForSlot);
       }
+      if (/^Vending$/i.test(name)) attachVendingEnhancer(root, api, listen);
+      if (/^VendingShop$/i.test(name)) attachVendingShopEnhancer(root, api);
+      if (/^CartItems$/i.test(name)) attachCartEnhancer(root, listen, components, host);
       if (isWorldMap) {
         attachWorldMapEnhancer(root, api, listen);
       }
@@ -468,7 +475,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       if (/^(ItemInfo|ItemCompare)/.test(name)) attachGradeFrame(root, api);
       if (HOLD_INFO_RE.test(name)) attachLongPressInfo(root, isSkill, listen);
 
-      if (isEquip || isInv || isStorage || isRefine || /^Enchant/.test(name) || isStats || isQuest || isQuestHelper) {
+      if (isEquip || isInv || isStorage || /^CartItems$/i.test(name) || isRefine || /^Enchant/.test(name) || isStats || isQuest || isQuestHelper) {
         const closeSelector = isQuest
           ? ".moba-quest-close, .close-quest-container-btn"
           : isQuestHelper
@@ -483,6 +490,7 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
       }
       if (isInv) {
         attachInvToolbarEnhancer(root, api, listen, components, holdForSlot);
+        attachCartToggle(root, api, listen, components);
       }
       if (isRefine) {
         attachRefineEnhancer(root, api, listen);
@@ -629,6 +637,10 @@ export function createWindowStyler({ api, listen, icons, components, settingsHub
         equip: equipCss,
         inv: invCss,
         storage: STORAGE_CSS,
+        vending: vendingCss,
+        vendingshop: vendingCss,
+        vendingreport: vendingCss,
+        cartitems: cartCss,
         cashshop: cashShopCss,
         refine: REFINE_CSS,
         grade: GRADE_CSS,

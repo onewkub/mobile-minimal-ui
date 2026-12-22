@@ -173,7 +173,7 @@ export default function mobileMinimalUI(_params, api) {
   });
 
   const PAIRED_OR_QUICK_RE =
-    /^(Equipment|Inventory|Storage|Refine|Enchant|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape|Trade|Rodex)/i;
+    /^(Equipment|Inventory|Storage|Refine|Enchant|WinStats|ItemInfo|ItemCompare|Quest(?!Window)|QuestHelper|SkillList|WorldMap|PartyFriends|Guild|Achievement|CashShop|ChatBox|Escape|Trade|Rodex|CartItems)/i;
   const hostObservers = new Map();
   let windowSyncRaf = 0;
   let syncHud = null;
