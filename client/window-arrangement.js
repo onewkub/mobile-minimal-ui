@@ -1,10 +1,10 @@
 // The one place that decides which windows are open and how they are arranged.
 // The Character Window is the client's Equipment and Status windows side by side.
-// The item windows (Refine, Grade Enhancement, Enchant, Trade) sit beside Inventory
-// and take the item tapped there. Mail does the same while a message is being written.
+// The item windows (Refine, Grade Enhancement, Enchant, Trade, Pushcart) sit beside
+// Inventory and take the item tapped there. Mail does the same while a message is being written.
 
 const CHARACTER_WINDOWS = ["Equipment", "WinStats"];
-const ITEM_WINDOWS = ["refine", "grade", "enchant", "trade"];
+const ITEM_WINDOWS = ["refine", "grade", "enchant", "trade", "cart"];
 // Mail never opens Inventory by itself: most visits only read messages.
 const TAP_WINDOWS = [...ITEM_WINDOWS, "mail"];
 
@@ -43,12 +43,16 @@ const KINDS = [
   ["enchant", /^Enchant$/],
   ["trade", /^Trade$/],
   ["mail", /^Rodex$/],
+  ["cart", /^CartItems$/],
   ["stats", /^WinStats/],
   ["itemInfo", /^ItemInfo/],
   ["itemCompare", /^ItemCompare/],
   ["quest", /^Quest(?!Window|Helper)/],
   ["questHelper", /^QuestHelper/],
 ];
+
+// The open window that takes a tap in Inventory. Storage keeps the tap over the pushcart.
+const tapKind = (found) => TAP_WINDOWS.find((kind) => found[kind] && !(kind === "cart" && found.storage));
 
 // The first visible window of each kind.
 function findVisible(components, isVisible) {
@@ -80,7 +84,7 @@ export function arrangeWindows(components, isVisible = isWindowVisible) {
   place(quest, questHelper ? "pair" : "solo");
   place(questHelper, quest ? "pair" : "solo");
 
-  const itemKind = TAP_WINDOWS.find((kind) => found[kind]);
+  const itemKind = tapKind(found);
   const dock = inv ? found[itemKind] || storage : null;
   const character = Boolean(equip && stats);
 
@@ -142,7 +146,7 @@ function isInventoryBeside(components, isVisible) {
 /** The item window that takes a tap in Inventory, or null. */
 export function findItemWindow(components, isVisible = isWindowVisible) {
   const found = findVisible(components, isVisible);
-  const kind = TAP_WINDOWS.find((k) => found[k]);
+  const kind = tapKind(found);
   return kind ? { kind, comp: found[kind] } : null;
 }
 

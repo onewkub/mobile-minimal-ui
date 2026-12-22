@@ -13,6 +13,7 @@ const receiversFor = (components, row) => ({
   enchant: placeInEnchant,
   trade: (comp) => dragItemOnto(row, comp.root?.querySelector("#Trade .box.send:not(.disabled)")),
   mail: () => dragItemOnto(row, components.get("WriteRodex")?.root?.querySelector("#WriteRodex .items")),
+  cart: (comp) => dragItemOnto(row, comp.root?.querySelector("#cartitems")),
 });
 
 // Tabs, weight, footer and toolbar shrink so the item grid shows two rows or more.
@@ -374,6 +375,17 @@ export function buildInvCss(icons) {
         background-position: center !important;
       }
       #InventoryV3 .footer :is(.item_drop_lock, .item_compare)::after { content: "" !important; }
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer .moba-cart-toggle {
+      height: clamp(28px, 4.4dvh, 34px);
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--moba-c-control-base);
+      border: 1px solid var(--moba-c-line-34);
+      color: var(--moba-c-control-text);
+      font-size: clamp(10.5px, 2cqi, 12px);
+      font-weight: 600;
+      cursor: pointer;
     }
     :host([data-moba-win="1"][data-moba-split="inv"]) .ro-mobile-toolbar {
       position: relative !important;
