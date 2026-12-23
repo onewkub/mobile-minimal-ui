@@ -113,7 +113,7 @@ The two-panel player-to-player exchange window (`Deal`) showing Your Offer and P
 _Avoid_: Deal window, trade popup
 
 **Bank**:
-The centered Zeny deposit and withdrawal window (`Bank`) with balance display and quick-amount chips.
+The centered Zeny deposit and withdrawal window (`Bank`) with balance display and quick-amount chips. Opened from the Menu Drawer or the bag, which also shows carried Zeny.
 _Avoid_: Kafra Bank, bank dialog
 
 **Mail (RODEX)**:

@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MENU_TILES, triggerMenuTile } from "../client/win-menu.js";
 
-test("MENU_TILES includes the 11 expected secondary/system tiles and excludes top-bar HUD windows", () => {
+test("MENU_TILES includes the 12 expected secondary/system tiles and excludes top-bar HUD windows", () => {
   const labels = MENU_TILES.map((t) => t.label);
-  assert.equal(MENU_TILES.length, 11);
+  assert.equal(MENU_TILES.length, 12);
   for (const forbidden of ["Inventory", "Equipment", "Skills", "Quests", "Bag"]) {
     assert.ok(!labels.includes(forbidden), `Should not duplicate top-bar HUD button: ${forbidden}`);
   }

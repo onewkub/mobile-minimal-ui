@@ -4,6 +4,7 @@ import { phoneOnly } from "./phone-layout.js";
 // Menu Drawer: top-right 3-column icon+label tile grid anchored below the HUD Menu button.
 
 const TILE_SVGS = {
+  bank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8"/><path d="M3 21h18"/></svg>`,
   stats: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="15" y="4" width="3" height="13" rx="1"/></svg>`,
   worldmap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
   social: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
@@ -35,6 +36,13 @@ export const MENU_TILES = [
     windowName: "Guild",
     basicSelector: ".guild, [data-ui='Guild']",
     altKey: { key: "g", code: "KeyG", keyCode: 71 },
+  },
+  {
+    id: "bank",
+    label: "Bank",
+    action: "shortcut-window",
+    windowName: "Bank",
+    basicSelector: "#bank, .bank",
   },
   { id: "chat", label: "Chat", action: "chat" },
   {
