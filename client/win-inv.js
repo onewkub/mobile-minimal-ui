@@ -296,6 +296,22 @@ export function buildInvCss(icons) {
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-weight[data-level="over"] .moba-weight-value {
       color: var(--moba-c-danger-text) !important;
     }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-zeny {
+      color: var(--moba-c-text-zeny) !important;
+      font-weight: 700 !important;
+    }
+    :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .moba-bank-btn {
+      flex: 0 0 auto !important;
+      min-height: 28px !important;
+      padding: 2px 12px !important;
+      border-radius: 8px !important;
+      background: var(--moba-c-zeny-badge-fill) !important;
+      border: 1px solid var(--moba-c-zeny-badge-line) !important;
+      color: var(--moba-c-text-zeny) !important;
+      font: inherit !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+    }
     :host([data-moba-win="1"][data-moba-split="inv"]) #InventoryV3 .footer {
       position: relative !important;
       min-height: clamp(34px, 5.2dvh, 42px) !important;
@@ -423,9 +439,9 @@ export function buildInvCss(icons) {
   ` + INV_PHONE_CSS;
 }
 
-// The HUD replaces Basic Info, the only window that shows the carried weight, so
-// the bag repeats it from there.
-function attachWeightMeter(root, api, components) {
+// The HUD replaces Basic Info, the only window that shows the carried weight and
+// Zeny and has the Bank button, so the bag repeats all three.
+function attachWeightMeter(root, api, listen, components) {
   let basicRoot = null;
 
   const sync = () => {
@@ -447,9 +463,16 @@ function attachWeightMeter(root, api, components) {
       meter = document.createElement("div");
       meter.className = "moba-weight";
       meter.innerHTML =
-        '<span>Weight</span><span class="moba-weight-bar"><span class="moba-weight-fill"></span></span><span class="moba-weight-value"></span>';
+        '<span>Weight</span><span class="moba-weight-bar"><span class="moba-weight-fill"></span></span><span class="moba-weight-value"></span><span class="moba-zeny"></span><button type="button" class="moba-bank-btn">Bank</button>';
       footer.before(meter);
+      // Basic Info's own button asks the server for the balance and toggles the Bank.
+      listen(meter.querySelector(".moba-bank-btn"), "click", () => basicRoot?.querySelector("#bank, .bank")?.click());
     }
+
+    const zeny = basicRoot.querySelector(".zeny_value")?.textContent.trim();
+    const zenyEl = meter.querySelector(".moba-zeny");
+    const zenyText = zeny ? `${zeny} z` : "";
+    if (zenyEl.textContent !== zenyText) zenyEl.textContent = zenyText;
 
     const percent = Math.floor((weight * 100) / max);
     const text = `${weight.toLocaleString("en-US")} / ${max.toLocaleString("en-US")} (${percent}%)`;
@@ -468,7 +491,7 @@ function attachWeightMeter(root, api, components) {
 }
 
 export function attachInvToolbarEnhancer(root, api, listen, components, holdForSlot) {
-  const syncWeight = attachWeightMeter(root, api, components);
+  const syncWeight = attachWeightMeter(root, api, listen, components);
   const tappedItem = (e) => e.target?.closest?.("#InventoryV3 .content .item");
 
   // One tap puts the item in the open item window. Long press and scrolling
