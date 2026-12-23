@@ -17,8 +17,9 @@ export const ANNOUNCE_CSS = `
 // Phone: everything is drawn at PHONE_HUD_SCALE (see hud.js). The buff icons go up under the Vitals
 // Card, and the quest tracker goes left under them, out of the Skill Orbs' way. It stops above the
 // Movement Joystick.
+// A little smaller than the rest of the phone HUD, to end above the item slots at 822x320.
 const MINIMAP_PHONE_CSS = phoneOnly(`
-        :host([data-moba-ui="1"]) { transform: scale(${PHONE_HUD_SCALE}) !important; transform-origin: top right !important; }
+        :host([data-moba-ui="1"]) { transform: scale(${PHONE_HUD_SCALE * 0.93}) !important; transform-origin: top right !important; }
       `);
 
 const STATUS_ICONS_PHONE_CSS = phoneOnly(`
@@ -51,6 +52,12 @@ const JOYSTICK_PHONE_CSS = phoneOnly(`
         }
       `);
 
+// A line icon as a CSS mask, so the button paints it in the HUD token color.
+const minimapIcon = (shape) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`,
+  )}")`;
+
 export const MINIMAP_CSS = `
         :host([data-moba-ui="1"]) {
           display: block !important;
@@ -69,14 +76,59 @@ export const MINIMAP_CSS = `
           transform: scale(clamp(0.86, min(calc(100vw / 1150), calc(100dvh / 660)), 1.12));
           transform-origin: top right;
         }
-        /* The client draws these for its dark minimap: white figures and pale icons. */
+        /* The map, then one row of buttons drawn like the Toolbar tiles. */
+        #MiniMapV2 { position: relative; padding: 4px; font-family: inherit; }
+        #MiniMapV2 canvas { display: block; border-radius: 12px; }
+        #MiniMapV2 .info_container {
+          display: flex !important;
+          gap: 3px;
+          margin-top: 4px;
+        }
         #MiniMapV2 .info_container .coordinates {
-          color: var(--moba-hud-minimap-coord) !important;
-          text-shadow: var(--moba-hud-minimap-coord-shadow) !important;
+          position: absolute;
+          left: 50%;
+          top: 114px;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 6px;
+          padding: 1px 7px;
+          border-radius: 999px;
+          background: var(--moba-hud-hint-bg);
+          color: var(--moba-hud-hint-text) !important;
+          text-shadow: none !important;
+          font-size: 10px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          pointer-events: none;
         }
+        /* The client's bitmap is an inline background-image, which the shorthand replaces. */
         #MiniMapV2 .info_container ui-button {
-          filter: var(--moba-hud-minimap-button-filter) !important;
+          position: relative;
+          flex: 1 1 0;
+          width: auto !important;
+          height: 22px !important;
+          box-sizing: border-box;
+          border-radius: 8px;
+          border: 1px solid var(--moba-hud-tile-line);
+          background: var(--moba-hud-tile-bg) !important;
+          cursor: pointer;
+          touch-action: manipulation;
         }
+        #MiniMapV2 .info_container ui-button:active { border-color: var(--moba-hud-tile-active-line); }
+        #MiniMapV2 .info_container ui-button::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: var(--moba-hud-tile-icon);
+          -webkit-mask: var(--moba-minimap-icon) center / 13px 13px no-repeat;
+          mask: var(--moba-minimap-icon) center / 13px 13px no-repeat;
+        }
+        #MiniMapV2 .info_container .object { --moba-minimap-icon: ${minimapIcon('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')}; }
+        #MiniMapV2 .info_container .plus { --moba-minimap-icon: ${minimapIcon('<path d="M12 5v14M5 12h14"/>')}; }
+        #MiniMapV2 .info_container .minus { --moba-minimap-icon: ${minimapIcon('<path d="M5 12h14"/>')}; }
+        #MiniMapV2 .info_container .mini { --moba-minimap-icon: ${minimapIcon('<path d="m7 6 5 5 5-5M7 13l5 5 5-5"/>')}; }
+        #MiniMapV2 .info_container .viewon { --moba-minimap-icon: ${minimapIcon('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15"/>')}; }
       ` + MINIMAP_PHONE_CSS;
 
 export const STATUS_ICONS_CSS = `

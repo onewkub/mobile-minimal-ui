@@ -658,7 +658,7 @@ export function buildRodexCss(icons) {
     :host([data-moba-win="1"][data-moba-split="rodex-icon"]) {
       /* Under the top bar's Menu button, so it covers none of the bar. */
       top: calc(var(--ro-view-top, 0px) + 74px) !important;
-      right: calc(env(safe-area-inset-right) + clamp(134px, 14vw, 158px) + 6px) !important;
+      right: calc(env(safe-area-inset-right) + clamp(142px, 14.5vw, 170px) + 6px) !important;
       z-index: 4100 !important;
     }
     ${besideInventoryCss("rodex")}

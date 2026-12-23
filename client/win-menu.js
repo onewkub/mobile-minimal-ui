@@ -192,7 +192,7 @@ export const MENU_DRAWER_CSS = `
   .menu-drawer {
     position: fixed;
     top: calc(var(--ro-view-top, 0px) + env(safe-area-inset-top) + 68px);
-    right: calc(env(safe-area-inset-right) + clamp(134px, 14vw, 158px));
+    right: calc(env(safe-area-inset-right) + clamp(142px, 14.5vw, 170px));
     width: min(344px, calc(var(--ro-view-width, 100vw) - 24px));
     pointer-events: auto;
     border-radius: 16px;
