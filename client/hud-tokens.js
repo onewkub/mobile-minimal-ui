@@ -119,9 +119,6 @@ const HUD_DARK = {
   "--moba-hud-joy-line": "rgba(191, 219, 254, 0.44)",
   "--moba-hud-joy-bg": "rgba(15, 23, 42, 0.62)",
   "--moba-hud-joy-shadow": "0 6px 20px rgba(8, 13, 24, 0.4), inset 0 0 14px rgba(147, 197, 253, 0.12)",
-  "--moba-hud-minimap-coord": "#fff",
-  "--moba-hud-minimap-coord-shadow": "1px 1px 1px #000",
-  "--moba-hud-minimap-button-filter": "none",
 };
 
 const HUD_LIGHT = {
@@ -200,9 +197,6 @@ const HUD_LIGHT = {
   "--moba-hud-joy-line": "rgba(90, 111, 153, 0.5)",
   "--moba-hud-joy-bg": "rgba(255, 255, 255, 0.72)",
   "--moba-hud-joy-shadow": "0 6px 20px rgba(20, 35, 70, 0.28), inset 0 0 14px rgba(63, 102, 196, 0.14)",
-  "--moba-hud-minimap-coord": "#101d40",
-  "--moba-hud-minimap-coord-shadow": "none",
-  "--moba-hud-minimap-button-filter": "brightness(0.55)",
 };
 
 export const HUD_TOKENS = Object.freeze({ light: Object.freeze(HUD_LIGHT), dark: Object.freeze(HUD_DARK) });
