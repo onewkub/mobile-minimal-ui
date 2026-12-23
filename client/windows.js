@@ -770,7 +770,9 @@ export function patchMobileUiHost(api, icons, settingsHub) {
     api.cleanup(() => btn.remove());
   }
 
-  if (sr.querySelector("style[data-moba-minimal]")) return true;
+  // False while the wasd-movement button is missing: that mod can mount after this
+  // one, and the HUD tick only calls back until it gets true.
+  if (sr.querySelector("style[data-moba-minimal]")) return Boolean(controlsSr);
   if (settingsHub) {
     const interceptDisplay = (e) => {
       e.stopImmediatePropagation();
@@ -837,5 +839,5 @@ export function patchMobileUiHost(api, icons, settingsHub) {
   `;
   sr.appendChild(style);
   api.cleanup(() => style.remove());
-  return true;
+  return Boolean(controlsSr);
 }
