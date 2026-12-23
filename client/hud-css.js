@@ -55,7 +55,7 @@ const JOYSTICK_PHONE_CSS = phoneOnly(`
 // A line icon as a CSS mask, so the button paints it in the HUD token color.
 const minimapIcon = (shape) =>
   `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`,
   )}")`;
 
 export const MINIMAP_CSS = `
